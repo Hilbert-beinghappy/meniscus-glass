@@ -1,4 +1,5 @@
 import { dockLens, dockRims, dockTones } from './dock.js'
+import { ios } from './ios.js'
 import { blurOf, type Material } from './material.js'
 
 /*
@@ -18,7 +19,7 @@ const dock = {
 } as const satisfies Material
 const sizedBlur = { share: 0.24, most: 20 }
 
-/** Every material by name: `macos.*` the Mac's. */
+/** Every material by name: `macos.*` the Mac's, `ios.*` the iPhone's (ios.ts). */
 export const materials = {
   'macos.dock': dock,
   'macos.pane': {
@@ -26,6 +27,7 @@ export const materials = {
     blur: sizedBlur,
     rim: { ...dock.rim, width: 'thin', upTo: 200 },
   },
+  ...ios,
 } as const satisfies Record<string, Material>
 export type MaterialId = keyof typeof materials
 
