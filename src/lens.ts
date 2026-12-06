@@ -1,5 +1,14 @@
 import { mapValues } from './display.js'
-import { profile, radial, rimDrawn, tableRim, themed, type Material } from './material.js'
+import {
+  profile,
+  radial,
+  rimDrawn,
+  tableRim,
+  themed,
+  type Material,
+  type Rim,
+  type RimTable,
+} from './material.js'
 
 /*
  * The lens (material.ts: Bend): the bend always samples from further inside, along the inward
@@ -13,7 +22,7 @@ import { profile, radial, rimDrawn, tableRim, themed, type Material } from './ma
  * tail pressed to 0.15 of its depth on a control 28pt or less across its short side, rising to
  * 0.45 at 48pt and above, so a small control's rim is a one-pixel line.
  */
-const rimWidth = (width: 'dock' | 'pixel' | 'thin', w: number, h: number) =>
+export const rimWidth = (width: 'dock' | 'pixel' | 'thin', w: number, h: number) =>
   width === 'dock'
     ? { band: 1, tail: 1 }
     : {
@@ -72,7 +81,7 @@ const lenses = new Map<string, Lens>(),
 export const mixRest = 0.25
 // What a material's map depends on, written once.
 const keys = new WeakMap<Material, string>()
-const keyOf = (material: Material) => {
+export const materialKey = (material: Material) => {
   let key = keys.get(material)
   if (key === undefined) {
     const rim = material.rim
@@ -87,6 +96,91 @@ const keyOf = (material: Material) => {
 }
 // A material with neither bend nor rim (a scrim) has no map.
 const none: Lens = { pieces: [], span: 0, pad: 0, decoded: Promise.resolve() }
+
+/** A map's canvas, `width` by `height` device pixels, each `fill` to begin with. */
+export function mapCanvas(width: number, height: number, fill: readonly number[]) {
+  const map = document.createElement('canvas')
+  map.width = width
+  map.height = height
+  const context = map.getContext('2d')!,
+    image = context.createImageData(map.width, map.height)
+  new Uint32Array(image.data.buffer).fill(new Uint32Array(new Uint8ClampedArray(fill).buffer)[0]!)
+  return { map, context, image }
+}
+type Values = ReturnType<typeof mapValues>
+/** A map's pixel where nothing bends: `blue` and `alpha`, as the display is to read them. */
+export const neutralOf = (values: Values, blue: number, alpha: number) => [
+  ...values(0.5, 0.5, blue).map((value) => Math.round(value * 255)),
+  alpha,
+]
+/**
+ * Writes a map's pixel: its bend across and down (shares of the map's span) dithered, its blue and
+ * its alpha, the three made to read as meant where the display converts them (display.ts).
+ */
+export const writer =
+  (values: Values) =>
+  (
+    target: ImageData,
+    col: number,
+    row: number,
+    dx: number,
+    dy: number,
+    blue: number,
+    alpha: number,
+  ) => {
+    const k = (row * target.width + col) * 4
+    const noise = (((k * 2654435761) >>> 0) / 4294967296 - 0.5) / 255
+    const shown = values(0.5 - dx + noise, 0.5 - dy - noise, blue)
+    target.data[k] = Math.round(shown[0] * 255)
+    target.data[k + 1] = Math.round(shown[1] * 255)
+    target.data[k + 2] = Math.round(shown[2] * 255)
+    target.data[k + 3] = alpha
+  }
+/**
+ * The rim at a point `depth` pt inside, the shape's own normal there (rx, ry), its outermost pixel
+ * covered by `coverage`: the map's blue at the point and at its mirror images in the other
+ * quadrants ((1, 1), (−1, 1), (1, −1), (−1, −1)), and its alpha. All four share their depth; a
+ * table rim their light too, while the normal's angle written for an `add` or `lift` rim is each
+ * quadrant's own.
+ */
+export function rimShade(
+  rim: Rim | undefined,
+  table: RimTable | undefined,
+  widths: { band: number; tail: number } | undefined,
+  depth: number,
+  rx: number,
+  ry: number,
+  coverage: number,
+) {
+  let blue = [mixRest, mixRest, mixRest, mixRest],
+    alpha = 128
+  if (table) {
+    const lit = tableRim(
+      table,
+      Math.atan2(Math.abs(rx), Math.abs(ry)),
+      depth,
+      widths!.band,
+      widths!.tail,
+    )
+    blue = blue.fill(mixRest + lit.mix * coverage)
+    alpha = Math.round(128 + lit.add * coverage)
+  } else if (rim && rim.mode !== 'table') {
+    const angle = (sx: number, sy: number) =>
+      (((((Math.atan2(sy * ry, sx * rx) * 180) / Math.PI) % 360) + 360) % 360) / 360
+    blue = [angle(1, 1), angle(-1, 1), angle(1, -1), angle(-1, -1)]
+    alpha = Math.round(128 + 127 * radial(rim.radial, depth) * coverage)
+  }
+  return { blue, alpha }
+}
+/** Once every image is decoded. */
+export const decodedAll = (hrefs: readonly string[]) =>
+  Promise.all(
+    hrefs.map((href) => {
+      const image = new Image()
+      image.src = href
+      return image.decode()
+    }),
+  ).then(() => undefined)
 
 /*
  * A rounded rectangle's bend and light depend only on the edge's direction and the distance to
@@ -140,7 +234,7 @@ export function lens(
     down = !whole && height > tile
   const w = across ? tile : width,
     h = down ? tile : height
-  const key = `${w}/${h}/${radius}/${scale}/${space}/${look}/${!!rim}/${widths?.band}/${widths?.tail}/${keyOf(material)}`
+  const key = `${w}/${h}/${radius}/${scale}/${space}/${look}/${!!rim}/${widths?.band}/${widths?.tail}/${materialKey(material)}`
   const cached = lenses.get(key)
   if (cached) {
     // Most recently used last: the least recently used leaves first.
@@ -188,26 +282,20 @@ export function lens(
    * is painted by the outward normal's angle and the depth, its mix toward black in blue (as
    * 0.25 + mix, so that it can be less than none) and its added levels in alpha as 128 + levels
    * (which no colour management touches). An `add` or `lift` rim's law of angle is the filter's
-   * (glass.ts), so that its light can turn without painting: the map holds the normal's angle in
+   * (chain.ts), so that its light can turn without painting: the map holds the normal's angle in
    * blue (θ/360) and r(d) in alpha (128 + 127·r). The three are made (display.ts) to read as meant
    * where the display converts them. The rim's outermost pixel is covered only partly, which
    * smooths the curve. Only pixels from just outside the edge to just past the band are visited:
    * the face keeps the neutral value. A scaled face is painted whole, and its margin as far as the
    * half pixel of smoothing reaches: past that it is cut away (glass.ts).
    */
-  const canvas = (fill: readonly number[]) => {
-    const map = document.createElement('canvas')
-    map.width = Math.max(1, Math.round((w + 2 * pad) * scale))
-    map.height = Math.max(1, Math.round((h + 2 * pad) * scale))
-    const context = map.getContext('2d')!,
-      image = context.createImageData(map.width, map.height)
-    new Uint32Array(image.data.buffer).fill(new Uint32Array(new Uint8ClampedArray(fill).buffer)[0]!)
-    return { map, context, image }
-  }
-  const neutral = (blue: number, alpha: number) => [
-    ...values(0.5, 0.5, blue).map((value) => Math.round(value * 255)),
-    alpha,
-  ]
+  const canvas = (fill: readonly number[]) =>
+    mapCanvas(
+      Math.max(1, Math.round((w + 2 * pad) * scale)),
+      Math.max(1, Math.round((h + 2 * pad) * scale)),
+      fill,
+    )
+  const neutral = (blue: number, alpha: number) => neutralOf(values, blue, alpha)
   // The main map, then red's and blue's own bends (their blue unused, their alpha whole).
   const span = (extra?: ReturnType<typeof profile>) =>
     2 *
@@ -227,24 +315,8 @@ export function lens(
         }))
       : []),
   ]
-  const { image } = maps[0]!
-  const write = (
-    target: ImageData,
-    col: number,
-    row: number,
-    dx: number,
-    dy: number,
-    blue: number,
-    alpha: number,
-  ) => {
-    const k = (row * target.width + col) * 4
-    const noise = (((k * 2654435761) >>> 0) / 4294967296 - 0.5) / 255
-    const shown = values(0.5 - dx + noise, 0.5 - dy - noise, blue)
-    target.data[k] = Math.round(shown[0] * 255)
-    target.data[k + 1] = Math.round(shown[1] * 255)
-    target.data[k + 2] = Math.round(shown[2] * 255)
-    target.data[k + 3] = alpha
-  }
+  const { image } = maps[0]!,
+    write = writer(values)
   for (let j = 0; j < image.height / 2; j++)
     for (let i = 0; i < image.width / 2; i++) {
       const x = (i + 0.5) / scale - pad - hx,
@@ -257,34 +329,7 @@ export function lens(
         coverage = Math.max(0, Math.min(1, 0.5 - distance * scale))
       const right = image.width - i - 1,
         bottom = image.height - j - 1
-      // The rim. All four quadrants share their depth; a table rim their light too, while the
-      // normal's angle written for an `add` or `lift` rim is each quadrant's own.
-      let blue = [mixRest, mixRest, mixRest, mixRest],
-        alpha = 128
-      if (table) {
-        const lit = tableRim(
-          table,
-          Math.atan2(Math.abs(rx), Math.abs(ry)),
-          -distance,
-          widths!.band,
-          widths!.tail,
-        )
-        blue = blue.fill(mixRest + lit.mix * coverage)
-        alpha = Math.round(128 + lit.add * coverage)
-      } else if (rim) {
-        const angle = (sx: number, sy: number) =>
-          (((((Math.atan2(sy * ry, sx * rx) * 180) / Math.PI) % 360) + 360) % 360) / 360
-        blue = [angle(1, 1), angle(-1, 1), angle(1, -1), angle(-1, -1)]
-        alpha = Math.round(
-          128 +
-            127 *
-              radial(
-                (rim as { radial: readonly (readonly [number, number])[] }).radial,
-                -distance,
-              ) *
-              coverage,
-        )
-      }
+      const { blue, alpha } = rimShade(rim, table, widths, -distance, rx, ry, coverage)
       // Each map's bend. Mirror its direction into the other quadrants, retaining each pixel's
       // own dither so the maps remain the same down to their individual bytes.
       for (const { image: target, span, extra } of maps) {
@@ -336,15 +381,9 @@ export function lens(
     ...main!,
     ...(red && blue && { red, blue }),
     pad,
-    decoded: Promise.all(
-      [main!, red, blue].flatMap((map) =>
-        (map?.pieces ?? []).map((piece) => {
-          const image = new Image()
-          image.src = piece.href
-          return image.decode()
-        }),
-      ),
-    ).then(() => undefined),
+    decoded: decodedAll(
+      [main!, red, blue].flatMap((map) => (map?.pieces ?? []).map((piece) => piece.href)),
+    ),
   }
   lenses.set(key, result)
   // Glass that is no longer than its tile has maps of its own size: kept for the sizes in use.
