@@ -13,14 +13,27 @@ import {
 import {
   Button,
   ButtonGroup,
+  Card,
+  ControlButton,
+  ControlModule,
+  ControlSlider,
+  Dock,
+  Folder,
   Glass,
   GlassPlatform,
+  LockSheet,
   Menu,
   MenuItem,
   MenuSeparator,
+  Notification,
+  PageDots,
   Palette,
+  Pill,
+  Popover,
+  Scrim,
   SearchField,
   Segmented,
+  Sheet,
   Sidebar,
   SidebarItem,
   Slider,
@@ -29,6 +42,7 @@ import {
   TextField,
   Toggle,
   Toolbar,
+  Tooltip,
 } from '../src/react/index.js'
 import '../css/glass.css'
 import '../css/controls.css'
@@ -224,6 +238,88 @@ function Menus() {
   )
 }
 
+function Panels() {
+  const [sheet, setSheet] = useState(false)
+  const [popover, setPopover] = useState(false)
+  return (
+    <div className="column">
+      <Button onClick={() => setSheet(true)}>Open sheet</Button>
+      <Button onClick={() => setPopover(true)}>Open popover</Button>
+      {sheet && (
+        <Sheet label="Sheet" className="sheet" onClose={() => setSheet(false)}>
+          <h2>Sheet</h2>
+          <p>A pane over the page.</p>
+        </Sheet>
+      )}
+      {popover && (
+        <Popover label="Popover" className="popover" onClose={() => setPopover(false)}>
+          <p>A popover.</p>
+        </Popover>
+      )}
+    </div>
+  )
+}
+
+function Utilities() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="home">
+      <Folder
+        label="Utilities"
+        open={open}
+        onOpenChange={setOpen}
+        preview={['calendar', 'timer', 'camera', 'mail'].map((name) => (
+          <span key={name} className="mini" />
+        ))}
+      >
+        {['Calendar', 'Clock', 'Camera', 'Mail'].map((name) => (
+          <span key={name} className="app">
+            {name}
+          </span>
+        ))}
+      </Folder>
+    </div>
+  )
+}
+
+function Centre() {
+  const [wifi, setWifi] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const [brightness, setBrightness] = useState(0.5)
+  return (
+    <div className="centre">
+      <ControlModule data-testid="module" className="module">
+        Now Playing
+      </ControlModule>
+      <ControlButton label="Wi-Fi" on={wifi} onChange={setWifi}>
+        <Icon name="wifi" size={24} />
+      </ControlButton>
+      <ControlButton kind="capsule" label="Focus" on={focus} onChange={setFocus}>
+        <Icon name="moon" /> Focus
+      </ControlButton>
+      <ControlSlider label="Brightness" value={brightness} onChange={setBrightness}>
+        <Icon name="sun" />
+      </ControlSlider>
+    </div>
+  )
+}
+
+function Scrims() {
+  const [open, setOpen] = useState(true)
+  return (
+    <div className="column">
+      <Button onClick={() => setOpen(false)}>Close scrims</Button>
+      <div className="grid">
+        {(
+          ['scrim.notifications', 'scrim.controls', 'scrim.folder', 'scrim.wallpaper'] as const
+        ).map((role) => (
+          <Scrim key={role} role={role} open={open} className="tile scrim" data-testid={role} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const apps = ['Calendar', 'Calculator', 'Camera', 'Contacts', 'Clock']
 function Spotlight() {
   const [text, setText] = useState('')
@@ -336,6 +432,54 @@ const cases: Record<string, () => ReactNode> = {
   sidebar: () => <Places />,
   menu: () => <Menus />,
   palette: () => <Spotlight />,
+  cards: () => (
+    <div className="column">
+      <Card data-testid="card" className="tile" />
+      <Card role="card.flat" data-testid="flat" className="tile" />
+      <Notification
+        title="Messages from Ada"
+        time="now"
+        body="The glass arrived"
+        icon={<Icon name="mail" />}
+      />
+    </div>
+  ),
+  panels: () => <Panels />,
+  dock: () => (
+    <Dock label="Dock" className="dock">
+      {(['mail', 'music', 'calendar', 'photo'] as const).map((name) => (
+        <button
+          key={name}
+          type="button"
+          className="app"
+          aria-label={{ mail: 'Mail', music: 'Music', calendar: 'Calendar', photo: 'Photos' }[name]}
+        >
+          <Icon name={name} size={28} />
+        </button>
+      ))}
+    </Dock>
+  ),
+  folder: () => <Utilities />,
+  controlcenter: () => <Centre />,
+  locksheet: () => (
+    <LockSheet label="Lock screen" className="lock" onUnlock={() => say('unlocked')}>
+      <p className="clock">9:41</p>
+    </LockSheet>
+  ),
+  scrims: () => <Scrims />,
+  pills: () => (
+    <div className="column">
+      <Pill data-testid="pill" className="pill">
+        Search
+      </Pill>
+      <PageDots count={4} current={1} label="Page 2 of 4" />
+      <Tooltip text="Share this page">
+        <Button kind="round" label="Share">
+          <Icon name="share" />
+        </Button>
+      </Tooltip>
+    </div>
+  ),
 }
 
 const content = (

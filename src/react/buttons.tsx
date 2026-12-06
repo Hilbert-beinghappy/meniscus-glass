@@ -174,3 +174,25 @@ export function Stepper({
     </Glass>
   )
 }
+
+/** A Dock, of the `dock` glass: a toolbar of the apps given; arrow keys move along them. */
+export function Dock({
+  label,
+  role = 'dock',
+  material,
+  className,
+  children,
+}: Surface & { label: string; className?: string; children: ReactNode }) {
+  return (
+    <Glass
+      role={role}
+      material={material}
+      ariaRole="toolbar"
+      aria-label={label}
+      className={classes('meniscus-glass-dock', className)}
+      onKeyDown={rove}
+    >
+      {children}
+    </Glass>
+  )
+}

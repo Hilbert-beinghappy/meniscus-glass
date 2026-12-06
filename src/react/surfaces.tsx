@@ -1,7 +1,21 @@
-import { createElement, type AriaRole, type HTMLAttributes, type ReactNode } from 'react'
+import {
+  cloneElement,
+  createElement,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type AriaRole,
+  type HTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import type { Material } from '../material.js'
 import type { MaterialId } from '../materials.js'
+import { capturePointer, swallowDragClick } from '../pointer.js'
 import type { Role } from '../roles.js'
+import { springs } from '../spring.js'
+import { useSprings } from './hooks.js'
 import { useGlass } from './use-glass.js'
 
 /** What a surface is for, and the material that draws it instead of the role's, if any. */
@@ -89,5 +103,247 @@ export function SidebarItem({
       {icon}
       <span>{children}</span>
     </button>
+  )
+}
+
+/** A card, a widget of glass, a live activity: the `card` glass (`card.flat` under a header). */
+export const Card = ({ className, ...props }: GlassProps) => (
+  <Glass {...props} className={classes('meniscus-glass-card', className)} />
+)
+
+/**
+ * A notification, of the `notification` glass (on the Mac the banner, with its hairline or shadow
+ * outside): an article named by its title, with an icon, the time and a body.
+ */
+export function Notification({
+  title,
+  body,
+  time,
+  icon,
+  role = 'notification',
+  material,
+  className,
+}: Surface & {
+  title: string
+  body?: ReactNode
+  time?: string
+  icon?: ReactNode
+  className?: string
+}) {
+  const id = useId()
+  return (
+    <Glass
+      as="article"
+      role={role}
+      material={material}
+      aria-labelledby={id}
+      className={classes('meniscus-glass-notification', className)}
+    >
+      {icon && <span className="meniscus-glass-notification-icon">{icon}</span>}
+      <div>
+        <header>
+          <strong id={id}>{title}</strong>
+          {time && <time>{time}</time>}
+        </header>
+        {body && <p>{body}</p>}
+      </div>
+    </Glass>
+  )
+}
+
+/**
+ * A scrim: a whole surface laid under a modal (Notification Center, Control Center, an opened
+ * folder, the dark home screen's wallpaper), neither bent nor lit. Closed, it is not shown and
+ * takes no presses. Glass laid over it must be its sibling. On the Mac there are none: it is a
+ * plain, clear element.
+ */
+export function Scrim({
+  role = 'scrim.notifications',
+  material,
+  open,
+  className,
+  ...rest
+}: Surface & { open: boolean } & Omit<HTMLAttributes<HTMLDivElement>, 'role'>) {
+  const glass = useGlass<HTMLDivElement>({ role, material })
+  return (
+    <div
+      {...rest}
+      ref={glass.ref}
+      aria-hidden="true"
+      className={classes('meniscus-glass-surface meniscus-glass-scrim', className)}
+      data-open={open}
+      data-glass={glass.glass ? role : undefined}
+      data-role={role}
+      data-platform={glass.platform}
+    />
+  )
+}
+
+/** A small capsule over a wallpaper (the home screen's Search): the `pill` glass. */
+export const Pill = ({ role = 'pill', className, ...props }: GlassProps) => (
+  <Glass {...props} role={role} className={classes('meniscus-glass-pill', className)} />
+)
+
+/** The home screen's page dots on a pill; the current page's dot is brighter. */
+export function PageDots({
+  count,
+  current,
+  label,
+  role = 'pill',
+  material,
+  className,
+}: Surface & {
+  count: number
+  current: number
+  /** What it says, as "Page 2 of 4". */
+  label: string
+  className?: string
+}) {
+  return (
+    <Glass
+      role={role}
+      material={material}
+      ariaRole="img"
+      aria-label={label}
+      className={classes('meniscus-glass-pill meniscus-glass-dots', className)}
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} aria-current={index === current || undefined} />
+      ))}
+    </Glass>
+  )
+}
+
+/**
+ * A tooltip on the `pill` glass (on the Mac the Dock's tooltip, a menu's glass): shown while the
+ * pointer is over its trigger or the trigger has the focus, gone on Escape; it describes the
+ * trigger.
+ */
+export function Tooltip({
+  text,
+  children,
+  role = 'pill',
+  material,
+}: Surface & {
+  text: string
+  children: ReactElement<{ 'aria-describedby'?: string }>
+}) {
+  const id = useId(),
+    [shown, setShown] = useState(false)
+  const show = () => setShown(true),
+    hide = () => setShown(false)
+  return (
+    <span
+      className="meniscus-glass-tooltip-anchor"
+      onPointerEnter={show}
+      onPointerLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') hide()
+      }}
+    >
+      {cloneElement(children, { 'aria-describedby': id })}
+      <Glass
+        role={role}
+        material={material}
+        ariaRole="tooltip"
+        id={id}
+        hidden={!shown}
+        className="meniscus-glass-pill meniscus-glass-tooltip"
+      >
+        {text}
+      </Glass>
+    </span>
+  )
+}
+
+/*
+ * The lock screen pushed up to unlock (iOS 26): a sheet that follows the finger up, and while it
+ * is up, the `lock.sheet` glass (a wide bevel, its colours parted at rest) bending what it carries
+ * at its edge; let go past a third of its height it leaves and `onUnlock` is called, before that
+ * it comes back. Up or Enter unlocks it from the keyboard. What it carries (the clock, the
+ * notifications) lies over its glass; give it the lock screen's picture as its background. On
+ * the Mac there is no such glass and it only moves.
+ */
+export function LockSheet({
+  label,
+  onUnlock,
+  role = 'lock.sheet',
+  material,
+  className,
+  children,
+}: Surface & {
+  label: string
+  onUnlock(): void
+  className?: string
+  children?: ReactNode
+}) {
+  const glass = useGlass<HTMLSpanElement>({ role, material, dynamic: true }),
+    leaving = useRef(false),
+    latest = useRef(onUnlock)
+  useLayoutEffect(() => {
+    latest.current = onUnlock
+  })
+  const { values, wake } = useSprings({ y: 0 }, (s) => {
+    const sheet = glass.ref.current?.parentElement
+    if (!sheet) return
+    const y = s.y.value
+    sheet.style.translate = y ? `0 ${y}px` : ''
+    // Glass within its first 24pt up (inferred), quiet again at rest.
+    glass.setStrength(Math.min(1, -y / 24))
+    if (leaving.current && s.y.settled) {
+      leaving.current = false
+      latest.current()
+    }
+  })
+  const leave = (height: number) => {
+    leaving.current = true
+    values.y.aim(-height, springs.withdraw)
+    wake()
+  }
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className={classes('meniscus-glass-locksheet', className)}
+      data-platform={glass.platform}
+      onKeyDown={(event) => {
+        if (event.key !== 'ArrowUp' && event.key !== 'Enter') return
+        event.preventDefault()
+        leave(event.currentTarget.offsetHeight)
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0 || !event.isPrimary || leaving.current) return
+        const start = event.clientY,
+          height = event.currentTarget.offsetHeight
+        capturePointer(
+          event.currentTarget,
+          event.nativeEvent,
+          (move) => {
+            values.y.snap(Math.min(0, move.clientY - start))
+            wake()
+          },
+          () => {
+            if (values.y.value < -3) swallowDragClick()
+            if (-values.y.value > height / 3) leave(height)
+            else {
+              values.y.aim(0, springs.settle)
+              wake()
+            }
+          },
+        )
+      }}
+    >
+      <span
+        ref={glass.ref}
+        className="meniscus-glass-locksheet-glass"
+        data-glass={glass.glass ? role : undefined}
+        data-role={role}
+        aria-hidden="true"
+      />
+      {children}
+    </div>
   )
 }

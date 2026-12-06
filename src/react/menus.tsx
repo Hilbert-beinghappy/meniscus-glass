@@ -2,17 +2,13 @@ import {
   createContext,
   useContext,
   useId,
-  useLayoutEffect,
-  useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { emerge, withdraw } from '../emerge.js'
 import { Magnifier } from './fields.js'
+import { usePanel, type PanelProps } from './panels.js'
 import { classes, Glass, type Surface } from './surfaces.js'
-import { useGlass } from './use-glass.js'
 
 const Closing = createContext(() => {})
 const items = (menu: HTMLElement) => [
@@ -20,10 +16,10 @@ const items = (menu: HTMLElement) => [
 ]
 
 /**
- * A menu, a context menu or a popover's list, of the `menu` glass; it grows out of the button
- * that opened it (emerge) and shrinks back when it closes itself. Opened, its first enabled item
- * has the focus; arrow keys move along the enabled items and wrap, Home and End go to the ends,
- * Escape or a press outside closes it, and focus returns where it was.
+ * A menu, a context menu or a popover's list, of the `menu` glass, opened as a panel is
+ * (usePanel: it grows out of its button, a press outside closes it). Opened, its first enabled
+ * item has the focus; arrow keys move along the enabled items and wrap, Home and End go to the
+ * ends, Escape closes it.
  */
 export function Menu({
   label,
@@ -33,36 +29,14 @@ export function Menu({
   className,
   style,
   children,
-}: Surface & {
-  label: string
-  onClose(): void
-  className?: string
-  style?: CSSProperties
-  children: ReactNode
-}) {
-  const glass = useGlass<HTMLDivElement>({ role, material }),
-    opener = useRef<Element | null>(null),
-    latest = useRef(onClose)
-  useLayoutEffect(() => {
-    latest.current = onClose
+}: PanelProps) {
+  const { glass, close } = usePanel<HTMLDivElement>({
+    role,
+    material,
+    onClose,
+    outside: true,
+    focus: (menu) => items(menu)[0]?.focus(),
   })
-  // Reads only refs: the first one serves throughout.
-  const close = () => {
-    withdraw(glass.ref.current!)
-    ;(opener.current as HTMLElement | null)?.focus?.()
-    latest.current()
-  }
-  useLayoutEffect(() => {
-    const menu = glass.ref.current!
-    opener.current = document.activeElement
-    emerge(menu)
-    items(menu)[0]?.focus()
-    const outside = (event: PointerEvent) => {
-      if (!menu.contains(event.target as Node)) close()
-    }
-    document.addEventListener('pointerdown', outside, true)
-    return () => document.removeEventListener('pointerdown', outside, true)
-  }, [])
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault()
