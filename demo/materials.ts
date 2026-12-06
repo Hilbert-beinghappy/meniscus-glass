@@ -10,7 +10,8 @@ import { attachGlass, materials, setGlassEnvironment, type MaterialId } from '..
  *     step&low&high (a vertical edge through the glass's middle) | bars | picture;
  *   light=<degrees>: the rim's light turned to it (Glass.setLight);
  *   tint=<0–1>: the system's Clear ↔ Tinted slider;
- *   scene=gallery: every material over the picture.
+ *   blur=<pt>: the material's blur set to it (to read its lens apart from its blur);
+ *   scene=gallery: every iOS material over the picture (platform=macos: the Mac's).
  * The backdrop is drawn at the device's own pixels, so each holds exactly the level meant.
  */
 const query = new URLSearchParams(location.search),
@@ -97,11 +98,14 @@ function place(material: MaterialId, left: number, top: number, width: number, h
   element.dataset.glass = material
   element.style.cssText = `left:${left}px;top:${top}px;width:${width}px;height:${height}px;border-radius:${Math.min(r, width / 2, height / 2)}px`
   document.body.append(element)
-  return attachGlass(element, { material })
+  return attachGlass(element, {
+    material: query.has('blur') ? { ...materials[material], blur: number('blur', 0) } : material,
+  })
 }
 
 if (query.get('scene') === 'gallery') {
-  const ids = Object.keys(materials).filter((id) => id.startsWith('ios.')) as MaterialId[]
+  const platform = query.get('platform') ?? 'ios',
+    ids = Object.keys(materials).filter((id) => id.startsWith(`${platform}.`)) as MaterialId[]
   ids.forEach((id, index) => {
     const left = 40 + (index % 5) * 210,
       top = 40 + Math.floor(index / 5) * 170

@@ -7,8 +7,9 @@ import { writeFile } from 'node:fs/promises'
  * normal's angle on screen: 0° right, 90° down). Failure cases, written before the engine:
  *   1. a material is not data: an id from the iOS table does not resolve in `materials`, or
  *      attachGlass({ material }) with an id or a Material object does not make the element glass;
- *   2. the original glass moved: `macos.pane` and `macos.dock` lay a filter other than
- *      `{ lens: 'pane', sized: true }` and `{ lens: 'pane', dockRim: true }` lay;
+ *   2. the original glass moved: `macos.pane`, `macos.dock`, `macos.control`, `macos.lens` and
+ *      `macos.slider` lay a filter other than `{ lens: 'pane', sized: true }`, `{ lens: 'pane',
+ *      dockRim: true }`, `{ lens: 'pane' }`, `{ lens: 'lens' }` and `{ lens: 'slider' }` lay;
  *   3. a material's tone is not its own: over flat greys of 40, 120 and 200 its face differs from
  *      T(grey) by more than 2.5 levels, or over a colour a channel differs from T(Y) + g·(C − Y);
  *   4. a lens is not its law: over a grey ramp rising inward, what a pixel at depth d shows does not
@@ -35,9 +36,31 @@ import { writeFile } from 'node:fs/promises'
  *  13. the macOS rims cannot be stated as data: a mirrored table of mix and add by the angle from
  *      the vertical and the depth (an outer pixel 0.594·body + 87 on top, 0.5·body on a side, a
  *      white-mix tail) is not drawn as stated; or what is drawn outside the shape (a near-black
- *      hairline, a shadow below) does not reach the page.
- * The numbers each test reads, and a gallery of the iOS materials in both themes and the
- * dispersing ones over colour bars, are written as the test's output.
+ *      hairline, a shadow below) does not reach the page;
+ * and macOS 27's own glass (the Control Center's modules and small capsules, menus, Spotlight,
+ * the notification banner, the re-measured Dock), measured at 1 px = 1 pt:
+ *  14. a macOS id does not resolve, or attachGlass({ material }) with it does not make glass;
+ *  15. its tone is not its own in either theme: over flat greys of 40, 120 and 200 the face differs
+ *      from its T(grey) by more than 2.5 levels (the menu's dark curve is not monotonic, so its
+ *      falling top is read too), or over a colour a channel differs from T(Y) + g·(C − Y);
+ *  16. its lens is not its law: over a grey ramp (blur set aside) what a pixel at depth d on a side
+ *      shows does not lie D(d) deeper, within 0.6 pt + 8 % and what one level of its tone is worth;
+ *  17. its blur is not its own: across a step, σ differs by more than 0.4 pt + 12 %;
+ *  18. its rim is not vertical, or not as measured: the top's and bottom's outermost pixel differ
+ *      from (1 − mix)·toned + add of the top's entry, a side's from the side's, the top and bottom
+ *      (or the two sides) from each other by more than 2 levels; a tail pixel from its entry; or at
+ *      45° the rim is not 0.4 of the top's and 0.4 of the side's (the crest fading through the
+ *      corner), within 4 levels;
+ *  19. what is drawn outside is not as measured: a menu's, Spotlight's or a light banner's
+ *      hairline does not darken the pixel just outside; a menu's, Spotlight's or a dark banner's
+ *      shadow leaves nothing darker below than above; or the Control Center, the Dock, a dark
+ *      banner's top or a light banner's bottom draws anything outside;
+ *  20. a colour parts: over a ramp any macOS glass's red or blue differs from its green by more
+ *      than a level, or its filter has more than one displacement pass;
+ *  21. the re-measured Dock is not worth a preset: over a colour its face differs from
+ *      `macos.dock`'s by less than 8 levels in every channel (the decision to ship it).
+ * The numbers each test reads, and a gallery of the iOS and the macOS materials in both themes and
+ * the dispersing ones over colour bars, are written as the test's output.
  */
 const evidence: Record<string, unknown> = {}
 test.afterAll(async () => {
@@ -363,7 +386,7 @@ test.describe('materials are data', () => {
     expect(attached).toBe('6px')
   })
 
-  test('macos.pane and macos.dock lay what the original options lay', async ({ page }) => {
+  test('the macOS ids for the original options lay what those options lay', async ({ page }) => {
     await open(page, 'ios.platter')
     const pairs = await page.evaluate(async () => {
       const { attachGlass } = (window as unknown as { meniscus: typeof import('../src/index.js') })
@@ -384,6 +407,9 @@ test.describe('materials are data', () => {
           await filterOf({ material: 'macos.dock' }),
           await filterOf({ lens: 'pane', dockRim: true }),
         ],
+        [await filterOf({ material: 'macos.control' }), await filterOf({ lens: 'pane' })],
+        [await filterOf({ material: 'macos.lens' }), await filterOf({ lens: 'lens' })],
+        [await filterOf({ material: 'macos.slider' }), await filterOf({ lens: 'slider' })],
       ]
     })
     for (const [material, original] of pairs) expect(material).toBe(original)
@@ -804,12 +830,364 @@ test.describe('macOS as data', () => {
   })
 })
 
-test('gallery (screenshots)', async ({ page }) => {
-  for (const theme of ['light', 'dark']) {
-    await page.goto(`/materials.html?scene=gallery&backdrop=picture&theme=${theme}`)
-    for (const glass of await page.locator('[data-glass]').all())
-      await expect(glass).toHaveAttribute('data-refracting', 'true', { timeout: 5000 })
-    await page.waitForTimeout(200)
-    await page.screenshot({ path: test.info().outputPath(`gallery-${theme}.png`) })
+test.describe('macOS 27', () => {
+  // Each restated from the measurements, apart from src/macos.ts. A table rim's entry is
+  // [mix, add]: out = (1 − mix)·toned + add.
+  type Entry = readonly [number, number]
+  interface Mac {
+    w: number
+    h: number
+    r: number
+    blur: number
+    lens: Law
+    tone: Record<'light' | 'dark', { curve: readonly number[]; g: number }>
+    rim: Record<'light' | 'dark', { top: Entry; side: Entry }>
+    tail: Entry[]
+    outside: Record<'light' | 'dark', { hairline: boolean; shadow: boolean }>
   }
+  const control = {
+    tone: { curve: [35.6, 0.61], g: 1.8 },
+    rim: { top: [-0.127, 73.6], side: [-0.066, -37.9] },
+  } as const
+  const menuTone = {
+    light: { curve: [145.4, 0.486, -0.000213], g: 1.86 },
+    dark: { curve: [33.3, 0.992, -0.00233], g: 1.86 },
+  }
+  const menuRim = {
+    light: { top: [0.211, 68.3], side: [0.123, 29.7] },
+    dark: { top: [0.279, 75.5], side: [0.151, 33.1] },
+  } as const
+  const both = <T>(value: T) => ({ light: value, dark: value })
+  const nothing = both({ hairline: false, shadow: false }),
+    framed = both({ hairline: true, shadow: true })
+  const mac: Record<string, Mac> = {
+    'macos.cc': {
+      ...{ w: 140, h: 64, r: 32, blur: 4, lens: exp(67, 4.8, 12.5) },
+      ...{ tone: both(control.tone), rim: both(control.rim), outside: nothing },
+      tail: [
+        [0, 19],
+        [0, 11],
+        [0, 8],
+        [0, 5],
+        [0, 3],
+      ],
+    },
+    'macos.cc.small': {
+      ...{ w: 94, h: 24, r: 12, blur: 3.25, lens: exp(47, 2.15, 4.6) },
+      ...{ tone: both(control.tone), rim: both(control.rim), outside: nothing },
+      tail: [
+        [0, 19],
+        [0, 11],
+        [0, 8],
+        [0, 5],
+        [0, 3],
+      ],
+    },
+    'macos.menu': {
+      ...{ w: 184, h: 248, r: 14, blur: 12, lens: power(17.1, 10.8, 1.29) },
+      ...{ tone: menuTone, rim: menuRim, tail: [], outside: framed },
+    },
+    'macos.spotlight': {
+      ...{ w: 400, h: 120, r: 26, blur: 12, lens: power(17.1, 10.8, 1.29) },
+      ...{ tone: menuTone, rim: menuRim, tail: [], outside: framed },
+    },
+    'macos.banner': {
+      ...{ w: 350, h: 95, r: 22, blur: 10, lens: exp(20, 7, 15) },
+      tone: {
+        light: { curve: [145.4, 0.383, 0.000124], g: 1.83 },
+        dark: { curve: [36.2, 0.971, -0.00197], g: 2.05 },
+      },
+      rim: {
+        light: { top: [0.132, 48.8], side: [0, 0] },
+        dark: { top: [0.165, 53.6], side: [0.58, 0] },
+      },
+      tail: [],
+      outside: {
+        light: { hairline: true, shadow: false },
+        dark: { hairline: false, shadow: true },
+      },
+    },
+    'macos.dock.27': {
+      ...{ w: 400, h: 80, r: 24, blur: 2, lens: exp(25, 4.6, 11) },
+      tone: {
+        light: { curve: [43.6, 0.723], g: 1.7 },
+        dark: { curve: [11.7, 0.895, -0.000847], g: 1.7 },
+      },
+      rim: {
+        light: { top: [0.096, 70.1], side: [0.032, -42.2] },
+        dark: { top: [0.406, 87], side: [0.3, -17.9] },
+      },
+      tail: [0.075, 0.042, 0.027, 0.016, 0.007].map((a) => [a, 255 * a] as const),
+      outside: nothing,
+    },
+  }
+  const clip = (level: number) => Math.min(255, Math.max(0, level))
+  const curveAt = (curve: readonly number[], x: number) =>
+    clip(curve.reduce((sum, c, power) => sum + c * x ** power, 0))
+  // The backdrop level that toned gives `level`, on the curve's rising stretch below 200 (the
+  // dark menu's turns over at 213).
+  const inverse = (curve: readonly number[], level: number) => {
+    let low = 0,
+      high = 200
+    for (let k = 0; k < 40; k++) {
+      const middle = (low + high) / 2
+      if (curveAt(curve, middle) < level) low = middle
+      else high = middle
+    }
+    return (low + high) / 2
+  }
+  const ruled = ([mix, add]: Entry, toned: number) => clip((1 - mix) * toned + add)
+  async function openMac(page: Page, id: string, query: Record<string, string | number> = {}) {
+    const preset = mac[id]!
+    const search = new URLSearchParams(
+      Object.entries({ material: id, w: preset.w, h: preset.h, r: preset.r, ...query }).map(
+        ([key, value]) => [key, String(value)],
+      ),
+    )
+    await page.goto(`/materials.html?${search}`)
+    await expect(page.locator('[data-glass]')).toHaveAttribute('data-refracting', 'true', {
+      timeout: 5000,
+    })
+    await page.waitForTimeout(150)
+  }
+
+  test('every macOS id resolves and attaches', async ({ page }) => {
+    for (const id of Object.keys(mac)) await openMac(page, id)
+    const missing = await page.evaluate((ids) => {
+      const { materials } = (window as unknown as { meniscus: { materials: object } }).meniscus
+      return ids.filter((id) => !(id in materials))
+    }, Object.keys(mac))
+    expect(missing).toEqual([])
+  })
+
+  for (const [id, preset] of Object.entries(mac))
+    for (const theme of ['light', 'dark'] as const)
+      test(`${id} (${theme}): T(X) over flat greys`, async ({ page }) => {
+        const read: Record<number, number[]> = {},
+          { curve } = preset.tone[theme]
+        for (const grey of [40, 120, 200, 240]) {
+          await openMac(page, id, { backdrop: 'flat', grey, theme })
+          const { at } = await pixels(page)
+          const face = at(x0 + preset.w / 2, y0 + preset.h / 2).rgb
+          read[grey] = face
+          for (const channel of face)
+            expect(
+              Math.abs(channel - curveAt(curve, grey)),
+              `${id} over ${grey}`,
+            ).toBeLessThanOrEqual(2.5)
+        }
+        evidence[`macos tone ${id} ${theme}`] = read
+      })
+
+  for (const [id, theme] of [
+    ['macos.cc', 'light'],
+    ['macos.menu', 'dark'],
+    ['macos.banner', 'dark'],
+    ['macos.dock.27', 'light'],
+  ] as const)
+    test(`${id} (${theme}): the colour's distance from grey times g`, async ({ page }) => {
+      const preset = mac[id]!,
+        { curve, g } = preset.tone[theme],
+        colour = [110, 80, 60]
+      await openMac(page, id, { backdrop: 'colour', rgb: colour.join(','), theme })
+      const { at } = await pixels(page)
+      const face = at(x0 + preset.w / 2, y0 + preset.h / 2).rgb,
+        y = luma(colour),
+        expected = colour.map((c) => clip(curveAt(curve, y) + g * (c - y)))
+      evidence[`macos colour ${id}`] = { face, expected }
+      face.forEach((channel, k) =>
+        expect(Math.abs(channel - expected[k]!)).toBeLessThanOrEqual(2.5),
+      )
+    })
+
+  test.describe('lens and blur', () => {
+    test.use({ deviceScaleFactor: 2 })
+    // Along the middle of the left side, where no tail is lit (the rim is vertical), over a ramp
+    // rising rightward; dark, where every tone is steepest over it.
+    for (const [id, preset] of Object.entries(mac))
+      test(`${id}: D(d) over a ramp`, async ({ page }) => {
+        const lens = preset.lens,
+          slope = Math.min(4, 170 / (lens(0) + 10)),
+          base = 30,
+          { curve } = preset.tone.dark
+        await openMac(page, id, {
+          backdrop: 'ramp',
+          axis: 'x',
+          base,
+          slope,
+          blur: 0,
+          theme: 'dark',
+        })
+        const { at, scale } = await pixels(page)
+        const read: [number, number, number, number][] = []
+        for (let column = 0; (column + 0.5) / scale < preset.w / 2; column++) {
+          const d = (column + 0.5) / scale
+          if (d < 1.5 || lens(d) === 0) continue
+          const rows = preset.h / 2 - preset.r > 6 ? [-6, -3, 0, 3, 6] : [0]
+          const levels = rows
+            .map((dy) => at(x0 + d, y0 + preset.h / 2 + dy).rgb[1]!)
+            .sort((a, b) => a - b)
+          const level = inverse(curve, levels[Math.floor(levels.length / 2)]!)
+          // One level of the face read back through a tone flatter than 1 is more than a level
+          // of the ramp: its share of a pt is allowed besides.
+          const steepness = curveAt(curve, level + 0.5) - curveAt(curve, level - 0.5)
+          read.push([d, (level - base) / slope - d, lens(d), 1 / (steepness * slope)])
+        }
+        evidence[`macos lens ${id}`] = read
+        expect(read.length).toBeGreaterThan(2)
+        for (const [d, shown, meant, level] of read)
+          expect(Math.abs(shown - meant), `${id} at ${d.toFixed(2)}pt`).toBeLessThanOrEqual(
+            0.6 + 0.08 * meant + level,
+          )
+      })
+
+    for (const [id, preset] of Object.entries(mac))
+      test(`${id}: σ across a step`, async ({ page }) => {
+        const low = 60,
+          high = 180,
+          { curve } = preset.tone.light
+        await openMac(page, id, { backdrop: 'step', low, high })
+        const { at } = await pixels(page)
+        const sigma = Math.hypot(preset.blur, 0.5),
+          reach = Math.ceil(4 * sigma + 3)
+        const share = (x: number) =>
+          (inverse(curve, at(x, y0 + preset.h / 2).rgb[1]!) - low) / (high - low)
+        const cross = (target: number) => {
+          for (let x = x0 + preset.w / 2 - reach; x < x0 + preset.w / 2 + reach; x += 0.5) {
+            const a = share(x),
+              b = share(x + 0.5)
+            if (a <= target && b > target) return x + (0.5 * (target - a)) / (b - a)
+          }
+          return NaN
+        }
+        const shown = (cross(0.75) - cross(0.25)) / 1.349
+        evidence[`macos blur ${id}`] = { shown, meant: sigma }
+        expect(Math.abs(shown - sigma), id).toBeLessThanOrEqual(0.4 + 0.12 * sigma)
+      })
+
+    for (const [id, preset] of Object.entries(mac))
+      test(`${id}: no colour parts`, async ({ page }) => {
+        await openMac(page, id, { backdrop: 'ramp', base: 20, slope: 3, blur: 0 })
+        const { at } = await pixels(page)
+        const read: number[][] = []
+        for (let row = 0; row < 14; row++) {
+          const [r, g, b] = at(x0 + preset.w / 2, y0 + (row + 0.5) / 2).rgb
+          read.push([r! - g!, b! - g!])
+        }
+        evidence[`macos parts ${id}`] = read
+        for (const [red, blue] of read) {
+          expect(Math.abs(red!)).toBeLessThanOrEqual(1)
+          expect(Math.abs(blue!)).toBeLessThanOrEqual(1)
+        }
+        const passes = await page.evaluate(() => {
+          const element = document.querySelector<HTMLElement>('[data-glass]')!,
+            id = element.style.getPropertyValue('--refract').match(/#([^)]+)\)/)![1]!
+          return document.getElementById(id)!.querySelectorAll('feDisplacementMap').length
+        })
+        expect(passes).toBe(1)
+      })
+  })
+
+  test.describe('rim and outside, at 1 px = 1 pt', () => {
+    test.use({ deviceScaleFactor: 1 })
+    for (const [id, preset] of Object.entries(mac))
+      for (const theme of ['light', 'dark'] as const)
+        test(`${id} (${theme}): a vertical rim, as measured`, async ({ page }) => {
+          const grey = 128
+          await openMac(page, id, { backdrop: 'flat', grey, theme })
+          const { at } = await pixels(page, 16)
+          const toned = curveAt(preset.tone[theme].curve, grey),
+            { top, side } = preset.rim[theme],
+            { w, h } = preset,
+            level = (x: number, y: number) => at(x, y).rgb[1]!
+          const read = {
+            top: level(x0 + w / 2, y0 + 0.5),
+            bottom: level(x0 + w / 2, y0 + h - 0.5),
+            left: level(x0 + 0.5, y0 + h / 2),
+            right: level(x0 + w - 0.5, y0 + h / 2),
+            tail: preset.tail.map((_, k) => level(x0 + w / 2, y0 + k + 1.5)),
+            outsideTop: level(x0 + w / 2, y0 - 0.5),
+            above: level(x0 + w / 2, y0 - 2.5),
+            below: level(x0 + w / 2, y0 + h + 1.5),
+          }
+          evidence[`macos rim ${id} ${theme}`] = read
+          expect(Math.abs(read.top - ruled(top, toned)), 'top').toBeLessThanOrEqual(3)
+          expect(Math.abs(read.left - ruled(side, toned)), 'side').toBeLessThanOrEqual(3)
+          expect(Math.abs(read.top - read.bottom), 'top and bottom').toBeLessThanOrEqual(2)
+          expect(Math.abs(read.left - read.right), 'left and right').toBeLessThanOrEqual(2)
+          preset.tail.forEach((entry, k) =>
+            expect(
+              Math.abs(read.tail[k]! - ruled(entry, toned)),
+              `tail ${k + 1}`,
+            ).toBeLessThanOrEqual(3),
+          )
+          const outside = preset.outside[theme]
+          if (outside.hairline) expect(read.outsideTop, 'a hairline').toBeLessThan(grey - 10)
+          // A shadow offset down still reaches a little above the top (a menu's 3 %).
+          else
+            expect(Math.abs(read.outsideTop - grey), 'no hairline').toBeLessThanOrEqual(
+              outside.shadow ? 6 : 1,
+            )
+          if (outside.shadow) expect(read.below, 'a shadow below').toBeLessThan(read.above - 2)
+          else expect(Math.abs(read.below - grey), 'no shadow').toBeLessThanOrEqual(1)
+        })
+
+    test('macos.cc: at 45° the crest and the side ring are 0.4 each', async ({ page }) => {
+      const preset = mac['macos.cc']!,
+        grey = 128
+      await openMac(page, 'macos.cc', { backdrop: 'flat', grey })
+      const { at } = await pixels(page, 16)
+      const toned = curveAt(preset.tone.light.curve, grey),
+        { top, side } = preset.rim.light
+      // The pixel nearest 225° on the left cap whose centre lies 0.5–1 pt inside (whole, and
+      // within the outermost entry's band).
+      let best: { theta: number; depth: number; level: number } | undefined
+      for (let x = x0; x < x0 + preset.r; x++)
+        for (let y = y0; y < y0 + preset.r; y++) {
+          const pixel = at(x + 0.5, y + 0.5),
+            where = geometry(...pixel.centre, preset.w, preset.h, preset.r)
+          if (where.depth < 0.5 || where.depth >= 1) continue
+          if (!best || Math.abs(where.theta - 225) < Math.abs(best.theta - 225))
+            best = { ...where, level: pixel.rgb[1]! }
+        }
+      const excess = (entry: Entry) => ruled(entry, toned) - toned,
+        meant = toned + 0.4 * excess(top) + 0.4 * excess(side)
+      evidence['macos cc 45°'] = { ...best, meant }
+      expect(Math.abs(best!.theta - 225)).toBeLessThanOrEqual(4)
+      expect(Math.abs(best!.level - meant)).toBeLessThanOrEqual(4)
+    })
+  })
+
+  test('macos.dock.27 differs visibly from macos.dock', async ({ page }) => {
+    const faces: Record<string, number[]> = {}
+    for (const id of ['macos.dock', 'macos.dock.27']) {
+      await page.goto(
+        `/materials.html?material=${id}&w=400&h=80&r=24&backdrop=colour&rgb=110,80,60`,
+      )
+      await expect(page.locator('[data-glass]')).toHaveAttribute('data-refracting', 'true', {
+        timeout: 5000,
+      })
+      await page.waitForTimeout(150)
+      const { at } = await pixels(page)
+      faces[id] = at(x0 + 200, y0 + 40).rgb
+    }
+    const most = Math.max(
+      ...faces['macos.dock']!.map((c, k) => Math.abs(c - faces['macos.dock.27']![k]!)),
+    )
+    evidence['macos dock 27 against dock'] = { ...faces, most }
+    expect(most).toBeGreaterThanOrEqual(8)
+  })
+})
+
+test('gallery (screenshots)', async ({ page }) => {
+  for (const platform of ['ios', 'macos'])
+    for (const theme of ['light', 'dark']) {
+      await page.goto(
+        `/materials.html?scene=gallery&platform=${platform}&backdrop=picture&theme=${theme}`,
+      )
+      for (const glass of await page.locator('[data-glass]').all())
+        await expect(glass).toHaveAttribute('data-refracting', 'true', { timeout: 5000 })
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: test.info().outputPath(`gallery-${platform}-${theme}.png`) })
+    }
 })

@@ -1,5 +1,6 @@
 import { dockLens, dockRims, dockTones } from './dock.js'
 import { ios } from './ios.js'
+import { macos } from './macos.js'
 import { blurOf, type Material } from './material.js'
 
 /*
@@ -18,21 +19,6 @@ const dock = {
   pointerLight: true,
 } as const satisfies Material
 const sizedBlur = { share: 0.24, most: 20 }
-
-/** Every material by name: `macos.*` the Mac's, `ios.*` the iPhone's (ios.ts). */
-export const materials = {
-  'macos.dock': dock,
-  'macos.pane': {
-    ...dock,
-    blur: sizedBlur,
-    rim: { ...dock.rim, width: 'thin', upTo: 200 },
-  },
-  ...ios,
-} as const satisfies Record<string, Material>
-export type MaterialId = keyof typeof materials
-
-/** A text-carrying pane's blur σ for its short side (pt): `macos.pane`'s. */
-export const paneBlur = (short: number) => blurOf(materials['macos.pane'], short)!
 
 /*
  * The original options, each a material: `pane` the Dock's glass; `lens` a control held under the
@@ -77,3 +63,25 @@ export function materialOf(options: GlassOptions): Material {
     pointerLight: true,
   }
 }
+
+/**
+ * Every material by name: `macos.*` the Mac's (macos.ts; `macos.control`, `macos.lens` and
+ * `macos.slider` the original options' `pane`, `lens` and `slider`), `ios.*` the iPhone's (ios.ts).
+ */
+export const materials = {
+  'macos.dock': dock,
+  'macos.pane': {
+    ...dock,
+    blur: sizedBlur,
+    rim: { ...dock.rim, width: 'thin', upTo: 200 },
+  },
+  'macos.control': materialOf({ lens: 'pane' }),
+  'macos.lens': materialOf({ lens: 'lens' }),
+  'macos.slider': materialOf({ lens: 'slider' }),
+  ...macos,
+  ...ios,
+} as const satisfies Record<string, Material>
+export type MaterialId = keyof typeof materials
+
+/** A text-carrying pane's blur σ for its short side (pt): `macos.pane`'s. */
+export const paneBlur = (short: number) => blurOf(materials['macos.pane'], short)!

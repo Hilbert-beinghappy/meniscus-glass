@@ -1,0 +1,158 @@
+import type { Material, Outside, Profile, RimTable, Themed } from './material.js'
+
+/*
+ * The Mac's glass besides the Dock's own (materials.ts), measured live on macOS 27 at 1 px = 1 pt
+ * over generated wallpapers: each element's pixels read over nine flat greys (its tone, rim and
+ * outline at once), over ramps (where each pixel samples, so the bend directly), over a step (the
+ * blur) and over a muted colour checker (the saturation). Every glass bends inward, mirrored and
+ * pressed; none parts its colours (red and blue sample within 0.3 px of green, even where the bend
+ * turns 10 px per px); none tints a grey.
+ *
+ * The rim is vertical: lit on top and bottom alike, the crest fading through a corner (0.4 of the
+ * straight edge's at 45°, as cos^2.64 of the angle from the vertical), nothing lit on a side, where
+ * the outermost pixel is a ring of its own (darker on the Dock and Control Center, a little
+ * brighter on a menu). Each is a table rim (material.ts), its outermost entry one device pixel
+ * wide: [mix, add], out = (1 − mix)·toned + add, fitted over backdrops of 0, 128 and 255; some go on
+ * inward a few pixels (their tail), each entry at its pixel's centre and the first held from the
+ * outermost pixel's inner edge, as the pixels were read.
+ */
+const rad = (degrees: number) => (degrees * Math.PI) / 180
+type Entry = readonly [number, number]
+const vertical = (top: Entry, side: Entry, tail: readonly Entry[] = []): RimTable => ({
+  depths: tail.length ? [1, 1, ...tail.map((_, k) => k + 1.5)] : [1],
+  fade: tail.length + 1,
+  rows: Array.from({ length: 7 }, (_, k) => {
+    const crest = Math.abs(Math.cos(rad(15 * k))) ** 2.64,
+      ring = Math.abs(Math.sin(rad(15 * k))) ** 2.64
+    return [
+      [crest * top[0] + ring * side[0], crest * top[1] + ring * side[1]],
+      ...[...tail.slice(0, 1), ...tail].map(([mix, add]) => [crest * mix, crest * add] as const),
+    ]
+  }),
+})
+const rim = (table: Themed<RimTable>) => ({ mode: 'table', table, width: 'pixel' }) as const
+const exp = (amplitude: number, decay: number, width: number): Profile => ({
+  law: 'exp',
+  amplitude,
+  decay,
+  width,
+})
+
+/*
+ * Control Center: its modules float on the desktop with no panel under them, and look the same in
+ * either appearance (pixel for pixel). Blurred 4pt, the strongest bend on the Mac (A 67, λ 4.8,
+ * w 12.5: the edge shows what lies 55pt in), lifted to 35.6 + 0.61·X with the colour raised 1.8
+ * times; the top's outermost pixel +74 over a little gain (it clips over light backdrops), then
+ * +19, +11, +8, +5, +3 inward; a side's outermost pixel 0.65·X. Its small capsules (24pt tall) are
+ * the same glass with a thinner bevel (A 47, λ 2.15, w 4.6) and a 3.25pt blur.
+ */
+const controlRim = rim(
+  vertical(
+    [-0.127, 73.6],
+    [-0.066, -37.9],
+    [19, 11, 8, 5, 3].map((add) => [0, add] as const),
+  ),
+)
+const control = {
+  blur: 4,
+  bend: { profile: exp(67, 4.8, 12.5), turn: 1.4 },
+  tone: { curve: [35.6, 0.61], gain: 1.8 },
+  rim: controlRim,
+} satisfies Material
+
+/*
+ * Menus (a context menu, the Apple menu) and Spotlight: blurred 12pt, a mild bend near straight in
+ * d (D = 17.1·(1 − d/10.8)^1.29, fitted to the light menu's profile; the dark one's tone hides
+ * it), the colour raised 1.86 times. Dark, the tone compresses and turns over: 33.3 + 0.992·X −
+ * 0.00233·X², brightest (139) at X ≈ 210, so a white backdrop reads darker than a light grey one;
+ * light, 145.4 + 0.486·X − 0.000213·X². A near-black hairline lies just outside (0.13·X dark, 0.83·X
+ * light) and a shadow below (3 % above the top, 11–14 % below the bottom within 6pt); Spotlight's
+ * shadow is deeper (half the backdrop at 128 dark, 28 % light).
+ */
+type Shadow = NonNullable<Outside['shadow']>
+const menuOutside = (shadow: { light: Shadow; dark: Shadow }) => ({
+  light: { hairline: 0.17, shadow: shadow.light },
+  dark: { hairline: 0.87, shadow: shadow.dark },
+})
+const menu = {
+  blur: 12,
+  bend: { profile: { law: 'power', amplitude: 17.1, width: 10.8, power: 1.29 }, turn: 1.4 },
+  tone: {
+    light: { curve: [145.4, 0.486, -0.000213], gain: 1.86 },
+    dark: { curve: [33.3, 0.992, -0.00233], gain: 1.86 },
+  },
+  rim: rim({
+    light: vertical([0.211, 68.3], [0.123, 29.7]),
+    dark: vertical([0.279, 75.5], [0.151, 33.1]),
+  }),
+} satisfies Material
+
+// The Dock's tail: a white mix of a, [a, 255·a], over the five pixels within its outermost.
+const whiteTail = [0.075, 0.042, 0.027, 0.016, 0.007].map((a) => [a, 255 * a] as const)
+
+/** The macOS materials (`macos.*`) besides the Dock's and a pane's. */
+export const macos = {
+  'macos.cc': control,
+  'macos.cc.small': {
+    ...control,
+    blur: 3.25,
+    bend: { profile: exp(47, 2.15, 4.6), turn: 1.4 },
+  },
+  'macos.menu': {
+    ...menu,
+    outside: menuOutside({
+      light: { y: 2, blur: 6, opacity: 0.18 },
+      dark: { y: 2, blur: 6, opacity: 0.2 },
+    }),
+  },
+  'macos.spotlight': {
+    ...menu,
+    outside: menuOutside({
+      light: { y: 3, blur: 10, opacity: 0.42 },
+      dark: { y: 3, blur: 10, opacity: 0.75 },
+    }),
+  },
+  /*
+   * A notification banner: close to a menu (blurred 10pt, 11 dark and 9 light measured; a bend
+   * A 20, λ 7, w 15), its own tone, the colour raised 2.05 times dark and 1.83 light; dark, a
+   * side's outermost pixel 0.42·X and a faint shadow below (3.5 %); light, a hairline (0.82·X) and
+   * no shadow.
+   */
+  'macos.banner': {
+    blur: 10,
+    bend: { profile: exp(20, 7, 15), turn: 1.4 },
+    tone: {
+      light: { curve: [145.4, 0.383, 0.000124], gain: 1.83 },
+      dark: { curve: [36.2, 0.971, -0.00197], gain: 2.05 },
+    },
+    rim: rim({
+      light: vertical([0.132, 48.8], [0, 0]),
+      dark: vertical([0.165, 53.6], [0.58, 0]),
+    }),
+    outside: {
+      light: { hairline: 0.18 },
+      dark: { shadow: { y: 1, blur: 4, opacity: 0.1 } },
+    },
+  },
+  /*
+   * The Dock (and the ⌘-Tab switcher, the same glass to four decimals) re-measured on macOS 27:
+   * A 25, λ 4.6, w 11; dark 11.7 + 0.895·X − 0.000847·X² (as before), light 43.6 + 0.723·X (straight;
+   * before, 48.4 + 0.695·Y); the colour raised 1.7 times in both (before, 1.08 dark and 1.2 light,
+   * fitted over other backdrops); the top's outermost pixel 0.594·body + 87 dark, +70 over 0.9 of it
+   * light, then a white mix of 0.075 to 0.007 over the next five; a side's outermost pixel a darker
+   * ring (0.475·X dark, 0.70·X light). An opt-in: `macos.dock` stays the Dock the package has always
+   * drawn. Its face magnifies 1.04 times, left out: a magnified face is painted whole for every size.
+   */
+  'macos.dock.27': {
+    blur: 2,
+    bend: { profile: exp(25, 4.6, 11), turn: 1.4 },
+    tone: {
+      light: { curve: [43.6, 0.723], gain: 1.7 },
+      dark: { curve: [11.7, 0.895, -0.000847], gain: 1.7, tinted: [34, 0.32] },
+    },
+    rim: rim({
+      light: vertical([0.096, 70.1], [0.032, -42.2], whiteTail),
+      dark: vertical([0.406, 87], [0.3, -17.9], whiteTail),
+    }),
+  },
+} satisfies Record<string, Material>
