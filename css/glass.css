@@ -1,0 +1,97 @@
+/*
+ * The glass's stylesheet. What the host does not give itself is given here, at no specificity, so
+ * the host's own tokens always win: the hairline's width (`--line`), the Dock's 2pt blur
+ * (`--glass-blur`), the edge drawn under increased contrast (`--edge`) and a pressed control's
+ * glow (`--hl`).
+ */
+:where(:root) {
+  --line: 1px;
+  --glass-blur: 2px;
+  --edge: rgba(20, 30, 50, 0.1);
+  --hl: rgba(255, 255, 255, 0.28);
+}
+:where(:root[data-theme='dark']) {
+  --edge: rgba(0, 0, 0, 0.45);
+  --hl: rgba(255, 255, 255, 0.16);
+}
+@media (min-resolution: 2dppx) {
+  :where(:root) {
+    --line: 0.5px;
+  }
+}
+/*
+ * The glass tiers, the Dock's glass (dock.ts). They are declared on each pane, so the lens each
+ * pane was given (`--refract`, set by attachGlass, which also gives it the Dock's colour and rim)
+ * is its own; glass with no filter of its own takes the colour alone (`--glass-native`). Every one
+ * ends in the seal (`--seal`, which the host sets to `url(#yuki-backdrop-seal)` while the window
+ * behind the page is the system's own translucent material).
+ *   regular: sidebars, toolbars, a composer and cards: blurred a little, then bent.
+ *   sheet: the same glass for panes that open over the page (dialogs, a palette, menus), blurred
+ *     until the page's text beneath cannot be read through their own.
+ *   lens: a control held under the finger, nearly clear.
+ * No tint, hairline or shadow lies on the Dock's glass.
+ */
+:root {
+  --glass-native: url(#yuki-glass-tone-light);
+}
+:root[data-theme='dark'] {
+  --glass-native: url(#yuki-glass-tone-dark);
+}
+[data-glass] {
+  --glass-regular: blur(var(--glass-blur)) var(--refract, var(--glass-native)) var(--seal,);
+  --glass-sheet: blur(32px) var(--refract, var(--glass-native)) var(--seal,);
+  --glass-lens: blur(0.4px) var(--refract,) var(--seal,);
+}
+/*
+ * Light catches a rim where the pointer is near (rim-light.ts, which writes the pointer's place
+ * only on the rims within its reach): white at 0.1 at the pointer, gone 100px from it, laid on the
+ * rim's outermost pixel, so it lifts a few levels where it falls (over mid grey +5 on a light
+ * rim's top, +9 on a dark one's) and reads as light on the edge, not a spotlight. Not where the
+ * glass is not glass.
+ */
+[data-rim-light] {
+  --rim-light: radial-gradient(
+    circle 100px at var(--pointer-x) var(--pointer-y),
+    rgb(255 255 255 / 0.1),
+    transparent
+  );
+}
+:root:is([data-opaque='true'], [data-gpu-compositing='false']) [data-rim-light] {
+  --rim-light: none;
+}
+[data-glass][data-rim-light]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--line);
+  pointer-events: none;
+  background: var(--rim-light);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* Increased contrast draws the glass's edge, which the Dock's glass otherwise shows by its rim. */
+:root[data-contrast='true'] [data-glass] {
+  box-shadow: 0 0 0 var(--line) var(--edge);
+}
+[data-opaque='true'] [data-glass] {
+  backdrop-filter: none !important;
+}
+/* A pressed control glows where it is held (usePress): laid over it, not blended. A blend makes the
+   nearest stacking context an isolated group drawn apart, and any glass in it then reads an empty
+   backdrop instead of the window. */
+[data-press]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--hp, 0);
+  background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), var(--hl), transparent 72%);
+}
+html[data-control-drag],
+html[data-control-drag] * {
+  user-select: none !important;
+}

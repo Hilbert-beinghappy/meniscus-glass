@@ -1,0 +1,245 @@
+/*
+ * The glass controls (react/controls.tsx): a switch, a segmented control and a slider whose thumbs
+ * turn to glass while held. What the host does not give itself is given here, at no specificity,
+ * so the host's own tokens always win.
+ */
+:where(:root) {
+  --accent: #3a6bd6;
+  --accent-on: #ffffff;
+  --control: #ffffff;
+  --text-primary: #1b1c20;
+  --text-secondary: #3d3f45;
+  --separator: rgba(20, 30, 50, 0.1);
+  --fill-code: rgba(20, 34, 64, 0.055);
+  --fill-control: rgba(20, 34, 64, 0.065);
+  --toggle-off: rgba(20, 34, 64, 0.16);
+  --seg-thumb: rgb(255 255 255 / 0.24);
+  --r-capsule: 999px;
+  --h-regular: 24px;
+  --space-1: 2px;
+  --space-5: 12px;
+}
+:where(:root[data-theme='dark']) {
+  --accent: #7fa4ff;
+  --accent-on: #0e1a33;
+  --control: rgb(255 255 255 / 0.1);
+  --text-primary: #f1f2f5;
+  --text-secondary: #caccd2;
+  --separator: rgba(255, 255, 255, 0.1);
+  --fill-code: rgba(255, 255, 255, 0.07);
+  --fill-control: rgba(255, 255, 255, 0.09);
+  --toggle-off: rgba(255, 255, 255, 0.18);
+  --seg-thumb: rgb(255 255 255 / 0.12);
+}
+/* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
+   button styles (a hover fill, a cursor) still apply. */
+:where(.yuki-glass-segment button, .yuki-glass-toggle) {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+/* AppKit's regular segmented control: 24pt, a 6pt corner, its segments concentric within. */
+.yuki-glass-segment {
+  /* Over a picture of one's own its track is a piece of content's frost (materials.css). */
+  --frost-radius: var(--r-capsule);
+  --frost-fill: var(--fill-control);
+  position: relative;
+  display: inline-flex;
+  gap: var(--space-1);
+  height: var(--h-regular);
+  padding: var(--space-1);
+  border-radius: var(--r-capsule);
+  background: var(--fill-code);
+  box-shadow: inset 0 0 0 var(--line) var(--separator);
+  flex-shrink: 0;
+  user-select: none;
+  /* One control: in a title bar, the gaps between its buttons press it rather than drag the window. */
+  -webkit-app-region: no-drag;
+}
+.yuki-glass-segment button {
+  position: relative;
+  z-index: 1;
+  /* Stretched across a column, the buttons share the width instead of leaving it at the end. */
+  flex: 1 0 auto;
+  border-radius: var(--r-capsule);
+  min-width: 64px;
+  padding: 0 var(--space-5);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  touch-action: none;
+}
+.yuki-glass-segment button[aria-selected='true'],
+.yuki-glass-segment button[aria-checked='true'] {
+  color: var(--text-primary);
+  background: none;
+}
+.yuki-glass-segment-thumb {
+  position: absolute;
+  top: var(--space-1);
+  left: 0;
+  height: calc(var(--h-regular) - 2 * var(--space-1));
+  border-radius: var(--r-capsule);
+  pointer-events: none;
+  background: color-mix(
+    in srgb,
+    var(--seg-thumb) calc(100% - var(--glass-pressure, 0) * 60%),
+    transparent
+  );
+  box-shadow: 0 1px 3px #0002;
+  /* At rest a raised pill of the Dock's glass; held, the clear lens (glass.ts). */
+  backdrop-filter: blur(var(--glass-blur)) var(--glass-native) var(--seal,);
+}
+.yuki-glass-segment-thumb[data-refracting] {
+  backdrop-filter: var(--glass-lens);
+}
+.yuki-glass-toggle {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: var(--r-capsule);
+  padding: 0;
+  background: color-mix(
+    in srgb,
+    var(--accent) calc(var(--toggle-progress, 0) * 100%),
+    var(--toggle-off)
+  );
+  touch-action: none;
+  flex-shrink: 0;
+}
+.yuki-glass-toggle:hover,
+.yuki-glass-toggle:active {
+  background: color-mix(
+    in srgb,
+    var(--accent) calc(var(--toggle-progress, 0) * 100%),
+    var(--toggle-off)
+  );
+}
+.yuki-glass-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-capsule);
+  background: rgb(255 255 255 / calc(1 - var(--glass-pressure, 0) * 0.5));
+  backdrop-filter: var(--glass-lens);
+  box-shadow: 0 1px 3px #0003;
+  pointer-events: none;
+}
+/* The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. */
+.yuki-glass-slider {
+  --slider-track: rgb(120 120 128 / 0.14);
+  /* The thumb at rest: white (light), 231 grey under a white hairline (dark). */
+  --slider-knob: #ffffff;
+  /* What the held glass adds to what it shows: WWDC25 219 reads it 13 levels darker. */
+  --slider-glass: rgb(0 0 0 / 0.05);
+  position: relative;
+  height: 36px;
+  min-width: 60px;
+  flex: 1;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+}
+[data-theme='dark'] .yuki-glass-slider {
+  --slider-track: rgb(255 255 255 / 0.19);
+  --slider-knob: #e7e7e9;
+  --slider-glass: rgb(255 255 255 / 0.04);
+}
+.yuki-glass-slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 3px);
+  height: 6px;
+  border-radius: var(--r-capsule);
+  background: var(--slider-track);
+  pointer-events: none;
+}
+.yuki-glass-slider-track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill, 0);
+  border-radius: inherit;
+  background: var(--accent);
+}
+.yuki-glass-slider-thumb {
+  --held: 0;
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 24px;
+  height: 20px;
+  border-radius: var(--r-capsule);
+  pointer-events: none;
+  /* Solid at rest; held, clear glass that shows the track and bends it at its rim, then frosts
+     back over as it settles. */
+  background:
+    radial-gradient(
+      closest-side,
+      transparent 72%,
+      rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.06))
+    ),
+    color-mix(
+      in srgb,
+      var(--slider-knob) calc((1 - var(--glass-pressure, 0)) * 100%),
+      var(--slider-glass)
+    );
+  backdrop-filter: var(--refract,) blur(calc((1 - var(--glass-pressure, 0)) * 4px)) var(--seal,);
+  /* A white hairline at rest; held, a bright rim, the edge's thickness faintly shaded within, and
+     WWDC25 219's soft shadow (about 0.12 of the height down, 6% dark). */
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / calc(0.7 + var(--glass-pressure, 0) * 0.3)),
+    inset 0 0.75px 0 rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.9)),
+    inset 0 0 2px rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.1)),
+    0 0 0 0.5px rgb(0 0 0 / calc(0.04 - var(--glass-pressure, 0) * 0.02)),
+    0 calc(0.5px + var(--held) * 3.5px) calc(2px + var(--held) * 8px)
+      rgb(0 0 0 / calc(0.12 - var(--held) * 0.04)),
+    0 calc(2px + var(--held) * 2px) calc(8px + var(--held) * 8px) rgb(0 0 0 / 0.06);
+}
+[data-theme='dark'] .yuki-glass-slider-thumb {
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / calc(0.8 + var(--glass-pressure, 0) * 0.2)),
+    inset 0 0.75px 0 rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.6)),
+    0 calc(0.5px + var(--held) * 3px) calc(2px + var(--held) * 10px)
+      rgb(0 0 0 / calc(0.3 + var(--held) * 0.1));
+}
+/* Keyboard focus only: a press focuses without it. The macOS ring: accent, around the thumb. */
+.yuki-glass-slider:focus-visible .yuki-glass-slider-thumb {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 0.5px;
+}
+.yuki-glass-slider[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+[data-opaque='true']
+  :is(.yuki-glass-segment-thumb, .yuki-glass-slider-thumb, .yuki-glass-toggle-thumb) {
+  background: var(--control);
+}
+[data-contrast='true'] .yuki-glass-segment-thumb {
+  background: var(--accent);
+}
+[data-contrast='true'] .yuki-glass-segment button[aria-selected='true'],
+[data-contrast='true'] .yuki-glass-segment button[aria-checked='true'] {
+  color: var(--accent-on);
+}
+[data-contrast='true'] .yuki-glass-slider-thumb {
+  background: white;
+  outline: 1.5px solid var(--text-primary);
+}
+[data-opaque='true'] :is(.yuki-glass-slider-thumb, .yuki-glass-toggle-thumb) {
+  background: white;
+}
+
+:is(.yuki-glass-slider-thumb, .yuki-glass-toggle-thumb, .yuki-glass-segment-thumb)::after {
+  opacity: var(--glass-pressure, 0);
+}
+[data-theme='dark']
+  :is(.yuki-glass-slider-thumb, .yuki-glass-toggle-thumb, .yuki-glass-segment-thumb)::after {
+  opacity: calc(var(--glass-pressure, 0) * 0.5);
+}
