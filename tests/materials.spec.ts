@@ -408,6 +408,27 @@ test.describe('tone', () => {
       evidence[`tone ${id}`] = read
     })
 
+  // The dark Dock fully tinted (the system's slider at 1) is 34 + 0.32·Y up to white, its table
+  // lifted for that curve rather than the clear one's.
+  test('macos.dock fully tinted (dark): 34 + 0.32·Y over greys up to white', async ({ page }) => {
+    const read: Record<number, number[]> = {}
+    for (const grey of [128, 176, 200, 255]) {
+      await page.goto(
+        `/materials.html?material=macos.dock&w=200&h=80&r=24&theme=dark&tint=1&backdrop=flat&grey=${grey}`,
+      )
+      await expect(page.locator('[data-glass]')).toHaveAttribute('data-refracting', 'true', {
+        timeout: 5000,
+      })
+      await page.waitForTimeout(150)
+      const { at } = await pixels(page)
+      const face = at(x0 + 100, y0 + 40).rgb
+      read[grey] = face
+      for (const channel of face)
+        expect(Math.abs(channel - (34 + 0.32 * grey)), `over ${grey}`).toBeLessThanOrEqual(2.5)
+    }
+    evidence['tone macos.dock tinted'] = read
+  })
+
   for (const id of ['ios.cc.button', 'ios.platter'])
     test(`${id}: the colour's distance from grey times g`, async ({ page }) => {
       const preset = presets[id]!,

@@ -9,12 +9,17 @@ import { attachGlass, materials, setGlassEnvironment, type MaterialId } from '..
  *     (rising downward from the glass's top edge; axis=x rises rightward from its left edge) |
  *     step&low&high (a vertical edge through the glass's middle) | bars | picture;
  *   light=<degrees>: the rim's light turned to it (Glass.setLight);
+ *   tint=<0–1>: the system's Clear ↔ Tinted slider;
  *   scene=gallery: every material over the picture.
  * The backdrop is drawn at the device's own pixels, so each holds exactly the level meant.
  */
 const query = new URLSearchParams(location.search),
   number = (name: string, fallback: number) => Number(query.get(name) ?? fallback)
-setGlassEnvironment({ theme: query.get('theme') === 'dark' ? 'dark' : 'light', motion: 'reduced' })
+setGlassEnvironment({
+  theme: query.get('theme') === 'dark' ? 'dark' : 'light',
+  glassTint: number('tint', 0.49),
+  motion: 'reduced',
+})
 Object.assign(window, { meniscus })
 
 const x = number('x', 100),

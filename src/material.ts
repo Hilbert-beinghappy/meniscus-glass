@@ -243,8 +243,9 @@ export const luminance = [0.2126, 0.7152, 0.0722] as const
 
 /*
  * The tone in a filter: Y (a colour matrix), then T(Y) − g·Y + lift as a table on it, then added to
- * g·C (dropping the lift). A table holds 0–1: the curve is lifted by at least 100 levels, more where
- * it falls further below, and read `scale` times as large where it then rises past 255.
+ * g·C (dropping the lift). A table holds 0–1: the curve at the slider's place is lifted by at least
+ * 100 levels, more where it falls further below, and read `scale` times as large where it then
+ * rises past 255.
  */
 const leastLift = 100
 export function toneTable(tone: Tone | undefined, tint: number) {
@@ -254,7 +255,7 @@ export function toneTable(tone: Tone | undefined, tint: number) {
   let low = Infinity,
     high = -Infinity
   for (let y = 0; y < 256; y++) {
-    const value = polynomial(tone.curve, y) - tone.gain * y
+    const value = at(y) - tone.gain * y
     low = Math.min(low, value)
     high = Math.max(high, value)
   }
