@@ -194,7 +194,7 @@ const environment = (win: Electron.BrowserWindow) => ({
 
 ## 设计
 
-算法和每个常数的来历见 [docs/design.md](docs/design.md)。
+算法和每个常数的来历见 [docs/design.md](docs/design.md)。iOS 和 macOS 的每种控件由哪些角色组成、每个角色在两个平台上用哪种材质、五种状态下各是什么样子，见 [docs/controls.md](docs/controls.md)（`roles` 是它的数据）。
 
 ## 开发
 

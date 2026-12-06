@@ -23,6 +23,7 @@ export {
   type LensName,
   type MaterialId,
 } from './materials.js'
+export { materialFor, platforms, roles, type Platform, type Role } from './roles.js'
 export { followPointer } from './rim-light.js'
 export {
   appearanceAttributes,
