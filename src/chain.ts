@@ -17,9 +17,10 @@ let sequence = 0
 /**
  * A glass's filter, as its material asks (design.md §1), in a hidden svg of its own: its map's
  * pieces merged; the blurred backdrop bent by them (where it bends), smoothed, toned in sRGB and
- * lit by the rim; and kept where anything lies behind.
+ * lit by the rim; kept where anything lies behind; and, `shaped`, cut to a group's shapes by a
+ * coverage image (group.ts).
  */
-export function glassFilter(material: Material, bending: boolean) {
+export function glassFilter(material: Material, bending: boolean, shaped = false) {
   const rim = material.rim,
     mapped = !!material.bend || !!rim,
     parted = bending && !!material.dispersion
@@ -226,6 +227,7 @@ export function glassFilter(material: Material, bending: boolean) {
             }),
             sum('lifted', 'toned', 'added'),
           ]
+  const shape = shaped && primitive('feImage', { preserveAspectRatio: 'none', result: 'shape' })
   filter.append(
     ...(mapped ? merges.map((merge) => merge.node) : []),
     ...(bending ? [...passes, smooth] : []),
@@ -242,6 +244,13 @@ export function glassFilter(material: Material, bending: boolean) {
       operator: 'in',
       result: 'lit',
     }),
+    // A group's plate (group.ts): cut to its members' shapes.
+    ...(shape
+      ? [
+          shape,
+          primitive('feComposite', { in: 'lit', in2: 'shape', operator: 'in', result: 'lit' }),
+        ]
+      : []),
     outOfSRGB,
   )
   const svg = holder(filter)
@@ -264,8 +273,12 @@ export function glassFilter(material: Material, bending: boolean) {
           ...images[k]!.map((_, index) => primitive('feMergeNode', { in: `${name}-${index}` })),
         )
       })
+      if (shape) shape.setAttribute('href', next.coverage!)
     },
-    /** Lays `lens`'s pieces on a region `w` by `h`, each where `at` puts it: x, y, width, height. */
+    /**
+     * Lays `lens`'s pieces (and its coverage, over the whole) on a region `w` by `h`, each where
+     * `at` puts it: x, y, width, height.
+     */
     layout(
       lens: Lens,
       w: number,
@@ -281,6 +294,9 @@ export function glassFilter(material: Material, bending: boolean) {
             images[k]![index]!.setAttribute(key, String(value))
         }),
       )
+      if (shape)
+        for (const [key, value] of Object.entries({ x: 0, y: 0, width: w, height: h }))
+          shape.setAttribute(key, String(value))
     },
     /** How strongly `lens` bends the backdrop, 0–1; before its first map, not at all. */
     bend(lens: Lens | undefined, value: number) {

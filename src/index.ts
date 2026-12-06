@@ -1,4 +1,6 @@
 export { attachGlass, type AttachOptions, type Glass } from './glass.js'
+export { fuse, type Fused, type Shape } from './fuse.js'
+export { attachGlassGroup, type GlassGroup, type GroupOptions, type Move } from './group.js'
 export { installGlassFilters } from './filters.js'
 export { lens, roundedDistance, type Lens, type LensMap } from './lens.js'
 export {

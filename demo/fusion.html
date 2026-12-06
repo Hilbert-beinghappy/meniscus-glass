@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>meniscus-glass: fusion</title>
+    <style>
+      body {
+        margin: 0;
+        width: 1100px;
+        height: 720px;
+        overflow: hidden;
+        font: 13px/18px sans-serif;
+      }
+      canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1100px;
+        height: 720px;
+      }
+      .group {
+        position: absolute;
+        display: flex;
+        align-items: center;
+      }
+      .member {
+        display: grid;
+        place-items: center;
+      }
+      .member[data-glass] {
+        backdrop-filter: var(--glass-regular);
+      }
+      .label {
+        padding: 2px 4px;
+        background: #fff;
+        color: #000;
+        font: 12px/14px sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="./fusion.ts"></script>
+  </body>
+</html>

@@ -1,9 +1,9 @@
 /*
  * A material is the glass as data: how much its backdrop is blurred, how its lens bends it, the
  * tone it gives it, how its rim is lit, whether its colours part, and what is drawn outside its
- * shape. The engine (lens.ts, glass.ts) reads only this; a new kind of glass is a new entry
- * (materials.ts), not new code. Lengths are in pt (CSS px), levels 8-bit sRGB, and angles on
- * screen: θ is the outward normal's angle, 0° right, 90° down, 180° left, 270° up.
+ * shape. The engine (lens.ts, fuse.ts, chain.ts) reads only this; a new kind of glass is a new
+ * entry (materials.ts), not new code. Lengths are in pt (CSS px), levels 8-bit sRGB, and angles
+ * on screen: θ is the outward normal's angle, 0° right, 90° down, 180° left, 270° up.
  */
 
 /** A value that differs by theme, or one for both. */

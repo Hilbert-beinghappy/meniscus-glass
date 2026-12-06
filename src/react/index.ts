@@ -1,5 +1,6 @@
 export { GlassPlatform } from './platform.js'
 export { useGlass, type RoleGlass } from './use-glass.js'
+export { GlassGroup } from './group.js'
 export { usePress, useSprings } from './hooks.js'
 export { Segmented, Slider, TabBar, Toggle } from './controls.js'
 export { Button, ButtonGroup, Dock, Stepper, Toolbar, type ButtonKind } from './buttons.js'

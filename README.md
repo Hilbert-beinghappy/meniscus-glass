@@ -277,6 +277,31 @@ const environment = (win: Electron.BrowserWindow) => ({
 })
 ```
 
+### 玻璃组（形状融合）
+
+几块玻璃靠近时连成一块，对应 SwiftUI 的 `GlassEffectContainer(spacing:)`：间距小于 `spacing` 时相对的两边鼓起来，小于一半时连上。组里带 `data-glass-shape` 的成员只提供形状（盒子和 `border-radius`），内容照常画在玻璃上面。组必须是定位元素。
+
+```tsx
+import { GlassGroup } from 'meniscus-glass/react'
+
+<GlassGroup spacing={40} material="macos.dock" style={{ position: 'absolute', display: 'flex', gap: 12 }}>
+  <button data-glass-shape style={{ width: 64, height: 44, borderRadius: 22 }}>…</button>
+  <button data-glass-shape style={{ width: 64, height: 44, borderRadius: 22 }}>…</button>
+</GlassGroup>
+```
+
+```ts
+import { attachGlassGroup } from 'meniscus-glass'
+
+const group = attachGlassGroup(element, { material: 'macos.dock', spacing: 40 })
+// 第二个成员从左边 40pt 处沿弹簧移回原位：两块玻璃分开。每帧的贴图在播放前画好
+await group.move([{ element: second, from: { x: -40, y: 0 }, to: { x: 0, y: 0 } }])
+group.update() // 成员挪了位置但大小没变时，重新量一次
+group.dispose()
+```
+
+`GlassGroup` 的 ref 就是这个组（`move`、`shapes`）。算法和测量见 [docs/design.md](docs/design.md) 第 13 节。
+
 ### 其他导出
 
 - `emerge(pane)` / `withdraw(pane)`：面板从按下的按钮里长出来，关闭时缩回去。
@@ -288,6 +313,7 @@ const environment = (win: Electron.BrowserWindow) => ({
 - `useSprings`、`usePress`、`capturePointer`、`swallowDragClick`：控件动效的基础件。
 - `materials`、`materialOf`、`exponential`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
 - `lens(width, height, radius, material, theme, space)`：一块玻璃的贴图（同一材质同一尺寸共用一份）。
+- `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）。
 - `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 
 控件的样式变量（`--accent`、`--toggle-off`、`--seg-thumb` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。
