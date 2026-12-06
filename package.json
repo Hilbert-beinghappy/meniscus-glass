@@ -15,7 +15,7 @@
   "homepage": "https://github.com/Institute-of-Agent-Life/yuki-glass",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Institute-of-Agent-Life/yuki-glass.git"
+    "url": "git+https://github.com/Institute-of-Agent-Life/yuki-glass.git"
   },
   "bugs": "https://github.com/Institute-of-Agent-Life/yuki-glass/issues",
   "license": "AGPL-3.0-only",
