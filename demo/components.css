@@ -154,3 +154,10 @@ output {
   justify-self: start;
   padding: 8px 16px;
 }
+.nc {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 390px;
+  height: 640px;
+}

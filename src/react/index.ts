@@ -7,6 +7,7 @@ export { SearchField, TextField, type FieldProps } from './fields.js'
 export { Menu, MenuItem, MenuSeparator, Palette, type PaletteResult } from './menus.js'
 export { Folder, Popover, Sheet, usePanel, type PanelProps } from './panels.js'
 export { ControlButton, ControlModule, ControlSlider } from './control-center.js'
+export { NotificationList } from './notification-center.js'
 export {
   Card,
   Glass,

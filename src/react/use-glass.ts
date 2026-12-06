@@ -1,26 +1,28 @@
-import { useContext, useLayoutEffect, useRef } from 'react'
-import { attachGlass, type AttachOptions, type Glass } from '../glass.js'
+import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
+import { attachGlass, materialOfOptions, type AttachOptions, type Glass } from '../glass.js'
 import type { Material } from '../material.js'
 import type { MaterialId } from '../materials.js'
 import { materialFor, type Platform, type Role } from '../roles.js'
+import { followTilt } from '../tilt.js'
 import { GlassPlatform } from './platform.js'
 
 /**
  * Glass by what it is for: the material its platform (GlassPlatform) gives the role, or the one
- * given here instead; and how it behaves, as attachGlass takes it.
+ * given here instead; and how it behaves, as attachGlass takes it. With `tilt`, its rim's light
+ * turns with the device's tilt (tilt.ts), where the material's light can turn.
  */
-export type RoleGlass = { role: Role; material?: MaterialId | Material } & Pick<
+export type RoleGlass = { role: Role; material?: MaterialId | Material; tilt?: boolean } & Pick<
   AttachOptions,
   'dynamic' | 'made' | 'drawnOnGlass'
 >
 
 // The options a role comes to on a platform; none where the platform has no such glass.
 const byRole = (
-  { role, material, ...behaviour }: RoleGlass,
+  { role, material, dynamic, made, drawnOnGlass }: RoleGlass,
   platform: Platform,
 ): AttachOptions | undefined => {
   const chosen = material ?? materialFor(role, platform)
-  return chosen && { ...behaviour, material: chosen }
+  return chosen && { dynamic, made, drawnOnGlass, material: chosen }
 }
 
 /**
@@ -74,5 +76,9 @@ export function useGlass<T extends HTMLElement>(
     },
     [],
   )
+  const rim = attach && 'role' in options && options.tilt && materialOfOptions(attach).rim,
+    tilted = !!rim && 'light' in rim
+  // setLight reads only refs: the first one serves throughout.
+  useEffect(() => (tilted ? followTilt(setLight) : undefined), [tilted])
   return { ref, setStrength, setLight, glass: !!attach, platform }
 }

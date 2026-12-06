@@ -26,6 +26,7 @@ import {
   MenuItem,
   MenuSeparator,
   Notification,
+  NotificationList,
   PageDots,
   Palette,
   Pill,
@@ -54,10 +55,12 @@ import { Icon } from './icons.js'
  * tests/components.spec.ts, tests/motion.spec.ts):
  *   case=<name>: the case below;
  *   platform=ios|macos: drawn under GlassPlatform; none, no provider (the default platform);
- *   theme=dark; backdrop=picture (default) | grey=<level> | rgb=<r,g,b>.
+ *   theme=dark; backdrop=picture (default) | grey=<level> | rgb=<r,g,b>;
+ *   closed=1: the scrims start closed.
  * What a component reports (a selection, a value) is written in `<output>`. `inspect` reads what a
  * glass carries: its filter as text (ids aside), its blur and what it draws
- * outside; `probe` lays a glass of a named material at the same size beside it, for comparing.
+ * outside; `probe` lays a glass of a named material at the same size beside it, its light turned
+ * to `light` if given, for comparing.
  */
 const query = new URLSearchParams(location.search)
 setGlassEnvironment({ theme: query.get('theme') === 'dark' ? 'dark' : 'light' })
@@ -82,7 +85,7 @@ const inspect = {
       outside: element.style.getPropertyValue('--glass-outside'),
     }
   },
-  async probe(like: HTMLElement, material: MaterialId, images = true) {
+  async probe(like: HTMLElement, material: MaterialId, images = true, light?: number) {
     const box = like.getBoundingClientRect(),
       element = document.createElement('div'),
       root = document.documentElement,
@@ -93,6 +96,7 @@ const inspect = {
     // Bent at once, not risen in on its spring.
     root.dataset.motion = 'reduced'
     const glass = meniscus.attachGlass(element, { material })
+    if (light !== undefined) glass.setLight(light)
     while (element.dataset.refracting !== 'true') await new Promise(requestAnimationFrame)
     if (motion === undefined) delete root.dataset.motion
     else root.dataset.motion = motion
@@ -305,9 +309,10 @@ function Centre() {
 }
 
 function Scrims() {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(!query.has('closed'))
   return (
     <div className="column">
+      <Button onClick={() => setOpen(true)}>Open scrims</Button>
       <Button onClick={() => setOpen(false)}>Close scrims</Button>
       <div className="grid">
         {(
@@ -443,6 +448,21 @@ const cases: Record<string, () => ReactNode> = {
         icon={<Icon name="mail" />}
       />
     </div>
+  ),
+  notifications: () => (
+    <NotificationList label="Notification Center" onClear={() => say('cleared')} className="nc">
+      {['Mail', 'Messages', 'Calendar', 'Photos', 'Music', 'Weather'].flatMap((app, index) =>
+        [0, 1].map((round) => (
+          <Notification
+            key={`${app}-${round}`}
+            title={app}
+            time={`${index * 2 + round + 1}m ago`}
+            body={`Update ${round + 1} from ${app}`}
+            icon={<Icon name="bell" />}
+          />
+        )),
+      )}
+    </NotificationList>
   ),
   panels: () => <Panels />,
   dock: () => (

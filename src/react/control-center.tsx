@@ -11,7 +11,8 @@ import { useGlass } from './use-glass.js'
 
 /*
  * Control Center (iOS 26, macOS 27): modules, round buttons and small capsules of glass, each its
- * own; on iOS they lie over the `scrim.controls` scrim, on the Mac over the desktop.
+ * own; on iOS they lie over the `scrim.controls` scrim, on the Mac over the desktop. Where their
+ * rims' light can turn (iOS), it turns with the device's tilt (tilt.ts).
  */
 
 /** A Control Center module, of the `module` glass. */
@@ -22,7 +23,7 @@ export function ControlModule({
   children,
   ...rest
 }: Surface & Omit<HTMLAttributes<HTMLDivElement>, 'role'>) {
-  const glass = useGlass<HTMLDivElement>({ role, material })
+  const glass = useGlass<HTMLDivElement>({ role, material, tilt: true })
   return (
     <div
       {...rest}
@@ -69,6 +70,7 @@ export function ControlButton({
     chosen = material ?? materialFor(role, platform)
   const glass = useGlass<HTMLButtonElement>({
       role,
+      tilt: true,
       material:
         on && chosen
           ? { ...(typeof chosen === 'string' ? materials[chosen] : chosen), ...switchedOn }
@@ -119,7 +121,7 @@ export function ControlSlider({
   className?: string
   children?: ReactNode
 }) {
-  const glass = useGlass<HTMLDivElement>({ role, material }),
+  const glass = useGlass<HTMLDivElement>({ role, material, tilt: true }),
     vertical = orientation === 'vertical',
     level = clamp(value, 0, 1)
   return (

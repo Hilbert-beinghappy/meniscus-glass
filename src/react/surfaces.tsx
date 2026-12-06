@@ -14,7 +14,7 @@ import type { Material } from '../material.js'
 import type { MaterialId } from '../materials.js'
 import { capturePointer, swallowDragClick } from '../pointer.js'
 import type { Role } from '../roles.js'
-import { springs } from '../spring.js'
+import { springs, type Spring } from '../spring.js'
 import { useSprings } from './hooks.js'
 import { useGlass } from './use-glass.js'
 
@@ -153,9 +153,10 @@ export function Notification({
 
 /**
  * A scrim: a whole surface laid under a modal (Notification Center, Control Center, an opened
- * folder, the dark home screen's wallpaper), neither bent nor lit. Closed, it is not shown and
- * takes no presses. Glass laid over it must be its sibling. On the Mac there are none: it is a
- * plain, clear element.
+ * folder, the dark home screen's wallpaper), neither bent nor lit. It comes and goes on the
+ * `scrim` spring (its opacity), taking no presses from the moment it is closed and not shown once
+ * it has gone. Glass laid over it must be its sibling. On the Mac there are none: it is a plain,
+ * clear element.
  */
 export function Scrim({
   role = 'scrim.notifications',
@@ -165,6 +166,17 @@ export function Scrim({
   ...rest
 }: Surface & { open: boolean } & Omit<HTMLAttributes<HTMLDivElement>, 'role'>) {
   const glass = useGlass<HTMLDivElement>({ role, material })
+  const paint = ({ shown }: { shown: Spring }) => {
+    const scrim = glass.ref.current!
+    scrim.style.opacity = String(shown.value)
+    scrim.style.visibility = shown.value ? '' : 'hidden'
+  }
+  const { values, wake } = useSprings({ shown: open ? 1 : 0 }, paint)
+  useLayoutEffect(() => {
+    values.shown.aim(open ? 1 : 0, springs.scrim)
+    paint(values)
+    wake()
+  }, [open])
   return (
     <div
       {...rest}

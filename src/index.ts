@@ -26,6 +26,8 @@ export {
 } from './materials.js'
 export { materialFor, platforms, roles, type Platform, type Role } from './roles.js'
 export { followPointer } from './rim-light.js'
+export { followTilt, fromPointer, fromTilt, tiltLight } from './tilt.js'
+export { reveal, revealed, stack, stacked } from './motion.js'
 export {
   appearanceAttributes,
   reducedMotion,
