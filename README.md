@@ -32,7 +32,7 @@ Meniscus（弯月面）是液体在容器边缘弯起的那道弧。这套玻璃
 还没有发布到 npm，直接从 GitHub 安装（安装时会现场构建）：
 
 ```sh
-npm install github:YuanYeYouTao/meniscus-glass#v0.1.0
+npm install github:YuanYeYouTao/meniscus-glass#v0.1.1
 ```
 
 ## 用法

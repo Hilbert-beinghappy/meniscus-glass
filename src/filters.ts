@@ -59,7 +59,7 @@ export function toneNodes(input: string, prefix: string) {
 let installed = false
 /**
  * Lays the page-wide filters the stylesheets name, once: the seal (`url(#meniscus-seal)`) and
- * the Dock's colour for glass with no filter of its own (`url(#meniscus-tone-light)` and
+ * the Dock's colour for glass with no filter of its own (`url(#meniscus-glass-tone-light)` and
  * `-dark`, css/glass.css `--glass-native`). Glass attached with `attachGlass` lays them itself.
  */
 export function installGlassFilters() {
@@ -84,7 +84,7 @@ export function installGlassFilters() {
   // slider shown now.
   for (const look of ['light', 'dark'] as const) {
     const filter = primitive('filter', {
-      id: `meniscus-tone-${look}`,
+      id: `meniscus-glass-tone-${look}`,
       'color-interpolation-filters': 'sRGB',
     })
     const colour = toneNodes('SourceGraphic', '')
