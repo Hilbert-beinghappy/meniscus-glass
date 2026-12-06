@@ -45,7 +45,7 @@ const scenes: { name: string; url: string; scale: number }[] = [
 
 async function open(browser: Browser, url: string, scale: number) {
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4179',
+    baseURL: test.info().project.use.baseURL,
     viewport: { width: 1100, height: 720 },
     deviceScaleFactor: scale,
   })
