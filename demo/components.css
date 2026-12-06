@@ -58,3 +58,23 @@ body.picture {
   justify-content: space-between;
   align-items: center;
 }
+.side {
+  width: 220px;
+  height: 260px;
+  padding: 10px;
+  border-radius: 18px;
+}
+.menu {
+  position: absolute;
+  left: 40px;
+  top: 90px;
+  width: 220px;
+}
+.palette {
+  width: 560px;
+}
+output {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+}

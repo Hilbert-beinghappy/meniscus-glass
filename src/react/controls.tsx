@@ -1,8 +1,16 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type KeyboardEvent,
+  type PointerEvent as Press,
+  type ReactNode,
+} from 'react'
 import { reducedMotion } from '../environment.js'
 import { capturePointer, swallowDragClick } from '../pointer.js'
 import { clamp, rubber, springs } from '../spring.js'
-import { useSprings } from './hooks.js'
+import { usePress, useSprings } from './hooks.js'
 import type { Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
@@ -124,29 +132,29 @@ export function Toggle({
 }
 
 /*
- * A segmented control: its selection at rest a raised pill of the Dock's glass on the Mac, the
- * opaque chip on iOS (css/controls.css); held, the `thumb` role's glass, dragged between the
- * segments and past the ends with some give.
+ * A selection that moves between items (a segmented control's, a tab bar's): at rest it lies
+ * under the selected item; pressed it rises into the `thumb` role's glass, a little larger, and
+ * dragged from the selected item it follows the pointer between the items and past the ends with
+ * some give, landing on the nearest. The keys move it as the pointer does. `item` gives each
+ * item's button what it needs; the thumb is `glass`.
  */
-export function Segmented<T extends string>({
-  label,
+function useSegments<T extends string>({
   items,
   value,
   onChange,
-  disabled = false,
-  kind = 'tabs',
-  role = 'thumb',
+  disabled,
+  kind,
+  role,
   material,
 }: {
-  label: string
-  items: readonly { value: T; label: string }[]
+  items: readonly { value: T }[]
   value: T
   onChange: (value: T) => void
-  disabled?: boolean
-  kind?: 'tabs' | 'radio'
+  disabled: boolean
+  kind: 'tabs' | 'radio'
 } & Surface) {
   const root = useRef<HTMLDivElement>(null),
-    glass = useGlass<HTMLSpanElement>({ role, material, dynamic: true })
+    glass = useGlass<HTMLSpanElement>({ role: role!, material, dynamic: true })
   const latest = useRef({ value, onChange }),
     active = useRef(false),
     initialized = useRef(false)
@@ -194,6 +202,133 @@ export function Segmented<T extends string>({
   useLayoutEffect(() => {
     if (disabled) cancel.current?.()
   }, [disabled])
+  const item = (entry: { value: T }, index: number) => ({
+    type: 'button' as const,
+    'data-value': entry.value,
+    disabled,
+    role: kind === 'tabs' ? 'tab' : 'radio',
+    'aria-selected': kind === 'tabs' ? value === entry.value : undefined,
+    'aria-checked': kind === 'radio' ? value === entry.value : undefined,
+    tabIndex: value === entry.value ? 0 : -1,
+    onClick: () => onChange(entry.value),
+    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+      event.preventDefault()
+      const next =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? items.length - 1
+            : (index + (event.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length
+      onChange(items[next]!.value)
+      buttons()[next]?.focus()
+    },
+    onPointerDown: (event: Press<HTMLButtonElement>) => {
+      if (disabled || event.button !== 0 || !event.isPrimary) return
+      cancel.current?.()
+      values.press.aim(1, springs.thumb)
+      wake()
+      if (entry.value !== value) {
+        const release = () => {
+          cancel.current = undefined
+          values.press.aim(0, springs.thumb)
+          wake()
+          window.removeEventListener('pointerup', release)
+          window.removeEventListener('pointercancel', release)
+          window.removeEventListener('blur', release)
+        }
+        cancel.current = release
+        window.addEventListener('pointerup', release)
+        window.addEventListener('pointercancel', release)
+        window.addEventListener('blur', release)
+        return
+      }
+      const initial = values.x.target,
+        start = event.clientX
+      let moved = false
+      active.current = true
+      cancel.current = capturePointer(
+        event.currentTarget,
+        event.nativeEvent,
+        (move) => {
+          const dx = move.clientX - start
+          if (!moved && Math.abs(dx) < 4) return
+          moved = true
+          const all = buttons(),
+            first = all[0]!.offsetLeft,
+            last = all.at(-1)!.offsetLeft,
+            raw = initial + dx
+          const x = reducedMotion()
+            ? clamp(raw, first, last)
+            : raw < first
+              ? first - rubber(first - raw, 6, 40)
+              : raw > last
+                ? last + rubber(raw - last, 6, 40)
+                : raw
+          values.x.snap(x)
+          const nearest = all.reduce((a, b) =>
+            Math.abs(a.offsetLeft - x) < Math.abs(b.offsetLeft - x) ? a : b,
+          )
+          values.width.aim(nearest.offsetWidth, springs.select)
+          wake()
+        },
+        (reason) => {
+          active.current = false
+          cancel.current = undefined
+          values.press.aim(0, springs.thumb)
+          if (moved) swallowDragClick()
+          if (moved && reason === 'up') {
+            swallowDragClick()
+            const nearest = buttons().reduce((a, b) =>
+              Math.abs(a.offsetLeft - values.x.value) < Math.abs(b.offsetLeft - values.x.value)
+                ? a
+                : b,
+            )
+            if (nearest.dataset.value !== latest.current.value) {
+              nearest.click()
+              nearest.focus({ preventScroll: true })
+            }
+            values.x.aim(nearest.offsetLeft, springs.select)
+            values.width.aim(nearest.offsetWidth, springs.select)
+          } else target()
+          wake()
+        },
+      )
+    },
+  })
+  return { root, glass, item }
+}
+
+/*
+ * A segmented control: its selection at rest a raised pill of the Dock's glass on the Mac, the
+ * opaque chip on iOS (css/controls.css); held, the `thumb` role's glass.
+ */
+export function Segmented<T extends string>({
+  label,
+  items,
+  value,
+  onChange,
+  disabled = false,
+  kind = 'tabs',
+  role = 'thumb',
+  material,
+}: {
+  label: string
+  items: readonly { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+  disabled?: boolean
+  kind?: 'tabs' | 'radio'
+} & Surface) {
+  const { root, glass, item } = useSegments({
+    items,
+    value,
+    onChange,
+    disabled,
+    kind,
+    role,
+    material,
+  })
   return (
     <div
       ref={root}
@@ -210,107 +345,84 @@ export function Segmented<T extends string>({
         className="meniscus-glass-segment-thumb"
         aria-hidden="true"
       />
-      {items.map((item, index) => (
-        <button
-          key={item.value}
-          type="button"
-          data-value={item.value}
-          disabled={disabled}
-          role={kind === 'tabs' ? 'tab' : 'radio'}
-          aria-selected={kind === 'tabs' ? value === item.value : undefined}
-          aria-checked={kind === 'radio' ? value === item.value : undefined}
-          tabIndex={value === item.value ? 0 : -1}
-          onClick={() => onChange(item.value)}
-          onKeyDown={(event) => {
-            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-            event.preventDefault()
-            const next =
-              event.key === 'Home'
-                ? 0
-                : event.key === 'End'
-                  ? items.length - 1
-                  : (index + (event.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length
-            onChange(items[next]!.value)
-            buttons()[next]?.focus()
-          }}
-          onPointerDown={(event) => {
-            if (disabled || event.button !== 0 || !event.isPrimary) return
-            cancel.current?.()
-            values.press.aim(1, springs.thumb)
-            wake()
-            if (item.value !== value) {
-              const release = () => {
-                cancel.current = undefined
-                values.press.aim(0, springs.thumb)
-                wake()
-                window.removeEventListener('pointerup', release)
-                window.removeEventListener('pointercancel', release)
-                window.removeEventListener('blur', release)
-              }
-              cancel.current = release
-              window.addEventListener('pointerup', release)
-              window.addEventListener('pointercancel', release)
-              window.addEventListener('blur', release)
-              return
-            }
-            const initial = values.x.target,
-              start = event.clientX
-            let moved = false
-            active.current = true
-            cancel.current = capturePointer(
-              event.currentTarget,
-              event.nativeEvent,
-              (move) => {
-                const dx = move.clientX - start
-                if (!moved && Math.abs(dx) < 4) return
-                moved = true
-                const all = buttons(),
-                  first = all[0]!.offsetLeft,
-                  last = all.at(-1)!.offsetLeft,
-                  raw = initial + dx
-                const x = reducedMotion()
-                  ? clamp(raw, first, last)
-                  : raw < first
-                    ? first - rubber(first - raw, 6, 40)
-                    : raw > last
-                      ? last + rubber(raw - last, 6, 40)
-                      : raw
-                values.x.snap(x)
-                const nearest = all.reduce((a, b) =>
-                  Math.abs(a.offsetLeft - x) < Math.abs(b.offsetLeft - x) ? a : b,
-                )
-                values.width.aim(nearest.offsetWidth, springs.select)
-                wake()
-              },
-              (reason) => {
-                active.current = false
-                cancel.current = undefined
-                values.press.aim(0, springs.thumb)
-                if (moved) swallowDragClick()
-                if (moved && reason === 'up') {
-                  swallowDragClick()
-                  const nearest = buttons().reduce((a, b) =>
-                    Math.abs(a.offsetLeft - values.x.value) <
-                    Math.abs(b.offsetLeft - values.x.value)
-                      ? a
-                      : b,
-                  )
-                  if (nearest.dataset.value !== latest.current.value) {
-                    nearest.click()
-                    nearest.focus({ preventScroll: true })
-                  }
-                  values.x.aim(nearest.offsetLeft, springs.select)
-                  values.width.aim(nearest.offsetWidth, springs.select)
-                } else target()
-                wake()
-              },
-            )
-          }}
-        >
-          {item.label}
+      {items.map((entry, index) => (
+        <button key={entry.value} {...item(entry, index)}>
+          {entry.label}
         </button>
       ))}
     </div>
+  )
+}
+
+/*
+ * A tab bar (iOS 26's): a floating capsule of the `bar` role's glass, the selected tab's chip a
+ * fill over it; pressed, a tab bulges, and dragged, the chip rises into the `thumb` glass and
+ * moves as a segmented control's selection does. The bar's glass lies under the thumb as its
+ * sibling, so that the thumb sees it.
+ */
+export function TabBar<T extends string>({
+  label,
+  items,
+  value,
+  onChange,
+  disabled = false,
+  role = 'bar',
+  material,
+}: {
+  label: string
+  items: readonly { value: T; label: string; icon?: ReactNode }[]
+  value: T
+  onChange: (value: T) => void
+  disabled?: boolean
+} & Surface) {
+  const { root, glass, item } = useSegments({
+      items,
+      value,
+      onChange,
+      disabled,
+      kind: 'tabs',
+      role: 'thumb',
+    }),
+    bar = useGlass<HTMLSpanElement>({ role, material })
+  return (
+    <div
+      ref={root}
+      className="meniscus-glass-tabbar"
+      data-platform={glass.platform}
+      role="tablist"
+      aria-label={label}
+    >
+      <span
+        ref={bar.ref}
+        className="meniscus-glass-surface meniscus-glass-tabbar-glass"
+        data-glass={bar.glass ? role : undefined}
+        data-role={role}
+        aria-hidden="true"
+      />
+      <span
+        ref={glass.ref}
+        data-glass="segment"
+        data-role="thumb"
+        className="meniscus-glass-tabbar-thumb"
+        aria-hidden="true"
+      />
+      {items.map((entry, index) => (
+        <Tab key={entry.value} {...item(entry, index)} icon={entry.icon} label={entry.label} />
+      ))}
+    </div>
+  )
+}
+function Tab({
+  icon,
+  label,
+  ...rest
+}: { icon?: ReactNode; label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const press = usePress<HTMLButtonElement>('compact')
+  return (
+    <button ref={press} {...rest}>
+      {icon}
+      <span>{label}</span>
+    </button>
   )
 }
 

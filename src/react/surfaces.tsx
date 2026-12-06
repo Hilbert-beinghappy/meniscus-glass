@@ -1,4 +1,4 @@
-import { createElement, type AriaRole, type HTMLAttributes } from 'react'
+import { createElement, type AriaRole, type HTMLAttributes, type ReactNode } from 'react'
 import type { Material } from '../material.js'
 import type { MaterialId } from '../materials.js'
 import type { Role } from '../roles.js'
@@ -46,5 +46,48 @@ export function Glass({
       'data-platform': glass.platform,
     },
     children,
+  )
+}
+
+/** A sidebar, of the `sidebar` glass: a navigation landmark of rows. */
+export function Sidebar({
+  label,
+  role = 'sidebar',
+  className,
+  ...rest
+}: GlassProps & { label: string }) {
+  return (
+    <Glass
+      as="nav"
+      role={role}
+      aria-label={label}
+      className={classes('meniscus-glass-sidebar', className)}
+      {...rest}
+    />
+  )
+}
+
+/** A row of a sidebar; the selected one is the current page, laid on a fill. */
+export function SidebarItem({
+  selected = false,
+  onClick,
+  icon,
+  children,
+}: {
+  selected?: boolean
+  onClick(): void
+  icon?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      className="meniscus-glass-sidebar-item"
+      aria-current={selected ? 'page' : undefined}
+      onClick={onClick}
+    >
+      {icon}
+      <span>{children}</span>
+    </button>
   )
 }
