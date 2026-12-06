@@ -7,20 +7,25 @@ import {
   theme,
 } from './environment.js'
 import { holder, installGlassFilters, primitive, toneNodes } from './filters.js'
+import { lens, mixRest, place, type Lens } from './lens.js'
 import {
-  lens,
-  mixRest,
-  paneBlur,
-  place,
-  rimmed,
-  toned,
-  type GlassOptions,
-  type Lens,
-} from './lens.js'
+  angular,
+  blurOf,
+  luminance,
+  outsideShadow,
+  rimDrawn,
+  themed,
+  type Material,
+} from './material.js'
+import { materialOf, materials, type GlassOptions, type MaterialId } from './materials.js'
 import { followPointer } from './rim-light.js'
 import { sampleSpring, springs } from './spring.js'
 
-export interface AttachOptions extends GlassOptions {
+/**
+ * A material by name (materials.ts) or as data (material.ts), or the original options; and how the
+ * glass behaves.
+ */
+export type AttachOptions = (GlassOptions | { material: MaterialId | Material }) & {
   /**
    * A control that turns to glass as it is pressed (`setStrength` above 0) and back to its quiet
    * self as it settles; its maps are made once, for the size it is first caught at (or `made`),
@@ -42,22 +47,52 @@ export interface AttachOptions extends GlassOptions {
 export interface Glass {
   /** How strongly it bends, 0–1 (a dynamic glass is quiet at 0); also `--glass-pressure`. */
   setStrength(value: number): void
+  /**
+   * Turns an `add` or `lift` rim's light to `degrees` (on screen: 0 right, 90 down), as a device's
+   * tilt or the pointer moves it; the law keeps its shape, and nothing is painted again.
+   */
+  setLight(degrees: number): void
   dispose(): void
 }
+
+/** The material the options name. */
+export const materialOfOptions = (options: AttachOptions): Material =>
+  'material' in options
+    ? typeof options.material === 'string'
+      ? materials[options.material]
+      : options.material
+    : materialOf(options)
+
+type LawRim = Extract<NonNullable<Material['rim']>, { light: number }>
+/** A rim's law of angle, turned to `light`, as a table over the map's angle (θ/360). */
+const lawTable = (rim: LawRim, light: number) =>
+  Array.from({ length: 256 }, (_, level) =>
+    Math.min(1, Math.max(0, angular(rim.angular, (360 * level) / 255 - (light - rim.light)))),
+  )
+    .map((value) => value.toFixed(4))
+    .join(' ')
 
 let sequence = 0
 
 /**
  * Makes `element` glass: its backdrop (blurred by its stylesheet, css/glass.css) bent by its lens,
- * given the Dock's colour and rim, through a filter of its own named in `--refract`. Samples only
- * the backdrop; the element's own content stays as it is.
+ * given its tone and rim, through a filter of its own named in `--refract`. Samples only the
+ * backdrop; the element's own content stays as it is.
  */
 export function attachGlass(element: HTMLElement, options: AttachOptions): Glass {
-  const dynamic = !!options.dynamic
+  const dynamic = !!options.dynamic,
+    material = materialOfOptions(options),
+    rim = material.rim
   let strength = options.strength ?? (dynamic ? 0 : 1),
-    bends: { bevel: SVGElement; span: number } | undefined,
+    bends: { node: SVGElement; span: (lens: Lens) => number }[] = [],
+    current: Lens | undefined,
+    law: SVGElement | undefined,
     sync = () => {}
-  const bend = (value: number) => bends?.bevel.setAttribute('scale', String(bends.span * value))
+  // Before its first map the glass has nothing to bend by.
+  const bend = (value: number) => {
+    for (const { node, span } of bends)
+      node.setAttribute('scale', String(current ? span(current) * value : 0))
+  }
   const glass: Glass = {
     setStrength(value) {
       const rising = !strength !== !value
@@ -66,6 +101,11 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
       element.style.setProperty('--glass-pressure', String(Math.min(1, strength)))
       // A control turns to glass as it is pressed and back to its quiet self as it settles.
       if (dynamic && rising) sync()
+    },
+    setLight(degrees) {
+      if (!law) return
+      for (const func of law.children)
+        func.setAttribute('tableValues', lawTable(rim as LawRim, degrees))
     },
     dispose() {},
   }
@@ -83,8 +123,10 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   const root = document.documentElement
   // Without GPU compositing every frame of a bend is drawn on the CPU: the glass keeps its blur,
   // its colour and its rim, and does not bend (the chain below without its displacement and the
-  // smoothing after it).
-  const bending = gpuCompositing()
+  // smoothing after it). A scrim has no map at all.
+  const bending = gpuCompositing() && !!material.bend,
+    mapped = !!material.bend || !!rim,
+    parted = bending && !!material.dispersion
   const id = `meniscus-glass-${++sequence}`
   const filter = primitive('filter', {
     id,
@@ -94,19 +136,64 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     primitiveUnits: 'userSpaceOnUse',
     'color-interpolation-filters': 'sRGB',
   })
-  // The bend and the rim, its pieces merged (they tile the glass; lens.ts). The blurred backdrop
-  // is bent by the one, given the Dock's colour (a pane's own: a held control stays clear), then
-  // mixed toward black and lifted by the rim (the map's blue and alpha). A displacement map moves
-  // whole pixels: a fine line bent across the bevel steps and breaks up, where Apple's stays a
-  // smooth curve. A pixel's smoothing after the bend joins it again.
-  const merge = primitive('feMerge', { result: 'bevel' })
-  const bevelBend = primitive('feDisplacementMap', {
-    in: 'SourceGraphic',
-    in2: 'bevel',
-    xChannelSelector: 'R',
-    yChannelSelector: 'G',
-    result: 'stepped',
-  })
+  // The bend and the rim, its pieces merged (they tile the glass; lens.ts), and red's and blue's
+  // own bends where the colours part. The blurred backdrop is bent by the one, given its tone, then
+  // lit by the rim. A displacement map moves whole pixels: a fine line bent across the bevel steps
+  // and breaks up, where Apple's stays a smooth curve. A pixel's smoothing after the bend joins it
+  // again.
+  const merges = [
+    { node: primitive('feMerge', { result: 'bevel' }), map: (lens: Lens) => lens, name: 'bevel' },
+    ...(parted
+      ? (['red', 'blue'] as const).map((name) => ({
+          node: primitive('feMerge', { result: `${name}Bevel` }),
+          map: (lens: Lens) => lens[name]!,
+          name: `${name}Bevel`,
+        }))
+      : []),
+  ]
+  const displace = (map: string, result: string) =>
+    primitive('feDisplacementMap', {
+      in: 'SourceGraphic',
+      in2: map,
+      xChannelSelector: 'R',
+      yChannelSelector: 'G',
+      result,
+    })
+  const sum = (a: string, b: string, result: string) =>
+    primitive('feComposite', { in: a, in2: b, operator: 'arithmetic', k2: '1', k3: '1', result })
+  // Where the colours part, the backdrop is bent three times, each by its own map, and red is taken
+  // from the one, green from the main and blue from the other (each made whole: the cover below
+  // restores what lies outside).
+  const channel = (input: string, k: number, result: string) =>
+    primitive('feColorMatrix', {
+      in: input,
+      type: 'matrix',
+      values: [0, 1, 2]
+        .map((row) => [0, 1, 2, 3, 4].map((column) => +(row === k && column === k)).join(' '))
+        .concat('0 0 0 0 1')
+        .join(' '),
+      result,
+    })
+  const passes = parted
+    ? [
+        displace('redBevel', 'redStep'),
+        displace('bevel', 'greenStep'),
+        displace('blueBevel', 'blueStep'),
+        channel('redStep', 0, 'red'),
+        channel('greenStep', 1, 'green'),
+        channel('blueStep', 2, 'blue'),
+        sum('red', 'green', 'redGreen'),
+        sum('redGreen', 'blue', 'stepped'),
+      ]
+    : [displace('bevel', 'stepped')]
+  if (bending)
+    bends = parted
+      ? [
+          { node: passes[0]!, span: (lens) => lens.red!.span },
+          { node: passes[1]!, span: (lens) => lens.span },
+          { node: passes[2]!, span: (lens) => lens.blue!.span },
+        ]
+      : [{ node: passes[0]!, span: (lens) => lens.span }]
   // The half pixel of blur reaches past the glass's edge, where the filter has nothing: the
   // outermost pixels made whole again keep the colour of what lies within.
   const smooth = primitive('feGaussianBlur', {
@@ -122,9 +209,8 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1',
     result: 'bent',
   })
-  const docked = toned(options)
-  // The Dock's colour (a held control stays clear), worked out in sRGB (display.ts): the backdrop
-  // taken from the display's encoding into sRGB's before, and back after.
+  // The tone, worked out in sRGB (display.ts): the backdrop taken from the display's encoding into
+  // sRGB's before, and back after.
   const encoding = (input: string, result: string) => {
     const node = primitive('feComponentTransfer', { in: input, result })
     for (const name of ['feFuncR', 'feFuncG', 'feFuncB'])
@@ -134,85 +220,166 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   const intoSRGB = encoding('bent', 'srgb'),
     outOfSRGB = encoding('lit', 'shown')
   const colour = toneNodes('srgb', '')
-  filter.append(
-    merge,
-    ...(bending ? [bevelBend, smooth] : []),
-    whole,
-    intoSRGB,
-    ...colour.nodes,
-    // The rim (dock.ts), out = (1 − mix)·toned + added, on red, green and blue alike: the map's
-    // blue as the share kept (halved, so that a little more than all is kept where the mix is
-    // less than none), and its alpha as a grey (128 the neutral).
+  /*
+   * The rim. A table's (dock.ts): out = (1 − mix)·toned + added, on red, green and blue alike, the
+   * map's blue as the share kept (halved, so that a little more than all is kept where the mix is
+   * less than none) and its alpha as a grey (128 the neutral). An `add` or `lift` rim's strength
+   * f(θ)·r(d): the map's blue (the normal's angle) through the law as a table, times its alpha
+   * (128 + 127·r). `add` adds k levels of it (held between as 0.5 + strength / 2, so that a line
+   * darker than nothing survives); `lift` adds a of it times 1 − Y of the toned colour, two
+   * primitives more.
+   */
+  const grey = (source: number, result: string) =>
     primitive('feColorMatrix', {
       in: 'bevel',
       type: 'matrix',
       values: [0, 1, 2]
-        .map(() => `0 0 -0.5 0 ${(1 + mixRest) / 2}`)
+        .map(() => [0, 1, 2, 3, 4].map((column) => +(column === source)).join(' '))
         .concat('0 0 0 0 1')
         .join(' '),
-      result: 'kept',
-    }),
-    primitive('feComposite', {
-      in: 'toned',
-      in2: 'kept',
-      operator: 'arithmetic',
-      k1: '2',
-      result: 'mixed',
-    }),
-    primitive('feColorMatrix', {
-      in: 'bevel',
-      type: 'matrix',
-      values: '0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1',
-      result: 'rimGrey',
-    }),
-    primitive('feComposite', {
-      in: 'rimGrey',
-      in2: 'mixed',
-      operator: 'arithmetic',
-      k2: '1',
-      k3: '1',
-      k4: String(-128 / 255),
-      result: 'added',
-    }),
+      result,
+    })
+  const lawStrength = (k1: number, k2: number, k4: number) => {
+    law = primitive('feComponentTransfer', { in: 'rimAngle', result: 'rimLaw' })
+    const table = lawTable(rim as LawRim, (rim as LawRim).light)
+    for (const name of ['feFuncR', 'feFuncG', 'feFuncB'])
+      law.append(primitive(name, { type: 'table', tableValues: table }))
+    return [
+      grey(2, 'rimAngle'),
+      law,
+      grey(3, 'rimDepth'),
+      primitive('feComposite', {
+        in: 'rimLaw',
+        in2: 'rimDepth',
+        operator: 'arithmetic',
+        k1: String(k1),
+        k2: String(k2),
+        k4: String(k4),
+        result: 'rimStrength',
+      }),
+    ]
+  }
+  const lit = !rim
+    ? []
+    : rim.mode === 'table'
+      ? [
+          primitive('feColorMatrix', {
+            in: 'bevel',
+            type: 'matrix',
+            values: [0, 1, 2]
+              .map(() => `0 0 -0.5 0 ${(1 + mixRest) / 2}`)
+              .concat('0 0 0 0 1')
+              .join(' '),
+            result: 'kept',
+          }),
+          primitive('feComposite', {
+            in: 'toned',
+            in2: 'kept',
+            operator: 'arithmetic',
+            k1: '2',
+            result: 'mixed',
+          }),
+          primitive('feColorMatrix', {
+            in: 'bevel',
+            type: 'matrix',
+            values: '0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1',
+            result: 'rimGrey',
+          }),
+          primitive('feComposite', {
+            in: 'rimGrey',
+            in2: 'mixed',
+            operator: 'arithmetic',
+            k2: '1',
+            k3: '1',
+            k4: String(-128 / 255),
+            result: 'added',
+          }),
+        ]
+      : rim.mode === 'add'
+        ? [
+            ...lawStrength(255 / 254, -64 / 127, 0.5),
+            primitive('feComposite', {
+              in: 'rimStrength',
+              in2: 'toned',
+              operator: 'arithmetic',
+              k2: String((2 * rim.amount) / 255),
+              k3: '1',
+              k4: String(-rim.amount / 255),
+              result: 'added',
+            }),
+          ]
+        : [
+            ...lawStrength(255 / 127, -128 / 127, 0),
+            primitive('feColorMatrix', {
+              in: 'toned',
+              type: 'matrix',
+              values: [0, 1, 2]
+                .map(() => `${luminance.map((weight) => -weight).join(' ')} 0 1`)
+                .concat('0 0 0 0 1')
+                .join(' '),
+              result: 'headroom',
+            }),
+            primitive('feComposite', {
+              in: 'rimStrength',
+              in2: 'headroom',
+              operator: 'arithmetic',
+              k1: String(rim.amount),
+              result: 'lifted',
+            }),
+            sum('lifted', 'toned', 'added'),
+          ]
+  filter.append(
+    ...(mapped ? merges.map((merge) => merge.node) : []),
+    ...(bending ? [...passes, smooth] : []),
+    whole,
+    intoSRGB,
+    ...colour.nodes,
+    ...lit,
     // What nothing lies behind stays clear; what anything lies behind is whole (the backdrop's
     // own edge is half covered where the glass's lies between device pixels).
     cover,
-    primitive('feComposite', { in: 'added', in2: 'cover', operator: 'in', result: 'lit' }),
+    primitive('feComposite', {
+      in: rim ? 'added' : 'toned',
+      in2: 'cover',
+      operator: 'in',
+      result: 'lit',
+    }),
     outOfSRGB,
   )
   const svg = holder(filter)
-  bends = { bevel: bevelBend, span: 0 }
   let size = '',
     unfollow: (() => void) | undefined,
     shown = false,
-    first = options.made,
-    current: Lens | undefined,
-    images: SVGElement[] = []
+    first = options.made
+  const images: SVGElement[][] = merges.map(() => [])
   // Gives the filter the pieces of a new lens.
-  const assemble = (next: Lens) => {
-    for (const image of images) image.remove()
-    images = next.pieces.map((piece, index) =>
-      primitive('feImage', {
-        href: piece.href,
-        preserveAspectRatio: 'none',
-        result: `bevel-${index}`,
-      }),
-    )
-    merge.before(...images)
-    merge.replaceChildren(
-      ...images.map((_, index) => primitive('feMergeNode', { in: `bevel-${index}` })),
-    )
-  }
+  const assemble = (next: Lens) =>
+    merges.forEach(({ node, map, name }, k) => {
+      for (const image of images[k]!) image.remove()
+      images[k] = map(next).pieces.map((piece, index) =>
+        primitive('feImage', {
+          href: piece.href,
+          preserveAspectRatio: 'none',
+          result: `${name}-${index}`,
+        }),
+      )
+      node.before(...images[k]!)
+      node.replaceChildren(
+        ...images[k]!.map((_, index) => primitive('feMergeNode', { in: `${name}-${index}` })),
+      )
+    })
   // Lays the current pieces over a glass `w` by `h`.
   const layout = (w: number, h: number) => {
     filter.setAttribute('width', String(w))
     filter.setAttribute('height', String(h))
-    current!.pieces.forEach((piece, index) => {
-      const [x, width] = place(piece.x, w),
-        [y, height] = place(piece.y, h)
-      for (const [key, value] of Object.entries({ x, y, width, height }))
-        images[index]!.setAttribute(key, String(value))
-    })
+    merges.forEach(({ map }, k) =>
+      map(current!).pieces.forEach((piece, index) => {
+        const [x, width] = place(piece.x, w),
+          [y, height] = place(piece.y, h)
+        for (const [key, value] of Object.entries({ x, y, width, height }))
+          images[k]![index]!.setAttribute(key, String(value))
+      }),
+    )
   }
   // A pane appears by bending in, as Apple's glass materialises: its bend rises on the emerging
   // spring from nothing to its full strength, rather than being there at once.
@@ -258,7 +425,8 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     const style = getComputedStyle(element)
     const r = Math.min(parseFloat(String(landing ?? style.borderTopLeftRadius)) || 0, w / 2, h / 2)
     const next = `${w}/${h}/${r}`
-    const space = root.dataset.displayColorSpace
+    const space = root.dataset.displayColorSpace,
+      look = theme()
     // A held control stretches as it is pressed and dragged: the maps it was first given
     // stretch with it, and none are made while it moves. Made again for another theme, they
     // are made for that first size too, whatever size the control is caught at then.
@@ -267,25 +435,28 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
       shown = true
       if (dynamic) first ??= { width: w, height: h, radius: r }
       const fresh = first
-        ? lens(first.width, first.height, first.radius, options, theme(), space)
-        : lens(w, h, r, options, theme(), space)
+        ? lens(first.width, first.height, first.radius, material, look, space)
+        : lens(w, h, r, material, look, space)
       if (fresh !== current) {
         current = fresh
         assemble(fresh)
-        bends!.span = fresh.span
       }
     }
     if (next !== size) layout(w, h)
     // Light catches a rim (one the glass has: not a huge pane's) where the pointer is near.
-    const rim = rimmed(options, w, h)
-    if (rim && !unfollow) unfollow = followPointer(element)
-    if (!rim && unfollow) {
+    const follow = !!material.pointerLight && rimDrawn(material, w, h)
+    if (follow && !unfollow) unfollow = followPointer(element)
+    if (!follow && unfollow) {
       unfollow()
       unfollow = undefined
     }
-    if (options.sized) element.style.setProperty('--glass-blur', `${paneBlur(Math.min(w, h))}px`)
+    const blur = blurOf(material, Math.min(w, h))
+    if (blur !== undefined) element.style.setProperty('--glass-blur', `${blur}px`)
+    // What is drawn outside the shape (css/glass.css).
+    if (material.outside)
+      element.style.setProperty('--glass-outside', outsideShadow(themed(material.outside, look)))
     size = next
-    colour.set(docked)
+    colour.set(material.tone && themed(material.tone, look))
     // On an sRGB display the encodings are not in the chain at all.
     const tables = encodings(space)
     for (const [node, values] of [
@@ -336,8 +507,9 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     resize.disconnect()
     appearance.disconnect()
     svg.remove()
-    bends = undefined
+    bends = []
     quiet()
+    element.style.removeProperty('--glass-outside')
   }
   return glass
 }
