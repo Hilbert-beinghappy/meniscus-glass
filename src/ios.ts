@@ -201,11 +201,12 @@ export const ios = {
   },
   /*
    * A control held or dragged (a segmented control's thumb, a switch's, a slider's): clear, no
-   * blur, a little darker (−2.5), its face showing what lies beneath at 0.81 the size; its band (a
-   * fifth of the radius less 0.81's share, W = 0.19·r) folds back the strip that would come from
-   * beyond its edge, D = 2(W − d)/0.81, as a rounded rim mirrors it; a strong rim, +145, with a
-   * darker line (−5) just inside it; and its colours part, blue sampling deeper and red less deep
-   * (TL and BR blue, BL and TR yellow), by the lock sheet's law scaled to the band (not measured).
+   * blur, a little darker (−2.5), its face showing what lies beneath at 0.81 the size, past its own
+   * box too (a 32pt track under a 44pt lens appears 26pt tall); its band (a fifth of the radius
+   * less 0.81's share, W = 0.19·r) bends D = 2(W − d)/0.81, mirroring the strip its face reaches
+   * at the edge, as a rounded rim does; a strong rim, +145, with a darker line (−5) just inside
+   * it; and its colours part, blue sampling deeper and red less deep (TL and BR blue, BL and TR
+   * yellow), by the lock sheet's law scaled to the band (not measured).
    */
   'ios.lens': {
     blur: 0,

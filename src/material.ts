@@ -65,8 +65,9 @@ export interface Bend {
   turn: number
   /**
    * The face shows the backdrop scaled by this about its middle: below 1 smaller (a held lens,
-   * 0.81), above 1 larger. What it would show from beyond the glass's own box, which a backdrop
-   * filter does not have, is mirrored back in at the box's edge.
+   * 0.81), above 1 larger. Smaller, it shows what lies beyond the element's own box, which the
+   * element's backdrop filter does not see: such a glass is laid on a plate larger than the
+   * element (glass.ts), and the element must be positioned.
    */
   magnification?: number
 }

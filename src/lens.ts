@@ -54,6 +54,12 @@ export interface Lens extends LensMap {
   red?: LensMap
   blue?: LensMap
   /**
+   * How far past its shape, on every side, the glass shows what lies beneath (pt): a scaled face
+   * reaches beyond its own box, and its maps are painted that much larger, the shape in their
+   * middle (glass.ts lays such a glass on a plate this much larger). 0 for any other glass.
+   */
+  pad: number
+  /**
    * Whether its pieces are decoded. A filter laid before its images have loaded reads an empty map
    * (no bend, the rim's levels all −128) for as long as they take, which a slow machine shows as a
    * dark flash: the glass is laid once they are.
@@ -80,7 +86,7 @@ const keyOf = (material: Material) => {
   return key
 }
 // A material with neither bend nor rim (a scrim) has no map.
-const none: Lens = { pieces: [], span: 0, decoded: Promise.resolve() }
+const none: Lens = { pieces: [], span: 0, pad: 0, decoded: Promise.resolve() }
 
 /*
  * A rounded rectangle's bend and light depend only on the edge's direction and the distance to
@@ -88,7 +94,7 @@ const none: Lens = { pieces: [], span: 0, decoded: Promise.resolve() }
  * its corners along each side it is longer than that, and put together in the filter from the
  * tile's corners and edges over a neutral face. A new size only moves the pieces; nothing is
  * painted again. A glass whose face is scaled (Bend.magnification) bends everywhere and is painted
- * whole, for each size.
+ * whole, for each size, and as much larger than its shape as its face reaches past it (Lens.pad).
  *
  * The bend is painted at no less than 2x and dithered: a strong bend from a coarse 8-bit map steps
  * a pixel at a time into dashed rings near the rim.
@@ -156,6 +162,26 @@ export function lens(
     }
     return qx > qy ? ([Math.sign(x), 0] as const) : ([0, Math.sign(y)] as const)
   }
+  // How far past the shape a scaled face reaches (red's and blue's bends with it), and a point
+  // more for the half pixel of smoothing after the bend: the margin its maps are painted with.
+  let beyond = -Infinity
+  if (whole)
+    for (let y = 0; y <= hy; y += 1 / scale)
+      for (let x = 0; x <= hx; x += 1 / scale) {
+        const distance = roundedDistance(x, y, hx, hy, radius)
+        if (distance > 0) continue
+        const bent = shape ? shape.bend(-distance, radius) : 0,
+          [nx, ny] = normal(x, y, turned)
+        for (const extra of [undefined, ...(parted ? [parted.red, parted.blue] : [])]) {
+          const along = extra ? bent + extra.bend(-distance, radius) : bent
+          beyond = Math.max(
+            beyond,
+            Math.abs(x / magnification - along * nx) - hx,
+            Math.abs(y / magnification - along * ny) - hy,
+          )
+        }
+      }
+  const pad = Math.max(0, Math.ceil(beyond + 1))
   /*
    * One map over the tile: the bend inward, as far as the lens says for this depth, along the
    * rounder shape's normal, across in red and down in green; then the rim. A table rim (dock.ts)
@@ -166,12 +192,13 @@ export function lens(
    * blue (θ/360) and r(d) in alpha (128 + 127·r). The three are made (display.ts) to read as meant
    * where the display converts them. The rim's outermost pixel is covered only partly, which
    * smooths the curve. Only pixels from just outside the edge to just past the band are visited:
-   * the face keeps the neutral value.
+   * the face keeps the neutral value. A scaled face is painted whole, and its margin as far as the
+   * half pixel of smoothing reaches: past that it is cut away (glass.ts).
    */
   const canvas = (fill: readonly number[]) => {
     const map = document.createElement('canvas')
-    map.width = Math.max(1, Math.round(w * scale))
-    map.height = Math.max(1, Math.round(h * scale))
+    map.width = Math.max(1, Math.round((w + 2 * pad) * scale))
+    map.height = Math.max(1, Math.round((h + 2 * pad) * scale))
     const context = map.getContext('2d')!,
       image = context.createImageData(map.width, map.height)
     new Uint32Array(image.data.buffer).fill(new Uint32Array(new Uint8ClampedArray(fill).buffer)[0]!)
@@ -201,9 +228,6 @@ export function lens(
       : []),
   ]
   const { image } = maps[0]!
-  // A scaled face would show what lies beyond the box: mirrored back in at its edge.
-  const fold = (v: number, half: number) =>
-    v < -half ? -2 * half - v : v > half ? 2 * half - v : v
   const write = (
     target: ImageData,
     col: number,
@@ -223,10 +247,10 @@ export function lens(
   }
   for (let j = 0; j < image.height / 2; j++)
     for (let i = 0; i < image.width / 2; i++) {
-      const x = (i + 0.5) / scale - hx,
-        y = (j + 0.5) / scale - hy,
+      const x = (i + 0.5) / scale - pad - hx,
+        y = (j + 0.5) / scale - pad - hy,
         distance = roundedDistance(x, y, hx, hy, radius)
-      if (!whole && (distance > 1 / scale || -distance > depth)) continue
+      if (whole ? distance > 2 : distance > 1 / scale || -distance > depth) continue
       const bent = shape ? shape.bend(-distance, radius) : 0,
         [nx, ny] = normal(x, y, turned)
       const [rx, ry] = normal(x, y, radius),
@@ -267,8 +291,8 @@ export function lens(
         const along = extra ? bent + extra.bend(-distance, radius) : bent
         let dx: number, dy: number
         if (whole) {
-          dx = (x - fold(x / magnification - along * nx, hx)) / span
-          dy = (y - fold(y / magnification - along * ny, hy)) / span
+          dx = (x - (x / magnification - along * nx)) / span
+          dy = (y - (y / magnification - along * ny)) / span
         } else {
           const amount = along / span
           dx = amount * nx
@@ -311,6 +335,7 @@ export function lens(
   const result: Lens = {
     ...main!,
     ...(red && blue && { red, blue }),
+    pad,
     decoded: Promise.all(
       [main!, red, blue].flatMap((map) =>
         (map?.pieces ?? []).map((piece) => {

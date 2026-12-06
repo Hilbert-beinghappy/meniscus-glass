@@ -7,7 +7,10 @@ import { attachGlass, materials, setGlassEnvironment, type MaterialId } from '..
  *   material=<id> w h r (x y): one glass of that material, its corner r;
  *   backdrop=flat&grey=<level> | colour&rgb=<r,g,b> | ramp&base=<level>&slope=<levels per pt>
  *     (rising downward from the glass's top edge; axis=x rises rightward from its left edge) |
- *     step&low&high (a vertical edge through the glass's middle) | bars | picture;
+ *     step&low&high (a vertical edge through the glass's middle) | bars | picture |
+ *     track&height&low&high (a band `height` pt tall at `high`, centred on the glass, across the
+ *     page, over `low`);
+ *   dynamic=1: a glass that turns to glass only as it is pressed (Glass.setStrength);
  *   light=<degrees>: the rim's light turned to it (Glass.setLight);
  *   tint=<0–1>: the system's Clear ↔ Tinted slider;
  *   blur=<pt>: the material's blur set to it (to read its lens apart from its blur);
@@ -69,6 +72,14 @@ if (backdrop === 'flat') {
     const level = px < x + w / 2 ? low : high
     return [level, level, level]
   })
+} else if (backdrop === 'track') {
+  const low = number('low', 40),
+    high = number('high', 200),
+    half = number('height', 32) / 2
+  paint((_, py) => {
+    const level = Math.abs(py - (y + h / 2)) < half ? high : low
+    return [level, level, level]
+  })
 } else if (backdrop === 'bars') {
   const bars: [number, number, number][] = [
     [255, 255, 255],
@@ -100,6 +111,7 @@ function place(material: MaterialId, left: number, top: number, width: number, h
   document.body.append(element)
   return attachGlass(element, {
     material: query.has('blur') ? { ...materials[material], blur: number('blur', 0) } : material,
+    dynamic: query.has('dynamic'),
   })
 }
 
