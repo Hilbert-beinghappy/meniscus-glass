@@ -1,0 +1,199 @@
+import { expect, test, type Page } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
+import { roles, type Platform, type Role } from '../src/roles.js'
+import { carried, expectRole, open, pixel } from './helpers.js'
+
+/*
+ * The platform switch (src/react/platform.ts) and glass by role (useGlass, Glass), on the
+ * components page (demo/components.tsx). Failure cases, written before the code:
+ *   1. without a provider the glass is not the Mac's: a role under no GlassPlatform carries any
+ *      material other than its macOS one (the showcase, drawn so, is golden.spec's);
+ *   2. a role is not its platform's: under GlassPlatform ios (or macos) a Glass of a role carries a
+ *      filter, blur or outside other than a glass of `roles[role].ios` (or `.macos`) laid at the
+ *      same size carries;
+ *   3. a role a platform has no glass for is glass there: it is marked `data-glass`, has a
+ *      `--refract` or any backdrop filter (the scrims and the lock sheet on macOS);
+ *   4. a material given does not win: a Glass of role `card` given `ios.pill`, or a Material
+ *      object, carries anything else on either platform;
+ *   5. Glass is not the element asked for: `as="nav"` renders another element, or its ARIA role,
+ *      id or label are lost, or its content is not inside it;
+ *   6. a held thumb is not its platform's: a switch's or a segmented control's thumb, held, does
+ *      not carry `thumb`'s material (ios.lens, its colours parted in three passes, on iOS;
+ *      macos.lens, one pass, on macOS), a slider's not `thumb.slider`'s; or a switch given a
+ *      material carries the role's instead;
+ *   7. a switch is not its platform's size: on iOS other than 63×28 (inferred: iOS 26), on macOS
+ *      other than 40×22; or, on, its thumb does not travel to 2pt from the track's end;
+ *   8. iOS's segmented selection at rest is not the opaque chip: its middle is not
+ *      [235, 234, 239] dark (measured) or white light (inferred) over any backdrop, or it is glass
+ *      (`data-refracting`) at rest.
+ * Each role's material and the numbers read are written as the test's output (platform.json).
+ */
+const evidence: Record<string, unknown> = {}
+test.afterAll(async () => {
+  await writeFile(test.info().outputPath('platform.json'), JSON.stringify(evidence, null, 2) + '\n')
+})
+
+const all = Object.keys(roles) as Role[]
+
+test('1. without a provider every role takes its macOS material', async ({ page }) => {
+  await open(page, 'roles')
+  for (const role of ['card', 'control', 'menu', 'thumb', 'scrim.controls'] as const)
+    await expectRole(page.getByTestId(role), role, 'macos', evidence)
+})
+
+for (const platform of ['ios', 'macos'] as const)
+  test(`2–3. under GlassPlatform ${platform} every role is its ${platform} glass`, async ({
+    page,
+  }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await open(page, 'roles', { platform, theme })
+      // Every glass has bent in on its spring.
+      await page.waitForTimeout(1000)
+      await page.screenshot({ path: test.info().outputPath(`roles-${platform}-${theme}.png`) })
+      for (const role of all)
+        await expectRole(
+          page.getByTestId(role),
+          role,
+          platform,
+          theme === 'light' ? evidence : undefined,
+          0,
+        )
+    }
+  })
+
+test('4. a material given wins over the role', async ({ page }) => {
+  for (const platform of ['ios', 'macos'] as const) {
+    await open(page, 'override', { platform })
+    const named = await carried(page.getByTestId('named'), 'ios.pill')
+    expect(named.shown).toEqual(named.meant)
+    // The object is the platter blurred 6: the platter's filter, its own blur.
+    const object = await carried(page.getByTestId('object'), 'ios.platter')
+    evidence[`override/${platform}`] = { named: named.shown.blur, object: object.shown.blur }
+    expect(object.shown.filter).toBe(object.meant.filter)
+    expect(object.shown.blur).toBe('6px')
+  }
+})
+
+test('5. Glass is the element asked for', async ({ page }) => {
+  await open(page, 'as', { platform: 'ios' })
+  const nav = page.getByRole('navigation', { name: 'Places' })
+  await expect(nav).toHaveText('Places')
+  expect(await nav.evaluate((element) => [element.tagName, element.id])).toEqual(['NAV', 'places'])
+  await expectRole(nav, 'sidebar', 'ios')
+})
+
+// Holds the control at (x, y) until its thumb refracts, and reads what the thumb carries.
+async function held(
+  page: Page,
+  x: number,
+  y: number,
+  thumb: string,
+  platform: Platform,
+  role: Role,
+) {
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  const glass = page.locator(thumb)
+  const read = await carried(glass, roles[role][platform]!, { images: false })
+  const passes = await glass.evaluate((element) => {
+    const id = (element as HTMLElement).style.getPropertyValue('--refract').match(/#([^)]+)\)/)![1]!
+    return document.getElementById(id)!.querySelectorAll('feDisplacementMap').length
+  })
+  await page.mouse.up()
+  return { ...read, passes }
+}
+
+for (const platform of ['ios', 'macos'] as const)
+  test(`6. held thumbs take the ${platform} thumb's material`, async ({ page }) => {
+    await open(page, 'controls', { platform })
+    const result: Record<string, unknown> = {}
+    const toggle = (await page.getByRole('switch', { name: 'Switch', exact: true }).boundingBox())!
+    const t = await held(
+      page,
+      toggle.x + 10,
+      toggle.y + toggle.height / 2,
+      '[aria-label="Switch"] [data-glass]',
+      platform,
+      'thumb',
+    )
+    expect(t.shown.filter, 'switch').toBe(t.meant.filter)
+    expect(t.passes).toBe(platform === 'ios' ? 3 : 1)
+    result.toggle = t.passes
+    await page.waitForTimeout(600)
+
+    const selected = (await page.getByRole('tab', { name: 'One' }).boundingBox())!
+    const s = await held(
+      page,
+      selected.x + selected.width / 2,
+      selected.y + selected.height / 2,
+      '[role="tablist"] [data-glass]',
+      platform,
+      'thumb',
+    )
+    expect(s.shown.filter, 'segmented').toBe(s.meant.filter)
+    result.segmented = s.passes
+    await page.waitForTimeout(600)
+
+    const slider = page.getByRole('slider', { name: 'Level' }),
+      knob = (await slider.locator('[data-glass]').boundingBox())!
+    const l = await held(
+      page,
+      knob.x + knob.width / 2,
+      knob.y + knob.height / 2,
+      '[role="slider"] [data-glass]',
+      platform,
+      'thumb.slider',
+    )
+    expect(l.shown.filter, 'slider').toBe(l.meant.filter)
+    result.slider = l.passes
+    await page.waitForTimeout(600)
+
+    // Given a material, the switch carries it: the other platform's thumb.
+    const other = platform === 'ios' ? 'macos.lens' : 'ios.lens'
+    const box = (await page.getByRole('switch', { name: 'Override switch' }).boundingBox())!
+    await page.mouse.move(box.x + 10, box.y + box.height / 2)
+    await page.mouse.down()
+    const o = await carried(page.locator('[aria-label="Override switch"] [data-glass]'), other, {
+      images: false,
+    })
+    await page.mouse.up()
+    expect(o.shown.filter, 'override').toBe(o.meant.filter)
+    evidence[`thumbs/${platform}`] = result
+  })
+
+for (const platform of ['ios', 'macos'] as const)
+  test(`7. the switch is the ${platform} size and its thumb travels the track`, async ({
+    page,
+  }) => {
+    await open(page, 'controls', { platform, extra: 'on=true' })
+    const toggle = page.getByRole('switch', { name: 'Switch', exact: true })
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await page.waitForTimeout(600)
+    const box = (await toggle.boundingBox())!,
+      thumb = (await toggle.locator('[data-glass]').boundingBox())!
+    const read = {
+      size: [box.width, box.height],
+      endGap: +(box.x + box.width - (thumb.x + thumb.width)).toFixed(2),
+    }
+    evidence[`switch/${platform}`] = read
+    expect(read).toEqual({ size: platform === 'ios' ? [63, 28] : [40, 22], endGap: 2 })
+  })
+
+for (const theme of ['light', 'dark'] as const)
+  test(`8. iOS's segmented selection at rest is the opaque chip (${theme})`, async ({ page }) => {
+    const read: Record<string, number[]> = {}
+    for (const backdrop of ['grey=30', 'rgb=200,60,40']) {
+      await open(page, 'controls', { platform: 'ios', theme, extra: backdrop })
+      const chip = page.locator('[role="tablist"] [data-glass]')
+      await page.waitForTimeout(600)
+      await expect(chip).not.toHaveAttribute('data-refracting')
+      const box = (await chip.boundingBox())!
+      // Beside the label, inside the bright edge.
+      read[backdrop] = await pixel(page, box.x + 5, box.y + box.height / 2)
+    }
+    evidence[`chip/${theme}`] = read
+    const meant = theme === 'dark' ? [235, 234, 239] : [255, 255, 255]
+    for (const shown of Object.values(read))
+      for (const [k, level] of shown.entries())
+        expect(Math.abs(level - meant[k]!)).toBeLessThanOrEqual(2)
+  })

@@ -3,42 +3,61 @@ import { reducedMotion } from '../environment.js'
 import { capturePointer, swallowDragClick } from '../pointer.js'
 import { clamp, rubber, springs } from '../spring.js'
 import { useSprings } from './hooks.js'
+import type { Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
-// A switch 40 by 22 (hig-audit.md decision 10): its 18pt thumb travels 18.
-const travel = 18
+/*
+ * A switch, its sizes the platform's (css/controls.css): the Mac's 40 by 22 (hig-audit.md
+ * decision 10), its 18pt thumb travelling 18; held, the thumb widens by a third of itself, into
+ * the track. Its thumb is the `thumb` role's glass while held.
+ */
 export function Toggle({
   label,
   checked,
   onChange,
   disabled = false,
+  role = 'thumb',
+  material,
 }: {
   label: string
   checked: boolean
   onChange(value: boolean): void
   disabled?: boolean
-}) {
-  const glass = useGlass<HTMLSpanElement>({ lens: 'lens', dynamic: true }),
+} & Surface) {
+  const glass = useGlass<HTMLSpanElement>({ role, material, dynamic: true }),
     host = useRef<HTMLButtonElement>(null)
   const drag = useRef(false),
     latest = useRef({ checked, onChange }),
-    cancel = useRef<(() => void) | undefined>(undefined)
+    cancel = useRef<(() => void) | undefined>(undefined),
+    size = useRef({ travel: 0, thumb: 0 })
   useLayoutEffect(() => {
     latest.current = { checked, onChange }
   })
-  const { values, wake } = useSprings({ x: checked ? travel : 0, press: 0 }, (s, reduced) => {
+  const { values, wake } = useSprings({ x: 0, press: 0 }, (s, reduced) => {
     if (!glass.ref.current) return
     const pressure = clamp(s.press.value, 0, 1),
       p = reduced ? 0 : pressure
-    const x = s.x.value
-    glass.ref.current.style.transform = `translateX(${x - (p * 6 * x) / travel}px)`
-    glass.ref.current.style.width = `${18 + p * 6}px`
+    const x = s.x.value,
+      { travel, thumb } = size.current,
+      grow = thumb / 3
+    glass.ref.current.style.transform = `translateX(${x - (p * grow * x) / travel}px)`
+    glass.ref.current.style.width = `${thumb + p * grow}px`
     glass.setStrength(pressure)
     host.current?.style.setProperty('--toggle-progress', String(clamp(x / travel, 0, 1)))
   })
+  // Its sizes, from the platform's stylesheet.
+  useLayoutEffect(() => {
+    const style = getComputedStyle(host.current!)
+    size.current = {
+      travel: parseFloat(style.getPropertyValue('--toggle-travel')),
+      thumb: parseFloat(style.getPropertyValue('--toggle-thumb')),
+    }
+    values.x.snap(latest.current.checked ? size.current.travel : 0)
+    wake()
+  }, [glass.platform])
   useLayoutEffect(() => {
     if (!drag.current) {
-      values.x.aim(checked ? travel : 0, springs.toggle)
+      values.x.aim(checked ? size.current.travel : 0, springs.toggle)
       wake()
     }
   }, [checked])
@@ -55,11 +74,13 @@ export function Toggle({
       aria-checked={checked}
       disabled={disabled}
       className="meniscus-glass-toggle"
+      data-platform={glass.platform}
       onClick={() => latest.current.onChange(!latest.current.checked)}
       onPointerDown={(event) => {
         if (disabled || event.button !== 0 || !event.isPrimary) return
         cancel.current?.()
-        const start = event.clientX,
+        const { travel } = size.current,
+          start = event.clientX,
           initial = checked ? travel : 0
         let moved = false
         drag.current = true
@@ -79,7 +100,8 @@ export function Toggle({
             drag.current = false
             cancel.current = undefined
             values.press.aim(0, springs.thumb)
-            const next = values.x.value > 8
+            // Past four ninths of its travel (8 of the Mac's 18).
+            const next = values.x.value > (travel * 4) / 9
             if (moved) swallowDragClick()
             if (moved && reason === 'up') {
               swallowDragClick()
@@ -91,11 +113,21 @@ export function Toggle({
         )
       }}
     >
-      <span ref={glass.ref} data-glass="toggle" className="meniscus-glass-toggle-thumb" />
+      <span
+        ref={glass.ref}
+        data-glass="toggle"
+        data-role={role}
+        className="meniscus-glass-toggle-thumb"
+      />
     </button>
   )
 }
 
+/*
+ * A segmented control: its selection at rest a raised pill of the Dock's glass on the Mac, the
+ * opaque chip on iOS (css/controls.css); held, the `thumb` role's glass, dragged between the
+ * segments and past the ends with some give.
+ */
 export function Segmented<T extends string>({
   label,
   items,
@@ -103,6 +135,8 @@ export function Segmented<T extends string>({
   onChange,
   disabled = false,
   kind = 'tabs',
+  role = 'thumb',
+  material,
 }: {
   label: string
   items: readonly { value: T; label: string }[]
@@ -110,9 +144,9 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void
   disabled?: boolean
   kind?: 'tabs' | 'radio'
-}) {
+} & Surface) {
   const root = useRef<HTMLDivElement>(null),
-    glass = useGlass<HTMLSpanElement>({ lens: 'lens', dynamic: true })
+    glass = useGlass<HTMLSpanElement>({ role, material, dynamic: true })
   const latest = useRef({ value, onChange }),
     active = useRef(false),
     initialized = useRef(false)
@@ -164,6 +198,7 @@ export function Segmented<T extends string>({
     <div
       ref={root}
       className="meniscus-glass-segment"
+      data-platform={glass.platform}
       data-frost
       role={kind === 'tabs' ? 'tablist' : 'radiogroup'}
       aria-label={label}
@@ -171,6 +206,7 @@ export function Segmented<T extends string>({
       <span
         ref={glass.ref}
         data-glass="segment"
+        data-role={role}
         className="meniscus-glass-segment-thumb"
         aria-hidden="true"
       />
@@ -281,8 +317,8 @@ export function Segmented<T extends string>({
 /*
  * A settings slider after the Liquid Glass slider of iOS 26 and macOS 26
  * (slider-v2.md): a 6pt track filled with the accent up to a
- * solid thumb. Held, the thumb grows and clears into glass that bends the track at its rim; let
- * go, it springs back and frosts over. Grabbed on the thumb it does not jump; pressed elsewhere on
+ * solid thumb. Held, the thumb grows and clears into glass (the `thumb.slider` role's) that bends
+ * the track at its rim; let go, it springs back and frosts over. Grabbed on the thumb it does not jump; pressed elsewhere on
  * the track the thumb comes to the pointer. Dragged quickly it stretches along the drag.
  */
 const thumb = { rest: [24, 20], held: [37, 33] } as const
@@ -298,7 +334,9 @@ export function Slider({
   valueText = (value) => `${value}%`,
   onChange,
   onCommit,
-}: {
+  role = 'thumb.slider',
+  material,
+}: Surface & {
   label: string
   value: number
   min?: number
@@ -312,7 +350,8 @@ export function Slider({
 }) {
   const host = useRef<HTMLDivElement>(null),
     glass = useGlass<HTMLSpanElement>({
-      lens: 'slider',
+      role,
+      material,
       dynamic: true,
       made: { width: thumb.held[0], height: thumb.held[1], radius: thumb.held[1] / 2 },
     })
@@ -384,6 +423,7 @@ export function Slider({
     <div
       ref={host}
       className="meniscus-glass-slider"
+      data-platform={glass.platform}
       role="slider"
       aria-label={label}
       tabIndex={disabled ? -1 : 0}
@@ -477,6 +517,7 @@ export function Slider({
       <span
         ref={glass.ref}
         data-glass="slider"
+        data-role={role}
         className="meniscus-glass-slider-thumb"
         aria-hidden="true"
       />

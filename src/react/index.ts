@@ -1,3 +1,5 @@
-export { useGlass } from './use-glass.js'
+export { GlassPlatform } from './platform.js'
+export { useGlass, type RoleGlass } from './use-glass.js'
 export { usePress, useSprings } from './hooks.js'
 export { Segmented, Slider, Toggle } from './controls.js'
+export { Glass, type GlassProps, type Surface } from './surfaces.js'

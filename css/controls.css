@@ -1,7 +1,8 @@
 /*
- * The glass controls (react/controls.tsx): a switch, a segmented control and a slider whose thumbs
- * turn to glass while held. What the host does not give itself is given here, at no specificity,
- * so the host's own tokens always win.
+ * The glass components (react/): controls whose thumbs turn to glass while held, and surfaces of
+ * glass by role. What the host does not give itself is given here, at no specificity, so the
+ * host's own tokens always win. A component marks the platform it is drawn for
+ * (`data-platform`), and its sizes follow it.
  */
 :where(:root) {
   --accent: #3a6bd6;
@@ -95,7 +96,10 @@
 .meniscus-glass-segment-thumb[data-refracting] {
   backdrop-filter: var(--glass-lens);
 }
+/* The Mac's switch, 40 by 22: its 18pt thumb travels 18 (react/controls.tsx reads both). */
 .meniscus-glass-toggle {
+  --toggle-travel: 18px;
+  --toggle-thumb: 18px;
   position: relative;
   width: 40px;
   height: 22px;
@@ -121,13 +125,66 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 18px;
+  width: var(--toggle-thumb);
   height: 18px;
   border-radius: var(--r-capsule);
   background: rgb(255 255 255 / calc(1 - var(--glass-pressure, 0) * 0.5));
   backdrop-filter: var(--glass-lens);
   box-shadow: 0 1px 3px #0003;
   pointer-events: none;
+}
+/* iOS 26's switch, 63 by 28, its thumb a 37 by 24 capsule travelling 22 (inferred: not measured). */
+.meniscus-glass-toggle[data-platform='ios'] {
+  --toggle-travel: 22px;
+  --toggle-thumb: 37px;
+  width: 63px;
+  height: 28px;
+}
+.meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-thumb {
+  height: 24px;
+}
+/*
+ * iOS 26's segmented control (measured in an app, dark): a 32pt track filled +23 over what lies
+ * behind it, its selection at rest an opaque chip [235, 234, 239] as tall as the track, with a +16
+ * edge all round. Light, a white chip on a grey fill (inferred). Held, the chip clears into the
+ * `thumb` glass.
+ */
+.meniscus-glass-segment[data-platform='ios'] {
+  --seg-chip: #ffffff;
+  --seg-track: rgb(118 118 128 / 0.12);
+  height: 32px;
+  padding: 0;
+  gap: 0;
+  background: var(--seg-track);
+  box-shadow: none;
+}
+[data-theme='dark'] .meniscus-glass-segment[data-platform='ios'] {
+  --seg-chip: rgb(235 234 239);
+  --seg-track: rgb(255 255 255 / 0.1);
+}
+.meniscus-glass-segment[data-platform='ios'] button {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.meniscus-glass-segment[data-platform='ios']
+  button:is([aria-selected='true'], [aria-checked='true']) {
+  color: #000000;
+  font-weight: 600;
+}
+.meniscus-glass-segment[data-platform='ios'] > .meniscus-glass-segment-thumb {
+  top: 0;
+  height: 32px;
+  background: color-mix(
+    in srgb,
+    var(--seg-chip) calc(100% - var(--glass-pressure, 0) * 100%),
+    transparent
+  );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / calc(0.8 - var(--glass-pressure, 0) * 0.8));
+}
+.meniscus-glass-segment[data-platform='ios']
+  > .meniscus-glass-segment-thumb:not([data-refracting]) {
+  backdrop-filter: none;
 }
 /* The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. */
 .meniscus-glass-slider {
@@ -250,4 +307,12 @@
     .meniscus-glass-segment-thumb
   )::after {
   opacity: calc(var(--glass-pressure, 0) * 0.5);
+}
+
+/* A surface of glass by role (react/surfaces.tsx): the regular tier, blurred as its material is. */
+:where(.meniscus-glass-surface) {
+  position: relative;
+}
+:where(.meniscus-glass-surface[data-glass]) {
+  backdrop-filter: var(--glass-regular);
 }

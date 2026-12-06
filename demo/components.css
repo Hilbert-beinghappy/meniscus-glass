@@ -1,0 +1,60 @@
+/* The component tests' page (components.tsx): each case laid out over a known backdrop. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  font:
+    13px/18px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: #15161a;
+}
+:root[data-theme='dark'] body {
+  color: #f1f2f5;
+}
+/* Colour, lines and words: something worth bending. */
+body.picture {
+  background:
+    radial-gradient(40% 50% at 20% 25%, rgb(255 140 60 / 0.85), transparent 70%),
+    radial-gradient(35% 45% at 80% 30%, rgb(60 120 255 / 0.85), transparent 70%),
+    radial-gradient(45% 50% at 55% 85%, rgb(160 70 220 / 0.8), transparent 70%),
+    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.1) 0 2px, transparent 2px 22px), #f2efe9;
+}
+:root[data-theme='dark'] body.picture {
+  background:
+    radial-gradient(40% 50% at 20% 25%, rgb(255 120 40 / 0.6), transparent 70%),
+    radial-gradient(35% 45% at 80% 30%, rgb(50 100 255 / 0.6), transparent 70%),
+    radial-gradient(45% 50% at 55% 85%, rgb(150 60 210 / 0.6), transparent 70%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.08) 0 2px, transparent 2px 22px), #1b1d22;
+}
+#root {
+  padding: 24px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 160px);
+  gap: 12px 16px;
+}
+.grid figure {
+  margin: 0;
+}
+.grid figcaption {
+  font-size: 11px;
+}
+.tile {
+  width: 160px;
+  height: 72px;
+  border-radius: 18px;
+}
+.column {
+  display: grid;
+  gap: 20px;
+  width: 320px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
