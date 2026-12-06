@@ -58,8 +58,8 @@ export function toneNodes(input: string, prefix: string) {
 
 let installed = false
 /**
- * Lays the page-wide filters the stylesheets name, once: the seal (`url(#yuki-backdrop-seal)`) and
- * the Dock's colour for glass with no filter of its own (`url(#yuki-glass-tone-light)` and
+ * Lays the page-wide filters the stylesheets name, once: the seal (`url(#meniscus-seal)`) and
+ * the Dock's colour for glass with no filter of its own (`url(#meniscus-tone-light)` and
  * `-dark`, css/glass.css `--glass-native`). Glass attached with `attachGlass` lays them itself.
  */
 export function installGlassFilters() {
@@ -74,7 +74,7 @@ export function installGlassFilters() {
    * own frost still shows where nothing is drawn.
    */
   {
-    const filter = primitive('filter', { id: 'yuki-backdrop-seal' }),
+    const filter = primitive('filter', { id: 'meniscus-seal' }),
       transfer = primitive('feComponentTransfer', {})
     transfer.append(primitive('feFuncA', { type: 'linear', slope: '8' }))
     filter.append(transfer)
@@ -84,7 +84,7 @@ export function installGlassFilters() {
   // slider shown now.
   for (const look of ['light', 'dark'] as const) {
     const filter = primitive('filter', {
-      id: `yuki-glass-tone-${look}`,
+      id: `meniscus-tone-${look}`,
       'color-interpolation-filters': 'sRGB',
     })
     const colour = toneNodes('SourceGraphic', '')

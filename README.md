@@ -1,4 +1,4 @@
-# yuki-glass
+# meniscus-glass
 
 照着 macOS Dock 实测出来的液态玻璃，给 Chromium 和 Electron 用。包括透镜、边光、色调、指针光、按住时变透明的控件、液滴入场和 SwiftUI 式弹簧。
 
@@ -11,7 +11,7 @@
   </tr>
 </table>
 
-它从 [Yuki Desktop](https://github.com/Institute-of-Agent-Life/Yuki-Desktop) 拆出来，Yuki Desktop 自己就用这个包。
+Meniscus（弯月面）是液体在容器边缘弯起的那道弧。这套玻璃最核心的就是边缘那一圈：它把内侧的画面压缩着镜像过来，再打上一道光。
 
 ## 它和别的"液态玻璃"有什么不同
 
@@ -29,17 +29,19 @@
 
 ## 安装
 
+还没有发布到 npm，直接从 GitHub 安装（安装时会现场构建）：
+
 ```sh
-npm install yuki-glass
+npm install github:YuanYeYouTao/meniscus-glass#v0.1.0
 ```
 
 ## 用法
 
 ```tsx
-import 'yuki-glass/glass.css'
-import 'yuki-glass/controls.css' // 只在用开关、分段控件、滑块时需要
-import { installGlassFilters } from 'yuki-glass'
-import { Segmented, Slider, Toggle, useGlass } from 'yuki-glass/react'
+import 'meniscus-glass/glass.css'
+import 'meniscus-glass/controls.css' // 只在用开关、分段控件、滑块时需要
+import { installGlassFilters } from 'meniscus-glass'
+import { Segmented, Slider, Toggle, useGlass } from 'meniscus-glass/react'
 
 // 页面级的 seal 和两套 Dock 色调滤镜。没有自带滤镜的玻璃（--glass-native）也会用到它们，
 // 所以建议启动时就装上。attachGlass 第一次被调用时也会自动安装。
@@ -59,7 +61,7 @@ function Sidebar() {
 不用 React 也可以：
 
 ```ts
-import { attachGlass } from 'yuki-glass'
+import { attachGlass } from 'meniscus-glass'
 
 const glass = attachGlass(element, { lens: 'pane' })
 // …
@@ -100,7 +102,7 @@ glass.dispose()
 | `data-motion` | `reduced` 时停止动效，和 `prefers-reduced-motion` 一样 |
 | `data-contrast` | `true` 时画出玻璃的边线 |
 
-另外有一个 CSS 变量 `--seal`：窗口背后是系统自带的半透明材质（macOS vibrancy、Windows Mica）时，设成 `url(#yuki-backdrop-seal)`。
+另外有一个 CSS 变量 `--seal`：窗口背后是系统自带的半透明材质（macOS vibrancy、Windows Mica）时，设成 `url(#meniscus-seal)`。
 
 Electron 主进程可以这样拿到需要的值：
 

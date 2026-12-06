@@ -85,7 +85,7 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   // its colour and its rim, and does not bend (the chain below without its displacement and the
   // smoothing after it).
   const bending = gpuCompositing()
-  const id = `yuki-glass-${++sequence}`
+  const id = `meniscus-glass-${++sequence}`
   const filter = primitive('filter', {
     id,
     x: '0',

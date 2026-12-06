@@ -23,7 +23,7 @@
  * The glass tiers, the Dock's glass (dock.ts). They are declared on each pane, so the lens each
  * pane was given (`--refract`, set by attachGlass, which also gives it the Dock's colour and rim)
  * is its own; glass with no filter of its own takes the colour alone (`--glass-native`). Every one
- * ends in the seal (`--seal`, which the host sets to `url(#yuki-backdrop-seal)` while the window
+ * ends in the seal (`--seal`, which the host sets to `url(#meniscus-seal)` while the window
  * behind the page is the system's own translucent material).
  *   regular: sidebars, toolbars, a composer and cards: blurred a little, then bent.
  *   sheet: the same glass for panes that open over the page (dialogs, a palette, menus), blurred
@@ -32,10 +32,10 @@
  * No tint, hairline or shadow lies on the Dock's glass.
  */
 :root {
-  --glass-native: url(#yuki-glass-tone-light);
+  --glass-native: url(#meniscus-tone-light);
 }
 :root[data-theme='dark'] {
-  --glass-native: url(#yuki-glass-tone-dark);
+  --glass-native: url(#meniscus-tone-dark);
 }
 [data-glass] {
   --glass-regular: blur(var(--glass-blur)) var(--refract, var(--glass-native)) var(--seal,);

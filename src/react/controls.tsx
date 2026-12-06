@@ -54,7 +54,7 @@ export function Toggle({
       aria-label={label}
       aria-checked={checked}
       disabled={disabled}
-      className="yuki-glass-toggle"
+      className="meniscus-glass-toggle"
       onClick={() => latest.current.onChange(!latest.current.checked)}
       onPointerDown={(event) => {
         if (disabled || event.button !== 0 || !event.isPrimary) return
@@ -91,7 +91,7 @@ export function Toggle({
         )
       }}
     >
-      <span ref={glass.ref} data-glass="toggle" className="yuki-glass-toggle-thumb" />
+      <span ref={glass.ref} data-glass="toggle" className="meniscus-glass-toggle-thumb" />
     </button>
   )
 }
@@ -163,7 +163,7 @@ export function Segmented<T extends string>({
   return (
     <div
       ref={root}
-      className="yuki-glass-segment"
+      className="meniscus-glass-segment"
       data-frost
       role={kind === 'tabs' ? 'tablist' : 'radiogroup'}
       aria-label={label}
@@ -171,7 +171,7 @@ export function Segmented<T extends string>({
       <span
         ref={glass.ref}
         data-glass="segment"
-        className="yuki-glass-segment-thumb"
+        className="meniscus-glass-segment-thumb"
         aria-hidden="true"
       />
       {items.map((item, index) => (
@@ -383,7 +383,7 @@ export function Slider({
   return (
     <div
       ref={host}
-      className="yuki-glass-slider"
+      className="meniscus-glass-slider"
       role="slider"
       aria-label={label}
       tabIndex={disabled ? -1 : 0}
@@ -471,13 +471,13 @@ export function Slider({
         wake()
       }}
     >
-      <span className="yuki-glass-slider-track" aria-hidden="true">
+      <span className="meniscus-glass-slider-track" aria-hidden="true">
         <span />
       </span>
       <span
         ref={glass.ref}
         data-glass="slider"
-        className="yuki-glass-slider-thumb"
+        className="meniscus-glass-slider-thumb"
         aria-hidden="true"
       />
     </div>

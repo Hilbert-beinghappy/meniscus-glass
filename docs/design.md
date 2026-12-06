@@ -7,7 +7,7 @@
 每块玻璃有一个自己的 SVG filter，名字写进元素的 `--refract`，再由 CSS 层组合起来：
 
 ```
-backdrop-filter: blur(σ) url(#yuki-glass-N) url(#yuki-backdrop-seal)
+backdrop-filter: blur(σ) url(#meniscus-glass-N) url(#meniscus-seal)
 ```
 
 filter 内部依次做这些（`glass.ts`）：

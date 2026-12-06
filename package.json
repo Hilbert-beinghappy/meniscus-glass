@@ -1,5 +1,5 @@
 {
-  "name": "yuki-glass",
+  "name": "meniscus-glass",
   "version": "0.1.0",
   "description": "Liquid glass for the web, measured against the macOS Dock: lens, rim, tone and motion for Chromium and Electron",
   "keywords": [
@@ -12,12 +12,12 @@
     "svg-filter"
   ],
   "author": "Institute of Agent Life",
-  "homepage": "https://github.com/Institute-of-Agent-Life/yuki-glass",
+  "homepage": "https://github.com/YuanYeYouTao/meniscus-glass",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Institute-of-Agent-Life/yuki-glass.git"
+    "url": "git+https://github.com/YuanYeYouTao/meniscus-glass.git"
   },
-  "bugs": "https://github.com/Institute-of-Agent-Life/yuki-glass/issues",
+  "bugs": "https://github.com/YuanYeYouTao/meniscus-glass/issues",
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {

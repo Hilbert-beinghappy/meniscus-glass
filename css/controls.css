@@ -33,14 +33,14 @@
 }
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */
-:where(.yuki-glass-segment button, .yuki-glass-toggle) {
+:where(.meniscus-glass-segment button, .meniscus-glass-toggle) {
   border: 0;
   background: none;
   font: inherit;
   color: inherit;
 }
 /* AppKit's regular segmented control: 24pt, a 6pt corner, its segments concentric within. */
-.yuki-glass-segment {
+.meniscus-glass-segment {
   /* Over a picture of one's own its track is a piece of content's frost (materials.css). */
   --frost-radius: var(--r-capsule);
   --frost-fill: var(--fill-control);
@@ -57,7 +57,7 @@
   /* One control: in a title bar, the gaps between its buttons press it rather than drag the window. */
   -webkit-app-region: no-drag;
 }
-.yuki-glass-segment button {
+.meniscus-glass-segment button {
   position: relative;
   z-index: 1;
   /* Stretched across a column, the buttons share the width instead of leaving it at the end. */
@@ -71,12 +71,12 @@
   color: var(--text-secondary);
   touch-action: none;
 }
-.yuki-glass-segment button[aria-selected='true'],
-.yuki-glass-segment button[aria-checked='true'] {
+.meniscus-glass-segment button[aria-selected='true'],
+.meniscus-glass-segment button[aria-checked='true'] {
   color: var(--text-primary);
   background: none;
 }
-.yuki-glass-segment-thumb {
+.meniscus-glass-segment-thumb {
   position: absolute;
   top: var(--space-1);
   left: 0;
@@ -92,10 +92,10 @@
   /* At rest a raised pill of the Dock's glass; held, the clear lens (glass.ts). */
   backdrop-filter: blur(var(--glass-blur)) var(--glass-native) var(--seal,);
 }
-.yuki-glass-segment-thumb[data-refracting] {
+.meniscus-glass-segment-thumb[data-refracting] {
   backdrop-filter: var(--glass-lens);
 }
-.yuki-glass-toggle {
+.meniscus-glass-toggle {
   position: relative;
   width: 40px;
   height: 22px;
@@ -109,15 +109,15 @@
   touch-action: none;
   flex-shrink: 0;
 }
-.yuki-glass-toggle:hover,
-.yuki-glass-toggle:active {
+.meniscus-glass-toggle:hover,
+.meniscus-glass-toggle:active {
   background: color-mix(
     in srgb,
     var(--accent) calc(var(--toggle-progress, 0) * 100%),
     var(--toggle-off)
   );
 }
-.yuki-glass-toggle-thumb {
+.meniscus-glass-toggle-thumb {
   position: absolute;
   top: 2px;
   left: 2px;
@@ -130,7 +130,7 @@
   pointer-events: none;
 }
 /* The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. */
-.yuki-glass-slider {
+.meniscus-glass-slider {
   --slider-track: rgb(120 120 128 / 0.14);
   /* The thumb at rest: white (light), 231 grey under a white hairline (dark). */
   --slider-knob: #ffffff;
@@ -145,12 +145,12 @@
   user-select: none;
   cursor: default;
 }
-[data-theme='dark'] .yuki-glass-slider {
+[data-theme='dark'] .meniscus-glass-slider {
   --slider-track: rgb(255 255 255 / 0.19);
   --slider-knob: #e7e7e9;
   --slider-glass: rgb(255 255 255 / 0.04);
 }
-.yuki-glass-slider-track {
+.meniscus-glass-slider-track {
   position: absolute;
   left: 0;
   right: 0;
@@ -160,14 +160,14 @@
   background: var(--slider-track);
   pointer-events: none;
 }
-.yuki-glass-slider-track > span {
+.meniscus-glass-slider-track > span {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--fill, 0);
   border-radius: inherit;
   background: var(--accent);
 }
-.yuki-glass-slider-thumb {
+.meniscus-glass-slider-thumb {
   --held: 0;
   position: absolute;
   left: 0;
@@ -201,7 +201,7 @@
       rgb(0 0 0 / calc(0.12 - var(--held) * 0.04)),
     0 calc(2px + var(--held) * 2px) calc(8px + var(--held) * 8px) rgb(0 0 0 / 0.06);
 }
-[data-theme='dark'] .yuki-glass-slider-thumb {
+[data-theme='dark'] .meniscus-glass-slider-thumb {
   box-shadow:
     inset 0 0 0 0.5px rgb(255 255 255 / calc(0.8 + var(--glass-pressure, 0) * 0.2)),
     inset 0 0.75px 0 rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.6)),
@@ -209,37 +209,45 @@
       rgb(0 0 0 / calc(0.3 + var(--held) * 0.1));
 }
 /* Keyboard focus only: a press focuses without it. The macOS ring: accent, around the thumb. */
-.yuki-glass-slider:focus-visible .yuki-glass-slider-thumb {
+.meniscus-glass-slider:focus-visible .meniscus-glass-slider-thumb {
   outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 0.5px;
 }
-.yuki-glass-slider[aria-disabled='true'] {
+.meniscus-glass-slider[aria-disabled='true'] {
   opacity: 0.4;
   cursor: default;
 }
 [data-opaque='true']
-  :is(.yuki-glass-segment-thumb, .yuki-glass-slider-thumb, .yuki-glass-toggle-thumb) {
+  :is(.meniscus-glass-segment-thumb, .meniscus-glass-slider-thumb, .meniscus-glass-toggle-thumb) {
   background: var(--control);
 }
-[data-contrast='true'] .yuki-glass-segment-thumb {
+[data-contrast='true'] .meniscus-glass-segment-thumb {
   background: var(--accent);
 }
-[data-contrast='true'] .yuki-glass-segment button[aria-selected='true'],
-[data-contrast='true'] .yuki-glass-segment button[aria-checked='true'] {
+[data-contrast='true'] .meniscus-glass-segment button[aria-selected='true'],
+[data-contrast='true'] .meniscus-glass-segment button[aria-checked='true'] {
   color: var(--accent-on);
 }
-[data-contrast='true'] .yuki-glass-slider-thumb {
+[data-contrast='true'] .meniscus-glass-slider-thumb {
   background: white;
   outline: 1.5px solid var(--text-primary);
 }
-[data-opaque='true'] :is(.yuki-glass-slider-thumb, .yuki-glass-toggle-thumb) {
+[data-opaque='true'] :is(.meniscus-glass-slider-thumb, .meniscus-glass-toggle-thumb) {
   background: white;
 }
 
-:is(.yuki-glass-slider-thumb, .yuki-glass-toggle-thumb, .yuki-glass-segment-thumb)::after {
+:is(
+  .meniscus-glass-slider-thumb,
+  .meniscus-glass-toggle-thumb,
+  .meniscus-glass-segment-thumb
+)::after {
   opacity: var(--glass-pressure, 0);
 }
 [data-theme='dark']
-  :is(.yuki-glass-slider-thumb, .yuki-glass-toggle-thumb, .yuki-glass-segment-thumb)::after {
+  :is(
+    .meniscus-glass-slider-thumb,
+    .meniscus-glass-toggle-thumb,
+    .meniscus-glass-segment-thumb
+  )::after {
   opacity: calc(var(--glass-pressure, 0) * 0.5);
 }
