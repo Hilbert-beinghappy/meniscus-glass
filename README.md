@@ -40,7 +40,7 @@ npm install github:YuanYeYouTao/meniscus-glass#v0.1.1
 
 ```tsx
 import 'meniscus-glass/glass.css'
-import 'meniscus-glass/controls.css' // 只在用开关、分段控件、滑块时需要
+import 'meniscus-glass/controls.css' // 用 React 组件时需要
 import { installGlassFilters } from 'meniscus-glass'
 import { Segmented, Slider, Toggle, useGlass } from 'meniscus-glass/react'
 
@@ -80,7 +80,7 @@ toggle.setLight(72) // 边光的光源转到 72°（屏幕上的角度：0 右�
 attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 ```
 
-`useGlass({ material: 'ios.platter' })` 同样可用，返回 `{ ref, setStrength, setLight }`。
+`useGlass({ material: 'ios.platter' })` 同样可用，返回 `{ ref, setStrength, setLight, glass, platform }`。
 
 元素需要带 `data-glass` 属性，并把 `backdrop-filter` 设成下面某一层：
 
@@ -147,6 +147,102 @@ scrim 是铺在模态界面下面的一整片，不弯曲也没有边光。放�
 
 材质可以声明画在形状外面的东西（`outside`：一像素的近黑描边、向下偏移的阴影）。滤镜的画面止于元素的盒子，所以这部分用 CSS 画：`attachGlass` 把它写进元素的 `--glass-outside`，`glass.css` 以零优先级把它设成 `box-shadow`，宿主自己的阴影总是优先。
 
+### 平台与角色
+
+组件不写材质，只写**角色**（这块玻璃是干什么的）。`GlassPlatform` 决定按哪个平台取材质，默认 `macos`；`roles` 是角色到材质的表（[docs/controls.md](docs/controls.md) 第 1 节），`materialFor(role, platform)` 查这张表。某个平台没有这种玻璃时（比如 macOS 上的 scrim），元素就是普通元素，不加滤镜。
+
+```tsx
+import { Glass, GlassPlatform, useGlass } from 'meniscus-glass/react'
+
+<GlassPlatform value="ios">
+  <Glass role="card">…</Glass> {/* iOS 上是 ios.platter，macOS 上是 macos.pane */}
+  <Glass role="card" material="ios.platter.flat">…</Glass> {/* 指定了材质就不查表 */}
+</GlassPlatform>
+
+// 自己的元素也可以按角色挂玻璃
+const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
+// glass.glass 为 false：这个平台没有这种玻璃；glass.platform：当前平台
+```
+
+角色写法同样接受 `dynamic`、`made`、`drawnOnGlass`；另有 `tilt`：材质的边光带光源角度时，让它跟着设备倾角转（见[动效](#动效)）。
+
+### 组件
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/gallery-light.png" alt="浅色：iPhone 主屏与 Mac 桌面"></td>
+    <td width="50%"><img src="docs/images/gallery-dark.png" alt="深色：iPhone 控制中心与 Mac 桌面"></td>
+  </tr>
+</table>
+
+上图是展示页（`demo/gallery.html`）：左边 iPhone，右边 Mac 桌面，每个表面都按角色取材质，壁纸都是页面自己用渐变画的。`?screen=lock|home|folder|cc|app&theme=light|dark` 选 iPhone 的画面和主题。
+
+每个组件都有默认角色，`role` 可以换成别的角色，`material` 可以直接指定材质。尺寸按平台（`data-platform`）写在 `controls.css` 里，推断出来的尺寸在注释里注明。
+
+| 组件 | 默认角色 | 说明 |
+|---|---|---|
+| `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
+| `Button` | `control` | `kind`：`round` / `capsule` / `toolbar`；按下鼓起（`usePress`）；`selected` 即 `aria-pressed`；放在别的玻璃里时画在那块玻璃上 |
+| `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点 |
+| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块 |
+| `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
+| `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
+| `TextField`、`SearchField` | `field`、`search` | 搜索框是 search 地标 |
+| `Sidebar`、`SidebarItem` | `sidebar` | 导航地标，选中的行是当前页 |
+| `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
+| `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
+| `Sheet`、`Popover` | `sheet`、`menu` | 从打开它的按钮里长出来（`emerge`），关闭时缩回；Escape 关闭，`Popover` 在外面按下也关闭 |
+| `Menu`、`MenuItem`、`MenuSeparator` | `menu` | 打开时焦点在第一个可用项；方向键、Home、End 在可用项之间移动并循环，Enter 或空格选择，Escape 关闭 |
+| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；方向键移动选中的结果，Enter 选择 |
+| `Dock` | `dock` | 工具栏，方向键移动焦点 |
+| `Folder` | `folder`，打开后 `folder.open` 盖在 `scrim.folder` 上 | 主屏的文件夹，面板从图块里长出来 |
+| `ControlModule`、`ControlButton`、`ControlSlider` | `module`、`module.button` / `module.capsule`、`module` | 控制中心；开着的按钮是白色（约 250），仍带一半背景的色相 |
+| `LockSheet` | `lock.sheet` | 锁屏上拉：推上去时才是玻璃，过三分之一高度松手就解锁 |
+| `Scrim` | `scrim.notifications` | 模态下面的一整片（`scrim.controls`、`scrim.folder`、`scrim.wallpaper` 同理），沿 `springs.scrim` 出现和消失 |
+| `Pill`、`PageDots`、`Tooltip` | `pill` | 胶囊、页码点（当前页更亮）、悬停或聚焦时出现的提示 |
+| `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
+
+```tsx
+import 'meniscus-glass/glass.css'
+import 'meniscus-glass/controls.css'
+import { Button, GlassPlatform, Notification, Segmented } from 'meniscus-glass/react'
+
+function Screen() {
+  const [view, setView] = useState('albums')
+  return (
+    <GlassPlatform value="ios">
+      <Segmented
+        label="视图"
+        items={[
+          { value: 'albums', label: '专辑' },
+          { value: 'songs', label: '歌曲' },
+        ]}
+        value={view}
+        onChange={setView}
+      />
+      <Notification title="日历" time="现在" body="10:00 设计评审" />
+      <Button kind="round" role="control.round" label="手电筒">…</Button>
+    </GlassPlatform>
+  )
+}
+```
+
+几条规则：
+
+- 玻璃里面的玻璃看不到页面：带 `backdrop-filter`、`filter`、小于 1 的 `opacity`、`mask` 或 `clip-path` 的元素会挡住它背后的东西。叠在玻璃上的玻璃要做成兄弟元素。
+- `Folder` 的面板和 scrim 盖住最近的定位祖先（屏幕），所以放文件夹的格子本身不要定位。
+- 按住的拇指（`ios.lens`）挂在元素前面的一块板上，拇指必须是定位元素；组件的样式已经是。
+
+### 动效
+
+| 动效 | 规律 | 来源 |
+|---|---|---|
+| scrim | `springs.scrim`：按时间的临界阻尼弹簧 `p = 1 − (1 + t/τ)·e^(−t/τ)`，τ 0.24s，写成 SwiftUI 的 duration 2π·τ、bounce 0 | 实测 |
+| 标题和关闭按钮 | `revealed(travel)`：移动 24pt 内透明度 0.22 → 1、模糊 3 → 0 | 两端实测，中间按线性推断 |
+| 进入底部堆叠 | `stacked(above)`：内容中心进入底部边缘前的最后 45pt 里从 1 线性缩到 0.87 | 实测 |
+| 移动的玻璃 | 与静止时相同，不加运动模糊、不变形 | 实测 |
+| 控制中心的光 | `followTilt(follow)`：设备侧倾 gamma −45° → +45° 对应 72° → 89°；没有倾角时（桌面）按指针在窗口里的横向位置 | 只实测了 72° 和 89°，对应方式是推断 |
+
 ### 环境
 
 玻璃读取根元素 `<html>` 上的这些属性，CSS 也读同一组属性；属性一改，玻璃会跟着重绘。`setGlassEnvironment()` 可以一次写好。
@@ -187,6 +283,8 @@ const environment = (win: Electron.BrowserWindow) => ({
 - `dropIn(surface, copy, options)`：气泡以液滴形式入场，尾巴随速度拉长。
 - `frostPicture(image, options)`：把一张背景图按玻璃的方式模糊一次，并套上 Dock 的色调，供内容层的磨砂使用。
 - `springs`、`Spring`、`sampleSpring`、`springEasing`：用 SwiftUI 的 `duration / bounce` 描述弹簧，还能采样成 CSS `linear()`。
+- `reveal`、`revealed`、`stack`、`stacked`、`followTilt`、`fromTilt`、`fromPointer`、`tiltLight`：上面动效表里的规律和倾角绑定，不用 React 也能用。
+- `roles`、`materialFor`、`platforms`：角色到材质的表。
 - `useSprings`、`usePress`、`capturePointer`、`swallowDragClick`：控件动效的基础件。
 - `materials`、`materialOf`、`exponential`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
 - `lens(width, height, radius, material, theme, space)`：一块玻璃的贴图（同一材质同一尺寸共用一份）。
@@ -202,13 +300,15 @@ const environment = (win: Electron.BrowserWindow) => ({
 
 ```sh
 npm install
-npm run demo     # http://127.0.0.1:4179/；材质一览在 /materials.html?scene=gallery
+npm run demo     # http://127.0.0.1:4179/；材质一览在 /materials.html?scene=gallery，组件展示页在 /gallery.html
 npm test         # Playwright：演示页与材质的 E2E、弹簧，产物在 test-results/
 npm run typecheck
 npm run lint
 ```
 
 `tests/materials.spec.ts` 在合成背景（纯灰、渐变、阶跃、色条）上量每种材质的色调、透镜、模糊、边光和色散，和实测的数字对照；量到的值写在 `test-results/**/materials.json`。
+
+组件的测试（`tests/platform.spec.ts`、`components.spec.ts`、`surfaces.spec.ts`、`motion.spec.ts`）在 `demo/components.html` 上逐个检查组件取到的材质、键盘操作和动效的数字；`tests/gallery.spec.ts` 给展示页的每个画面、两种主题各截一张图，`IMAGES=1` 时把上面两张写进 `docs/images/`。
 
 改引擎时，原来的选项要逐字节不变：改之前 `GOLDEN=before npx playwright test golden` 记一份，改之后 `GOLDEN=after GOLDEN_AGAINST=before npx playwright test golden` 比对全部滤镜和截图。
 
