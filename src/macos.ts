@@ -1,4 +1,4 @@
-import type { Material, Outside, Profile, RimTable, Themed } from './material.js'
+import { exponential, type Material, type Outside, type RimTable, type Themed } from './material.js'
 
 /*
  * The Mac's glass besides the Dock's own (materials.ts), measured live on macOS 27 at 1 px = 1 pt
@@ -31,12 +31,6 @@ const vertical = (top: Entry, side: Entry, tail: readonly Entry[] = []): RimTabl
   }),
 })
 const rim = (table: Themed<RimTable>) => ({ mode: 'table', table, width: 'pixel' }) as const
-const exp = (amplitude: number, decay: number, width: number): Profile => ({
-  law: 'exp',
-  amplitude,
-  decay,
-  width,
-})
 
 /*
  * Control Center: its modules float on the desktop with no panel under them, and look the same in
@@ -46,18 +40,17 @@ const exp = (amplitude: number, decay: number, width: number): Profile => ({
  * +19, +11, +8, +5, +3 inward; a side's outermost pixel 0.65·X. Its small capsules (24pt tall) are
  * the same glass with a thinner bevel (A 47, λ 2.15, w 4.6) and a 3.25pt blur.
  */
-const controlRim = rim(
-  vertical(
-    [-0.127, 73.6],
-    [-0.066, -37.9],
-    [19, 11, 8, 5, 3].map((add) => [0, add] as const),
-  ),
-)
 const control = {
   blur: 4,
-  bend: { profile: exp(67, 4.8, 12.5), turn: 1.4 },
+  bend: { profile: exponential(67, 4.8, 12.5), turn: 1.4 },
   tone: { curve: [35.6, 0.61], gain: 1.8 },
-  rim: controlRim,
+  rim: rim(
+    vertical(
+      [-0.127, 73.6],
+      [-0.066, -37.9],
+      [19, 11, 8, 5, 3].map((add) => [0, add] as const),
+    ),
+  ),
 } satisfies Material
 
 /*
@@ -96,7 +89,7 @@ export const macos = {
   'macos.cc.small': {
     ...control,
     blur: 3.25,
-    bend: { profile: exp(47, 2.15, 4.6), turn: 1.4 },
+    bend: { profile: exponential(47, 2.15, 4.6), turn: 1.4 },
   },
   'macos.menu': {
     ...menu,
@@ -120,7 +113,7 @@ export const macos = {
    */
   'macos.banner': {
     blur: 10,
-    bend: { profile: exp(20, 7, 15), turn: 1.4 },
+    bend: { profile: exponential(20, 7, 15), turn: 1.4 },
     tone: {
       light: { curve: [145.4, 0.383, 0.000124], gain: 1.83 },
       dark: { curve: [36.2, 0.971, -0.00197], gain: 2.05 },
@@ -145,7 +138,7 @@ export const macos = {
    */
   'macos.dock.27': {
     blur: 2,
-    bend: { profile: exp(25, 4.6, 11), turn: 1.4 },
+    bend: { profile: exponential(25, 4.6, 11), turn: 1.4 },
     tone: {
       light: { curve: [43.6, 0.723], gain: 1.7 },
       dark: { curve: [11.7, 0.895, -0.000847], gain: 1.7, tinted: [34, 0.32] },

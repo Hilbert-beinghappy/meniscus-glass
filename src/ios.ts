@@ -1,9 +1,9 @@
 import {
+  exponential,
   normalized,
   sampled,
   type Material,
   type Points,
-  type Profile,
   type Rim,
   type Tone,
 } from './material.js'
@@ -17,12 +17,6 @@ import {
  */
 const rad = (degrees: number) => (degrees * Math.PI) / 180
 const tone = (offset: number, slope: number, gain = 1): Tone => ({ curve: [offset, slope], gain })
-const exp = (amplitude: number, decay: number, width: number): Profile => ({
-  law: 'exp',
-  amplitude,
-  decay,
-  width,
-})
 
 /*
  * The rims' laws by angle. The lock screen's platters and round buttons are lit top-left and
@@ -115,7 +109,7 @@ const platterGlass = (decay: number, rim: number): Material => ({
  * toward 88 (27 + 0.69·Y). Their rims add neutral levels: +90 on a folder (less where it clips
  * at white), +52 on the Dock, +64 on the pill. Blur 1.67, 4 and 2.67pt.
  */
-const homeBend = (turn: number) => ({ profile: exp(50.3, 6.35, 18.5), turn })
+const homeBend = (turn: number) => ({ profile: exponential(50.3, 6.35, 18.5), turn })
 
 /*
  * Control Center: no blur of their own over its scrim; strong lift with the colour raised 1.6
@@ -130,7 +124,7 @@ export const ios = {
   'ios.button': platterGlass(2.9, 0.5),
   'ios.platter.flat': {
     blur: 3,
-    bend: { profile: exp(2.25, 2.39, 6.91), turn: 1.4 },
+    bend: { profile: exponential(2.25, 2.39, 6.91), turn: 1.4 },
     tone: tone(19, 1),
     rim: lift(0.48 * 0.4, 45, diagonal, platter),
   },
@@ -154,13 +148,13 @@ export const ios = {
   },
   'ios.cc.button': {
     blur: 0,
-    bend: { profile: exp(49.5, 2.8, 7.3), turn: 1.4 },
+    bend: { profile: exponential(49.5, 2.8, 7.3), turn: 1.4 },
     tone: control,
     rim: add(110, 80, lobes, toggle),
   },
   'ios.cc.module': {
     blur: 0,
-    bend: { profile: exp(48, 6, 16.5), turn: 1.4 },
+    bend: { profile: exponential(48, 6, 16.5), turn: 1.4 },
     tone: control,
     rim: add(110 * 0.75, 80, lobes, [
       [0, 1],
@@ -178,7 +172,7 @@ export const ios = {
    */
   'ios.panel': {
     blur: 0,
-    bend: { profile: exp(51, 7.4, 15.5), turn: 1.4 },
+    bend: { profile: exponential(51, 7.4, 15.5), turn: 1.4 },
     tone: tone(13, 1.09),
     rim: lift(1, 270, upward, point),
   },
@@ -217,7 +211,7 @@ export const ios = {
     },
     tone: tone(-2.5, 1),
     rim: add(145, 45, notched, [...toggle, [7 / 6, -5 / 145], [1.5, 0]]),
-    dispersion: { blue: exp(4, 0.6, 2.5), red: exp(-2, 0.75, 2.5) },
+    dispersion: { blue: exponential(4, 0.6, 2.5), red: exponential(-2, 0.75, 2.5) },
   },
   /*
    * The lock screen pushed up to unlock: a full-width sheet, no blur, dimmed (×0.93), a wide bend
@@ -234,7 +228,7 @@ export const ios = {
       [1, 1],
       [2, 0],
     ]),
-    dispersion: { blue: exp(9.7, 1.43, 6), red: exp(-4.8, 1.8, 6) },
+    dispersion: { blue: exponential(9.7, 1.43, 6), red: exponential(-4.8, 1.8, 6) },
   },
   /*
    * Scrims: a whole surface laid under a modal, neither bent nor lit. Notification Center dims the

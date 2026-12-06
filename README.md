@@ -188,7 +188,7 @@ const environment = (win: Electron.BrowserWindow) => ({
 - `frostPicture(image, options)`：把一张背景图按玻璃的方式模糊一次，并套上 Dock 的色调，供内容层的磨砂使用。
 - `springs`、`Spring`、`sampleSpring`、`springEasing`：用 SwiftUI 的 `duration / bounce` 描述弹簧，还能采样成 CSS `linear()`。
 - `useSprings`、`usePress`、`capturePointer`、`swallowDragClick`：控件动效的基础件。
-- `materials`、`materialOf`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
+- `materials`、`materialOf`、`exponential`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
 - `lens(width, height, radius, material, theme, space)`：一块玻璃的贴图（同一材质同一尺寸共用一份）。
 - `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 

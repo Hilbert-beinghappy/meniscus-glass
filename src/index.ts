@@ -3,6 +3,7 @@ export { installGlassFilters } from './filters.js'
 export { lens, roundedDistance, type Lens, type LensMap } from './lens.js'
 export {
   blurOf,
+  exponential,
   normalized,
   sampled,
   type Bend,

@@ -27,11 +27,13 @@ export type Profile =
  * The exponential lens every iOS glass measured shares in shape, its scale `decay` alone telling
  * one from another: amplitude 7.92 and width 2.91 times the decay.
  */
-export const normalized = (decay: number): Profile => ({
+export const normalized = (decay: number): Profile => exponential(7.92 * decay, decay, 2.91 * decay)
+/** The exponential lens: D = amplitude·(e^(−d/decay) − e^(−width/decay)) for d < width. */
+export const exponential = (amplitude: number, decay: number, width: number): Profile => ({
   law: 'exp',
-  amplitude: 7.92 * decay,
+  amplitude,
   decay,
-  width: 2.91 * decay,
+  width,
 })
 
 /** D(d) for a corner `radius`, and how deep the profile reaches. */
