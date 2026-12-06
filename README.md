@@ -1,8 +1,8 @@
 # meniscus-glass
 
-照着 macOS Dock 实测出来的液态玻璃，给 Chromium 和 Electron 用。包括透镜、边光、色调、指针光、按住时变透明的控件、液滴入场和 SwiftUI 式弹簧。
+照着 macOS Dock 和 iOS 26 实测出来的液态玻璃，给 Chromium 和 Electron 用。每种玻璃是一份数据（材质）：透镜、模糊、色调、边光、色散和画在形状外面的东西。另有指针光、按住时变透明的控件、液滴入场和 SwiftUI 式弹簧。
 
-*Liquid glass for Chromium and Electron, measured against the macOS Dock: lens, rim, tone, pointer light, controls that clear into glass while held, a liquid drop entrance and SwiftUI-style springs.*
+*Liquid glass for Chromium and Electron, measured against the macOS Dock and iOS 26. Each kind of glass is data (a material): lens, blur, tone, rim, dispersion and what lies outside its shape; plus pointer light, controls that clear into glass while held, a liquid drop entrance and SwiftUI-style springs.*
 
 <table>
   <tr>
@@ -15,7 +15,8 @@ Meniscus（弯月面）是液体在容器边缘弯起的那道弧。这套玻璃
 
 ## 它和别的"液态玻璃"有什么不同
 
-- **样子是量出来的，不是调出来的。** 色调曲线、色彩增益和边光表（每 15° 一行、按深度分 4 列，浅色和深色各一套）都对着真实的 Dock 拟合。系统的"清透 ↔ 着色"滑块也会跟随。带文字的面板按短边定模糊量，`σ = min(20, 0.24 × 短边)`，是对着 `NSGlassEffectView` 的原生截图拟合的。
+- **样子是量出来的，不是调出来的。** 色调曲线、色彩增益和边光表（每 15° 一行、按深度分 4 列，浅色和深色各一套）都对着真实的 Dock 拟合。系统的"清透 ↔ 着色"滑块也会跟随。带文字的面板按短边定模糊量，`σ = min(20, 0.24 × 短边)`，是对着 `NSGlassEffectView` 的原生截图拟合的。iOS 的锁屏、主屏、控制中心和 App 控件各自的模糊、透镜、色调和边光，都是在已知壁纸和合成背景上逐像素拟合出来的（见[材质](#材质)）。
+- **新的玻璃只是新的数据。** 引擎只读 `Material`；加一种玻璃是在表里加一项，不改代码。色散、亮度相关的边光这类较贵的能力，只有声明了它的材质才付出开销。
 - **透镜沿内法线取样。** 用圆角矩形的距离场，边缘一圈的像素去取更深处的内容（`D(d) = 25.5·(e^(−d/4) − e^(−13/4))`），所以边缘会把内侧那条带子压缩着镜像过来。圆角附近换用更圆的法线。
 - **改尺寸不重画。** 只画一块比圆角稍大的贴图，在 filter 里按九宫格拼起来。边光的混合量和加亮量装在同一张位移图的 B 和 A 通道里。位移图至少按 2x 画，并且加了抖动。
 - **会校正显示器色彩空间。** 在非 sRGB 屏上，Chromium 会转换 filter 的中间结果，gamma 1.96 的屏会让整块玻璃的内容偏移约 2pt。这里把位移图的取值反算回去抵消掉。
@@ -68,6 +69,19 @@ const glass = attachGlass(element, { lens: 'pane' })
 glass.dispose()
 ```
 
+也可以按名字取一种材质，或者直接给一份 `Material`：
+
+```ts
+import { attachGlass, materials } from 'meniscus-glass'
+
+const toggle = attachGlass(button, { material: 'ios.cc.button' })
+toggle.setLight(72) // 边光的光源转到 72°（屏幕上的角度：0 右、90 下），只改滤镜里的表，不重画贴图
+
+attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
+```
+
+`useGlass({ material: 'ios.platter' })` 同样可用，返回 `{ ref, setStrength, setLight }`。
+
 元素需要带 `data-glass` 属性，并把 `backdrop-filter` 设成下面某一层：
 
 | 层 | 用在哪 | 值 |
@@ -80,12 +94,45 @@ glass.dispose()
 
 | 选项 | 说明 |
 |---|---|
+| `material` | 材质名（下表）或一份 `Material`；给了它就不再用 `lens`、`sized`、`dockRim` |
 | `lens` | `'pane'`：Dock 的透镜，带色调和边光；`'lens'`：按住时的透明透镜，有边光，不带色调；`'slider'`：滑块按住时的拇指，不带边光和色调 |
 | `sized` | 带文字的面板：模糊量按短边计算；短边超过 200pt 时视为一整块玻璃，不画边光 |
 | `dockRim` | 边光用 Dock 原来的宽度，默认更细 |
 | `dynamic` | 控件只在按住时变成玻璃（用 `setStrength` 控制，0 表示静止） |
 | `made` | `dynamic` 玻璃的位移图按这个尺寸生成，之后随控件拉伸 |
 | `drawnOnGlass` | 放在别的玻璃里面时不加自己的滤镜，并标记 `data-on-glass` |
+
+### 材质
+
+`materials` 里的每一项都是一份数据（`src/ios.ts`、`src/materials.ts`），数字是实测的拟合值。iOS 的数字在 3x 截图上量得（1pt = 3px），X、Y 是 8 位的 sRGB 值。
+
+| 材质 | 用在 | 模糊 σ（pt） | 透镜 D(d) | 色调 T(Y)，g | 边光 |
+|---|---|---|---|---|---|
+| `macos.dock` | Dock | 样式表的 2 | `25.5·(e^(−d/4) − e^(−13/4))` | Dock 的曲线（见设计文档） | 表格，Dock 的宽度 |
+| `macos.pane` | 带文字的面板 | `min(20, 0.24 × 短边)` | 同上 | 同上 | 表格，细；短边超过 200pt 不画 |
+| `ios.platter` | 锁屏的通知、实时活动、卡片 | 3 | 归一化，λ 2.7 | `19 + Y` | lift 0.48，`cos²(θ − 45°)` |
+| `ios.button` | 锁屏的手电筒、相机按钮 | 3 | 归一化，λ 2.9 | `19 + Y` | lift 0.5，同上 |
+| `ios.platter.flat` | 分组标题下的平台 | 3 | A 2.25，λ 2.39，w 6.91 | `19 + Y` | lift 0.19，同上 |
+| `ios.pill` | 主屏的页码点、搜索胶囊 | 2.67 | 归一化，λ 1.22 | `27 + 0.69·Y` | add +64，上下 ±50° |
+| `ios.folder` | 主屏文件夹 | 1.67 | A 50.3，λ 6.35，w 18.5 | `1.21·Y − 2` | add +90，上下 |
+| `ios.dock` | 主屏 Dock | 4 | 同上 | `9.7 + 0.805·Y` | add +52，上下 |
+| `ios.cc.button` | 控制中心的开关 | 0 | A 49.5，λ 2.8，w 7.3 | `49 + 0.9·Y`，g 1.6 | add +110，两瓣（随倾角转） |
+| `ios.cc.module` | 控制中心的模块 | 0 | A 48，λ 6，w 16.5 | 同上 | add +82.5，同上 |
+| `ios.panel` | 打开的文件夹面板、大 sheet | 0 | A 51，λ 7.4，w 15.5 | `13 + 1.09·Y` | lift 1，上方最亮 |
+| `ios.app.control` | App 里的导航按钮 | 3 | 归一化，λ 2.7 | `9 + Y` | add +12，一圈 |
+| `ios.app.search` | App 的搜索框 | 3 | 归一化，λ 2.7 | `10 + Y` | add +45，45° 和 225° 最亮 |
+| `ios.lens` | 按住或拖动的控件 | 0 | 面缩小到 0.81 倍，边带折回 | `Y − 2.5` | add +145，内侧一道 −5 的暗线；色散 |
+| `ios.lockSheet` | 上滑解锁时的锁屏 | 0 | `24.6·(1 − d/31.3)^2.33` | `0.93·X` | lift 0.07；色散（蓝深 9.7pt，红浅 4.8pt） |
+| `ios.scrim.nc` | 通知中心的底 | 0 | — | `0.448·X` | — |
+| `ios.scrim.cc` | 控制中心的底 | 8 | — | `10 + 0.40·X` | — |
+| `ios.scrim.folder` | 打开文件夹时的底 | 8.75 | — | `9.5 + 0.78·X` | — |
+| `ios.scrim.wallpaper` | 深色主屏的壁纸 | 0 | — | `15 + 0.69·X` | — |
+
+"归一化"指 iOS 各种玻璃共有的形状：`A = 7.92·λ`，`w = 2.91·λ`，`D = A·(e^(−d/λ) − e^(−w/λ))`。lift 是 `a·f(θ)·r(d)·(255 − Y)`，越暗的地方提得越多并保留颜色；add 是加上 `k·f(θ)·r(d)` 个色阶。
+
+scrim 是铺在模态界面下面的一整片，不弯曲也没有边光。放在 scrim 上的玻璃必须是它的兄弟元素，不能放在它里面：带 backdrop-filter 的元素会挡住它背后的页面，里面的玻璃看不到。
+
+材质可以声明画在形状外面的东西（`outside`：一像素的近黑描边、向下偏移的阴影）。滤镜的画面止于元素的盒子，所以这部分用 CSS 画：`attachGlass` 把它写进元素的 `--glass-outside`，`glass.css` 以零优先级把它设成 `box-shadow`，宿主自己的阴影总是优先。
 
 ### 环境
 
@@ -128,7 +175,9 @@ const environment = (win: Electron.BrowserWindow) => ({
 - `frostPicture(image, options)`：把一张背景图按玻璃的方式模糊一次，并套上 Dock 的色调，供内容层的磨砂使用。
 - `springs`、`Spring`、`sampleSpring`、`springEasing`：用 SwiftUI 的 `duration / bounce` 描述弹簧，还能采样成 CSS `linear()`。
 - `useSprings`、`usePress`、`capturePointer`、`swallowDragClick`：控件动效的基础件。
-- `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockToneLayer`：Dock 的测量结果本身。
+- `materials`、`materialOf`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
+- `lens(width, height, radius, material, theme, space)`：一块玻璃的贴图（同一材质同一尺寸共用一份）。
+- `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 
 控件的样式变量（`--accent`、`--toggle-off`、`--seg-thumb` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。
 
@@ -140,11 +189,15 @@ const environment = (win: Electron.BrowserWindow) => ({
 
 ```sh
 npm install
-npm run demo     # http://127.0.0.1:4179/
-npm test         # Playwright：演示页 E2E 与弹簧，产物在 test-results/
+npm run demo     # http://127.0.0.1:4179/；材质一览在 /materials.html?scene=gallery
+npm test         # Playwright：演示页与材质的 E2E、弹簧，产物在 test-results/
 npm run typecheck
 npm run lint
 ```
+
+`tests/materials.spec.ts` 在合成背景（纯灰、渐变、阶跃、色条）上量每种材质的色调、透镜、模糊、边光和色散，和实测的数字对照；量到的值写在 `test-results/**/materials.json`。
+
+改引擎时，原来的选项要逐字节不变：改之前 `GOLDEN=before npx playwright test golden` 记一份，改之后 `GOLDEN=after GOLDEN_AGAINST=before npx playwright test golden` 比对全部滤镜和截图。
 
 ## 许可证
 
