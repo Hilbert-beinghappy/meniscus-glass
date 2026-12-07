@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 
 /*
@@ -28,7 +28,13 @@ import { writeFile } from 'node:fs/promises'
  *      70pt down by the box before it growing, or an absolutely placed one 100pt across by its
  *      containing block widening (it keeps to the right), the rim on its right side is not lit
  *      (60 levels above its face) where it now is, or the page at its left side's middle where it
- *      was is not the bare grey (within 1).
+ *      was is not the bare grey (within 1);
+ *   9. a held lens dragged makes work each frame: over 30 frames, each moving a pressed dynamic
+ *      lens 3pt across (its transform) and setting its pressure, as a thumb's spring does, the
+ *      page lays out or works out its styles from within a script (a Chromium trace's Layout or
+ *      UpdateLayoutTree inside a script's run), or its maps are laid again (any x, y, width or
+ *      height written to its filter), or at the start of any frame its glass is not under it as
+ *      it was drawn in the frame before (the plate's box less the element's, as at the first).
  * Every number read is written as the test's output (minify.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -287,3 +293,78 @@ for (const flow of ['in flow', 'absolutely placed'] as const)
     expect(rim, 'the rim where it is').toBeGreaterThanOrEqual(60)
     expect(Math.abs(left - grey), 'nothing where it was').toBeLessThanOrEqual(1)
   })
+
+// What a Chromium trace of `run` shows on the page's main thread: its layouts and style updates,
+// and those of them made from within a script (forced).
+async function traced(browser: Browser, page: Page, run: () => Promise<unknown>) {
+  await browser.startTracing(page, {
+    categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline'],
+  })
+  const result = await run()
+  type Event = { name: string; ph: string; ts: number; dur?: number; pid: number; tid: number }
+  const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: Event[] })
+    .traceEvents
+  const frame = events.find((event) => event.name === 'FireAnimationFrame')!
+  const main = events.filter(
+    (event) => event.pid === frame.pid && event.tid === frame.tid && event.ph === 'X',
+  )
+  const scripts = main.filter((event) =>
+    ['FireAnimationFrame', 'FunctionCall', 'RunMicrotasks', 'EventDispatch', 'TimerFire'].includes(
+      event.name,
+    ),
+  )
+  const count = (name: string) => {
+    const all = main.filter((event) => event.name === name)
+    return {
+      all: all.length,
+      forced: all.filter((event) =>
+        scripts.some(
+          (script) => event.ts >= script.ts && event.ts + event.dur! <= script.ts + script.dur!,
+        ),
+      ).length,
+    }
+  }
+  return { result, layout: count('Layout'), style: count('UpdateLayoutTree') }
+}
+
+test('9. dragged, it neither forces a layout nor lays its maps again each frame', async ({
+  page,
+  browser,
+}) => {
+  await open(page, { w: 142, h: 44, r: 22 }, true)
+  const { result, layout, style } = await traced(browser, page, () =>
+    page.evaluate(async () => {
+      const element = document.querySelector<HTMLElement>('[data-glass]')!,
+        plate = document.querySelector<HTMLElement>('[data-glass-plate]')!,
+        { glass } = window as unknown as { glass: { setStrength(value: number): void } }
+      let written = 0
+      new MutationObserver((records) => (written += records.length)).observe(document.body, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['x', 'y', 'width', 'height'],
+      })
+      const offsets: number[][] = []
+      for (let k = 1; k <= 30; k++)
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => {
+            const a = plate.getBoundingClientRect(),
+              b = element.getBoundingClientRect()
+            offsets.push([a.left - b.left, a.top - b.top, a.width - b.width, a.height - b.height])
+            element.style.transform = `translateX(${3 * k}px)`
+            glass.setStrength(1 - k / 100)
+            resolve()
+          }),
+        )
+      await new Promise(requestAnimationFrame)
+      return { written, offsets }
+    }),
+  )
+  const { written, offsets } = result as { written: number; offsets: number[][] }
+  evidence.drag = { written, layout, style, offsets }
+  expect(layout.forced + style.forced, 'forced layouts and style updates').toBe(0)
+  expect(written, 'maps laid again').toBe(0)
+  for (const offset of offsets)
+    offset.forEach((value, k) =>
+      expect(Math.abs(value - offsets[0]![k]!)).toBeLessThanOrEqual(0.02),
+    )
+})

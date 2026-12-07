@@ -21,10 +21,12 @@ export function createPlate(element: HTMLElement, moved: () => void) {
   element.before(plate)
   const block = new ResizeObserver(moved)
   block.observe(plate.offsetParent ?? document.documentElement)
-  // Where it lies within the containing block when no anchor places it, and its offset from there.
+  // Where it lies within the containing block when no anchor places it, its offset from there, and
+  // all it was last given: nothing is written again that has not changed.
   let left = 0,
     top = 0,
-    offset = { x: 0, y: 0 }
+    offset = { x: 0, y: 0 },
+    given = ''
   return {
     plate,
     /** Lays it over `x`, `y` (from the element's box as drawn), `width` by `height` (CSS px). */
@@ -34,6 +36,9 @@ export function createPlate(element: HTMLElement, moved: () => void) {
       left += box.left - at.left + offset.x
       top += box.top - at.top + offset.y
       offset = { x, y }
+      const next = `${left}/${top}/${x}/${y}/${width}/${height}`
+      if (next === given) return
+      given = next
       plate.style.left = `anchor(left, ${left}px)`
       plate.style.top = `anchor(top, ${top}px)`
       plate.style.margin = `${y}px 0 0 ${x}px`

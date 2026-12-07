@@ -134,17 +134,45 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     })
   }
   // The plate under the element wherever it is drawn, its transform included, and the maps laid
-  // over it. Inline styles move a held control each frame: a change to them moves it at once.
+  // over it, each written only as it changes. Read after the page is laid out, never from within a
+  // script that has just moved it.
+  let laid: { lens: Lens; box: string } | undefined
   const underlay = () => {
     if (!plate || !current) return
     const box = element.getBoundingClientRect(),
       pad = current.pad,
       round = `${corner * (box.width / element.offsetWidth)}px / ${corner * (box.height / element.offsetHeight)}px`
     plate.place(-pad, -pad, box.width + 2 * pad, box.height + 2 * pad)
+    const next = `${box.width}/${box.height}/inset(${pad}px round ${round})`
+    if (laid?.lens === current && laid.box === next) return
+    laid = { lens: current, box: next }
     plate.plate.style.clipPath = `inset(${pad}px round ${round})`
     layout(box.width, box.height)
   }
-  const moves = new MutationObserver(underlay)
+  /*
+   * Inline styles and classes move a held control each frame; its pressure and what the glass
+   * writes on it (its custom properties, its backdrop filter, its anchor) do not. A change that can
+   * move it is read once this frame is laid out (a ResizeObserver reports a box as it begins to
+   * observe it), before it is painted.
+   */
+  const placing = () =>
+    [...element.style]
+      .filter(
+        (name) => !name.startsWith('--') && name !== 'backdrop-filter' && name !== 'anchor-name',
+      )
+      .map((name) => `${name}:${element.style.getPropertyValue(name)}`)
+      .concat(element.className)
+      .join(';')
+  let placed = placing()
+  const after = new ResizeObserver(() => {
+      after.disconnect()
+      underlay()
+    }),
+    moves = new MutationObserver(() => {
+      if (placing() === placed) return
+      placed = placing()
+      after.observe(plate!.plate)
+    })
   // A pane appears by bending in, as Apple's glass materialises: its bend rises on the emerging
   // spring from nothing to its full strength, rather than being there at once.
   let rising = 0
@@ -272,6 +300,7 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     resize.disconnect()
     appearance.disconnect()
     moves.disconnect()
+    after.disconnect()
     filter.remove()
     quiet()
     plate?.remove()
