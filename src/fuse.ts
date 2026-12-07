@@ -106,7 +106,8 @@ export function fuse(
   space: string | undefined,
 ): Fused {
   const scale = Math.min(3, Math.max(2, Math.ceil(devicePixelRatio)))
-  const key = `${scale}/${space}/${look}/${spacing}/${materialKey(material)}/${shapes
+  // The device's own ratio, not only the map's scale: a rim's band is a device pixel wide.
+  const key = `${devicePixelRatio}/${space}/${look}/${spacing}/${materialKey(material)}/${shapes
     .map((shape) => [shape.x, shape.y, shape.width, shape.height, shape.radius].join(','))
     .join(';')}`
   const cached = fusions.get(key)

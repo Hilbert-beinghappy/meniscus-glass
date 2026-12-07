@@ -81,17 +81,13 @@ const lenses = new Map<string, Lens>(),
   keptLenses = 64
 // The rim's mix toward black where there is none, in the map's blue.
 export const mixRest = 0.25
-// What a material's map depends on, written once.
+// What a material's maps are painted from (here and fuse.ts), written once: its bend, its colours'
+// parting and its whole rim.
 const keys = new WeakMap<Material, string>()
 export const materialKey = (material: Material) => {
   let key = keys.get(material)
   if (key === undefined) {
-    const rim = material.rim
-    key = JSON.stringify([
-      material.bend,
-      material.dispersion,
-      rim?.mode === 'table' ? rim.table : rim?.radial,
-    ])
+    key = JSON.stringify([material.bend, material.dispersion, material.rim])
     keys.set(material, key)
   }
   return key

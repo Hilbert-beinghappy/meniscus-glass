@@ -43,7 +43,12 @@ import { writeFile } from 'node:fs/promises'
  *  13. React: `<GlassGroup spacing material>` does not join two members a third of its spacing
  *      apart, or leaves a plate or a filter once unmounted;
  *  14. a static group paints again: the same shapes, spacing, material and theme paint a second
- *      map.
+ *      map;
+ *  15. a group's map depends on which material was painted before it: on a fresh page the maps of
+ *      `macos.control`, `macos.pane` and `macos.dock` (their rims' widths and reach differ) for the
+ *      same shapes and spacing differ from the maps the same material gives once the others have
+ *      been painted first, or, once the page is shown at 1x, from the map a page opened at 1x
+ *      paints.
  * Every number read is written as the test's output (fusion.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -558,4 +563,55 @@ test('14. the same group paints its map once', async ({ page }) => {
     return { same: a === b, other: a !== c }
   })
   expect(same).toEqual({ same: true, other: true })
+})
+
+test("15. a group's map is its own material's, whatever was painted before it", async ({
+  page,
+  browser,
+}) => {
+  const ids = ['macos.control', 'macos.pane', 'macos.dock'] as const
+  // Each material's map and coverage, painted after the materials listed before it.
+  const paint = (on: Page, order: readonly string[]) =>
+    on.evaluate((order) => {
+      const { fuse, materials } = (
+        window as unknown as { meniscus: typeof import('../src/index.js') }
+      ).meniscus
+      const shapes = [
+        { x: 0, y: 1, width: 64, height: 44, radius: 22 },
+        { x: 76, y: 1, width: 64, height: 44, radius: 22 },
+      ]
+      return Object.fromEntries(
+        order.map((id) => {
+          const fused = fuse(shapes, 40, materials[id as 'macos.dock'], 'light', undefined)
+          return [id, [fused.pieces[0]!.href, fused.coverage]]
+        }),
+      )
+    }, order)
+  const alone: Record<string, string[] | undefined> = {}
+  for (const id of ids) {
+    await open(page, { gap: 0.3 * spacing })
+    alone[id] = (await paint(page, [id]))[id]
+  }
+  await open(page, { gap: 0.3 * spacing })
+  const after = await paint(page, ids)
+  // And once the page is shown at 1x (a window moved to another display), as a page opened there.
+  await (
+    await page.context().newCDPSession(page)
+  ).send('Emulation.setDeviceMetricsOverride', {
+    width: 1100,
+    height: 720,
+    deviceScaleFactor: 1,
+    mobile: false,
+  })
+  const moved = await paint(page, ['macos.control'])
+  const there = await browser.newPage({ deviceScaleFactor: 1 })
+  await open(there, { gap: 0.3 * spacing })
+  const opened = await paint(there, ['macos.control'])
+  await there.close()
+  evidence.order = {
+    after: Object.fromEntries(ids.map((id) => [id, after[id]![0] === alone[id]![0]])),
+    moved: moved['macos.control']![0] === opened['macos.control']![0],
+  }
+  for (const id of ids) expect(after[id], id).toEqual(alone[id])
+  expect(moved, 'at 1x').toEqual(opened)
 })
