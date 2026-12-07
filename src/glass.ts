@@ -10,6 +10,7 @@ import { installGlassFilters } from './filters.js'
 import { lens, place, type Lens } from './lens.js'
 import { blurOf, outsideShadow, rimDrawn, themed, type Material } from './material.js'
 import { materialOf, materials, type GlassOptions, type MaterialId } from './materials.js'
+import { createPlate } from './plate.js'
 import { followPointer } from './rim-light.js'
 import { sampleSpring, springs } from './spring.js'
 
@@ -103,11 +104,12 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
    * does not see: it is laid on a plate just before it, larger on every side by as much as its face
    * reaches (Lens.pad), its picture cut to the element's shape. The element's own backdrop filter is
    * off while it is glass, so that its background, content and shadow are drawn over the glass as
-   * they were. The plate lies in the element's layer just before it: the element is positioned.
+   * they were. The plate lies in the element's layer just before it (plate.ts): the element is
+   * positioned.
    */
   const plated = material.bend?.magnification !== undefined,
     own = element.style.backdropFilter
-  let plate: HTMLElement | undefined,
+  let plate: ReturnType<typeof createPlate> | undefined,
     made = { width: 0, height: 0 },
     corner = 0
   const filter = (chain = glassFilter(material, bending))
@@ -136,16 +138,10 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   const underlay = () => {
     if (!plate || !current) return
     const box = element.getBoundingClientRect(),
-      at = plate.getBoundingClientRect(),
-      pad = current.pad
-    const left = parseFloat(plate.style.left) + box.left - pad - at.left,
-      top = parseFloat(plate.style.top) + box.top - pad - at.top,
+      pad = current.pad,
       round = `${corner * (box.width / element.offsetWidth)}px / ${corner * (box.height / element.offsetHeight)}px`
-    plate.style.left = `${left}px`
-    plate.style.top = `${top}px`
-    plate.style.width = `${box.width + 2 * pad}px`
-    plate.style.height = `${box.height + 2 * pad}px`
-    plate.style.clipPath = `inset(${pad}px round ${round})`
+    plate.place(-pad, -pad, box.width + 2 * pad, box.height + 2 * pad)
+    plate.plate.style.clipPath = `inset(${pad}px round ${round})`
     layout(box.width, box.height)
   }
   const moves = new MutationObserver(underlay)
@@ -173,7 +169,7 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     element.style.removeProperty('--glass-blur')
     delete element.dataset.refracting
     if (!plate) return
-    plate.style.backdropFilter = 'none'
+    plate.plate.style.backdropFilter = 'none'
     element.style.backdropFilter = own
   }
   let live = true
@@ -214,11 +210,7 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
         filter.assemble(fresh)
       }
       if (plated && !plate) {
-        plate = document.createElement('div')
-        plate.dataset.glassPlate = ''
-        plate.setAttribute('aria-hidden', 'true')
-        plate.style.cssText = `position:absolute;left:0;top:0;margin:0;box-sizing:border-box;pointer-events:none;backdrop-filter:none;z-index:${style.zIndex}`
-        element.before(plate)
+        plate = createPlate(element, underlay)
         moves.observe(element, { attributes: true, attributeFilter: ['style', 'class'] })
       }
     }
@@ -236,7 +228,8 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     }
     const blur = blurOf(material, Math.min(w, h))
     if (blur !== undefined)
-      for (const node of [element, plate]) node?.style.setProperty('--glass-blur', `${blur}px`)
+      for (const node of [element, plate?.plate])
+        node?.style.setProperty('--glass-blur', `${blur}px`)
     // What is drawn outside the shape (css/glass.css).
     if (material.outside)
       element.style.setProperty('--glass-outside', outsideShadow(themed(material.outside, look)))
@@ -251,7 +244,7 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
       element.dataset.refracting = 'true'
       if (plate) {
         element.style.backdropFilter = 'none'
-        plate.style.backdropFilter = `blur(var(--glass-blur)) url(#${filter.id}) var(--seal,)`
+        plate.plate.style.backdropFilter = `blur(var(--glass-blur)) url(#${filter.id}) var(--seal,)`
       }
       // While it bends in, the rising spring alone sets its strength.
       if (!rising) bend(strength)

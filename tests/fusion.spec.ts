@@ -48,7 +48,12 @@ import { writeFile } from 'node:fs/promises'
  *      `macos.control`, `macos.pane` and `macos.dock` (their rims' widths and reach differ) for the
  *      same shapes and spacing differ from the maps the same material gives once the others have
  *      been painted first, or, once the page is shown at 1x, from the map a page opened at 1x
- *      paints.
+ *      paints;
+ *  16. a layout shift leaves the glass behind: over a flat grey, once a group in flow is moved 60pt
+ *      down by the box before it growing, or an absolutely placed one 100pt across by its
+ *      containing block widening (it keeps to the right), its first member's middle is not the
+ *      Dock's face of the grey (within 2.5) where it now is, or not the bare grey (within 1)
+ *      where it was.
  * Every number read is written as the test's output (fusion.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -127,8 +132,8 @@ async function open(page: Page, query: Record<string, string | number>) {
 
 // The page's pixels around the group, read at the device's own; `at` takes CSS px.
 const clip = { x: x0 - 20, y: y0 - 20, width: 2 * w + 48 + 40, height: h + 40 }
-async function pixels(page: Page) {
-  const png = await page.screenshot({ clip, scale: 'device' })
+async function pixels(page: Page, area = clip) {
+  const png = await page.screenshot({ clip: area, scale: 'device' })
   const { scale, data, width } = await page.evaluate(
     async (src) => {
       const image = new Image()
@@ -146,7 +151,7 @@ async function pixels(page: Page) {
     `data:image/png;base64,${png.toString('base64')}`,
   )
   const at = (x: number, y: number) =>
-    data[(Math.floor((y - clip.y) * scale) * width + Math.floor((x - clip.x) * scale)) * 4 + 1]!
+    data[(Math.floor((y - area.y) * scale) * width + Math.floor((x - area.x) * scale)) * 4 + 1]!
   return { at, data, width, scale }
 }
 
@@ -615,3 +620,52 @@ test("15. a group's map is its own material's, whatever was painted before it", 
   for (const id of ids) expect(after[id], id).toEqual(alone[id])
   expect(moved, 'at 1x').toEqual(opened)
 })
+
+for (const flow of ['in flow', 'absolutely placed'] as const)
+  test(`16. a layout shift moves the group's glass with it (${flow})`, async ({ page }) => {
+    const grey = 21
+    await open(page, { gap: 2 * spacing, backdrop: 'flat', grey })
+    // Its first member's middle, before and once the page around it has moved it.
+    const moved = await page.evaluate(async (flow) => {
+      const { attachGlassGroup } = (
+        window as unknown as { meniscus: typeof import('../src/index.js') }
+      ).meniscus
+      const frame = () => new Promise(requestAnimationFrame)
+      const host = document.createElement('div'),
+        spacer = document.createElement('div'),
+        group = document.createElement('div')
+      host.style.cssText = 'position:absolute;left:500px;top:300px;width:300px;height:200px'
+      spacer.style.height = '30px'
+      group.style.cssText =
+        flow === 'in flow'
+          ? 'position:relative;display:flex;gap:12px'
+          : 'position:absolute;right:20px;top:40px;display:flex;gap:12px'
+      for (let k = 0; k < 2; k++) {
+        const member = document.createElement('div')
+        member.dataset.glassShape = ''
+        member.style.cssText = 'width:64px;height:44px;border-radius:22px'
+        group.append(member)
+      }
+      host.append(spacer, group)
+      document.body.append(host)
+      attachGlassGroup(group, { material: 'macos.dock', spacing: 40 })
+      while (group.dataset.refracting !== 'true') await frame()
+      const middle = () => {
+        const box = group.firstElementChild!.getBoundingClientRect()
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+      }
+      const before = middle()
+      if (flow === 'in flow') spacer.style.height = '90px'
+      else host.style.width = '400px'
+      for (let k = 0; k < 3; k++) await frame()
+      return { before, after: middle() }
+    }, flow)
+    await page.waitForTimeout(100)
+    const { at } = await pixels(page, { x: 480, y: 280, width: 440, height: 240 }),
+      { before, after } = moved
+    const face = at(after.x, after.y),
+      left = at(before.x, before.y)
+    evidence[`shift/${flow}`] = { moved, face, left }
+    expect(Math.abs(face - dock(grey)), 'the glass where it is').toBeLessThanOrEqual(2.5)
+    expect(Math.abs(left - grey), 'nothing where it was').toBeLessThanOrEqual(1)
+  })

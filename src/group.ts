@@ -10,6 +10,7 @@ import { installGlassFilters } from './filters.js'
 import { fuse, type Fused, type Shape } from './fuse.js'
 import { blurOf, themed, type Material } from './material.js'
 import { materials, type MaterialId } from './materials.js'
+import { createPlate } from './plate.js'
 import { sampleSpring, springs, type SpringConfig } from './spring.js'
 
 export interface GroupOptions {
@@ -46,7 +47,7 @@ export interface GlassGroup {
  * Makes `group`'s members (its elements marked `data-glass-shape`) one glass, as SwiftUI's
  * GlassEffectContainer does: they only declare their shapes (box and corner) and draw their content;
  * a plate just before the group is their glass, its picture painted from their joined field
- * (fuse.ts) and cut to it. The plate lies in the group's layer just before it: the group is
+ * (fuse.ts) and cut to it. The plate lies in the group's layer just before it (plate.ts): the group is
  * positioned, and its own background is drawn over the glass.
  */
 export function attachGlassGroup(group: HTMLElement, options: GroupOptions): GlassGroup {
@@ -75,11 +76,11 @@ export function attachGlassGroup(group: HTMLElement, options: GroupOptions): Gla
   const root = document.documentElement
   // Without GPU compositing it keeps its blur, colour, rim and outline, and does not bend.
   const filter = glassFilter(material, gpuCompositing() && !!material.bend, true)
-  const plate = document.createElement('div')
-  plate.dataset.glassPlate = ''
-  plate.setAttribute('aria-hidden', 'true')
-  plate.style.cssText = `position:absolute;left:0;top:0;margin:0;box-sizing:border-box;pointer-events:none;backdrop-filter:none;z-index:${getComputedStyle(group).zIndex}`
-  group.before(plate)
+  // The plate over the fused box, wherever the group is drawn.
+  const lay = (fused: Fused) =>
+    placed.place(fused.box.x, fused.box.y, fused.box.width, fused.box.height)
+  const placed = createPlate(group, () => current && lay(current)),
+    { plate } = placed
 
   const members = () => [...group.querySelectorAll<HTMLElement>('[data-glass-shape]')]
   // Each member's box as drawn (its offset included) and its corner, from the group's corner.
@@ -99,19 +100,14 @@ export function attachGlassGroup(group: HTMLElement, options: GroupOptions): Gla
   }
   const paint = (next: readonly Shape[]) =>
     fuse(next, spacing, material, theme(), root.dataset.displayColorSpace)
-  // The plate over the fused box, wherever the group is drawn, and the maps laid over it.
+  // The plate over the fused box, and the maps laid over it.
   let current: Fused | undefined
   const show = (fused: Fused, next: readonly Shape[]) => {
     if (fused !== current) filter.assemble(fused)
     current = fused
     shapes = next
-    const origin = group.getBoundingClientRect(),
-      at = plate.getBoundingClientRect(),
-      { box } = fused
-    plate.style.left = `${parseFloat(plate.style.left) + origin.left + box.x - at.left}px`
-    plate.style.top = `${parseFloat(plate.style.top) + origin.top + box.y - at.top}px`
-    plate.style.width = `${box.width}px`
-    plate.style.height = `${box.height}px`
+    const { box } = fused
+    lay(fused)
     filter.layout(fused, box.width, box.height, () => [0, 0, box.width, box.height])
     filter.bend(fused, 1)
   }
@@ -230,7 +226,7 @@ export function attachGlassGroup(group: HTMLElement, options: GroupOptions): Gla
     changes.disconnect()
     filter.remove()
     quiet()
-    plate.remove()
+    placed.remove()
   }
   return handle
 }

@@ -141,7 +141,7 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 
 macOS 的玻璃都没有色散（红、蓝的取样位置和绿相差不到 0.3px），边光都是竖直的：上下两边一样亮，经过圆角渐渐消失（45° 处是直边的 0.4），两侧不亮，最外一像素另成一圈。`macos.dock` 仍是原来的 Dock；`macos.dock.27` 的颜色增益是 1.7（原来深色 1.08、浅色 1.2），彩色背景上差 10 个色阶以上，所以单独给一份，由宿主选用。
 
-缩放的材质（`ios.lens`）要取到元素盒子外面的内容，元素自己的 backdrop-filter 看不到那里：`attachGlass` 在元素前面放一块大一圈的板来挂滤镜，画面裁回元素的形状，元素自己的 backdrop-filter 在它是玻璃时关掉，背景、内容和阴影照旧。所以这种玻璃的元素必须是定位元素。
+缩放的材质（`ios.lens`）要取到元素盒子外面的内容，元素自己的 backdrop-filter 看不到那里：`attachGlass` 在元素前面放一块大一圈的板来挂滤镜，画面裁回元素的形状，元素自己的 backdrop-filter 在它是玻璃时关掉，背景、内容和阴影照旧。板和元素在同一层，所以这种玻璃的元素必须是定位元素（`relative`、`absolute` 都行）。板随页面布局跟着元素走：元素在文档流里时，板用 CSS anchor positioning 锚在元素上，前面的内容变高、换行、transform 都跟住；元素绝对定位时，两者共用一个包含块，板按量得的偏移摆，包含块尺寸变了就重量。
 
 scrim 是铺在模态界面下面的一整片，不弯曲也没有边光。放在 scrim 上的玻璃必须是它的兄弟元素，不能放在它里面：带 backdrop-filter 的元素会挡住它背后的页面，里面的玻璃看不到。
 
@@ -279,7 +279,7 @@ const environment = (win: Electron.BrowserWindow) => ({
 
 ### 玻璃组（形状融合）
 
-几块玻璃靠近时连成一块，对应 SwiftUI 的 `GlassEffectContainer(spacing:)`：间距小于 `spacing` 时相对的两边鼓起来，小于一半时连上。组里带 `data-glass-shape` 的成员只提供形状（盒子和 `border-radius`），内容照常画在玻璃上面。组必须是定位元素。
+几块玻璃靠近时连成一块，对应 SwiftUI 的 `GlassEffectContainer(spacing:)`：间距小于 `spacing` 时相对的两边鼓起来，小于一半时连上。组里带 `data-glass-shape` 的成员只提供形状（盒子和 `border-radius`），内容照常画在玻璃上面。组必须是定位元素；组的板和缩放材质的板一样随布局跟着组走（在文档流里时锚在组上，绝对定位时包含块尺寸变了就重量）。
 
 ```tsx
 import { GlassGroup } from 'meniscus-glass/react'

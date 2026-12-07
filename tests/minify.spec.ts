@@ -23,7 +23,12 @@ import { writeFile } from 'node:fs/promises'
  *      levels above the face), or anything is drawn outside it;
  *   6. disposing leaves something behind: the page does not hold the same elements as before, or
  *      the element's own style is not what it was;
- *   7. the glass takes the pointer: the point in its middle does not hit the element.
+ *   7. the glass takes the pointer: the point in its middle does not hit the element;
+ *   8. a layout shift leaves the glass behind: over a flat grey, once an element in flow is moved
+ *      70pt down by the box before it growing, or an absolutely placed one 100pt across by its
+ *      containing block widening (it keeps to the right), the rim on its right side is not lit
+ *      (60 levels above its face) where it now is, or the page at its left side's middle where it
+ *      was is not the bare grey (within 1).
  * Every number read is written as the test's output (minify.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -59,8 +64,8 @@ async function open(page: Page, query: Record<string, string | number>, dynamic 
 
 // The page's pixels around the glass, read at the device's own; `at` takes CSS px.
 const clip = { x: x0 - 20, y: y0 - 20, width: 200, height: 90 }
-async function pixels(page: Page) {
-  const png = await page.screenshot({ clip, scale: 'device' })
+async function pixels(page: Page, area = clip) {
+  const png = await page.screenshot({ clip: area, scale: 'device' })
   const { scale, data, width } = await page.evaluate(
     async (src) => {
       const image = new Image()
@@ -78,7 +83,7 @@ async function pixels(page: Page) {
     `data:image/png;base64,${png.toString('base64')}`,
   )
   return (x: number, y: number) => {
-    const k = (Math.floor((y - clip.y) * scale) * width + Math.floor((x - clip.x) * scale)) * 4
+    const k = (Math.floor((y - area.y) * scale) * width + Math.floor((x - area.x) * scale)) * 4
     return data[k + 1]!
   }
 }
@@ -238,3 +243,47 @@ test('7. the point in its middle hits the element', async ({ page }) => {
   )
   expect(hit).toBe(true)
 })
+
+for (const flow of ['in flow', 'absolutely placed'] as const)
+  test(`8. a layout shift moves its glass with it (${flow})`, async ({ page }) => {
+    const grey = 100
+    await open(page, { w: 142, h: 44, r: 22, backdrop: 'flat', grey })
+    // Where its right side's middle was and is, once the page around it has moved it.
+    const moved = await page.evaluate(async (flow) => {
+      const { attachGlass } = (window as unknown as { meniscus: typeof import('../src/index.js') })
+        .meniscus
+      const frame = () => new Promise(requestAnimationFrame)
+      const host = document.createElement('div'),
+        spacer = document.createElement('div'),
+        element = document.createElement('div')
+      host.style.cssText = 'position:absolute;left:400px;top:300px;width:300px;height:200px'
+      spacer.style.height = '20px'
+      element.dataset.glass = ''
+      element.style.cssText =
+        flow === 'in flow'
+          ? 'position:relative;width:142px;height:44px;border-radius:22px'
+          : 'position:absolute;right:20px;top:40px;width:142px;height:44px;border-radius:22px'
+      host.append(spacer, element)
+      document.body.append(host)
+      attachGlass(element, { material: 'ios.lens' })
+      while (element.dataset.refracting !== 'true') await frame()
+      const side = () => {
+        const box = element.getBoundingClientRect()
+        return { left: box.left, right: box.right, y: box.top + box.height / 2 }
+      }
+      const before = side()
+      if (flow === 'in flow') spacer.style.height = '90px'
+      else host.style.width = '400px'
+      for (let k = 0; k < 3; k++) await frame()
+      return { before, after: side() }
+    }, flow)
+    await page.waitForTimeout(100)
+    const area = { x: 380, y: 280, width: 440, height: 240 },
+      at = await pixels(page, area),
+      { before, after } = moved
+    const rim = at(after.right - 0.25, after.y) - at(after.right - 30, after.y),
+      left = at(before.left + 0.25, before.y)
+    evidence[`shift/${flow}`] = { moved, rim, left }
+    expect(rim, 'the rim where it is').toBeGreaterThanOrEqual(60)
+    expect(Math.abs(left - grey), 'nothing where it was').toBeLessThanOrEqual(1)
+  })
