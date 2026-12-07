@@ -1,11 +1,8 @@
-import { useContext, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
-import type { Material } from '../material.js'
-import { materials } from '../materials.js'
+import { useLayoutEffect, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import type { Tone } from '../material.js'
 import { capturePointer } from '../pointer.js'
-import { materialFor } from '../roles.js'
 import { clamp } from '../spring.js'
 import { usePress } from './hooks.js'
-import { GlassPlatform } from './platform.js'
 import { classes, type Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
@@ -40,9 +37,10 @@ export function ControlModule({
 
 /*
  * A button switched on (measured on iOS 26; the Mac's the same): white, Y about 250 with half the
- * backdrop's colour left in it, and no bright rim. The same glass, its tone and rim changed.
+ * backdrop's colour left in it, and no bright rim. The same glass, filled (Glass.fill): switching
+ * changes only its tone and rim, not its maps, and it does not bend in again.
  */
-const switchedOn: Partial<Material> = { tone: { curve: [250, 0], gain: 0.5 }, rim: undefined }
+const switchedOn: Tone = { curve: [250, 0], gain: 0.5 }
 
 /**
  * A Control Center button that switches something: round (`module.button`, 70pt on iOS, 64 on the
@@ -66,17 +64,9 @@ export function ControlButton({
   className?: string
   children: ReactNode
 }) {
-  const platform = useContext(GlassPlatform),
-    chosen = material ?? materialFor(role, platform)
-  const glass = useGlass<HTMLButtonElement>({
-      role,
-      tilt: true,
-      material:
-        on && chosen
-          ? { ...(typeof chosen === 'string' ? materials[chosen] : chosen), ...switchedOn }
-          : material,
-    }),
+  const glass = useGlass<HTMLButtonElement>({ role, tilt: true, material }),
     press = usePress<HTMLButtonElement>('compact')
+  useLayoutEffect(() => glass.fill(on ? switchedOn : undefined), [on])
   return (
     <button
       ref={(node) => {

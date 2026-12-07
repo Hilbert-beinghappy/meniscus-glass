@@ -8,7 +8,15 @@ import {
 } from './environment.js'
 import { installGlassFilters } from './filters.js'
 import { lens, place, type Lens } from './lens.js'
-import { blurOf, outsideShadow, rimDrawn, themed, type Material } from './material.js'
+import {
+  blurOf,
+  outsideShadow,
+  rimDrawn,
+  themed,
+  type Material,
+  type Themed,
+  type Tone,
+} from './material.js'
 import { materialOf, materials, type GlassOptions, type MaterialId } from './materials.js'
 import { createPlate } from './plate.js'
 import { followPointer } from './rim-light.js'
@@ -45,6 +53,12 @@ export interface Glass {
    * tilt or the pointer moves it; the law keeps its shape, and nothing is painted again.
    */
   setLight(degrees: number): void
+  /**
+   * Fills its face with `tone` in place of its material's, its rim not drawn (a Control Center
+   * button switched on); without one, as its material again. Its maps and its bend stay as they
+   * are: it does not bend in again.
+   */
+  fill(tone?: Themed<Tone>): void
   dispose(): void
 }
 
@@ -67,6 +81,7 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   let strength = options.strength ?? (dynamic ? 0 : 1),
     current: Lens | undefined,
     chain: GlassFilter | undefined,
+    filled: Themed<Tone> | undefined,
     sync = () => {}
   const bend = (value: number) => chain?.bend(current, value)
   const glass: Glass = {
@@ -80,6 +95,10 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     },
     setLight(degrees) {
       chain?.setLight(degrees)
+    },
+    fill(tone) {
+      filled = tone
+      sync()
     },
     dispose() {},
   }
@@ -262,7 +281,9 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     if (material.outside)
       element.style.setProperty('--glass-outside', outsideShadow(themed(material.outside, look)))
     size = next
-    filter.look(material.tone && themed(material.tone, look), space)
+    const tone = filled ?? material.tone
+    filter.look(tone && themed(tone, look), space)
+    filter.showRim(!filled)
     // Laid once its map has loaded (Lens.decoded); until then the glass keeps the colour alone.
     const laying = current!
     void laying.decoded.then(() => {

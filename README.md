@@ -76,11 +76,13 @@ import { attachGlass, materials } from 'meniscus-glass'
 
 const toggle = attachGlass(button, { material: 'ios.cc.button' })
 toggle.setLight(72) // 边光的光源转到 72°（屏幕上的角度：0 右、90 下），只改滤镜里的表，不重画贴图
+toggle.fill({ curve: [250, 0], gain: 0.5 }) // 打开：面换成这个色调、不画边光；贴图和弯曲不动，不会重新渐入
+toggle.fill() // 关上：回到材质自己的色调和边光
 
 attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 ```
 
-`useGlass({ material: 'ios.platter' })` 同样可用，返回 `{ ref, setStrength, setLight, glass, platform }`。
+`useGlass({ material: 'ios.platter' })` 同样可用，返回 `{ ref, setStrength, setLight, fill, glass, platform }`。
 
 元素需要带 `data-glass` 属性，并把 `backdrop-filter` 设成下面某一层：
 

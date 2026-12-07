@@ -227,7 +227,13 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
             }),
             sum('lifted', 'toned', 'added'),
           ]
-  const shape = shaped && primitive('feImage', { preserveAspectRatio: 'none', result: 'shape' })
+  const shape = shaped && primitive('feImage', { preserveAspectRatio: 'none', result: 'shape' }),
+    kept = primitive('feComposite', {
+      in: rim ? 'added' : 'toned',
+      in2: 'cover',
+      operator: 'in',
+      result: 'lit',
+    })
   filter.append(
     ...(mapped ? merges.map((merge) => merge.node) : []),
     ...(bending ? [...passes, smooth] : []),
@@ -238,12 +244,7 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     // What nothing lies behind stays clear; what anything lies behind is whole (the backdrop's
     // own edge is half covered where the glass's lies between device pixels).
     cover,
-    primitive('feComposite', {
-      in: rim ? 'added' : 'toned',
-      in2: 'cover',
-      operator: 'in',
-      result: 'lit',
-    }),
+    kept,
     // A group's plate (group.ts): cut to its members' shapes.
     ...(shape
       ? [
@@ -308,6 +309,10 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
       if (!law) return
       for (const func of law.children)
         func.setAttribute('tableValues', lawTable(rim as LawRim, degrees))
+    },
+    /** Whether the rim is drawn: the toned backdrop alone without it, its map left as it is. */
+    showRim(shown: boolean) {
+      kept.setAttribute('in', rim && shown ? 'added' : 'toned')
     },
     /** The tone for the theme shown, worked out in sRGB on a display that is not. */
     look(tone: Tone | undefined, space: string | undefined) {

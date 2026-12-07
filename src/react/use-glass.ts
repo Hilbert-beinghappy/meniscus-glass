@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import { attachGlass, materialOfOptions, type AttachOptions, type Glass } from '../glass.js'
-import type { Material } from '../material.js'
+import type { Material, Themed, Tone } from '../material.js'
 import type { MaterialId } from '../materials.js'
 import { materialFor, type Platform, type Role } from '../roles.js'
 import { followTilt } from '../tilt.js'
@@ -30,7 +30,7 @@ const byRole = (
  * swapped for another or its options change: options as attachGlass takes them, or a role.
  * `glass` is false where the role has no glass on the platform, and the element is left as it is.
  * `setStrength` sets how strongly it bends (0–1), and `--glass-pressure` on it, whether or not it
- * is glass; `setLight` turns its rim's light.
+ * is glass; `setLight` turns its rim's light; `fill` fills its face with a tone of its own (Glass.fill).
  */
 export function useGlass<T extends HTMLElement>(
   options: AttachOptions | RoleGlass,
@@ -41,6 +41,7 @@ export function useGlass<T extends HTMLElement>(
   const ref = useRef<T>(null),
     strength = useRef(attach?.dynamic ? 0 : 1),
     light = useRef<number | undefined>(undefined),
+    filling = useRef<Themed<Tone> | undefined>(undefined),
     attachment = useRef<{ element: T; key: string; glass: Glass } | undefined>(undefined)
   const setStrength = (value: number) => {
     strength.current = Math.max(0, value)
@@ -50,6 +51,10 @@ export function useGlass<T extends HTMLElement>(
   const setLight = (degrees: number) => {
     light.current = degrees
     attachment.current?.glass.setLight(degrees)
+  }
+  const fill = (tone?: Themed<Tone>) => {
+    filling.current = tone
+    attachment.current?.glass.fill(tone)
   }
   const look = !attach
     ? ''
@@ -67,6 +72,7 @@ export function useGlass<T extends HTMLElement>(
     if (!element) return
     const glass = attachGlass(element, { ...attach!, strength: strength.current })
     if (light.current !== undefined) glass.setLight(light.current)
+    if (filling.current) glass.fill(filling.current)
     attachment.current = { element, key, glass }
   })
   useLayoutEffect(
@@ -80,5 +86,5 @@ export function useGlass<T extends HTMLElement>(
     tilted = !!rim && 'light' in rim
   // setLight reads only refs: the first one serves throughout.
   useEffect(() => (tilted ? followTilt(setLight) : undefined), [tilted])
-  return { ref, setStrength, setLight, glass: !!attach, platform }
+  return { ref, setStrength, setLight, fill, glass: !!attach, platform }
 }

@@ -34,7 +34,10 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *   9. a pill is not the `pill` glass; page dots are not named for the page shown, or the current
  *      dot is not brighter than the others; a tooltip is not shown on hover and on focus as a
  *      `tooltip` of the `pill` glass describing its trigger, or stays after the pointer leaves, the
- *      focus goes or Escape.
+ *      focus goes or Escape;
+ *  10. a Control Center button switched on or off becomes glass anew: in any of the 40 frames
+ *      after either press its glass is not the filter it had before, is not refracting, or bends
+ *      less than it did (it bends in again, or shows the colour alone while new maps load).
  * The numbers read are written as the test's output (surfaces.json), with screenshots.
  */
 const evidence: Record<string, unknown> = {}
@@ -295,4 +298,45 @@ for (const platform of platforms)
     await expect(tooltip).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(tooltip).toBeHidden()
+  })
+
+for (const platform of platforms)
+  test(`10. switching a Control Center button keeps its glass (${platform})`, async ({ page }) => {
+    await open(page, 'controlcenter', { platform, extra: 'rgb=110,140,170' })
+    const wifi = page.getByRole('button', { name: 'Wi-Fi' })
+    await expect(wifi).toHaveAttribute('data-refracting', 'true')
+    await page.waitForTimeout(900)
+    // Its filter, whether it refracts and how strongly it bends, at every frame after a press.
+    const frames = (pressed: boolean) =>
+      wifi.evaluate(async (element, pressed) => {
+        const read = () => {
+          const refract = element.style.getPropertyValue('--refract'),
+            filter = refract && document.querySelector(refract.slice(4, -1))
+          return {
+            refract,
+            refracting: element.dataset.refracting,
+            scale: filter && filter.querySelector('feDisplacementMap')?.getAttribute('scale'),
+          }
+        }
+        const before = read(),
+          seen = []
+        ;(element as HTMLButtonElement).click()
+        for (let k = 0; k < 40; k++) {
+          await new Promise(requestAnimationFrame)
+          seen.push(read())
+        }
+        return {
+          before,
+          pressed: element.getAttribute('aria-pressed') === String(pressed),
+          changed: seen.filter((frame) => JSON.stringify(frame) !== JSON.stringify(before)),
+        }
+      }, pressed)
+    const on = await frames(true),
+      off = await frames(false)
+    evidence[`switch/${platform}`] = { on, off }
+    for (const switched of [on, off]) {
+      expect(switched.pressed).toBe(true)
+      expect(Number(switched.before.scale)).toBeGreaterThan(0)
+      expect(switched.changed).toEqual([])
+    }
   })
