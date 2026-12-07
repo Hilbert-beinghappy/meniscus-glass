@@ -58,7 +58,7 @@ export const roles = {
   'lock.sheet': { ios: 'ios.lockSheet', macos: undefined },
   /** A control's thumb while held or dragged: a switch's, a segmented control's. */
   thumb: { ios: 'ios.lens', macos: 'macos.lens' },
-  /** A slider's thumb while held or dragged. */
+  /** A slider's thumb while held or dragged, and its track then, which bulges out to join it. */
   'thumb.slider': { ios: 'ios.lens', macos: 'macos.slider' },
   /** The scrim under Notification Center. */
   'scrim.notifications': { ios: 'ios.scrim.nc', macos: undefined },

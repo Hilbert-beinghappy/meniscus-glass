@@ -186,7 +186,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
 | `Button` | `control` | `kind`：`round` / `capsule` / `toolbar`；按下鼓起（`usePress`）；`selected` 即 `aria-pressed`；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点 |
-| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块 |
+| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
 | `TextField`、`SearchField` | `field`、`search` | 搜索框是 search 地标 |
@@ -304,6 +304,19 @@ group.dispose()
 
 `GlassGroup` 的 ref 就是这个组（`move`、`shapes`）。算法和测量见 [docs/design.md](docs/design.md) 第 13 节。
 
+`Slider` 按住时，轨道变成拇指那种材质的玻璃，在拇指两侧鼓起来接住它，跟手拖动也连着；拇指本身仍是它自己的透镜（iOS 缩小 0.81 倍、红蓝分开）。轨道的贴图在空闲时分块画好，拖动时只挪各块的位置，不重画、不强制布局。自己做滑块时用 `attachGlassTrack`：
+
+```ts
+import { attachGlassTrack } from 'meniscus-glass'
+
+// track 是定位元素（轨道），板放在它后面、拇指前面
+const glass = attachGlassTrack(track, { material: 'ios.lens', spacing: 12, thumb: 33 })
+glass.slide(left, right, strength) // 拇指两侧离轨道左端多远（pt），玻璃有多强（0 时没有）
+glass.dispose()
+```
+
+还不支持的：组不缩放（`magnification`）、没有指针光和描边阴影；一般的组成员只能用 `move` 按弹簧移动，跟手拖动的融合只有滑块的轨道；组不能嵌套。
+
 ### 其他导出
 
 - `emerge(pane)` / `withdraw(pane)`：面板从按下的按钮里长出来，关闭时缩回去。
@@ -315,7 +328,8 @@ group.dispose()
 - `useSprings`、`usePress`、`capturePointer`、`swallowDragClick`：控件动效的基础件。
 - `materials`、`materialOf`、`exponential`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
 - `lens(width, height, radius, material, theme, space)`：一块玻璃的贴图（同一材质同一尺寸共用一份）。
-- `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）。
+- `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）；`paintFused(shapes, spacing, material, theme, space, box, hole?)`：同样的场画在给定的范围里、挖掉 `hole`，不缓存。
+- `attachGlassTrack(track, { material, spacing, thumb })`：滑块按住时从轨道里鼓出来接住拇指的玻璃（上面玻璃组一节）。
 - `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 
 控件的样式变量（`--accent`、`--toggle-off`、`--seg-thumb` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。

@@ -1,5 +1,6 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
+import { traced } from './helpers.js'
 
 /*
  * A held lens (`ios.lens`) shows what lies beneath it at 0.81 the size, about its middle, as the
@@ -293,39 +294,6 @@ for (const flow of ['in flow', 'absolutely placed'] as const)
     expect(rim, 'the rim where it is').toBeGreaterThanOrEqual(60)
     expect(Math.abs(left - grey), 'nothing where it was').toBeLessThanOrEqual(1)
   })
-
-// What a Chromium trace of `run` shows on the page's main thread: its layouts and style updates,
-// and those of them made from within a script (forced).
-async function traced(browser: Browser, page: Page, run: () => Promise<unknown>) {
-  await browser.startTracing(page, {
-    categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline'],
-  })
-  const result = await run()
-  type Event = { name: string; ph: string; ts: number; dur?: number; pid: number; tid: number }
-  const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: Event[] })
-    .traceEvents
-  const frame = events.find((event) => event.name === 'FireAnimationFrame')!
-  const main = events.filter(
-    (event) => event.pid === frame.pid && event.tid === frame.tid && event.ph === 'X',
-  )
-  const scripts = main.filter((event) =>
-    ['FireAnimationFrame', 'FunctionCall', 'RunMicrotasks', 'EventDispatch', 'TimerFire'].includes(
-      event.name,
-    ),
-  )
-  const count = (name: string) => {
-    const all = main.filter((event) => event.name === name)
-    return {
-      all: all.length,
-      forced: all.filter((event) =>
-        scripts.some(
-          (script) => event.ts >= script.ts && event.ts + event.dur! <= script.ts + script.dur!,
-        ),
-      ).length,
-    }
-  }
-  return { result, layout: count('Layout'), style: count('UpdateLayoutTree') }
-}
 
 test('9. dragged, it neither forces a layout nor lays its maps again each frame', async ({
   page,

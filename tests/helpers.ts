@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import type { MaterialId } from '../src/materials.js'
 import { roles, type Platform, type Role } from '../src/roles.js'
 
@@ -110,4 +110,37 @@ export async function expectRole(
       same: shown.filter === meant.filter,
     }
   expect(shown, `${role} on ${platform} carries ${material}`).toEqual(meant)
+}
+
+// What a Chromium trace of `run` shows on the page's main thread: its layouts and style updates,
+// and those of them made from within a script (forced).
+export async function traced(browser: Browser, page: Page, run: () => Promise<unknown>) {
+  await browser.startTracing(page, {
+    categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline'],
+  })
+  const result = await run()
+  type Event = { name: string; ph: string; ts: number; dur?: number; pid: number; tid: number }
+  const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: Event[] })
+    .traceEvents
+  const frame = events.find((event) => event.name === 'FireAnimationFrame')!
+  const main = events.filter(
+    (event) => event.pid === frame.pid && event.tid === frame.tid && event.ph === 'X',
+  )
+  const scripts = main.filter((event) =>
+    ['FireAnimationFrame', 'FunctionCall', 'RunMicrotasks', 'EventDispatch', 'TimerFire'].includes(
+      event.name,
+    ),
+  )
+  const count = (name: string) => {
+    const all = main.filter((event) => event.name === name)
+    return {
+      all: all.length,
+      forced: all.filter((event) =>
+        scripts.some(
+          (script) => event.ts >= script.ts && event.ts + event.dur! <= script.ts + script.dur!,
+        ),
+      ).length,
+    }
+  }
+  return { result, layout: count('Layout'), style: count('UpdateLayoutTree') }
 }
