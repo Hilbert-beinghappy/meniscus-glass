@@ -183,7 +183,10 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
       .concat(element.className)
       .join(';')
   let placed = placing()
-  const after = new ResizeObserver(() => {
+  // The element's own size is read first (resize, below, made before `after`): reports come in the
+  // order their observers were made, and what one writes, the next would have to lay out again.
+  const resize = new ResizeObserver(() => sync()),
+    after = new ResizeObserver(() => {
       after.disconnect()
       underlay()
     }),
@@ -263,6 +266,8 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     }
     corner = r
     if (next !== size) {
+      // Laid here, once this frame is laid out: the plate's own report, if one is due, is not.
+      after.disconnect()
       if (plate) underlay()
       else layout(w, h)
     }
@@ -303,13 +308,12 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   // value again changes nothing.
   const appearanceOf = () => appearanceAttributes.map((name) => root.getAttribute(name)).join('/')
   let shownAs = appearanceOf()
-  const resize = new ResizeObserver(sync),
-    appearance = new MutationObserver(() => {
-      if (appearanceOf() === shownAs) return
-      shownAs = appearanceOf()
-      size = ''
-      sync()
-    })
+  const appearance = new MutationObserver(() => {
+    if (appearanceOf() === shownAs) return
+    shownAs = appearanceOf()
+    size = ''
+    sync()
+  })
   // The border box: a drop entering adds padding around the same content, and its map must follow.
   resize.observe(element, { box: 'border-box' })
   appearance.observe(root, { attributes: true, attributeFilter: appearanceAttributes })
