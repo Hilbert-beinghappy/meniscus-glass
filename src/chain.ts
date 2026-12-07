@@ -17,8 +17,8 @@ let sequence = 0
 /**
  * A glass's filter, as its material asks (design.md §1), in a hidden svg of its own: its map's
  * pieces merged; the blurred backdrop bent by them (where it bends), smoothed, toned in sRGB and
- * lit by the rim; kept where anything lies behind; and, `shaped`, cut to a group's shapes by a
- * coverage image (group.ts).
+ * lit by the rim; kept where anything lies behind; and, `shaped`, cut to a group's shapes by its
+ * coverage (Lens.cut: group.ts, track.ts).
  */
 export function glassFilter(material: Material, bending: boolean, shaped = false) {
   const rim = material.rim,
@@ -50,6 +50,15 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
         }))
       : []),
   ]
+  // A group's coverage, its pieces merged as the maps' are.
+  const cut = shaped
+      ? {
+          node: primitive('feMerge', { result: 'shape' }),
+          map: (lens: Lens) => lens.cut!,
+          name: 'shape',
+        }
+      : undefined,
+    pieced = cut ? [...merges, cut] : merges
   const displace = (map: string, result: string) =>
     primitive('feDisplacementMap', {
       in: 'SourceGraphic',
@@ -227,13 +236,12 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
             }),
             sum('lifted', 'toned', 'added'),
           ]
-  const shape = shaped && primitive('feImage', { preserveAspectRatio: 'none', result: 'shape' }),
-    kept = primitive('feComposite', {
-      in: rim ? 'added' : 'toned',
-      in2: 'cover',
-      operator: 'in',
-      result: 'lit',
-    })
+  const kept = primitive('feComposite', {
+    in: rim ? 'added' : 'toned',
+    in2: 'cover',
+    operator: 'in',
+    result: 'lit',
+  })
   filter.append(
     ...(mapped ? merges.map((merge) => merge.node) : []),
     ...(bending ? [...passes, smooth] : []),
@@ -246,23 +254,42 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     cover,
     kept,
     // A group's plate (group.ts): cut to its members' shapes.
-    ...(shape
+    ...(cut
       ? [
-          shape,
+          cut.node,
           primitive('feComposite', { in: 'lit', in2: 'shape', operator: 'in', result: 'lit' }),
         ]
       : []),
     outOfSRGB,
   )
   const svg = holder(filter)
-  const images: SVGElement[][] = merges.map(() => [])
+  // Each merge's images and the maps they show.
+  const images: SVGElement[][] = pieced.map(() => []),
+    shown: string[][] = pieced.map(() => [])
+  // Writes an attribute only as it changes: a filter written again is drawn again.
+  const set = (node: Element, key: string, value: string) => {
+    if (node.getAttribute(key) !== value) node.setAttribute(key, value)
+  }
   return {
     id,
-    /** Gives the filter the pieces of a new lens. */
+    /**
+     * Gives the filter the pieces of a new lens; as many as it had, only the maps that changed are
+     * swapped.
+     */
     assemble(next: Lens) {
-      merges.forEach(({ node, map, name }, k) => {
+      pieced.forEach(({ node, map, name }, k) => {
+        const pieces = map(next).pieces
+        if (pieces.length === images[k]!.length) {
+          pieces.forEach((piece, index) => {
+            if (shown[k]![index] === piece.href) return
+            shown[k]![index] = piece.href
+            images[k]![index]!.setAttribute('href', piece.href)
+          })
+          return
+        }
         for (const image of images[k]!) image.remove()
-        images[k] = map(next).pieces.map((piece, index) =>
+        shown[k] = pieces.map((piece) => piece.href)
+        images[k] = pieces.map((piece, index) =>
           primitive('feImage', {
             href: piece.href,
             preserveAspectRatio: 'none',
@@ -274,30 +301,29 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
           ...images[k]!.map((_, index) => primitive('feMergeNode', { in: `${name}-${index}` })),
         )
       })
-      if (shape) shape.setAttribute('href', next.coverage!)
     },
     /**
-     * Lays `lens`'s pieces (and its coverage, over the whole) on a region `w` by `h`, each where
-     * `at` puts it: x, y, width, height.
+     * Lays `lens`'s pieces (its maps' and its coverage's) on a region `w` by `h`, each where `at`
+     * puts it: x, y, width, height.
      */
     layout(
       lens: Lens,
       w: number,
       h: number,
-      at: (piece: LensMap['pieces'][number]) => readonly [number, number, number, number],
+      at: (
+        piece: LensMap['pieces'][number],
+        index: number,
+      ) => readonly [number, number, number, number],
     ) {
-      filter.setAttribute('width', String(w))
-      filter.setAttribute('height', String(h))
-      merges.forEach(({ map }, k) =>
+      set(filter, 'width', String(w))
+      set(filter, 'height', String(h))
+      pieced.forEach(({ map }, k) =>
         map(lens).pieces.forEach((piece, index) => {
-          const [x, y, width, height] = at(piece)
+          const [x, y, width, height] = at(piece, index)
           for (const [key, value] of Object.entries({ x, y, width, height }))
-            images[k]![index]!.setAttribute(key, String(value))
+            set(images[k]![index]!, key, String(value))
         }),
       )
-      if (shape)
-        for (const [key, value] of Object.entries({ x: 0, y: 0, width: w, height: h }))
-          shape.setAttribute(key, String(value))
     },
     /** How strongly `lens` bends the backdrop, 0–1; before its first map, not at all. */
     bend(lens: Lens | undefined, value: number) {

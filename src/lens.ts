@@ -68,8 +68,11 @@ export interface Lens extends LensMap {
    * middle (glass.ts lays such a glass on a plate this much larger). 0 for any other glass.
    */
   pad: number
-  /** Where a group's glass is (an image, its alpha the coverage): the plate is cut to it. */
-  coverage?: string
+  /**
+   * Where a group's glass is (images laid as the maps' pieces are, their alpha the coverage): the
+   * plate is cut to it.
+   */
+  cut?: LensMap
   /**
    * Whether its pieces are decoded. A filter laid before its images have loaded reads an empty map
    * (no bend, the rim's levels all −128) for as long as they take, which a slow machine shows as a

@@ -22,11 +22,12 @@ export interface Shape {
   radius: number
 }
 /**
- * A group's glass: its maps (lens.ts) and its coverage, painted over `box` (in the shapes'
- * coordinates, pt), which holds the shapes and as far as their fusing reaches past them.
+ * A group's glass: its maps (lens.ts) and its coverage (its `cut`, one image), painted over
+ * `box` (in the shapes' coordinates, pt), which holds the shapes and as far as their fusing reaches
+ * past them.
  */
 export interface Fused extends Lens {
-  coverage: string
+  cut: LensMap
   box: { x: number; y: number; width: number; height: number }
 }
 
@@ -105,7 +106,6 @@ export function fuse(
   look: 'light' | 'dark',
   space: string | undefined,
 ): Fused {
-  const scale = Math.min(3, Math.max(2, Math.ceil(devicePixelRatio)))
   // The device's own ratio, not only the map's scale: a rim's band is a device pixel wide.
   const key = `${devicePixelRatio}/${space}/${look}/${spacing}/${materialKey(material)}/${shapes
     .map((shape) => [shape.x, shape.y, shape.width, shape.height, shape.radius].join(','))
@@ -117,6 +117,40 @@ export function fuse(
     fusions.set(key, cached)
     return cached
   }
+  // The bounds, and past them the reach of the bulge (at most k) and a point for the edge's half
+  // pixel and the smoothing after the bend; on whole points, so its pixels lie on the page's.
+  const margin = Math.ceil(spacing / 4) + 2,
+    left = Math.floor(Math.min(...shapes.map((member) => member.x)) - margin),
+    top = Math.floor(Math.min(...shapes.map((member) => member.y)) - margin),
+    box = {
+      x: left,
+      y: top,
+      width:
+        Math.ceil(Math.max(...shapes.map((member) => member.x + member.width)) + margin) - left,
+      height:
+        Math.ceil(Math.max(...shapes.map((member) => member.y + member.height)) + margin) - top,
+    }
+  const result = paintFused(shapes, spacing, material, look, space, box)
+  fusions.set(key, result)
+  if (fusions.size > keptFusions) fusions.delete(fusions.keys().next().value!)
+  return result
+}
+
+/**
+ * The joined glass of `shapes` painted over `box` as fuse paints it, not kept; less the inside of
+ * `hole` where one is given, its coverage there none, cut as finely as at the outline (track.ts: a
+ * slider's thumb, which is its own glass, within its track's).
+ */
+export function paintFused(
+  shapes: readonly Shape[],
+  spacing: number,
+  material: Material,
+  look: 'light' | 'dark',
+  space: string | undefined,
+  box: Fused['box'],
+  hole?: Shape,
+): Fused {
+  const scale = Math.min(3, Math.max(2, Math.ceil(devicePixelRatio)))
   const bend = material.bend,
     rim = material.rim,
     shape = bend && profile(bend.profile),
@@ -146,19 +180,6 @@ export function fuse(
     turned = shapes.map((member) =>
       Math.min(member.radius * (bend?.turn ?? 1), member.width / 2, member.height / 2),
     )
-  // The bounds, and past them the reach of the bulge (at most k) and a point for the edge's half
-  // pixel and the smoothing after the bend; on whole points, so its pixels lie on the page's.
-  const margin = Math.ceil(spacing / 4) + 2,
-    left = Math.floor(Math.min(...shapes.map((member) => member.x)) - margin),
-    top = Math.floor(Math.min(...shapes.map((member) => member.y)) - margin),
-    box = {
-      x: left,
-      y: top,
-      width:
-        Math.ceil(Math.max(...shapes.map((member) => member.x + member.width)) + margin) - left,
-      height:
-        Math.ceil(Math.max(...shapes.map((member) => member.y + member.height)) + margin) - top,
-    }
   const values = mapValues(space),
     neutral = (blue: number, alpha: number) => neutralOf(values, blue, alpha),
     write = writer(values),
@@ -194,7 +215,9 @@ export function fuse(
         y = box.y + (j + 0.5) / scale,
         field = join(x, y, shapes, corners, spacing),
         distance = field.d / Math.hypot(field.gx, field.gy),
-        coverage = Math.max(0, Math.min(1, 0.5 - distance * scale))
+        coverage =
+          Math.max(0, Math.min(1, 0.5 - distance * scale)) *
+          (hole ? Math.max(0, Math.min(1, 0.5 + rounded(x, y, hole, hole.radius)[0] * scale)) : 1)
       covered.image.data[(j * image.width + i) * 4 + 3] = Math.round(255 * coverage)
       if (distance > 1 / scale || -distance > depth) continue
       const bent = shape ? shape.bend(-distance, field.radius) : 0,
@@ -230,18 +253,15 @@ export function fuse(
     span: map.span,
   }))
   const coverage = cut(covered)
-  const result: Fused = {
+  return {
     ...main!,
     ...(red && blue && { red, blue }),
     pad: 0,
-    coverage,
+    cut: { pieces: [{ href: coverage, x: whole, y: whole }], span: 0 },
     box,
     decoded: decodedAll([
       coverage,
       ...[main!, red, blue].flatMap((map) => (map?.pieces ?? []).map((piece) => piece.href)),
     ]),
   }
-  fusions.set(key, result)
-  if (fusions.size > keptFusions) fusions.delete(fusions.keys().next().value!)
-  return result
 }

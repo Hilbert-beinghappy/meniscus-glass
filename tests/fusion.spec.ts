@@ -329,7 +329,7 @@ const parts = (page: Page, from: number, to: number) =>
           undefined,
         )
         const image = new Image()
-        image.src = fused.coverage
+        image.src = fused.cut.pieces[0]!.href
         await image.decode()
         const canvas = new OffscreenCanvas(image.width, image.height),
           context = canvas.getContext('2d')!
@@ -588,7 +588,7 @@ test("15. a group's map is its own material's, whatever was painted before it", 
       return Object.fromEntries(
         order.map((id) => {
           const fused = fuse(shapes, 40, materials[id as 'macos.dock'], 'light', undefined)
-          return [id, [fused.pieces[0]!.href, fused.coverage]]
+          return [id, [fused.pieces[0]!.href, fused.cut.pieces[0]!.href]]
         }),
       )
     }, order)
