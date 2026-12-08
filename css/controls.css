@@ -2136,7 +2136,11 @@
  * between two rows, 10 in from either end, taking its row's first pixel. iOS's: its header 17pt
  * semibold in the secondary colour, 20 in and 9 above the group; the group opaque with a 26pt
  * corner; a row 52 tall, 20 in, the line between two rows 20 in from either end, in the row above's
- * last point. A value given as text (LabeledContent's) is in the secondary colour on both.
+ * last point. A value given as text (LabeledContent's) is in the secondary colour on both. The
+ * Mac's header and labels in the label colour (the text's at 0.85: 17 over its group, 237 dark), a
+ * label 3 below the top of what its row holds, as if centred on 22 (beside a pop-up, AppKit's 24,
+ * a pixel above the pop-up's middle). iOS's value on the label's line (17 on 22), a switch 2 nearer
+ * the end than the rest (18 in from it).
  */
 .meniscus-glass-settings > h3 {
   margin: 0 0 10px;
@@ -2181,12 +2185,23 @@
   inset-inline: var(--row-inset);
   border-top: 1px solid var(--separator-grouped);
 }
+.meniscus-glass-settings[data-platform='macos'] > h3,
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-settings-label {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-settings-label {
+  align-self: flex-start;
+  justify-content: center;
+  min-height: 22px;
+}
 .meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select {
   height: 24px;
 }
 /* The Mac's pop-up button in a group of settings, as SwiftUI's grouped Form draws its menu picker
    (measured: scripts/native-ab): laid out as the bordered one, with no box; behind its chevrons a
-   20pt circle of the bordered fill, 3 in from its end. */
+   20pt circle of the bordered fill, 3 in from its end, the chevrons a pixel higher than the
+   bordered one's (in the circle's middle). iOS's: its value and chevrons the secondary label's
+   grey, not the accent. */
 .meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass]) {
   background: none;
 }
@@ -2199,6 +2214,14 @@
   border-radius: 50%;
   background: var(--fill-bordered);
   pointer-events: none;
+}
+.meniscus-glass-settings[data-platform='macos']
+  .meniscus-glass-select:not([data-glass])
+  > .meniscus-glass-chevrons {
+  translate: 0 -1px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-select:not([data-glass]) {
+  color: var(--text-secondary-ios);
 }
 .meniscus-glass-settings-label {
   display: flex;
@@ -2254,9 +2277,15 @@
   top: -1px;
   border-top-color: var(--separator);
 }
-.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-label {
+.meniscus-glass-settings[data-platform='ios']
+  :is(.meniscus-glass-settings-label, .meniscus-glass-settings-control) {
   font-size: 17px;
   line-height: 22px;
+}
+.meniscus-glass-settings[data-platform='ios']
+  .meniscus-glass-settings-control
+  > .meniscus-glass-toggle {
+  margin-inline-end: -2px;
 }
 .meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-label > small {
   font-size: 13px;

@@ -212,7 +212,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
 | `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；没勾时是不透明的输入框底色加描边，勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
 | `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头，Mac 上内容缩进到标题下；`open`、`onToggle` 等原生属性和 `ref` 透传 |
-| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；组里的控件照平台的表单画（Mac 的开关是小号、弹出式按钮没有底）；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
+| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；组里的控件照平台的表单画（Mac 的开关是小号、弹出式按钮没有底，iOS 的弹出式按钮是次要字色）；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
 | `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
 | `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
 | `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
