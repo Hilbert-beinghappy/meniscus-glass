@@ -1,12 +1,14 @@
 import {
   forwardRef,
   useId,
+  type ComponentPropsWithRef,
   type CSSProperties,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react'
+import { setRef } from './hooks.js'
 import { classes, type Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
@@ -24,17 +26,19 @@ export const Magnifier = () => (
 )
 
 /**
- * What a field's frame takes: its role or material, its class and style, and what lies on it
- * before and after the text (an icon, a button drawn on it). Everything else goes to the control
- * itself, its ref included. A text field, a search field and a text area are opaque fields, as the
- * Mac's are, unless given a role (or a material): then they are that glass, and their text is
- * drawn on it (a composer's, `role="field"`).
+ * What a field's frame takes: its role or material, its class and style, what lies on it before
+ * and after the text (an icon, a button drawn on it), and anything else a <label> takes in
+ * `frame` (`data-*`, handlers, its ref). Everything else goes to the control itself, its ref
+ * included. A text field, a search field and a text area are opaque fields, as the Mac's are,
+ * unless given a role (or a material): then they are that glass, and their text is drawn on it
+ * (a composer's, `role="field"`).
  */
 type Frame = Surface & {
   start?: ReactNode
   end?: ReactNode
   className?: string
   style?: CSSProperties
+  frame?: ComponentPropsWithRef<'label'> & { [data: `data-${string}`]: string | undefined }
 }
 export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'role'> & Frame
 export type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'role'> &
@@ -60,6 +64,7 @@ function Field({
   style,
   start,
   end,
+  frame: { ref, ...frame } = {},
   children,
 }: Frame & {
   id: string
@@ -72,7 +77,11 @@ function Field({
     glass = useGlass<HTMLLabelElement>({ role: role ?? 'field', material }, glassy)
   return (
     <label
-      ref={glass.ref}
+      {...frame}
+      ref={(node) => {
+        glass.ref.current = node
+        setRef(ref, node)
+      }}
       htmlFor={id}
       role={search ? 'search' : undefined}
       className={classes('meniscus-glass-surface meniscus-glass-field', className)}
@@ -95,12 +104,12 @@ function Field({
  * at 0.4 (on glass, its content, the glass unchanged).
  */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { role, material, start, end, className, style, ...input },
+  { role, material, start, end, className, style, frame, ...input },
   ref,
 ) {
   const id = useId()
   return (
-    <Field {...{ role, material, start, end, className, style }} id={input.id ?? id}>
+    <Field {...{ role, material, start, end, className, style, frame }} id={input.id ?? id}>
       <input type="text" {...input} id={input.id ?? id} ref={ref} />
     </Field>
   )
@@ -111,12 +120,12 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
  * role given (iOS's floating search capsule, `role="search"`).
  */
 export const SearchField = forwardRef<HTMLInputElement, TextFieldProps>(function SearchField(
-  { role, material, start = <Magnifier />, end, className, style, ...input },
+  { role, material, start = <Magnifier />, end, className, style, frame, ...input },
   ref,
 ) {
   const id = useId()
   return (
-    <Field {...{ role, material, start, end, className, style }} id={input.id ?? id} search>
+    <Field {...{ role, material, start, end, className, style, frame }} id={input.id ?? id} search>
       <input type="search" {...input} id={input.id ?? id} ref={ref} />
     </Field>
   )
@@ -128,13 +137,13 @@ export const SearchField = forwardRef<HTMLInputElement, TextFieldProps>(function
  * buttons at its start and end drawn on it.
  */
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { role, material, size, start, end, className, style, rows = 1, ...textarea },
+  { role, material, size, start, end, className, style, frame, rows = 1, ...textarea },
   ref,
 ) {
   const id = useId()
   return (
     <Field
-      {...{ role, material, size, start, end, className, style }}
+      {...{ role, material, size, start, end, className, style, frame }}
       id={textarea.id ?? id}
       multiline
     >
@@ -163,13 +172,13 @@ const Chevrons = () => (
  * at its end. Disabled, its content is at 0.4 and the glass unchanged.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { role = 'control', material, start, end = <Chevrons />, className, style, ...select },
+  { role = 'control', material, start, end = <Chevrons />, className, style, frame, ...select },
   ref,
 ) {
   const id = useId()
   return (
     <Field
-      {...{ role, material, start, end, style }}
+      {...{ role, material, start, end, style, frame }}
       id={select.id ?? id}
       className={classes('meniscus-glass-select', className)}
     >

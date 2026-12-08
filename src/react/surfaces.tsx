@@ -74,14 +74,17 @@ const rows = (sidebar: HTMLElement) =>
 
 /**
  * A sidebar, of the `sidebar` glass: a navigation landmark of rows, in groups or not. The arrow
- * keys move the focus along the rows shown (Up and Down, Home and End); each row is also a stop
- * of the Tab key, as links are.
+ * keys move along the rows shown (Up and Down, Home and End) and choose the row they reach (its
+ * onClick), as the Mac's sidebar selects as its selection moves; each row is also a stop of the
+ * Tab key, as links are. On Windows and Linux (the root's `data-platform`) it is not glass: it
+ * lies flush with the window, parted by a hairline, and floating it is opaque.
  *
  * Closed (`open` false) it is inert and not shown. Floating (`overlay`: a narrow window's) it lies
- * over the content, with a shadow; while it is open, a press anywhere else, Escape within it or a
- * row chosen calls `onOpenChange(false)`. Its toggle is what names it by `aria-controls` (its id):
- * a press there is the toggle's, and Escape gives the focus back to it. When to float, how wide
- * it is (a Splitter beside it) and how it moves are its host's. Its ref is the <nav>.
+ * over the content, of the thick tier on the Mac, with a shadow; while it is open, a press anywhere
+ * else, Escape within it or a row chosen by a press calls `onOpenChange(false)` (the arrow keys
+ * keep it open). Its toggle is what names it by `aria-controls` (its id): a press there is the
+ * toggle's, and Escape gives the focus back to it. When to float, how wide it is (a Splitter
+ * beside it) and how it moves are its host's. Its ref is the <nav>.
  */
 export const Sidebar = forwardRef<
   HTMLElement,
@@ -109,7 +112,8 @@ export const Sidebar = forwardRef<
   const own = useId(),
     name = id ?? own,
     pane = useRef<HTMLElement>(null),
-    latest = useRef(onOpenChange)
+    latest = useRef(onOpenChange),
+    stepping = useRef(false)
   useLayoutEffect(() => {
     latest.current = onOpenChange
     pane.current!.inert = !open
@@ -147,6 +151,10 @@ export const Sidebar = forwardRef<
           ? all.length - 1
           : (at + step + all.length) % all.length
     all[next]!.focus()
+    // Chosen as the selection moves; a floating sidebar stays open for the next step.
+    stepping.current = true
+    all[next]!.click()
+    stepping.current = false
   }
   return (
     <Glass
@@ -160,7 +168,11 @@ export const Sidebar = forwardRef<
       onKeyDown={keys}
       onClick={(event) => {
         onClick?.(event)
-        if (floating && (event.target as Element).closest('.meniscus-glass-sidebar-item'))
+        if (
+          floating &&
+          !stepping.current &&
+          (event.target as Element).closest('.meniscus-glass-sidebar-item')
+        )
           onOpenChange?.(false)
       }}
       {...rest}

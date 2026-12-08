@@ -23,6 +23,12 @@
   --field: #ffffff;
   --field-edge: rgb(20 30 50 / 0.17);
   --fill-grouped: #ffffff;
+  /* A pane opened over the page (a sheet, a palette, a sidebar floating over the content), laid
+     over its thick glass; and the faces of what is glass once transparency is off (Yuki Desktop's
+     before: its sheets' glass, its elevated and sidebar backgrounds). */
+  --fill-sheet: rgb(255 255 255 / 0.5);
+  --fill-opaque: #ffffff;
+  --fill-sidebar: #e6eaf0;
   --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
   --shadow-floating: 0 0 0 0.5px rgb(20 30 50 / 0.12), 0 24px 60px rgb(16 24 40 / 0.22);
   --r-capsule: 999px;
@@ -47,7 +53,14 @@
   --field: #26282e;
   --field-edge: rgb(255 255 255 / 0.18);
   --fill-grouped: #2a2b30;
+  --fill-sheet: rgb(30 32 50 / 0.74);
+  --fill-opaque: #26282e;
+  --fill-sidebar: #202227;
   --shadow-floating: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 24px 60px rgb(0 0 0 / 0.58);
+}
+/* Increased contrast: a pane opened over the page is all but opaque. */
+:where(:root[data-contrast='true']) {
+  --fill-sheet: color-mix(in srgb, var(--fill-opaque) 97%, transparent);
 }
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */
@@ -428,11 +441,13 @@
   justify-content: center;
   gap: 6px;
 }
+/* A toolbar button's content sits 3pt in, on its chip when selected; an icon of 18 or less leaves
+   the button square, 32 by 32 (a lone one's capsule 36 across, Yuki Desktop's before). */
 .meniscus-glass-button[data-kind='toolbar'] > .meniscus-glass-content {
   align-self: stretch;
   flex: 1;
   margin: 3px;
-  padding: 0 6px;
+  padding: 0 4px;
   border-radius: inherit;
 }
 .meniscus-glass-button:disabled > .meniscus-glass-content {
@@ -479,7 +494,9 @@
   --button-tint: var(--destructive);
 }
 /* Plain: the glass untinted, its label in the accent (Yuki Desktop's before: its label on the
-   glass, legible over any picture). */
+   glass, legible over any picture). Borderless: no glass and no fill anywhere, its label alone in
+   the text's colour (AppKit's borderless button; a message's actions over a frost that comes and
+   goes, which no glass can be drawn on). */
 .meniscus-glass-button[data-variant='plain'] {
   color: var(--accent);
 }
@@ -821,30 +838,48 @@
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 /*
- * Menus (react/menus.tsx): the Mac's rows 22 tall within a 12pt corner, the focused one on the
- * accent; iOS's 44 within a 26pt one, on a fill (inferred).
+ * Menus (react/menus.tsx): the Mac's rows 22 tall within a 12pt corner, 6pt in (Yuki Desktop's
+ * before), the one the pointer or the keys are on filled with the accent; a row with a detail
+ * under its text 40, as an image of 32 needs (inferred: NSMenuItem's subtitle). iOS's 44 within a
+ * 26pt one, on a fill (inferred). Taller than where it lies, it scrolls.
  */
 .meniscus-glass-menu {
   display: flex;
   flex-direction: column;
-  padding: 5px;
+  padding: 6px;
   border-radius: 12px;
   font-size: 13px;
+  line-height: 16px;
   outline: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .meniscus-glass-menu[data-platform='ios'] {
   padding: 8px;
   border-radius: 26px;
   font-size: 17px;
+  line-height: 22px;
 }
 /* A popover in the top layer: none of the browser's own look; below what opened it (its source),
-   4pt apart, at least as wide, flipped above where there is no room below. At no specificity, so
-   that a host's own placement wins. */
+   4pt apart, at least as wide, flipped above where there is no room below. Taller than the room
+   either way, it fills the side with more (below, while that is at least half the window) and
+   scrolls. At no specificity, so that a host's own placement wins; a host placing it itself
+   (a context menu) is moved only where it would not fit. */
+@position-try --meniscus-glass-menu-below {
+  position-area: block-end span-inline-end;
+  max-height: calc(100% - 8px);
+  min-height: calc(50dvh - 8px);
+}
+@position-try --meniscus-glass-menu-above {
+  position-area: block-start span-inline-end;
+  max-height: calc(100% - 8px);
+}
 :where(.meniscus-glass-menu[popover]) {
   position: fixed;
   position-anchor: auto;
   position-area: block-end span-inline-end;
-  position-try-fallbacks: flip-block, flip-inline;
+  position-try-fallbacks:
+    flip-block, flip-inline, --meniscus-glass-menu-below, --meniscus-glass-menu-above;
   inset: auto;
   min-width: anchor-size(width);
   margin: 4px 0;
@@ -858,28 +893,38 @@
 .meniscus-glass-menu-item {
   position: relative;
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 22px;
   padding: 0 9px;
   border-radius: 6px;
   outline: none;
   cursor: default;
 }
+.meniscus-glass-menu-item:has(> .meniscus-glass-menu-text > small) {
+  padding-block: 2px;
+}
 .meniscus-glass-menu[data-platform='ios'] .meniscus-glass-menu-item {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 18px;
 }
-/* An item's text, with its detail under it; a checkable item's check in the gutter before it. */
-.meniscus-glass-menu-item > span {
+/* An item's icon at its own size, its text taking the rest, with its detail under it at the same
+   start; a checkable item's check in the gutter before them, centred on the row. */
+.meniscus-glass-menu-item > * {
+  flex: none;
+}
+.meniscus-glass-menu-item > .meniscus-glass-menu-text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-block: 2px;
+  min-width: 0;
+  padding-block: 3px;
 }
 .meniscus-glass-menu-item small {
   font-size: 11px;
+  line-height: 14px;
   opacity: 0.7;
 }
 .meniscus-glass-menu-item[data-checkable] {
@@ -897,11 +942,14 @@
   font-weight: 600;
   color: var(--text-secondary);
 }
-.meniscus-glass-menu-item:focus {
+/* The focus follows the pointer and the keys; a menu opened by a click gives its checked item the
+   focus unseen, as the Mac fills nothing until the pointer or a key moves. */
+.meniscus-glass-menu-item:is(:focus-visible, :hover:focus) {
   background: var(--accent);
   color: var(--accent-on);
 }
-.meniscus-glass-menu[data-platform='ios'] .meniscus-glass-menu-item:focus {
+.meniscus-glass-menu[data-platform='ios']
+  .meniscus-glass-menu-item:is(:focus-visible, :hover:focus) {
   background: var(--fill-selected);
   color: inherit;
 }
@@ -925,6 +973,7 @@
   border-radius: 26px;
 }
 .meniscus-glass-palette-search {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -968,6 +1017,9 @@
 }
 .meniscus-glass-palette [role='option'][aria-selected='true'] {
   background: var(--fill-selected);
+}
+.meniscus-glass-palette-hint {
+  flex: none;
 }
 /* A batch of results far from the view is neither laid out nor painted (react/menus.tsx). */
 .meniscus-glass-palette-batch {
@@ -1082,6 +1134,60 @@
 }
 .meniscus-glass-panel[data-platform='ios'] {
   border-radius: 34px;
+}
+/*
+ * What opens over the page on the Mac (a sheet, a palette, a sidebar floating over the content) is
+ * the thick tier (css/glass.css: a 32pt blur) under the theme's tint, so the page's text and
+ * cards beneath cannot be read through it, as macOS 26's sheets and alerts are a thick material
+ * (Yuki Desktop's before: its sheets, palette and the old palette's tint). Its tone and rim stay
+ * its material's. A sheet has the corner of macOS 26's dialogs (26, Yuki Desktop's `r-container-l`)
+ * and a sheet's shadow.
+ */
+:is(
+    .meniscus-glass-sheet,
+    .meniscus-glass-palette,
+    .meniscus-glass-sidebar[data-overlay]
+  )[data-platform='macos'][data-glass] {
+  backdrop-filter: var(--glass-sheet);
+  background-color: var(--fill-sheet);
+}
+.meniscus-glass-sheet[data-platform='macos'] {
+  border-radius: 26px;
+  box-shadow: var(--shadow-floating);
+}
+/*
+ * Transparency off: nothing is glass (css/glass.css), and what was is a face of the theme: a pane
+ * opaque, a sidebar its own grey, a button a control's fill under an edge (Yuki Desktop's before).
+ * A scrim is not a face, and what lies on other glass keeps its quiet fill.
+ */
+:root[data-opaque='true']
+  .meniscus-glass-surface[data-glass]:not(.meniscus-glass-button, .meniscus-glass-scrim) {
+  background-color: var(--fill-opaque);
+}
+:root[data-opaque='true'] .meniscus-glass-surface.meniscus-glass-sidebar[data-glass] {
+  background-color: var(--fill-sidebar);
+}
+:root[data-opaque='true']
+  .meniscus-glass-button[data-glass]:is([data-variant='secondary'], [data-variant='plain']):not(
+    [data-on-glass]
+  ) {
+  background: var(--control);
+  box-shadow: 0 0 0 var(--line) var(--field-edge);
+}
+/*
+ * Windows and Linux draw no glass sidebar: it lies flush with the window, parted from the content
+ * by a hairline, and floating it is an opaque pane (Yuki Desktop's before). The host names the
+ * system on the root as Electron does (`data-platform`: darwin, win32, linux).
+ */
+:root:is([data-platform='win32'], [data-platform='linux'])
+  .meniscus-glass-surface.meniscus-glass-sidebar[data-glass] {
+  backdrop-filter: none;
+  border-inline-end: var(--line) solid var(--separator);
+}
+:root:is([data-platform='win32'], [data-platform='linux'])
+  .meniscus-glass-sidebar[data-overlay][data-glass] {
+  border-inline-end: 0;
+  background-color: var(--fill-sidebar);
 }
 /* A sheet and a modal palette are dialogs: nothing of the browser's own drawn, their backdrop
    clear (the page is not dimmed), at no specificity so that the host's styles win. */
@@ -1492,6 +1598,11 @@
   border-radius: 12px;
   background: var(--fill-grouped);
   box-shadow: inset 0 0 0 var(--line) var(--field-edge);
+}
+/* A group whose actions cannot be undone (logging out, deleting): its edge in the destructive
+   colour at 35 % (Yuki Desktop's before). */
+.meniscus-glass-settings[data-danger] > .meniscus-glass-settings-rows {
+  box-shadow: inset 0 0 0 var(--line) color-mix(in srgb, var(--destructive) 35%, transparent);
 }
 .meniscus-glass-settings-row {
   position: relative;

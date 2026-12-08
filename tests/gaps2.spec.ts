@@ -218,7 +218,8 @@ test('17. a palette passes on what its field and root take, and draws only what 
     const option = element.querySelector<HTMLElement>('[aria-selected="true"]')!,
       a = option.getBoundingClientRect(),
       b = element.getBoundingClientRect()
-    return a.top >= b.top && a.bottom <= b.bottom
+    // While the palette still swells in (emerge), its scale leaves the edges a hair apart.
+    return a.top >= b.top - 0.01 && a.bottom <= b.bottom + 0.01
   })
   expect(shown).toBe(true)
   await page.keyboard.press('Enter')

@@ -70,13 +70,17 @@ export const Disclosure = forwardRef<
 
 /**
  * A group of settings (the Mac's System Settings, iOS's grouped list): a region named by its
- * heading, its description under it, then its rows on one rounded fill, a line between each two.
- * What a <section> takes is passed on, its ref included.
+ * heading, its description under it, then its rows on one rounded fill, a line between each two;
+ * in `danger` (what cannot be undone: logging out, deleting), that fill's edge in the destructive
+ * colour. What a <section> takes is passed on, its ref included.
  */
 export const SettingsGroup = forwardRef<
   HTMLElement,
-  HTMLAttributes<HTMLElement> & { heading?: ReactNode; description?: ReactNode }
->(function SettingsGroup({ heading, description, className, children, ...rest }, ref) {
+  HTMLAttributes<HTMLElement> & { heading?: ReactNode; description?: ReactNode; danger?: boolean }
+>(function SettingsGroup(
+  { heading, description, danger = false, className, children, ...rest },
+  ref,
+) {
   const id = useId(),
     platform = useContext(GlassPlatform)
   return (
@@ -86,6 +90,7 @@ export const SettingsGroup = forwardRef<
       ref={ref}
       className={classes('meniscus-glass-settings', className)}
       data-platform={platform}
+      data-danger={danger || undefined}
     >
       {heading !== undefined && <h3 id={id}>{heading}</h3>}
       {description !== undefined && <p>{description}</p>}

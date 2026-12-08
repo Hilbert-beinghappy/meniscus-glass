@@ -14,6 +14,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from 'react'
+import { emerge, withdraw } from '../emerge.js'
 import { Magnifier } from './fields.js'
 import { usePanel, type PanelProps } from './panels.js'
 import { classes, Glass, type Surface } from './surfaces.js'
@@ -113,10 +114,12 @@ const Check = () => (
 )
 
 /**
- * An item of a menu: the pointer over it or the keys on it fill it with the accent; chosen (a
- * click, Enter or Space) it calls `onSelect` and the menu closes. Disabled, it is at 0.4 and
- * cannot be chosen. With `type` it is a radio or a checkbox item, a check before it while
- * `checked`. It shows its icon, its text with `detail` under it, and its shortcut at its end.
+ * An item of a menu: the pointer over it or the keys moved to it fill it with the accent (a menu
+ * opened by a click fills nothing until then, as the Mac's); chosen (a click, Enter or Space) it
+ * calls `onSelect` and the menu closes. Disabled, it is at 0.4 and cannot be chosen. With `type`
+ * it is a radio or a checkbox item, a check in the gutter before it while `checked`. It shows its
+ * icon at its start at the icon's own size, its text with `detail` under it, and its shortcut at
+ * its end.
  */
 export function MenuItem({
   onSelect,
@@ -166,7 +169,7 @@ export function MenuItem({
     >
       {type && checked && <Check />}
       {icon}
-      <span>
+      <span className="meniscus-glass-menu-text">
         {children}
         {detail && <small>{detail}</small>}
       </span>
@@ -264,6 +267,11 @@ export type PaletteProps = Surface &
     onClose?(): void
     empty?: ReactNode
     modal?: boolean
+    /**
+     * What the active result shows at its end, for the key that chooses it: Return (↩); not where
+     * its own shortcut is the same.
+     */
+    hint?: ReactNode
     /** What its field takes besides its query: `readOnly`, `aria-*`, handlers, its ref. */
     input?: ComponentPropsWithRef<'input'>
     children?: ReactNode
@@ -272,14 +280,18 @@ export type PaletteProps = Surface &
 /**
  * A command palette (Spotlight), of the `palette` glass: a search field drawn on the panel, no
  * glass of its own, over the results, in groups under their headings where they have them. The
- * first result is active; arrow keys move the active result (filled, scrolled into view) across
- * the groups and wrap; Enter (not while text is being composed) or a click chooses it, given the
- * event to read its modifier keys from; Escape calls `onClose`. No results shows `empty`. Modal,
- * it is a native modal dialog in the top layer, the focus going back where it was when it goes,
- * and a press outside it calls `onClose`. Its children lie under the results (a footer).
+ * first result is active; arrow keys move the active result (filled, scrolled into view, `hint`
+ * at its end) across the groups and wrap; Enter (not while text is being composed) or a click
+ * chooses it, given the event to read its modifier keys from; Escape calls `onClose`. The active
+ * result is kept by its id while the results change around it (more arriving above it), the
+ * first again once it is gone or the query changes. No results shows `empty`. It swells in as it
+ * opens and shrinks away as it is removed, as a menu does. Modal, it is a native modal dialog in
+ * the top layer, the focus going back where it was when it goes, and a press outside it calls
+ * `onClose`. Its children lie under the results (a footer).
  *
  * Its field takes `input` (`readOnly` while busy, a description, its ref); the field's own
- * onKeyDown comes first, and a key it takes (preventDefault) is not the palette's. Everything
+ * onKeyDown comes first, and a key it takes (preventDefault) is not the palette's; the Enter that
+ * chooses is taken, so it does not reach what takes the focus next. Everything
  * else is its root's, its ref included. Hundreds of results open at once: far from the view they
  * are not laid out, and their icons and shortcuts are not made (Batch).
  */
@@ -294,6 +306,7 @@ export const Palette = forwardRef<HTMLElement, PaletteProps>(function Palette(
     onClose,
     empty,
     modal = false,
+    hint = '↩',
     role = 'palette',
     material,
     className,
@@ -305,8 +318,9 @@ export const Palette = forwardRef<HTMLElement, PaletteProps>(function Palette(
 ) {
   const id = useId(),
     list = useRef<HTMLDivElement>(null),
-    [chosen, setChosen] = useState(0),
-    active = Math.min(chosen, results.length - 1)
+    [chosen, setChosen] = useState<string>(),
+    found = results.findIndex((result) => result.id === chosen),
+    active = found < 0 ? Math.min(0, results.length - 1) : found
   const groups: { name?: string; results: [PaletteResult, number][] }[] = []
   results.forEach((result, index) => {
     const last = groups.at(-1)
@@ -316,11 +330,21 @@ export const Palette = forwardRef<HTMLElement, PaletteProps>(function Palette(
   useLayoutEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
   }, [active, results])
+  // Shown, it swells in and takes the focus from what opened it; removed, a copy of its glass
+  // shrinks away (emerge.ts).
   useLayoutEffect(() => {
-    if (!modal) return
-    const opener = document.activeElement as HTMLElement | null
-    list.current!.closest('dialog')!.showModal()
-    return () => opener?.focus()
+    const pane = list.current!.parentElement!,
+      opener = document.activeElement as HTMLElement | null
+    if (modal) (pane as HTMLDialogElement).showModal()
+    pane.querySelector('input')!.focus()
+    emerge(pane)
+    return () => {
+      withdraw(pane)
+      if (!modal) return
+      // While it is modal, all else is inert: the focus goes back once it is closed.
+      ;(pane as HTMLDialogElement).close()
+      opener?.focus()
+    }
   }, [modal])
   const option = ([result, index]: [PaletteResult, number], near: boolean) => (
     <div
@@ -331,13 +355,18 @@ export const Palette = forwardRef<HTMLElement, PaletteProps>(function Palette(
       data-id={result.id}
       // The focus stays in the field.
       onPointerDown={(event) => event.preventDefault()}
-      onPointerMove={() => setChosen(index)}
+      onPointerMove={() => setChosen(result.id)}
       onClick={(event) => onSelect(result.id, event)}
     >
       {near && result.icon}
       <span>{result.label}</span>
       {result.detail && <small>{result.detail}</small>}
       {near && result.shortcut && <kbd>{result.shortcut}</kbd>}
+      {index === active && result.shortcut !== hint && (
+        <kbd className="meniscus-glass-palette-hint" aria-hidden="true">
+          {hint}
+        </kbd>
+      )}
     </div>
   )
   const batches = (rows: [PaletteResult, number][]) =>
@@ -391,23 +420,31 @@ export const Palette = forwardRef<HTMLElement, PaletteProps>(function Palette(
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined}
           placeholder={placeholder}
-          autoFocus
           {...field}
           value={query}
           onChange={(event) => {
             field.onChange?.(event)
-            setChosen(0)
+            setChosen(undefined)
             onQuery(event.target.value)
           }}
           onKeyDown={(event) => {
             field.onKeyDown?.(event)
-            if (event.defaultPrevented || event.nativeEvent.isComposing) return
+            // Text being composed: Chromium marks some input methods' keys only as keyCode 229.
+            if (
+              event.defaultPrevented ||
+              event.nativeEvent.isComposing ||
+              event.nativeEvent.keyCode === 229
+            )
+              return
             const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
             if (step !== undefined && results.length) {
               event.preventDefault()
-              setChosen((active + step + results.length) % results.length)
-            } else if (event.key === 'Enter' && active >= 0) onSelect(results[active]!.id, event)
-            else if (event.key === 'Escape' && !modal) onClose?.()
+              setChosen(results[(active + step + results.length) % results.length]!.id)
+            } else if (event.key === 'Enter' && active >= 0) {
+              // Taken here: the same key does not go on to what takes the focus next.
+              event.preventDefault()
+              onSelect(results[active]!.id, event)
+            } else if (event.key === 'Escape' && !modal) onClose?.()
           }}
         />
       </div>

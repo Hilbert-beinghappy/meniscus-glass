@@ -36,7 +36,10 @@ export const roles = {
   field: { ios: 'ios.app.control', macos: 'macos.pane' },
   /** A bar holding controls: a tab bar, a toolbar's group. */
   bar: { ios: 'ios.app.control', macos: 'macos.control' },
-  /** A sidebar, beside the content or floating over it (a narrow window's). */
+  /**
+   * A sidebar, beside the content or floating over it (a narrow window's). Floating on the Mac it
+   * takes the thick tier (css/controls.css); on win32 and Linux it is not glass.
+   */
   sidebar: { ios: 'ios.platter', macos: 'macos.pane' },
   /** A card, a widget of glass, a live activity. */
   card: { ios: 'ios.platter', macos: 'macos.pane' },
@@ -44,11 +47,17 @@ export const roles = {
   'card.flat': { ios: 'ios.platter.flat', macos: 'macos.pane' },
   /** A notification. */
   notification: { ios: 'ios.platter', macos: 'macos.banner' },
-  /** A sheet or a panel over the page, its header and footer drawn on it. */
+  /**
+   * A sheet or a panel over the page, its header and footer drawn on it. On the Mac it takes the
+   * thick tier, a dialog's 32pt blur and tint, over the pane's measured bend, tone and rim.
+   */
   sheet: { ios: 'ios.panel', macos: 'macos.pane' },
   /** A popover, a menu, a context menu. */
   menu: { ios: 'ios.panel', macos: 'macos.menu' },
-  /** A command palette: Spotlight. */
+  /**
+   * A command palette: Spotlight (σ12 measured on its 52pt bar). In a window it takes the thick
+   * tier, as a sheet does.
+   */
   palette: { ios: 'ios.panel', macos: 'macos.spotlight' },
   /** A tooltip, the home screen's page dots, a small capsule over a wallpaper. */
   pill: { ios: 'ios.pill', macos: 'macos.menu' },
