@@ -309,6 +309,7 @@ function AppScreen() {
       <div className="app-scroll">
         <h2>Library</h2>
         <SearchField
+          role="search"
           aria-label="Search the library"
           placeholder="Artists, Songs, Albums"
           value={query}

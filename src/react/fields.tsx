@@ -24,9 +24,11 @@ export const Magnifier = () => (
 )
 
 /**
- * What a field's glass takes: its role or material, its class and style, and what lies on it
- * before and after the text (an icon, a button drawn on the glass). Everything else goes to the
- * control itself, its ref included.
+ * What a field's frame takes: its role or material, its class and style, and what lies on it
+ * before and after the text (an icon, a button drawn on it). Everything else goes to the control
+ * itself, its ref included. A text field, a search field and a text area are opaque fields, as the
+ * Mac's are, unless given a role (or a material): then they are that glass, and their text is
+ * drawn on it (a composer's, `role="field"`).
  */
 type Frame = Surface & {
   start?: ReactNode
@@ -35,13 +37,17 @@ type Frame = Surface & {
   style?: CSSProperties
 }
 export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'role'> & Frame
-export type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'role'> & Frame
+export type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'role'> &
+  Frame & {
+    /** large: a composer's, 46 tall on the Mac, 14pt text on 22pt lines, its buttons 32 within. */
+    size?: 'regular' | 'large'
+  }
 export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'role'> & Frame
 
 /*
- * The glass around a control: a label for it by id (so that a press on the glass beside the text
- * reaches the text, not a button lying on the glass), the control between what lies at its start
- * and its end.
+ * The frame around a control: a label for it by id (so that a press on the frame beside the text
+ * reaches the text, not a button lying on it), the control between what lies at its start and its
+ * end. Glass where it is given a role or a material, an opaque field where not.
  */
 function Field({
   id,
@@ -49,19 +55,21 @@ function Field({
   material,
   search,
   multiline,
+  size,
   className,
   style,
   start,
   end,
   children,
 }: Frame & {
-  role: NonNullable<Surface['role']>
   id: string
   search?: boolean
   multiline?: boolean
+  size?: TextAreaProps['size']
   children: ReactNode
 }) {
-  const glass = useGlass<HTMLLabelElement>({ role, material })
+  const glassy = role !== undefined || material !== undefined,
+    glass = useGlass<HTMLLabelElement>({ role: role ?? 'field', material }, glassy)
   return (
     <label
       ref={glass.ref}
@@ -70,7 +78,8 @@ function Field({
       className={classes('meniscus-glass-surface meniscus-glass-field', className)}
       style={style}
       data-multiline={multiline || undefined}
-      data-glass={glass.glass ? role : undefined}
+      data-size={size}
+      data-glass={glassy && glass.glass ? (role ?? 'field') : undefined}
       data-role={role}
       data-platform={glass.platform}
     >
@@ -81,9 +90,12 @@ function Field({
   )
 }
 
-/** A text field of the `field` glass; disabled, its content at 0.4 and the glass unchanged. */
+/**
+ * A text field: an opaque field with an edge, or the glass of the role given; disabled, the field
+ * at 0.4 (on glass, its content, the glass unchanged).
+ */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { role = 'field', material, start, end, className, style, ...input },
+  { role, material, start, end, className, style, ...input },
   ref,
 ) {
   const id = useId()
@@ -94,9 +106,12 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   )
 })
 
-/** A search field of the `search` glass, a search landmark, with a magnifying glass. */
+/**
+ * A search field, a search landmark, with a magnifying glass: an opaque field, or the glass of the
+ * role given (iOS's floating search capsule, `role="search"`).
+ */
 export const SearchField = forwardRef<HTMLInputElement, TextFieldProps>(function SearchField(
-  { role = 'search', material, start = <Magnifier />, end, className, style, ...input },
+  { role, material, start = <Magnifier />, end, className, style, ...input },
   ref,
 ) {
   const id = useId()
@@ -108,16 +123,21 @@ export const SearchField = forwardRef<HTMLInputElement, TextFieldProps>(function
 })
 
 /**
- * A text area of the `field` glass that grows with what is written in it (one line unless given
- * `rows`), up to eight lines, then scrolls: a composer's, with its buttons at its start and end.
+ * A text area that grows with what is written in it (one line unless given `rows`), up to eight
+ * lines, then scrolls: an opaque field, or a composer of the `field` glass (`role="field"`), its
+ * buttons at its start and end drawn on it.
  */
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { role = 'field', material, start, end, className, style, rows = 1, ...textarea },
+  { role, material, size, start, end, className, style, rows = 1, ...textarea },
   ref,
 ) {
   const id = useId()
   return (
-    <Field {...{ role, material, start, end, className, style }} id={textarea.id ?? id} multiline>
+    <Field
+      {...{ role, material, size, start, end, className, style }}
+      id={textarea.id ?? id}
+      multiline
+    >
       <textarea rows={rows} {...textarea} id={textarea.id ?? id} ref={ref} />
     </Field>
   )

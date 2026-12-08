@@ -23,9 +23,16 @@ export const roles = {
   control: { ios: 'ios.app.control', macos: 'macos.control' },
   /** A round button over a wallpaper: the lock screen's flashlight and camera, a close button. */
   'control.round': { ios: 'ios.button', macos: 'macos.control' },
-  /** A search field. */
+  /**
+   * A search capsule floating over the content (iOS's in an app). A SearchField on its own is not
+   * glass but an opaque field; given this role, it is this glass.
+   */
   search: { ios: 'ios.app.search', macos: 'macos.control' },
-  /** A text field, and a text area that grows (a composer). */
+  /**
+   * An input bar that is glass from end to end, its text and buttons drawn on it: a composer. A
+   * text field or text area on its own is not glass but an opaque field, as the Mac's are
+   * (inferred); given this role, it is this glass.
+   */
   field: { ios: 'ios.app.control', macos: 'macos.pane' },
   /** A bar holding controls: a tab bar, a toolbar's group. */
   bar: { ios: 'ios.app.control', macos: 'macos.control' },

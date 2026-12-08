@@ -360,6 +360,7 @@ function Inputs() {
       <Button onClick={() => setRead(title.current!.value)}>Read</Button>
       <span data-testid="read">{read}</span>
       <TextArea
+        role="field"
         aria-label="Message"
         placeholder="Message"
         className="composer"
@@ -842,7 +843,161 @@ function Forms() {
   )
 }
 
+/*
+ * Every control together, in each of its states, as a host's window lays them out: the look of
+ * the whole set over the picture (tests/look.spec.ts).
+ */
+function Look() {
+  const [on, setOn] = useState(true)
+  const [view, setView] = useState('week')
+  const [level, setLevel] = useState(60)
+  const [copies, setCopies] = useState(3)
+  const days = [
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' },
+  ]
+  return (
+    <div className="look">
+      <div className="look-row" data-testid="variants">
+        <Button variant="primary">Save</Button>
+        <Button>Cancel</Button>
+        <Button variant="plain">Learn more</Button>
+        <Button variant="destructive">Delete</Button>
+      </div>
+      <div className="look-row" data-testid="disabled">
+        <Button variant="primary" disabled>
+          Save off
+        </Button>
+        <Button disabled>Cancel off</Button>
+        <Button variant="plain" disabled>
+          Learn off
+        </Button>
+        <Button variant="destructive" disabled>
+          Delete off
+        </Button>
+      </div>
+      <div className="look-row" data-testid="sizes">
+        <Button size="small">小</Button>
+        <Button>一般</Button>
+        <Button size="large">大</Button>
+        <Button size="small" variant="plain">
+          Small
+        </Button>
+        <Button size="large" variant="primary">
+          Large
+        </Button>
+      </div>
+      <div className="look-row" data-testid="line">
+        <Button>Apply</Button>
+        <Select aria-label="Mode" defaultValue="auto">
+          <option value="auto">Automatic</option>
+        </Select>
+        <TextField aria-label="Name" defaultValue="Yuki" />
+        <Stepper label="Copies" value={copies} min={0} max={3} onChange={setCopies} />
+      </div>
+      <div className="look-row" data-testid="fields">
+        <TextField aria-label="Address" placeholder="Address" />
+        <TextField aria-label="Locked" defaultValue="Locked" disabled />
+        <SearchField aria-label="Find" placeholder="Find" />
+        <Select aria-label="Locked mode" disabled defaultValue="a">
+          <option value="a">Off</option>
+        </Select>
+      </div>
+      <div className="look-row" data-testid="toolbar">
+        <ButtonGroup label="History">
+          <Button kind="toolbar" aria-label="Back">
+            <Icon name="back" />
+          </Button>
+          <Button kind="toolbar" aria-label="Forward" disabled>
+            <Icon name="forward" />
+          </Button>
+        </ButtonGroup>
+        <Button kind="toolbar" aria-label="Share">
+          <Icon name="share" />
+        </Button>
+        <Button kind="round" variant="plain" aria-label="Add">
+          <Icon name="plus" />
+        </Button>
+        <Button kind="round" aria-label="Star" disabled>
+          <Icon name="star" />
+        </Button>
+      </div>
+      <div className="look-row" data-testid="checks">
+        <Checkbox defaultChecked>Checked</Checkbox>
+        <Checkbox>Unchecked</Checkbox>
+        <Checkbox disabled>Unavailable</Checkbox>
+        <Checkbox disabled defaultChecked>
+          Kept
+        </Checkbox>
+      </div>
+      <div className="look-row" data-testid="toggles">
+        <Toggle label="Off" checked={false} onChange={() => {}} />
+        <Toggle label="On" checked={on} onChange={setOn} />
+        <Toggle label="Off locked" checked={false} onChange={() => {}} disabled />
+        <Toggle label="On locked" checked onChange={() => {}} disabled />
+      </div>
+      <div className="look-row" data-testid="segments">
+        <Segmented label="Range" items={days} value={view} onChange={setView} />
+        <Segmented label="Locked range" items={days} value="day" onChange={() => {}} disabled />
+      </div>
+      <div className="look-row" data-testid="sliders">
+        <Slider label="Level" value={level} min={0} max={100} onChange={setLevel} />
+        <Slider label="Locked level" value={30} min={0} max={100} onChange={() => {}} disabled />
+      </div>
+      <SettingsGroup heading="Notifications" data-testid="settings">
+        <SettingsRow label="Alerts" description="When a reply arrives.">
+          <Toggle label="Alerts" checked={on} onChange={setOn} />
+        </SettingsRow>
+        <SettingsRow label="Sound">
+          <Select aria-label="Sound" defaultValue="default">
+            <option value="default">Default</option>
+          </Select>
+        </SettingsRow>
+        <SettingsRow label="Server">
+          <TextField aria-label="Server" defaultValue="localhost" />
+        </SettingsRow>
+      </SettingsGroup>
+      <TextArea
+        role="field"
+        size="large"
+        aria-label="Prompt"
+        placeholder="Say something to Yuki"
+        className="look-composer"
+        start={
+          <>
+            <Button kind="round" variant="plain" aria-label="Attach">
+              <Icon name="plus" />
+            </Button>
+            <Button kind="round" variant="plain" aria-label="Record" disabled>
+              <Icon name="bell" />
+            </Button>
+          </>
+        }
+        end={
+          <Button kind="round" variant="primary" aria-label="Send">
+            <Icon name="share" />
+          </Button>
+        }
+      />
+      <TextArea aria-label="Notes" placeholder="Notes" />
+      <div className="look-row">
+        <Disclosure summary="Advanced" open>
+          <p>Only what most people never change.</p>
+        </Disclosure>
+        <Tooltip text="Share this page">
+          <Button>Hint</Button>
+        </Tooltip>
+      </div>
+      <Banner icon={<Icon name="wifi" />} action={<Button size="small">Retry</Button>}>
+        Offline: changes are kept until the connection is back.
+      </Banner>
+    </div>
+  )
+}
+
 const cases: Record<string, () => ReactNode> = {
+  look: () => <Look />,
   roles: () => (
     <div className="grid">
       {(Object.keys(roles) as Role[]).map((role) => (

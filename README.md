@@ -88,7 +88,7 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 
 | 层 | 用在哪 | 值 |
 |---|---|---|
-| regular | 侧栏、工具栏、输入框、卡片、按钮 | `var(--glass-regular)` |
+| regular | 侧栏、工具栏、composer、卡片、按钮 | `var(--glass-regular)` |
 | sheet | 浮在页面上的面板（对话框、命令面板、菜单） | `var(--glass-sheet)` |
 | lens | 按住时的控件 | `var(--glass-lens)` |
 
@@ -183,12 +183,12 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | 组件 | 默认角色 | 说明 |
 |---|---|---|
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
-| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant`：`secondary`（默认）/ `primary` / `destructive`（玻璃上叠强调色或危险色）/ `plain`（不是玻璃）；`size`：`small` / `regular` / `large`；`loading` 时禁用并转圈；标签放不下时换行；按下鼓起（`usePress`）；放在别的玻璃里时画在那块玻璃上 |
+| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant`：`secondary`（默认）/ `primary` / `destructive`（玻璃上叠强调色或危险色）/ `plain`（不加色的玻璃，字是强调色；放在别的玻璃上时只有字）；`size`：`small` / `regular` / `large`（左右内边距是高度的一半，至少两倍高度宽）；`loading` 时禁用并转圈；标签放不下时换行；按下鼓起（`usePress`）；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点 |
 | `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
-| `TextField`、`SearchField`、`TextArea` | `field`、`search`、`field` | 原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的玻璃；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动；搜索框是 search 地标 |
+| `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认是不透明的输入框（浅色白、深色深灰，一圈描边），像 Mac 的文本框；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
 | `Select` | `control` | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；属性和 `ref` 透传 |
 | `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页；上下方向键、Home、End 在显示的行之间移动焦点；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；什么时候浮起、多宽归宿主 |
 | `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
@@ -204,9 +204,9 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Scrim` | `scrim.notifications` | 模态下面的一整片（`scrim.controls`、`scrim.folder`、`scrim.wallpaper` 同理），沿 `springs.scrim` 出现和消失 |
 | `Pill`、`PageDots`、`Tooltip` | `pill` | 胶囊、页码点（当前页更亮）、悬停或聚焦时出现的提示（长文字换行，最宽 280pt） |
 | `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
-| `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
+| `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；没勾时是不透明的输入框底色加描边，勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
 | `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头；`open`、`onToggle` 等原生属性和 `ref` 透传 |
-| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块淡填色上；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
+| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块不透明的底上（浅色白、深色深灰，一圈描边），组标题 15pt 粗体；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
 | `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
 | `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
 | `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
@@ -241,7 +241,7 @@ function Screen() {
 - 玻璃里面的玻璃看不到页面：带 `backdrop-filter`、`filter`、小于 1 的 `opacity`、`mask` 或 `clip-path` 的元素会挡住它背后的东西。叠在玻璃上的玻璃要做成兄弟元素。
 - `Folder` 的面板和 scrim 盖住最近的定位祖先（屏幕），所以放文件夹的格子本身不要定位。
 - 按住的拇指（`ios.lens`）挂在元素前面的一块板上，拇指必须是定位元素；组件的样式已经是。
-- 复选框、展开、设置组、横幅和空状态不是玻璃：macOS 的系统设置和 iOS 的分组列表都是不透明的填色。
+- 文本框、搜索框、复选框、展开、设置组、横幅和空状态不是玻璃：macOS 的文本框、系统设置和 iOS 的分组列表都是不透明的填色（文本框是推断）。整条是玻璃的输入栏（composer）给 `role="field"`。
 
 ### 动效
 

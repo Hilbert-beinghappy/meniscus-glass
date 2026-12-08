@@ -10,7 +10,8 @@ import { useGlass } from './use-glass.js'
 export type ButtonKind = 'round' | 'capsule' | 'toolbar'
 /**
  * secondary: the glass alone; primary: the glass tinted with the accent; destructive: tinted with
- * the danger colour; plain: no glass, its label in the accent (a borderless button).
+ * the danger colour; plain: the glass untinted, its label in the accent, and on another glass (a
+ * toolbar's, a composer's) its label alone, with no fill.
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'plain' | 'destructive'
 /** The Mac's 24, 28 and 36; iOS's 34, 44 and 52. */
@@ -47,10 +48,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
-  const glass = useGlass<HTMLButtonElement>(
-      { role, material, drawnOnGlass: true },
-      variant !== 'plain',
-    ),
+  const glass = useGlass<HTMLButtonElement>({ role, material, drawnOnGlass: true }),
     press = usePress<HTMLButtonElement>(kind === 'round' ? 'compact' : 'command')
   return (
     <button
@@ -67,7 +65,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-kind={kind}
       data-variant={variant}
       data-size={size}
-      data-glass={glass.glass && variant !== 'plain' ? role : undefined}
+      data-glass={glass.glass ? role : undefined}
       data-role={role}
       data-platform={glass.platform}
       data-press

@@ -10,7 +10,8 @@ import { expectRole, open, pixel } from './helpers.js'
  *      `aria-pressed` does not select it (its content the accent), its ref is not the <button>,
  *      a className given replaces the package's, or `data-*` is dropped;
  *   2. a variant is not drawn: primary or destructive carry no tint of the accent or the danger
- *      colour over their glass; plain is glass, or its label is not the accent; secondary is not
+ *      colour over their glass; plain is not the `control` glass untinted, or its label is not the
+ *      accent; secondary is not
  *      the `control` glass;
  *   3. a size is not the platform's: small, regular and large are not 24, 28 and 36 tall on the
  *      Mac, 34, 44 and 52 on iOS;
@@ -20,8 +21,10 @@ import { expectRole, open, pixel } from './helpers.js'
  *      button no taller than one line, wider than the column, or its text overflowing);
  *   6. a TextField does not pass on what an input takes: no placeholder, `autoFocus` does not
  *      focus it, onKeyDown does not see Enter, an uncontrolled value typed is not read through its
- *      ref, `aria-label` does not name it, className is not on its glass;
- *   7. a TextArea is not a growing field: not a multi-line textbox, not the `field` glass, three
+ *      ref, `aria-label` does not name it, className is not on its frame, or with no role it is
+ *      glass;
+ *   7. a TextArea is not a growing field: not a multi-line textbox, given the `field` role not
+ *      that glass, three
  *      lines typed do not make it (and its glass) taller, past its most it does not stop growing
  *      and scroll; what lies at its start and end is not there, or a press on the field's glass
  *      beside the text presses a button there instead of focusing the text;
@@ -111,8 +114,10 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
   expect(read.primary).toBe(await tint('--accent'))
   expect(read.destructive).toBe(await tint('--destructive'))
   const plain = page.getByRole('button', { name: 'Learn more' })
-  await expect(plain).not.toHaveAttribute('data-glass')
-  expect(await plain.evaluate((element) => getComputedStyle(element).backdropFilter)).toBe('none')
+  await expectRole(plain, 'control', 'macos')
+  expect(await plain.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+    'rgba(0, 0, 0, 0)',
+  )
   expect(await plain.evaluate((element) => getComputedStyle(element).color)).toBe(
     await colourOf(page, await token(page, '--accent')),
   )
@@ -163,7 +168,7 @@ test('6–7. text fields pass on what an input takes; a text area grows', async 
   await expect(page.getByTestId('read')).toHaveText('Hello')
   const wrapper = page.locator('.mine')
   await expect(wrapper).toHaveClass(/\bmeniscus-glass-field\b/)
-  await expect(wrapper).toHaveAttribute('data-glass', 'field')
+  await expect(wrapper).not.toHaveAttribute('data-glass')
 
   // 7.
   const message = page.getByRole('textbox', { name: 'Message' })

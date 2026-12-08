@@ -22,9 +22,9 @@ import { carried, expectRole, open } from './helpers.js'
  *   7. a stepper is not one `control` glass; + or − does not move the value by its step; at the
  *      top + (at the bottom −) is not disabled with its content at 0.4 opacity; a half pressed
  *      does not light (its background while held is the same as at rest);
- *   8. a field is not its glass: a TextField not `field`, a SearchField not `search` or not a
- *      search landmark; typing does not reach onChange; disabled, the input is not disabled or
- *      not at 0.4 opacity, or the glass changes;
+ *   8. a field is glass: a TextField or a SearchField on its own carries a material instead of
+ *      being an opaque field, or a SearchField is not a search landmark; typing does not reach
+ *      onChange; disabled, the input is not disabled or the field not at 0.4 opacity;
  *   9. a tab bar is not the `bar` glass with the `thumb` glass over it as a sibling (glass inside
  *      glass sees nothing); its selection is glass at rest, or not the `thumb` glass while dragged;
  *      a click, an arrow key or a drag let go over another tab does not select that tab;
@@ -209,15 +209,16 @@ for (const platform of platforms)
     const name = page.getByRole('textbox', { name: 'Name' }),
       search = page.getByRole('searchbox', { name: 'Search' }),
       locked = page.getByRole('textbox', { name: 'Locked' })
-    await expectRole(page.locator('[data-role]').filter({ has: name }), 'field', platform)
-    await expectRole(page.getByRole('search'), 'search', platform, undefined, 0)
+    const frame = (input: Locator) => page.locator('.meniscus-glass-field').filter({ has: input })
+    for (const input of [name, search, locked])
+      await expect(frame(input)).not.toHaveAttribute('data-glass')
+    await expect(page.getByRole('search')).toHaveClass(/\bmeniscus-glass-field\b/)
     await name.fill('Ada')
     await expect(log(page)).toHaveText('name:Ada')
     await search.fill('glass')
     await expect(log(page)).toHaveText('search:glass')
     await expect(locked).toBeDisabled()
-    expect(await opacity(locked)).toBeCloseTo(0.4, 5)
-    await expectRole(page.locator('[data-role]').filter({ has: locked }), 'field', platform)
+    expect(await opacity(frame(locked))).toBeCloseTo(0.4, 5)
     await shot(page, `fields-${platform}`)
   })
 

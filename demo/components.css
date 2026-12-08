@@ -207,3 +207,18 @@ output {
 .wide {
   width: 520px;
 }
+/* Every control together (case look). */
+.look {
+  display: grid;
+  gap: 16px;
+  width: 720px;
+}
+.look-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.look-row > .meniscus-glass-slider {
+  flex: 0 1 240px;
+}

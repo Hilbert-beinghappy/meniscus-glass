@@ -1,0 +1,333 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
+import { open } from './helpers.js'
+
+/*
+ * How the controls look together (demo/components case look: every control in each of its states
+ * over the picture), against macOS and what Yuki Desktop drew before it took the package (v0.1.1).
+ * Failure cases, written before the code:
+ *   1. a plain button has nothing under its label: it is not the `control` glass (no backdrop
+ *      filter), or its glass is tinted, or its label is not the accent; disabled, it loses its
+ *      glass; drawn on another glass (a composer's attach button) it still gets a fill or a filter
+ *      of its own instead of its label alone;
+ *   2. an unchecked checkbox is see-through: its box is not opaque (white light, dark grey dark)
+ *      or has no visible edge; disabled, the box is not still opaque under the label's 0.4;
+ *   3. a button's size is out of proportion: small, regular and large are not 24, 28 and 36 tall
+ *      on the Mac (34, 44 and 52 on iOS), its padding at either side is less than half its
+ *      height, a one-character label makes it narrower than 1.6 times its height, or a smaller
+ *      size has a larger font;
+ *   4. a text field is glass: a TextField, SearchField or TextArea on its own (or in a settings
+ *      row) has a backdrop filter or a see-through fill, or no visible edge, instead of an opaque
+ *      field (white light, dark grey dark); disabled, it does not fade whole to 0.4; a field given
+ *      the `field` role (a composer) is not that glass, draws a focus ring, or its text area is
+ *      filled; a large text area is not a composer's 46 tall, 14pt on 22pt lines, its corner 26
+ *      and 7 in from its edge;
+ *   5. a disabled switch is not faded whole: the switch is not at 0.4, or its thumb stays opaque
+ *      over a faded track;
+ *   6. a settings group is a faint wash: its rows' fill is not opaque (white light, dark grey
+ *      dark) or has no edge; its heading is smaller than 15 or lighter than bold;
+ *   7. a disabled control does not fade as the rest do: what it shows (a button's, a select's or
+ *      a stepper half's content, a segmented control's items and selection, a switch, a slider,
+ *      a checkbox, a field) is not at 0.4 in all;
+ *   8. a row of regular controls is uneven: a button, a select, a text field and a stepper side by
+ *      side on the Mac are not one height, or their labels do not start the same distance in from
+ *      their ends (half the height);
+ *   9. a focus ring differs from control to control: focused from the keyboard, a button, a
+ *      switch, a segment, a checkbox, a select, a text field and a slider do not all draw the same
+ *      3pt ring of the accent at 55%.
+ * The numbers read are written as the test's output (look.json).
+ */
+const evidence: Record<string, unknown> = {}
+test.afterAll(async () => {
+  await writeFile(test.info().outputPath('look.json'), JSON.stringify(evidence, null, 2) + '\n')
+})
+const themes = ['light', 'dark'] as const
+const platforms = ['macos', 'ios'] as const
+
+// A CSS colour as 8-bit RGBA, alpha 0–1.
+const rgba = (page: Page, css: string) =>
+  page.evaluate((css) => {
+    const context = new OffscreenCanvas(1, 1).getContext('2d')!
+    context.fillStyle = css
+    context.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data
+    return [r!, g!, b!, Math.round((a! / 255) * 100) / 100]
+  }, css)
+const style = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const s = getComputedStyle(element)
+    return {
+      background: s.backgroundColor,
+      backdrop: s.backdropFilter,
+      border: s.borderTopWidth,
+      borderColour: s.borderTopColor,
+      shadow: s.boxShadow,
+      opacity: Number(s.opacity),
+      height: (element as HTMLElement).getBoundingClientRect().height,
+      width: (element as HTMLElement).getBoundingClientRect().width,
+      paddingLeft: parseFloat(s.paddingLeft),
+      paddingRight: parseFloat(s.paddingRight),
+      paddingTop: parseFloat(s.paddingTop),
+      radius: parseFloat(s.borderTopLeftRadius),
+      fontSize: parseFloat(s.fontSize),
+      fontWeight: Number(s.fontWeight),
+      lineHeight: s.lineHeight,
+      colour: s.color,
+      outline: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`,
+    }
+  })
+// What reaches the screen of an element: its opacity and every ancestor's, multiplied.
+const shown = (locator: Locator) =>
+  locator.evaluate((element) => {
+    let opacity = 1
+    for (let node: Element | null = element; node; node = node.parentElement)
+      opacity *= Number(getComputedStyle(node).opacity)
+    return Math.round(opacity * 1000) / 1000
+  })
+const accent = async (page: Page) =>
+  rgba(
+    page,
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    ),
+  )
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const field = (page: Page, name: string) =>
+  page.locator('.meniscus-glass-field').filter({ has: page.getByLabel(name, { exact: true }) })
+// An opaque field's fill: white light; a dark grey (each channel 30–60) dark.
+const opaqueFill = (theme: 'light' | 'dark', [r, g, b, a]: number[]) =>
+  a === 1 &&
+  (theme === 'light' ? r! + g! + b! === 765 : [r, g, b].every((c) => c! >= 30 && c! <= 60))
+// A visible edge: a line at least 1px wide, at least 0.15 opaque (a border, or a ring drawn by a
+// box shadow).
+const edged = async (
+  page: Page,
+  read: { border: string; borderColour: string; shadow: string },
+) => {
+  if (parseFloat(read.border) >= 1) return (await rgba(page, read.borderColour))[3]! >= 0.15
+  const ring = read.shadow.match(/^(rgba?\([^)]*\)|color\([^)]*\)) 0px 0px 0px (\d+(?:\.\d+)?)px/)
+  return !!ring && Number(ring[2]) >= 1 && (await rgba(page, ring[1]!))[3]! >= 0.15
+}
+
+for (const theme of themes)
+  test(`1. a plain button is glass under an accent label (${theme})`, async ({ page }) => {
+    await open(page, 'look', { platform: 'macos', theme })
+    await page.waitForTimeout(800)
+    const read: Record<string, unknown> = {}
+    for (const name of ['Learn more', 'Learn off', 'Add']) {
+      const plain = button(page, name),
+        look = await style(plain)
+      read[name] = { glass: await plain.getAttribute('data-glass'), ...look }
+      await expect(plain, name).toHaveAttribute('data-glass', 'control')
+      expect(look.backdrop, name).toContain('url(')
+      expect((await rgba(page, look.background))[3], `${name}: untinted`).toBe(0)
+      expect(await rgba(page, look.colour), name).toEqual(await accent(page))
+    }
+    // On a composer's glass, its label alone.
+    const attach = field(page, 'Prompt').getByRole('button', { name: 'Attach' }),
+      on = await style(attach)
+    read.attach = on
+    await expect(attach).toHaveAttribute('data-on-glass', '')
+    expect(on.backdrop).toBe('none')
+    expect((await rgba(page, on.background))[3]).toBe(0)
+    evidence[`plain/${theme}`] = read
+  })
+
+for (const theme of themes)
+  test(`2. a checkbox is an opaque box with an edge (${theme})`, async ({ page }) => {
+    await open(page, 'look', { platform: 'macos', theme })
+    const read: Record<string, unknown> = {}
+    for (const name of ['Unchecked', 'Unavailable']) {
+      const box = page.getByRole('checkbox', { name }),
+        look = await style(box),
+        fill = await rgba(page, look.background)
+      read[name] = { ...look, fill, label: await shown(box.locator('xpath=..')) }
+      expect(opaqueFill(theme, fill), `${name}: ${fill}`).toBe(true)
+      expect(await edged(page, look), name).toBe(true)
+    }
+    expect(await shown(page.getByRole('checkbox', { name: 'Unavailable' }))).toBeCloseTo(0.4, 3)
+    evidence[`checkbox/${theme}`] = read
+  })
+
+for (const platform of platforms)
+  test(`3. button sizes keep a capsule's proportions (${platform})`, async ({ page }) => {
+    await open(page, 'look', { platform })
+    const read: Record<string, unknown> = {}
+    const heights = platform === 'macos' ? [24, 28, 36] : [34, 44, 52]
+    const sizes = []
+    for (const [index, name] of ['小', '一般', '大'].entries()) {
+      const look = await style(button(page, name))
+      sizes.push(look)
+      read[name] = look
+      expect(look.height, name).toBe(heights[index])
+      expect(look.paddingLeft, `${name}: padding`).toBeGreaterThanOrEqual(look.height / 2)
+      expect(look.paddingRight, `${name}: padding`).toBeGreaterThanOrEqual(look.height / 2)
+      expect(look.width, `${name}: width`).toBeGreaterThanOrEqual(look.height * 1.6)
+      expect(look.radius, `${name}: capsule`).toBeGreaterThanOrEqual(look.height / 2)
+    }
+    expect(sizes[0]!.fontSize).toBeLessThanOrEqual(sizes[1]!.fontSize)
+    expect(sizes[1]!.fontSize).toBeLessThanOrEqual(sizes[2]!.fontSize)
+    for (const [name, height] of [
+      ['Small', heights[0]],
+      ['Large', heights[2]],
+    ] as const)
+      expect((await style(button(page, name))).height, name).toBe(height)
+    evidence[`sizes/${platform}`] = read
+  })
+
+for (const theme of themes)
+  for (const platform of platforms)
+    test(`4. a text field is opaque; a composer is glass (${platform}, ${theme})`, async ({
+      page,
+    }) => {
+      await open(page, 'look', { platform, theme })
+      await page.waitForTimeout(800)
+      const read: Record<string, unknown> = {}
+      for (const name of ['Address', 'Find', 'Notes', 'Server', 'Locked']) {
+        const frame = field(page, name),
+          look = await style(frame),
+          fill = await rgba(page, look.background)
+        read[name] = { glass: await frame.getAttribute('data-glass'), ...look, fill }
+        await expect(frame, name).not.toHaveAttribute('data-glass')
+        expect(look.backdrop, name).toBe('none')
+        expect(opaqueFill(theme, fill), `${name}: ${fill}`).toBe(true)
+        expect(await edged(page, look), name).toBe(true)
+      }
+      expect(await shown(field(page, 'Locked'))).toBeCloseTo(0.4, 3)
+      // An opaque field keeps its focus ring.
+      await page.getByLabel('Address', { exact: true }).focus()
+      expect((await style(field(page, 'Address'))).outline).toMatch(/^solid 3px/)
+
+      const composer = field(page, 'Prompt'),
+        prompt = page.getByLabel('Prompt', { exact: true })
+      await expect(composer).toHaveAttribute('data-glass', 'field')
+      expect((await style(composer)).backdrop).toContain('url(')
+      expect((await rgba(page, (await style(prompt)).background))[3]).toBe(0)
+      await prompt.focus()
+      const large = await style(composer),
+        text = await style(prompt)
+      read.composer = { large, text }
+      expect(large.outline).toMatch(/^none/)
+      if (platform === 'macos') {
+        expect(large.height).toBe(46)
+        expect(large.radius).toBe(26)
+        expect(large.paddingLeft).toBe(7)
+        expect(large.paddingTop).toBe(7)
+        expect(text.fontSize).toBe(14)
+        expect(text.lineHeight).toBe('22px')
+      }
+      evidence[`fields/${platform}/${theme}`] = read
+    })
+
+test('5. a disabled switch fades whole', async ({ page }) => {
+  await open(page, 'look', { platform: 'macos' })
+  const read: Record<string, unknown> = {}
+  for (const name of ['Off locked', 'On locked']) {
+    const toggle = page.getByRole('switch', { name }),
+      thumb = toggle.locator('.meniscus-glass-toggle-thumb')
+    read[name] = { switch: await shown(toggle), thumb: await shown(thumb) }
+    expect(await shown(toggle), name).toBeCloseTo(0.4, 3)
+    expect(await shown(thumb), name).toBeCloseTo(0.4, 3)
+  }
+  evidence.toggle = read
+})
+
+for (const theme of themes)
+  test(`6. a settings group is an opaque box under a bold heading (${theme})`, async ({ page }) => {
+    await open(page, 'look', { platform: 'macos', theme })
+    const group = page.getByTestId('settings'),
+      rows = await style(group.locator('.meniscus-glass-settings-rows')),
+      heading = await style(group.getByRole('heading', { name: 'Notifications' })),
+      fill = await rgba(page, rows.background)
+    evidence[`settings/${theme}`] = { rows, fill, heading }
+    expect(opaqueFill(theme, fill), String(fill)).toBe(true)
+    expect(await edged(page, rows)).toBe(true)
+    expect(heading.fontSize).toBeGreaterThanOrEqual(15)
+    expect(heading.fontWeight).toBeGreaterThanOrEqual(700)
+  })
+
+test('7. every disabled control fades to 0.4', async ({ page }) => {
+  await open(page, 'look', { platform: 'macos' })
+  const content = (locator: Locator) => locator.locator('.meniscus-glass-content').first()
+  const faded: Record<string, Locator> = {
+    'button content': content(button(page, 'Cancel off')),
+    'plain content': content(button(page, 'Learn off')),
+    'toolbar content': content(button(page, 'Forward')),
+    'select content': page.getByLabel('Locked mode', { exact: true }),
+    'stepper half': content(button(page, 'Increase')),
+    'segment items': page.getByRole('tablist', { name: 'Locked range' }).getByRole('tab').first(),
+    'segment selection': page
+      .getByRole('tablist', { name: 'Locked range' })
+      .locator('.meniscus-glass-segment-thumb'),
+    switch: page.getByRole('switch', { name: 'Off locked' }),
+    slider: page.getByRole('slider', { name: 'Locked level' }),
+    checkbox: page.getByRole('checkbox', { name: 'Unavailable' }),
+    field: field(page, 'Locked'),
+  }
+  const read: Record<string, number> = {}
+  for (const [name, locator] of Object.entries(faded)) read[name] = await shown(locator)
+  evidence.disabled = read
+  expect(read).toEqual(Object.fromEntries(Object.keys(faded).map((name) => [name, 0.4])))
+})
+
+test('8. a row of regular controls is one height, its labels as far in', async ({ page }) => {
+  await open(page, 'look', { platform: 'macos' })
+  const row = page.getByTestId('line')
+  const read = {
+    button: await style(button(page, 'Apply')),
+    select: await style(page.getByLabel('Mode', { exact: true })),
+    field: await style(field(page, 'Name')),
+    stepper: await style(row.getByRole('group', { name: 'Copies' })),
+  }
+  evidence.line = read
+  expect(Object.values(read).map((look) => look.height)).toEqual([28, 28, 28, 28])
+  expect([read.button.paddingLeft, read.select.paddingLeft, read.field.paddingLeft]).toEqual([
+    14, 14, 14,
+  ])
+})
+
+test('9. one focus ring for every control', async ({ page }) => {
+  await open(page, 'look', { platform: 'macos' })
+  await page.keyboard.press('Tab')
+  const ringed: Record<string, [Locator, Locator]> = {
+    button: [button(page, 'Cancel'), button(page, 'Cancel')],
+    switch: [
+      page.getByRole('switch', { name: 'Off', exact: true }),
+      page.getByRole('switch', { name: 'Off', exact: true }),
+    ],
+    segment: [
+      page.getByRole('tab', { name: 'Week' }).first(),
+      page.getByRole('tab', { name: 'Week' }).first(),
+    ],
+    checkbox: [
+      page.getByRole('checkbox', { name: 'Unchecked' }),
+      page.getByRole('checkbox', { name: 'Unchecked' }),
+    ],
+    select: [page.getByLabel('Mode', { exact: true }), field(page, 'Mode')],
+    field: [page.getByLabel('Address', { exact: true }), field(page, 'Address')],
+    slider: [
+      page.getByRole('slider', { name: 'Level', exact: true }),
+      page
+        .getByRole('slider', { name: 'Level', exact: true })
+        .locator('.meniscus-glass-slider-thumb'),
+    ],
+  }
+  const read: Record<string, string> = {}
+  for (const [name, [target, ring]] of Object.entries(ringed)) {
+    await target.focus()
+    const outline = (await style(ring)).outline
+    const [kind, width, ...colour] = outline.split(' ')
+    read[name] = `${kind} ${width} ${(await rgba(page, colour.join(' '))).join(',')}`
+  }
+  evidence.focus = read
+  const meant = await page.evaluate(() => {
+    const probe = document.createElement('i')
+    probe.style.color = 'color-mix(in srgb, var(--accent) 55%, transparent)'
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  })
+  const ring = `solid 3px ${(await rgba(page, meant)).join(',')}`
+  expect(read).toEqual(Object.fromEntries(Object.keys(ringed).map((name) => [name, ring])))
+})
