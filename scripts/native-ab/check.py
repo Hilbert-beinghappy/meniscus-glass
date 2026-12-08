@@ -109,13 +109,22 @@ ASSERTIONS = [
      "slider: whole track"),
     # The Mac's stepper: its two arrows, up over down.
     ("macos", r"stepper", "base", ["width", "height"], 1, BOTH, FLAT, "Mac stepper: arrows"),
-    # Text fields: the Mac's a 5pt corner on a light grey; iOS's 34 tall with a 4.4 corner.
-    ("macos", r"textfield\.(roundedBorder|automatic)", "base", ["radius"], 1, BOTH, FLAT,
-     "Mac text field: corner"),
-    ("macos", r"textfield\.(roundedBorder|automatic)", "base", ["body.deltaE"], 3, BOTH, FLAT,
-     "Mac text field: fill"),
-    ("ios", r"textfield\.roundedBorder", "base", ["height", "radius"], 1, BOTH, FLAT,
-     "iOS text field: size"),
+    # Text fields: the Mac's a 6pt corner on a light grey, 202 by 26 with the hairline outside it
+    # for a field 200 wide, its search field a capsule of the same fill; iOS's 34 tall with a 4.4
+    # corner, as wide as it is given. iOS's search field in a navigation bar: not glass, a capsule
+    # of a fill seen only over the picture (over the grey only its magnifier and text are).
+    ("macos", r"textfield\.(roundedBorder|automatic|cjk)|searchfield", "base", ["width", "height"],
+     1, BOTH, FLAT, "Mac text field: size"),
+    ("macos", r"textfield\.(roundedBorder|automatic)|searchfield", "base", ["radius"], 1, BOTH,
+     FLAT, "Mac text field: corner"),
+    ("macos", r"textfield\.(roundedBorder|automatic)|searchfield", "base", ["body.deltaE"], 3,
+     BOTH, FLAT, "Mac text field: fill"),
+    ("ios", r"textfield\.(roundedBorder|cjk)", "base", ["width", "height", "radius"], 1, BOTH,
+     FLAT, "iOS text field: size"),
+    ("ios", r"searchbar", "base", ["width", "height"], 1, BOTH, ALL, "iOS search bar: size"),
+    ("ios", r"searchbar", "base", ["body.deltaE"], 3, BOTH, ALL, "iOS search bar: fill"),
+    # A label starts where the platform's does (a text field beside it does not reach into it).
+    ("macos ios", r"label\.cjk", "base", ["ink.left"], 1, BOTH, ALL, "label: where it starts"),
     # A group of settings: the Mac's a faint wash with no edge, its rows read where its header and
     # its labels lie (the wash is 4 levels off the grey, under the box's 5); iOS's inset grouped.
     ("macos ios", r"form\.grouped", "base", ["width", "height"], 1, BOTH, FLAT, "form: size"),

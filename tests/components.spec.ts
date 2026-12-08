@@ -23,8 +23,8 @@ import { carried, expectRole, open } from './helpers.js'
  *      top + (at the bottom −) is not disabled with its content at 0.4 opacity; a half pressed
  *      does not light (its background while held is the same as at rest);
  *   8. a field is glass: a TextField or a SearchField on its own carries a material instead of
- *      being an opaque field, or a SearchField is not a search landmark; typing does not reach
- *      onChange; disabled, the input is not disabled or the field not at 0.4 opacity;
+ *      being the platform's field, or a SearchField is not a search landmark; typing does not
+ *      reach onChange; disabled, the input is not disabled or the field not at 0.4 opacity;
  *   9. a tab bar is not the `bar` glass with the `thumb` glass over it as a sibling (glass inside
  *      glass sees nothing); its selection is glass at rest, or not the `thumb` glass while dragged;
  *      a click, an arrow key or a drag let go over another tab does not select that tab;

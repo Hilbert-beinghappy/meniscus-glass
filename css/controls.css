@@ -670,30 +670,23 @@
   background: var(--separator);
 }
 /*
- * Fields (react/fields.tsx): iOS's search field 48 tall (measured: a 346 by 48 capsule), a text
- * field 44 (inferred); the Mac's 28 (inferred), its text half its height in, as a button's label
+ * Fields (react/fields.tsx), the width given the whole field's. Given a role (a composer, iOS's
+ * floating search capsule) a field is that glass, its text drawn on it, its content at 0.4 when
+ * disabled and no ring around it while typed in: the Mac's 28 tall, iOS's 44 and its search
+ * capsule 48 (measured: a 346 by 48 capsule), its text half its height in, as a button's label
  * is. A text area grows from one line to eight, its corner half of one line's height: a capsule
  * on one line, a rounded box on more.
- *
- * A field is not glass unless given a role: an opaque fill under an edge (white, dark grey dark),
- * as the Mac's text fields are and as Yuki Desktop's were; disabled, the whole field at 0.4.
- * Inferred, not measured: macOS 26's text fields read as a solid fill behind the text, not as
- * glass. Given a role (a composer, iOS's floating search capsule) it is that glass, its text drawn
- * on it, its content at 0.4 when disabled and no ring around it while typed in.
  */
 .meniscus-glass-field {
   display: flex;
   align-items: center;
   gap: 6px;
+  box-sizing: border-box;
   height: 28px;
   padding: 0 14px;
   border-radius: var(--r-capsule);
   font-size: 13px;
   cursor: text;
-}
-.meniscus-glass-field:not([data-glass]) {
-  background: var(--field);
-  box-shadow: inset 0 0 0 var(--line) var(--field-edge);
 }
 .meniscus-glass-field[data-platform='ios'] {
   height: 44px;
@@ -758,6 +751,71 @@
 .meniscus-glass-field[data-platform='ios'][data-size='large'] .meniscus-glass-button {
   --button-height: 38px;
 }
+/*
+ * Not glass, the platform's own field (measured: scripts/native-ab; whole at 0.4 disabled). The
+ * Mac's (`roundedBorder`, a search field): 24 tall with a 6.5pt corner (a search field's a
+ * capsule), its text 6 in, a translucent fill (white at 0.86, 237 over grey 128; black at 0.69
+ * dark, 40) under a hairline just outside it (black at 0.07, white at 0.055 dark): 202 by 26 in
+ * all for a field 200 wide; its placeholder the secondary label's colour. iOS's (`roundedBorder`):
+ * 34 tall with a 5pt corner, its text 7 in, white (black dark) under a line of the text's colour
+ * at 0.2 one pixel wide inside its edge, its placeholder 60 60 67 at 0.3; its search field (a
+ * navigation bar's) a 44pt capsule of the tertiary fill, 118 118 128 at 0.12 (0.24 dark), its
+ * placeholder at 0.6. A text area takes their fill, edge and corner, and grows as a composer does.
+ */
+.meniscus-glass-field:not([data-glass]) {
+  --field-fill: rgb(255 255 255 / 0.86);
+  --field-ring: rgb(0 0 0 / 0.07);
+  --field-placeholder: rgb(0 0 0 / 0.5);
+  padding: 0 6px;
+  border-radius: 6.5px;
+  background: var(--field-fill);
+  box-shadow: 0 0 0 1px var(--field-ring);
+}
+[data-theme='dark'] .meniscus-glass-field:not([data-glass]) {
+  --field-fill: rgb(0 0 0 / 0.69);
+  --field-ring: rgb(255 255 255 / 0.055);
+  --field-placeholder: rgb(255 255 255 / 0.55);
+}
+.meniscus-glass-field:not([data-glass], [data-multiline]) {
+  height: 24px;
+}
+.meniscus-glass-field[role='search']:not([data-glass]) {
+  gap: 3px;
+  padding-left: 5px;
+  border-radius: var(--r-capsule);
+}
+.meniscus-glass-field[data-platform='ios']:not([data-glass]) {
+  --field-fill: #ffffff;
+  --field-ring: rgb(0 0 0 / 0.2);
+  --field-placeholder: rgb(60 60 67 / 0.3);
+  padding: 0 7px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 calc(1px / 3) var(--field-ring);
+}
+[data-theme='dark'] .meniscus-glass-field[data-platform='ios']:not([data-glass]) {
+  --field-fill: #000000;
+  --field-ring: rgb(255 255 255 / 0.2);
+  --field-placeholder: rgb(235 235 245 / 0.3);
+}
+.meniscus-glass-field[data-platform='ios']:not([data-glass], [data-multiline]) {
+  height: 34px;
+}
+.meniscus-glass-field[data-platform='ios'][role='search']:not([data-glass]) {
+  --field-fill: rgb(118 118 128 / 0.12);
+  --field-placeholder: rgb(60 60 67 / 0.6);
+  gap: 7px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: var(--r-capsule);
+  box-shadow: none;
+}
+[data-theme='dark'] .meniscus-glass-field[data-platform='ios'][role='search']:not([data-glass]) {
+  --field-fill: rgb(118 118 128 / 0.24);
+  --field-placeholder: rgb(235 235 245 / 0.6);
+}
+.meniscus-glass-field:not([data-glass]) > :is(input, textarea)::placeholder {
+  color: var(--field-placeholder);
+}
 /* A pop-up button: the select fills the glass, its chevrons at the end. */
 .meniscus-glass-select {
   display: inline-flex;
@@ -798,6 +856,18 @@
   width: 1.1em;
   height: 1.1em;
   opacity: 0.7;
+}
+/* The platform's search field's (measured: scripts/native-ab): 12 by 13 on the Mac, in the
+   placeholder's grey; iOS's 16 by 16.5, in the text's colour. */
+.meniscus-glass-field:not([data-glass]) > .meniscus-glass-magnifier {
+  width: 1.25em;
+  height: 1.25em;
+  opacity: 0.5;
+}
+.meniscus-glass-field[data-platform='ios']:not([data-glass]) > .meniscus-glass-magnifier {
+  width: 1.3em;
+  height: 1.3em;
+  opacity: 1;
 }
 /*
  * A tab bar (react/controls.tsx), iOS 26's floating capsule: 62 tall, its tabs an icon over a word

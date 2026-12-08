@@ -228,15 +228,10 @@ function Control({ web }: { web: Web }) {
           </Button>
         </ButtonGroup>
       )
+    // The app's search field lies in its navigation bar (`.navigationBarDrawer`), which iOS draws
+    // as a plain field, not the floating glass capsule (`role="search"`).
     case 'SearchBar':
-      return (
-        <SearchField
-          role="search"
-          placeholder="Search"
-          aria-label="Search"
-          style={{ width: 370 }}
-        />
-      )
+      return <SearchField placeholder="Search" aria-label="Search" style={{ width: 370 }} />
     case 'TabBar':
       return (
         <div style={{ width: 360 }}>

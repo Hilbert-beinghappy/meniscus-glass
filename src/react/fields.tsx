@@ -29,7 +29,7 @@ export const Magnifier = () => (
  * What a field's frame takes: its role or material, its class and style, what lies on it before
  * and after the text (an icon, a button drawn on it), and anything else a <label> takes in
  * `frame` (`data-*`, handlers, its ref). Everything else goes to the control itself, its ref
- * included. A text field, a search field and a text area are opaque fields, as the Mac's are,
+ * included. A text field, a search field and a text area are the platform's own (not glass)
  * unless given a role (or a material): then they are that glass, and their text is drawn on it
  * (a composer's, `role="field"`).
  */
@@ -51,7 +51,7 @@ export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'role'> 
 /*
  * The frame around a control: a label for it by id (so that a press on the frame beside the text
  * reaches the text, not a button lying on it), the control between what lies at its start and its
- * end. Glass where it is given a role or a material, an opaque field where not.
+ * end. Glass where it is given a role or a material, the platform's field where not.
  */
 function Field({
   id,
@@ -100,8 +100,9 @@ function Field({
 }
 
 /**
- * A text field: an opaque field with an edge, or the glass of the role given; disabled, the field
- * at 0.4 (on glass, its content, the glass unchanged).
+ * A text field: the platform's (a light fill under a hairline on the Mac, a white box under a
+ * faint edge on iOS), or the glass of the role given; disabled, the field at 0.4 (on glass, its
+ * content, the glass unchanged).
  */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
   { role, material, start, end, className, style, frame, ...input },
@@ -116,8 +117,9 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
 })
 
 /**
- * A search field, a search landmark, with a magnifying glass: an opaque field, or the glass of the
- * role given (iOS's floating search capsule, `role="search"`).
+ * A search field, a search landmark, with a magnifying glass: the platform's capsule (the Mac's
+ * light fill, iOS's tertiary fill), or the glass of the role given (iOS's floating search capsule,
+ * `role="search"`).
  */
 export const SearchField = forwardRef<HTMLInputElement, TextFieldProps>(function SearchField(
   { role, material, start = <Magnifier />, end, className, style, frame, ...input },
@@ -133,7 +135,7 @@ export const SearchField = forwardRef<HTMLInputElement, TextFieldProps>(function
 
 /**
  * A text area that grows with what is written in it (one line unless given `rows`), up to eight
- * lines, then scrolls: an opaque field, or a composer of the `field` glass (`role="field"`), its
+ * lines, then scrolls: the platform's field, or a composer of the `field` glass (`role="field"`), its
  * buttons at its start and end drawn on it.
  */
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(

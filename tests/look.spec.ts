@@ -16,12 +16,15 @@ import { open } from './helpers.js'
  *      a rounded rectangle with a 5pt corner, or a larger one not a capsule; its label is not 12,
  *      14 and 18 in from its ends on the Mac ((h − 9) / 2 on iOS), or not one size (13 on the Mac,
  *      17 on iOS); a one-character label makes it narrower than 1.6 times its height;
- *   4. a text field is glass: a TextField, SearchField or TextArea on its own (or in a settings
- *      row) has a backdrop filter or a see-through fill, or no visible edge, instead of an opaque
- *      field (white light, dark grey dark); disabled, it does not fade whole to 0.4; a field given
- *      the `field` role (a composer) is not that glass, draws a focus ring, or its text area is
- *      filled; a large text area is not a composer's 46 tall, 14pt on 22pt lines, its corner 26
- *      and 7 in from its edge;
+ *   4. a text field is not the platform's (measured: scripts/native-ab): a TextField, SearchField
+ *      or TextArea on its own (or in a settings row) has a backdrop filter, or its fill and edge
+ *      are not the platform's (the Mac's white at 0.86, black at 0.69 dark, under a hairline just
+ *      outside it; iOS's white, black dark, under a line inside its edge; iOS's search field the
+ *      tertiary fill, no edge); a text field is not 24 tall with a 6.5 corner on the Mac (34 and 5
+ *      on iOS), a search field not a capsule as tall; disabled, it does not fade whole to 0.4; a
+ *      field given the `field` role (a composer) is not that glass, draws a focus ring, or its
+ *      text area is filled; a large text area is not a composer's 46 tall, 14pt on 22pt lines,
+ *      its corner 26 and 7 in from its edge;
  *   5. a disabled switch is not faded whole: the switch is not at 0.4, or its thumb stays opaque
  *      over a faded track;
  *   6. a settings group is not the platform's (measured: scripts/native-ab): on the Mac its rows
@@ -32,9 +35,10 @@ import { open } from './helpers.js'
  *      a stepper half's content, a segmented control's items and selection, a switch, a checkbox,
  *      a field) is not at 0.4 in all; the Mac's disabled slider fades, or its fill stays the
  *      accent (AppKit's keeps its track and thumb and greys its fill: scripts/native-ab);
- *   8. a row of regular controls is uneven: a button, a select, a text field and a stepper side by
- *      side on the Mac are not one height, or their labels do not start the same distance in from
- *      their ends (half the height);
+ *   8. a row of regular controls is not the platform's (measured: scripts/native-ab): side by
+ *      side on the Mac, a button, a select and a stepper are not 28 tall, a text field not 24
+ *      (AppKit's regular size), or the button's and the select's labels not 14 in from their
+ *      start (half their height), the field's text not 6;
  *   9. a focus ring differs from control to control: focused from the keyboard, a button, a
  *      switch, a segment, a checkbox, a select, a text field and a slider do not all draw the same
  *      3pt ring of the accent at 55%.
@@ -175,24 +179,49 @@ for (const platform of platforms)
 
 for (const theme of themes)
   for (const platform of platforms)
-    test(`4. a text field is opaque; a composer is glass (${platform}, ${theme})`, async ({
+    test(`4. a text field is the platform's; a composer is glass (${platform}, ${theme})`, async ({
       page,
     }) => {
       await open(page, 'look', { platform, theme })
       await page.waitForTimeout(800)
       const read: Record<string, unknown> = {}
+      const mac = platform === 'macos',
+        dark = theme === 'dark',
+        fill = mac
+          ? dark
+            ? 'rgba(0, 0, 0, 0.69)'
+            : 'rgba(255, 255, 255, 0.86)'
+          : dark
+            ? 'rgb(0, 0, 0)'
+            : 'rgb(255, 255, 255)',
+        edge = mac
+          ? dark
+            ? /^rgba\(255, 255, 255, 0\.055\) 0px 0px 0px 1px$/
+            : /^rgba\(0, 0, 0, 0\.07\) 0px 0px 0px 1px$/
+          : dark
+            ? /^rgba\(255, 255, 255, 0\.2\) 0px 0px 0px 0\.33\d*px inset$/
+            : /^rgba\(0, 0, 0, 0\.2\) 0px 0px 0px 0\.33\d*px inset$/
       for (const name of ['Address', 'Find', 'Notes', 'Server', 'Locked']) {
         const frame = field(page, name),
-          look = await style(frame),
-          fill = await rgba(page, look.background)
-        read[name] = { glass: await frame.getAttribute('data-glass'), ...look, fill }
+          look = await style(frame)
+        read[name] = { glass: await frame.getAttribute('data-glass'), ...look }
         await expect(frame, name).not.toHaveAttribute('data-glass')
         expect(look.backdrop, name).toBe('none')
-        expect(opaqueFill(theme, fill), `${name}: ${fill}`).toBe(true)
-        expect(await edged(page, look), name).toBe(true)
+        if (name === 'Find' && !mac) {
+          expect(look.background).toBe(`rgba(118, 118, 128, ${dark ? 0.24 : 0.12})`)
+          expect(look.shadow).toBe('none')
+        } else {
+          expect(look.background, name).toBe(fill)
+          expect(look.shadow, name).toMatch(edge)
+        }
       }
+      const address = read.Address as Awaited<ReturnType<typeof style>>,
+        find = read.Find as Awaited<ReturnType<typeof style>>
+      expect([address.height, address.radius]).toEqual(mac ? [24, 6.5] : [34, 5])
+      expect(find.height).toBe(mac ? 24 : 44)
+      expect(find.radius).toBeGreaterThanOrEqual(find.height / 2)
       expect(await shown(field(page, 'Locked'))).toBeCloseTo(0.4, 3)
-      // An opaque field keeps its focus ring.
+      // A field not glass keeps its focus ring.
       await page.getByLabel('Address', { exact: true }).focus()
       expect((await style(field(page, 'Address'))).outline).toMatch(/^solid 3px/)
 
@@ -293,7 +322,7 @@ test('7. every disabled control fades to 0.4', async ({ page }) => {
   expect(fill.background).not.toBe(accent.background)
 })
 
-test('8. a row of regular controls is one height, its labels as far in', async ({ page }) => {
+test("8. a row of regular controls is each the platform's size", async ({ page }) => {
   await open(page, 'look', { platform: 'macos' })
   const row = page.getByTestId('line')
   const read = {
@@ -303,9 +332,9 @@ test('8. a row of regular controls is one height, its labels as far in', async (
     stepper: await style(row.getByRole('group', { name: 'Copies' })),
   }
   evidence.line = read
-  expect(Object.values(read).map((look) => look.height)).toEqual([28, 28, 28, 28])
+  expect(Object.values(read).map((look) => look.height)).toEqual([28, 28, 24, 28])
   expect([read.button.paddingLeft, read.select.paddingLeft, read.field.paddingLeft]).toEqual([
-    14, 14, 14,
+    14, 14, 6,
   ])
 })
 
