@@ -11,30 +11,24 @@ import {
 import { reducedMotion } from '../environment.js'
 import { capturePointer, swallowDragClick } from '../pointer.js'
 import { clamp, rubber, springs } from '../spring.js'
-import { InSettings } from './forms.js'
 import { usePress, useSprings } from './hooks.js'
-import { useLook } from './platform.js'
-import type { Platform } from '../roles.js'
+import { GlassPlatform } from './platform.js'
 import type { Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
 /*
- * A switch (its track css/controls.css's): the Mac's 54 by 24, its thumb a 32 by 20 capsule
- * travelling 18; in a group of settings the Mac's small one, 36 by 16, its thumb 21 by 14
- * travelling 13, as SwiftUI's grouped Form draws it; iOS's 63 by 28 anywhere, its thumb 37 by 24
- * travelling 22 (measured: scripts/native-ab). Held, its thumb is the `thumb` role's glass, made
- * for the size it is held at: iOS's swells about its middle into a 59 by 38 lens (38⅓ between
- * the dark lines outside it as read; as much taller as wider than at rest by an even count, so
- * that its edges stay on whole pixels), past the track; the Mac's stays as it is, as AppKit's
- * does (the role names no glass there). iOS's in a Mac app (GlassLooks) is 6/7 of iOS's, as the
- * Mac's own switch is: 54 by 24, its thumb 32 by 20 travelling 18, held a 50 by 32 lens (grown by
- * 6/7 of iOS's 22 and 14, to even counts), in a group of settings too.
+ * A switch (its track css/controls.css's), iOS's on either platform (the Mac's chosen from iOS's
+ * look: docs/controls.md): iOS's 63 by 28, its thumb 37 by 24 travelling 22 (measured:
+ * scripts/native-ab); the Mac's at the Mac's density, 6/7 of iOS's, 54 by 24, its thumb 32 by 20
+ * travelling 18, in a group of settings too. Held, its thumb is the `thumb` role's glass, made for
+ * the size it is held at, swelling about its middle past the track: iOS's into a 59 by 38 lens
+ * (38⅓ between the dark lines outside it as read; as much taller as wider than at rest by an even
+ * count, so that its edges stay on whole pixels), the Mac's into a 50 by 32 one (grown by 6/7 of
+ * iOS's 22 and 14, to even counts).
  */
 const switches = {
-  macos: { travel: 18, rest: [32, 20], held: [32, 20] },
-  small: { travel: 13, rest: [21, 14], held: [21, 14] },
   ios: { travel: 22, rest: [37, 24], held: [59, 38] },
-  iosOnMac: { travel: 18, rest: [32, 20], held: [50, 32] },
+  macos: { travel: 18, rest: [32, 20], held: [50, 32] },
 } as const
 
 export function Toggle({
@@ -50,16 +44,10 @@ export function Toggle({
   onChange(value: boolean): void
   disabled?: boolean
 } & Surface) {
-  const { platform, look } = useLook('switch'),
-    small = useContext(InSettings) && look === 'macos'
-  const { travel, rest, held } =
-    switches[
-      look === 'macos' ? (small ? 'small' : 'macos') : platform === 'macos' ? 'iosOnMac' : 'ios'
-    ]
+  const { travel, rest, held } = switches[useContext(GlassPlatform)]
   const glass = useGlass<HTMLSpanElement>({
       role,
       material,
-      look,
       dynamic: true,
       made: { width: held[0], height: held[1], radius: held[1] / 2 },
     }),
@@ -113,9 +101,7 @@ export function Toggle({
       aria-checked={checked}
       disabled={disabled}
       className="meniscus-glass-toggle"
-      data-platform={platform}
-      data-look={look}
-      data-size={small ? 'small' : undefined}
+      data-platform={glass.platform}
       onClick={() => latest.current.onChange(!latest.current.checked)}
       onPointerDown={(event) => {
         if (disabled || event.button !== 0 || !event.isPrimary) return
@@ -184,7 +170,6 @@ function useSegments<T extends string>({
   held,
   role,
   material,
-  look,
 }: {
   items: readonly { value: T }[]
   value: T
@@ -193,10 +178,9 @@ function useSegments<T extends string>({
   kind: 'tabs' | 'radio'
   inset: number
   held: readonly [number, number]
-  look?: Platform
 } & Surface) {
   const root = useRef<HTMLDivElement>(null),
-    glass = useGlass<HTMLSpanElement>({ role: role!, material, look, dynamic: true })
+    glass = useGlass<HTMLSpanElement>({ role: role!, material, dynamic: true })
   const latest = useRef({ value, onChange }),
     active = useRef(false),
     initialized = useRef(false),
@@ -346,18 +330,13 @@ function useSegments<T extends string>({
 }
 
 /*
- * A segmented control (css/controls.css): its selection at rest the Mac's accent, the whole
- * segment; iOS's chip, 2pt in from its segment. Held, the `thumb` role's glass: iOS's swells
- * about its middle from the 51 by 28 chip into a 75 by 44 lens (45⅓ between the dark lines
- * outside it as read; grown by whole points, so that its edges stay on whole pixels); the Mac's
- * stays as it is, as AppKit's does (the role names no glass there), the segment held shaded
- * (measured: scripts/native-ab). iOS's in a Mac app (GlassLooks) is 28 tall (css/controls.css),
- * its chip 2pt in and swelling as iOS's does, its lens iOS's glass.
+ * A segmented control (css/controls.css), iOS's on either platform (the Mac's chosen from iOS's
+ * look: docs/controls.md): its selection at rest a chip, 2pt in from its segment. Held, the
+ * `thumb` role's glass, swelling about its middle as iOS's does from the 51 by 28 chip into a 75
+ * by 44 lens (45⅓ between the dark lines outside it as read; grown by whole points, so that its
+ * edges stay on whole pixels; measured: scripts/native-ab); the Mac's, 28 tall, by as much.
  */
-const selections = {
-  macos: { inset: 0, held: [1, 1] },
-  ios: { inset: 2, held: [75 / 51, 44 / 28] },
-} as const
+const held = [75 / 51, 44 / 28] as const
 
 export function Segmented<T extends string>({
   label,
@@ -376,24 +355,22 @@ export function Segmented<T extends string>({
   disabled?: boolean
   kind?: 'tabs' | 'radio'
 } & Surface) {
-  const { platform, look } = useLook('segmented')
   const { root, glass, item } = useSegments({
     items,
     value,
     onChange,
     disabled,
     kind,
-    ...selections[look],
+    inset: 2,
+    held,
     role,
     material,
-    look,
   })
   return (
     <div
       ref={root}
       className="meniscus-glass-segment"
-      data-platform={platform}
-      data-look={look}
+      data-platform={glass.platform}
       data-frost
       role={kind === 'tabs' ? 'tablist' : 'radiogroup'}
       aria-label={label}
@@ -489,20 +466,18 @@ function Tab({
 }
 
 /*
- * A settings slider, the platform's (measured: scripts/native-ab): a 6pt track filled with the
- * accent up to a solid thumb under a soft shadow, iOS's 37 by 24, the Mac's 20 by 16. Held, the
- * thumb swells about its middle and clears into the `thumb.slider` role's glass, iOS's a 59 by 38
- * capsule, the Mac's 29 by 24 with a 10.5pt corner (its edges on whole pixels, as the native's
- * are), with a shadow under it; the track stays as it is. Let go, it springs back
- * and frosts over. Grabbed on the thumb it does not jump; pressed elsewhere on the track the thumb
- * comes to the pointer. Dragged quickly it stretches along the drag; pulled past an end it follows
- * a little way and springs back once let go. iOS's in a Mac app (GlassLooks) is 6/7 of iOS's, as
- * the Mac's switch is: its thumb the iOS switch's at the Mac's density, 32 by 20, held 50 by 32.
+ * A settings slider, iOS's on either platform (measured: scripts/native-ab; the Mac's chosen from
+ * iOS's look: docs/controls.md): a 6pt track filled with the accent up to a white capsule of a
+ * thumb under a soft shadow, iOS's 37 by 24, the Mac's at the Mac's density 32 by 20 (the Mac's
+ * switch's thumb). Held, the thumb swells about its middle and clears into the `thumb.slider`
+ * role's glass, iOS's a 59 by 38 capsule, the Mac's 50 by 32, with a shadow under it; the track
+ * stays as it is. Let go, it springs back and frosts over. Grabbed on the thumb it does not jump;
+ * pressed elsewhere on the track the thumb comes to the pointer. Dragged quickly it stretches
+ * along the drag; pulled past an end it follows a little way and springs back once let go.
  */
 const knobs = {
-  macos: { rest: [20, 16], held: [29, 24], corner: 10.5 },
-  ios: { rest: [37, 24], held: [59, 38], corner: Infinity },
-  iosOnMac: { rest: [32, 20], held: [50, 32], corner: Infinity },
+  macos: { rest: [32, 20], held: [50, 32] },
+  ios: { rest: [37, 24], held: [59, 38] },
 } as const
 const stretchPerSpeed = 0.002,
   stretchLimit = 0.2
@@ -530,18 +505,16 @@ export function Slider({
   /** The value it was let go at, or keyed to. */
   onCommit?(value: number): void
 }) {
-  const { platform, look } = useLook('slider'),
-    thumb = knobs[look === platform ? look : 'iosOnMac'],
+  const thumb = knobs[useContext(GlassPlatform)],
     host = useRef<HTMLDivElement>(null),
     glass = useGlass<HTMLSpanElement>({
       role,
       material,
-      look,
       dynamic: true,
       made: {
         width: thumb.held[0],
         height: thumb.held[1],
-        radius: Math.min(thumb.corner, thumb.held[1] / 2),
+        radius: thumb.held[1] / 2,
       },
     }),
     shade = useRef<HTMLSpanElement>(null),
@@ -581,7 +554,7 @@ export function Slider({
     for (const node of [knob, shade.current!]) {
       node.style.width = `${w}px`
       node.style.height = `${h}px`
-      node.style.borderRadius = `${Math.min(thumb.corner, h / 2)}px`
+      node.style.borderRadius = `${h / 2}px`
       node.style.left = `${left}px`
       node.style.top = `${(height - h) / 2}px`
     }
@@ -636,8 +609,7 @@ export function Slider({
     <div
       ref={host}
       className="meniscus-glass-slider"
-      data-platform={platform}
-      data-look={look}
+      data-platform={glass.platform}
       role="slider"
       aria-label={label}
       tabIndex={disabled ? -1 : 0}
@@ -739,7 +711,7 @@ export function Slider({
           width: thumb.rest[0],
           height: thumb.rest[1],
           top: `calc(50% - ${thumb.rest[1] / 2}px)`,
-          borderRadius: Math.min(thumb.corner, thumb.rest[1] / 2),
+          borderRadius: thumb.rest[1] / 2,
         }}
       />
     </div>

@@ -25,7 +25,6 @@ import {
   EmptyState,
   Folder,
   Glass,
-  GlassLooks,
   GlassPlatform,
   LockSheet,
   Menu,
@@ -72,8 +71,6 @@ import { Icon } from './icons.js'
  * tests/components.spec.ts, tests/motion.spec.ts):
  *   case=<name>: the case below;
  *   platform=ios|macos: drawn under GlassPlatform; none, no provider (the default platform);
- *   looks=<control>[:<platform>],…: those controls in that platform's look (iOS's unless named),
- *     under GlassLooks (segmented, switch, slider, sidebar);
  *   theme=dark; backdrop=picture (default) | grey=<level> | rgb=<r,g,b>;
  *   closed=1: the scrims start closed.
  * What a component reports (a selection, a value) is written in `<output>`. `inspect` reads what a
@@ -127,8 +124,7 @@ const inspect = {
 }
 Object.assign(window, { meniscus, inspect })
 
-const platform = query.get('platform') as Platform | null,
-  other: Record<Platform, MaterialId> = { ios: 'macos.lens', macos: 'ios.lens' }
+const platform = query.get('platform') as Platform | null
 
 function Controls() {
   const [on, setOn] = useState(query.get('on') === 'true')
@@ -159,7 +155,8 @@ function Controls() {
     </div>
   )
 }
-const otherThumb = other[platform ?? 'macos']
+// A thumb's material other than the role's on either platform (both take `ios.lens`).
+const otherThumb: MaterialId = 'macos.lens'
 
 const say = (text: string) => {
   document.querySelector('output')!.textContent = text
@@ -1111,12 +1108,12 @@ function Forms() {
 }
 
 /*
- * The controls whose look a Mac app may take from iOS (tests/looks.spec.ts), and the buttons whose
- * glass a fix changed: a segmented control, a switch on its own and one in a group of settings
+ * The controls whose Mac look was chosen from iOS's, the Mac's sidebar (tests/chosen.spec.ts),
+ * and the buttons whose glass a fix changed: a segmented control, a switch on its own and one in a group of settings
  * (with a slider and a pop-up whose choice is the shorter, route=long the longer), a slider, a
  * sidebar with a row chosen, a destructive and a secondary button.
  */
-function Looks() {
+function Chosen() {
   const [view, setView] = useState('week')
   const [on, setOn] = useState(query.get('on') === 'true')
   const [grouped, setGrouped] = useState(false)
@@ -1124,7 +1121,7 @@ function Looks() {
   const [blur, setBlur] = useState(20)
   const [place, setPlace] = useState('home')
   return (
-    <div className="column looks">
+    <div className="column">
       <Segmented
         label="View"
         kind="radio"
@@ -1327,7 +1324,7 @@ function Look() {
 
 const cases: Record<string, () => ReactNode> = {
   look: () => <Look />,
-  looks: () => <Looks />,
+  chosen: () => <Chosen />,
   roles: () => (
     <div className="grid">
       {(Object.keys(roles) as Role[]).map((role) => (
@@ -1510,21 +1507,6 @@ const content = (
     <output data-testid="log" />
   </>
 )
-const looks = query.get('looks'),
-  looking = looks ? (
-    <GlassLooks
-      value={Object.fromEntries(
-        looks.split(',').map((entry) => {
-          const [control, look = 'ios'] = entry.split(':')
-          return [control, look as Platform]
-        }),
-      )}
-    >
-      {content}
-    </GlassLooks>
-  ) : (
-    content
-  )
 createRoot(document.getElementById('root')!).render(
-  platform ? <GlassPlatform value={platform}>{looking}</GlassPlatform> : looking,
+  platform ? <GlassPlatform value={platform}>{content}</GlassPlatform> : content,
 )

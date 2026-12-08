@@ -1,4 +1,4 @@
-export { GlassLooks, GlassPlatform, type LookControl, type Looks } from './platform.js'
+export { GlassPlatform } from './platform.js'
 export { useGlass, type RoleGlass } from './use-glass.js'
 export { GlassGroup } from './group.js'
 export { usePress, useSprings } from './hooks.js'

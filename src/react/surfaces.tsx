@@ -20,7 +20,6 @@ import { capturePointer, swallowDragClick } from '../pointer.js'
 import type { Role } from '../roles.js'
 import { springs, type Spring } from '../spring.js'
 import { setRef, useSprings } from './hooks.js'
-import { useLook } from './platform.js'
 import { useGlass } from './use-glass.js'
 
 /** What a surface is for, and the material that draws it instead of the role's, if any. */
@@ -80,9 +79,6 @@ const rows = (sidebar: HTMLElement) =>
  * Tab key, as links are. On Windows and Linux (the root's `data-platform`) it is not glass: it
  * lies flush with the window, parted by a hairline, and floating it is opaque.
  *
- * Its selected row is the Mac's accent under white text, or, in iOS's look (GlassLooks), on a
- * neutral fill under the text as it is.
- *
  * Closed (`open` false) it is inert and not shown. Floating (`overlay`: a narrow window's) it lies
  * over the content, of the thick tier on the Mac, with a shadow; while it is open, a press anywhere
  * else, Escape within it or a row chosen by a press calls `onOpenChange(false)` (the arrow keys
@@ -115,7 +111,6 @@ export const Sidebar = forwardRef<
 ) {
   const own = useId(),
     name = id ?? own,
-    { look } = useLook('sidebar'),
     pane = useRef<HTMLElement>(null),
     latest = useRef(onOpenChange),
     stepping = useRef(false)
@@ -170,7 +165,6 @@ export const Sidebar = forwardRef<
       className={classes('meniscus-glass-sidebar', className)}
       data-open={open}
       data-overlay={overlay || undefined}
-      data-look={look}
       onKeyDown={keys}
       onClick={(event) => {
         onClick?.(event)

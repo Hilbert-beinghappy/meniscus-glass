@@ -10,7 +10,10 @@ import type { MaterialId } from './materials.js'
  * inferred, the reasoning): the Mac's controls inside a window are the Dock's glass with a thin
  * rim, as the package has always drawn them (window chrome over the desktop takes only a tint of
  * the wallpaper on macOS 27, so nothing finer was there to measure); a pane carrying text is
- * blurred by its short side, fitted to NSGlassEffectView.
+ * blurred by its short side, fitted to NSGlassEffectView. A Mac sidebar and the thumbs of its
+ * segmented control, switch and slider are iOS's look instead of the Mac's own, as chosen for the
+ * Mac (docs/controls.md): a sidebar a pane's glass, clearer than the Mac's all but opaque one, and
+ * a thumb held iOS's lens.
  */
 export type Platform = 'ios' | 'macos'
 export const platforms: readonly Platform[] = ['ios', 'macos']
@@ -41,7 +44,7 @@ export const roles = {
    * A sidebar, beside the content or floating over it (a narrow window's). Floating on the Mac it
    * takes the thick tier (css/controls.css); on win32 and Linux it is not glass.
    */
-  sidebar: { ios: 'ios.platter', macos: 'macos.sidebar' },
+  sidebar: { ios: 'ios.platter', macos: 'macos.pane' },
   /** A card, a widget of glass, a live activity. */
   card: { ios: 'ios.platter', macos: 'macos.pane' },
   /** A card under a section's header, barely bent. */
@@ -82,12 +85,15 @@ export const roles = {
   /** The lock screen pushed up to unlock. */
   'lock.sheet': { ios: 'ios.lockSheet', macos: undefined },
   /**
-   * A control's thumb while held or dragged: a switch's, a segmented control's. The Mac's stay as
-   * they are (measured: scripts/native-ab): no glass.
+   * A control's thumb while held or dragged: a switch's, a segmented control's. iOS's lens on the
+   * Mac too, as chosen for it (the Mac's own stay as they are, no glass).
    */
-  thumb: { ios: 'ios.lens', macos: undefined },
-  /** A slider's thumb while held or dragged (its track stays as it is). */
-  'thumb.slider': { ios: 'ios.slider.lens', macos: 'macos.slider.lens' },
+  thumb: { ios: 'ios.lens', macos: 'ios.lens' },
+  /**
+   * A slider's thumb while held or dragged (its track stays as it is). iOS's lens on the Mac too,
+   * as chosen for it.
+   */
+  'thumb.slider': { ios: 'ios.slider.lens', macos: 'ios.slider.lens' },
   /** The scrim under Notification Center. */
   'scrim.notifications': { ios: 'ios.scrim.nc', macos: undefined },
   /** The scrim under Control Center. */

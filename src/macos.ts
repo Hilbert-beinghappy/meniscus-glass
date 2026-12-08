@@ -2,7 +2,6 @@ import { dockLens } from './dock.js'
 import {
   exponential,
   lines,
-  turning,
   type Material,
   type Outside,
   type RimTable,
@@ -153,61 +152,10 @@ const toolbar = {
   },
 } satisfies Material
 
-/*
- * A slider's thumb held (macOS 27's, read off the native A/B, scripts/native-ab, over grey 128 at
- * 1x, alike in either appearance): clear and unbent, the track seen through it as it is, a little
- * lighter (+8: the track's 117 reads 123, the face 137 to 145 near its top and bottom). Along its
- * top and bottom its outermost pixel a dark line (98 over the grey), the next about the grey
- * (128 on top, 126 and 122 below), then a highlight (169) falling through 148, 145, 142 to the
- * face; down its sides the line a pixel wide (61 over the track's 113, then 94 and 109; a little
- * lighter here, 0.34 of it, so that where its corner is read, 0.78 of the way down, it reads as
- * the native's continuous corner does: 106, 90, 120 light, 96, 80, 106 dark), no highlight, the
- * line holding its depth through the turn.
- */
-const sliderLens = {
-  tone: { curve: [8, 1], gain: 1 },
-  rim: rim(
-    turning(
-      [
-        [0.28, 0],
-        [0.1, 0],
-        [0, 33],
-        [0, 12],
-        [0, 9],
-        [0, 6],
-        [0, 4],
-        [0, 2],
-      ],
-      [
-        [0.34, 0],
-        [0.14, 0],
-        [0.02, 0],
-      ],
-      1,
-      true,
-    ),
-  ),
-} satisfies Material
-
 /** The macOS materials (`macos.*`) besides the Dock's and a pane's. */
 export const macos = {
-  'macos.slider.lens': sliderLens,
   'macos.button': button,
   'macos.toolbar': toolbar,
-  /*
-   * A window's sidebar: SwiftUI's NavigationSplitView on macOS 27, read off the native A/B
-   * (scripts/native-ab). All but opaque: over grey 128 light 198, dark 82; fitted over the picture
-   * at a pane's 20pt blur, through those, light 153.5 + 0.348·Y with the colour 0.9 of the
-   * backdrop's, dark 25.4 + 0.442·Y with 0.68 (residuals 0.8 and 0.4 levels). It lies flush with
-   * the window: no rim, nothing bent at its edge.
-   */
-  'macos.sidebar': {
-    blur: 20,
-    tone: {
-      light: { curve: [153.5, 0.348], gain: 0.9 },
-      dark: { curve: [25.4, 0.442], gain: 0.68 },
-    },
-  },
   'macos.cc': control,
   'macos.cc.small': {
     ...control,
