@@ -37,11 +37,12 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role'> 
 
 /**
  * A button of glass, the `control` role's unless given another (`control.round` over a
- * wallpaper); everything a <button> takes is passed on, its ref included. Pressed, it bulges and
- * glows where it is held (usePress: 1.08 for a round one, 1.03 otherwise); disabled, its content
- * fades to 0.4 and the glass stays; selected (`aria-pressed`), a capsule's content takes the
- * accent and a toolbar button's sits on an accent chip. A capsule's label wraps rather than being
- * cut. On another glass (a group, a sheet) it is drawn on that glass, with no filter of its own.
+ * wallpaper); everything a <button> takes is passed on, its ref included. Held, it lights as its
+ * platform's does and grows (usePress: a round one 1.08, any other 1.17 on iOS and not on the
+ * Mac); disabled, its content fades to 0.4 and the glass stays; selected (`aria-pressed`), a
+ * capsule's content takes the accent and a toolbar button's sits on an accent chip. A capsule's
+ * label wraps rather than being cut. On another glass (a group, a sheet) it is drawn on that
+ * glass, with no filter of its own.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {

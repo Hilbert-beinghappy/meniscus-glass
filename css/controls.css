@@ -563,6 +563,38 @@
   background: color-mix(in srgb, var(--accent) 3%, transparent);
   color: var(--accent);
 }
+/* Held (usePress's glow, laid over the label too), a glass one as the platform's are (one with no
+   glass keeps the package's glow; measured: scripts/native-ab): the Mac's evenly darker in the
+   light (0.1 black: its glass 196 → 177) and lighter in the dark (0.17 white: 137 → 157); iOS's lit
+   white from where it is held, 0.51 there to 0.4 at its ends in the light (192 → 223, the label
+   0 → 98) and 0.45 to 0.33 in the dark. */
+.meniscus-glass-button[data-platform='macos'] {
+  --held-veil: rgb(0 0 0 / 0.1);
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='macos'] {
+  --held-veil: rgb(255 255 255 / 0.17);
+}
+.meniscus-glass-button[data-platform='ios'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    rgb(255 255 255 / 0.51),
+    rgb(255 255 255 / 0.4)
+  );
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    rgb(255 255 255 / 0.45),
+    rgb(255 255 255 / 0.33)
+  );
+}
+.meniscus-glass-button:is(
+    [data-variant='secondary'],
+    [data-variant='primary'],
+    [data-variant='destructive']
+  )::after {
+  background: var(--held-veil);
+}
 /* Busy: a spinner beside the label, after 0.3 s, so that a quick action does not flash one. */
 .meniscus-glass-spinner {
   flex-shrink: 0;

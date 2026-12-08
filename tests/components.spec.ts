@@ -7,8 +7,9 @@ import { carried, expectRole, open } from './helpers.js'
  * platforms. Failure cases, written before the controls:
  *   1. a button is not its role's glass: a round, capsule or toolbar Button carries anything but
  *      `control` (or the role given it, `control.round`) on either platform;
- *   2. a press does not bulge: held at its middle with a mouse, a round button does not settle at
- *      1.08 and a capsule or toolbar button at 1.03 (usePress, compact and command), or no glow
+ *   2. a press does not grow as the platform's: held at its middle with a mouse, a round button
+ *      does not settle at 1.08 (usePress, compact), a capsule or toolbar button at 1.17 on iOS and
+ *      1 on the Mac (native: iOS's glass buttons swell, the Mac's keep their size), or no glow
  *      rises where it is held (`--hp`), or let go it does not return to its size;
  *   3. disabled changes the glass, or not the content: a disabled button stops refracting or
  *      carries another material, its content is not at 0.4 opacity, or a press bulges it;
@@ -99,8 +100,8 @@ for (const platform of platforms)
     // 2. Pressed.
     for (const [name, button, scale] of [
       ['round', add, 1.08],
-      ['capsule', capsule, 1.03],
-      ['toolbar', share, 1.03],
+      ['capsule', capsule, platform === 'ios' ? 1.17 : 1],
+      ['toolbar', share, platform === 'ios' ? 1.17 : 1],
     ] as const) {
       const pressed = await press(page, button)
       read[name] = pressed

@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { useContext, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { reducedMotion } from '../environment.js'
 import { Spring, springs } from '../spring.js'
+import { GlassPlatform } from './platform.js'
 
 export function useSprings<K extends string>(
   initial: Record<K, number>,
@@ -60,7 +61,8 @@ export function useSprings<K extends string>(
 
 export function usePress<T extends HTMLElement>(role: 'command' | 'compact' = 'command') {
   const ref = useRef<T>(null),
-    held = useRef(false)
+    held = useRef(false),
+    platform = useContext(GlassPlatform)
   const { values, wake } = useSprings({ scale: 1, light: 0, x: 0, y: 0 }, (s, reduced) => {
     const node = ref.current
     if (!node) return
@@ -113,7 +115,10 @@ export function usePress<T extends HTMLElement>(role: 'command' | 'compact' = 'c
       node.dataset.held = 'true'
       node.style.setProperty('--hx', `${x}%`)
       node.style.setProperty('--hy', `${y}%`)
-      const target = role === 'compact' ? (touch ? 1.1 : 1.08) : touch ? 1.05 : 1.03
+      // Held, a button of words grows as its platform's does (measured: scripts/native-ab): iOS's
+      // to 1.17 of itself, label and all; the Mac's not at all. A compact one (a round button, a
+      // tab) to 1.08, by touch 1.1.
+      const target = role === 'compact' ? (touch ? 1.1 : 1.08) : platform === 'ios' ? 1.17 : 1
       values.scale.aim(reducedMotion() ? 1 : target, springs.pressDown)
       values.light.aim(1, springs.highlight)
       wake()
@@ -174,7 +179,7 @@ export function usePress<T extends HTMLElement>(role: 'command' | 'compact' = 'c
       node.removeEventListener('keyup', end)
       node.removeEventListener('blur', end)
     }
-  }, [role])
+  }, [role, platform])
   return ref
 }
 

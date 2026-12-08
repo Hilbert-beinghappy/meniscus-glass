@@ -185,7 +185,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | 组件 | 默认角色 | 说明 |
 |---|---|---|
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
-| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（强调色底、白字，`.glassProminent`；停用时退成玻璃）/ `destructive`（玻璃，字是危险色）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形，iOS 上几乎看不出底、字是强调色）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按下鼓起（`usePress`）；放在别的玻璃里时画在那块玻璃上 |
+| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（强调色底、白字，`.glassProminent`；停用时退成玻璃）/ `destructive`（玻璃，字是危险色）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形，iOS 上几乎看不出底、字是强调色）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按住照平台（`usePress`，原生对照实测）：iOS 连字放大到 1.17 倍、从按住的地方亮起，Mac 不放大、浅色变暗深色变亮，圆按钮 1.08 倍；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
 | `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
