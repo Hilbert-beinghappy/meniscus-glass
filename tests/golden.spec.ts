@@ -11,6 +11,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
  * golden` at the commit before the change writes .golden/before; `GOLDEN=after
  * GOLDEN_AGAINST=before …` at the change writes .golden/after and fails on any filter or pixel
  * that differs, with what differs in the test's output (golden.json).
+ *
+ * Filters are compared by what they hold, not by their numbers: each glass's `url(#id)` reads as
+ * the filter it names. A filter's number is the order the page made it in, and a component that
+ * stops making a filter no glass draws with (the showcase's resting controls made three alike that
+ * none named) renumbers the rest without changing a pixel.
  */
 const label = process.env.GOLDEN,
   against = process.env.GOLDEN_AGAINST
@@ -64,6 +69,21 @@ const filters = (page: Page) =>
       ),
     ].join('\n'),
   )
+
+// The filters written out, by what they hold: the page's own filters (the seal, the tones) by name,
+// and every glass's `url(#id)` as the numbered filter it names, without its number.
+const content = (dom: string) => {
+  const held = new Map(
+    [...dom.matchAll(/<filter id="([^"]+)"(.*?)<\/filter>/gs)].map(([, id, body]) => [id!, body!]),
+  )
+  return [
+    ...[...held].filter(([id]) => !/^meniscus-glass-\d+$/.test(id)).map(([id, body]) => id + body),
+    ...dom
+      .split('\n')
+      .filter((line) => !line.startsWith('<') && !line.startsWith(' '))
+      .map((line) => line.replace(/url\(#([^)]+)\)/g, (_, id: string) => `url(${held.get(id)})`)),
+  ].join('\n')
+}
 
 // Pixels that differ between two screenshots, decoded in the page.
 const difference = (page: Page, a: Buffer, b: Buffer) =>
@@ -121,11 +141,12 @@ for (const scene of scenes)
       ? { pixels: 0, most: 0, sameSize: true }
       : await difference(page, png, pngBefore)
     report[scene.name] = {
-      filtersEqual: dom === domBefore,
+      filtersEqual: content(dom) === content(domBefore),
+      filtersBytesEqual: dom === domBefore,
       pngBytesEqual: png.equals(pngBefore),
       ...pixels,
     }
-    expect(dom, 'the filters, written out').toBe(domBefore)
+    expect(content(dom), 'the filters, by what they hold').toBe(content(domBefore))
     expect(pixels).toEqual({ pixels: 0, most: 0, sameSize: true })
     await page.context().close()
   })
