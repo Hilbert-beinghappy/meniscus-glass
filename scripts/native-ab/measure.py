@@ -347,7 +347,8 @@ def measure(image, reference, slot: dict, threshold: float, frame=None):
         found = thumb_of(crop, ref, keep, outline)
         if found:
             tx0, ty0, tx1, ty1 = found
-            result["thumb"] = {"width": tx1 - tx0, "height": ty1 - ty0}
+            result["thumb"] = {"x": tx0 + x0 - slot["x"], "y": ty0 + y0 - slot["y"],
+                               "width": tx1 - tx0, "height": ty1 - ty0}
             outline = found
             if slot["id"].startswith(("slider", "press.slider")):
                 # The track far from the thumb (0.85 of the way along): how tall it stands and its
