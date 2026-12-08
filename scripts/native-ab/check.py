@@ -169,6 +169,10 @@ ASSERTIONS = [
     ("macos ios", r"label\.cjk", "base", ["ink.left"], 1, BOTH, ALL, "label: where it starts"),
     # A group of settings: the Mac's a faint wash with no edge, its rows read where its header and
     # its labels lie (the wash is 4 levels off the grey, under the box's 5); iOS's inset grouped.
+    # The Mac's box also holds the switch in it, the only measure of it there is (none is taken of
+    # a control within a slot): its height the small switch's row (36; a regular switch makes it
+    # 38), its width in the light how far the small thumb's shadow reaches past the track (3,
+    # where it is still 2 levels under the wash; the dark wash, 4 over the grey, hides it).
     ("macos ios", r"form\.grouped", "base", ["width", "height"], 1, BOTH, FLAT, "form: size"),
     ("macos ios", r"form\.grouped", "base", ["body.deltaE"], 4, BOTH, FLAT, "form: fill"),
     # The Mac's sidebar: all but opaque in the light.
