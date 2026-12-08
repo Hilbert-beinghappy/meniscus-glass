@@ -300,7 +300,7 @@ function Place({ slot, children }: { slot: Slot; children: ReactNode }) {
 
 // The chrome scene's states on iOS, each at the frame the app's lies at: a sheet at its medium
 // detent with its bar's close and confirm buttons, an alert, a confirmation dialog (on iOS 27 a
-// popover in the middle) and the bar's menu.
+// popover in the middle: a sheet of the `menu` glass) and the bar's menu.
 const at = (x: number, y: number, width: number, height?: number): CSSProperties => ({
   position: 'fixed',
   inset: 'auto',
@@ -333,7 +333,11 @@ function OpenedIOS() {
     )
   if (state === 'alert' || state === 'dialog')
     return (
-      <Sheet onClose={none} style={state === 'alert' ? at(41, 375, 320) : at(81, 346, 240)}>
+      <Sheet
+        onClose={none}
+        role={state === 'alert' ? 'alert' : 'menu'}
+        style={state === 'alert' ? at(41, 375, 320) : at(81, 346, 240)}
+      >
         <SheetHeader
           heading={state === 'alert' ? 'Alert title' : 'Dialog title'}
           description={state === 'alert' ? "An alert's message." : "A dialog's message."}
@@ -377,12 +381,14 @@ function OpenedIOS() {
   return null
 }
 
-// The chrome scene's states: what the native window opens over itself.
+// The chrome scene's states: what the native window opens over itself. A sheet's buttons are
+// SwiftUI's default and prominent ones at AppKit's regular size (the package's small); an alert's
+// are 28 tall across it.
 function Opened() {
   if (platform === 'ios') return <OpenedIOS />
   if (state === 'sheet' || state === 'alert')
     return (
-      <Sheet onClose={none} style={{ width: state === 'sheet' ? 360 : 260 }}>
+      <Sheet onClose={none} role={state} style={{ width: state === 'sheet' ? 360 : 260 }}>
         <SheetHeader
           heading={state === 'sheet' ? 'Sheet title' : 'Alert title'}
           description={state === 'alert' ? "An alert's message." : undefined}
@@ -391,8 +397,12 @@ function Opened() {
           <SheetBody>A sheet over the window, its buttons at the end.</SheetBody>
         )}
         <SheetFooter>
-          <Button>Cancel</Button>
-          <Button variant="primary">OK</Button>
+          <Button variant="bordered" size={state === 'sheet' ? 'small' : 'regular'}>
+            Cancel
+          </Button>
+          <Button variant="primary" size={state === 'sheet' ? 'small' : 'regular'}>
+            OK
+          </Button>
         </SheetFooter>
       </Sheet>
     )

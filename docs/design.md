@@ -140,7 +140,7 @@ macOS 27 的表格（`macos.ts` 的 `vertical`）由三样东西生成：顶边�
 
 每种材质有自己的模糊量，写进元素的 `--glass-blur`。带文字的面板（`macos.pane`、`sized`）按短边定：`σ = min(20, 0.24 × 短边)` pt。这是对着 `NSGlassEffectView` 在同一组图片上的截图拟合的：短边 42pt（输入框）是 10pt，148pt（气泡）和 245pt（侧栏）是 20pt。Dock 和原来的其他选项用样式表的 2pt。iOS 的在 0 到 8.75pt 之间（README 的材质表）。
 
-Mac 上 sheet、窗口里的命令面板和浮起的侧栏另取厚的一档（`controls.css`）：`--glass-sheet` 的 32pt 模糊加一层底色 `--fill-sheet`（浅色白 50%，深色 `rgb(30 32 50 / .74)`），页面上的字透过来不超过 16 个色阶。macOS 26 的 sheet、alert 和浮起的侧栏是厚玻璃；Yuki Desktop 原来的这几块就是这一档，按短边定的 20pt 在深色下让页面上的字透出 19 级，看得出字形。弯曲、色调和边光仍是材质实测的。
+Mac 上窗口里的命令面板和浮起的侧栏另取厚的一档（`controls.css`）：`--glass-sheet` 的 32pt 模糊加一层底色 `--fill-sheet`（浅色白 50%，深色 `rgb(30 32 50 / .74)`），页面上的字透过来不超过 16 个色阶。Yuki Desktop 原来的这几块就是这一档，按短边定的 20pt 在深色下让页面上的字透出 19 级，看得出字形。弯曲、色调和边光仍是材质实测的。Mac 的 sheet 不在其列：macOS 27 的 sheet 是窗口不透明的面，alert 是自己的玻璃（`macos.alert`），见 [controls.md](controls.md) 第 2 节表后。
 
 ## 8. seal（`filters.ts`）
 

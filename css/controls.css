@@ -36,6 +36,15 @@
   --fill-opaque: #ffffff;
   --fill-sidebar: #e6eaf0;
   --fill-toolbar: rgb(255 255 255 / 0.843);
+  /* A sheet on the Mac: the window's opaque face, a line a pixel deep along its top; what lies
+     under a sheet or an alert: the Mac veils the window, iOS dims the page; an iOS alert's
+     buttons and its description (macOS 27 and iOS 27, measured: scripts/native-ab). */
+  --fill-window: #ffffff;
+  --edge-window: rgb(0 0 0 / 0.09);
+  --scrim-sheet-macos: rgb(180 180 180 / 0.6);
+  --scrim-sheet-ios: rgb(0 0 0 / 0.2);
+  --fill-alert-button: rgb(0 0 0 / 0.16);
+  --text-alert: rgb(0 0 0 / 0.55);
   --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
   --shadow-floating: 0 0 0 0.5px rgb(20 30 50 / 0.12), 0 24px 60px rgb(16 24 40 / 0.22);
   --r-capsule: 999px;
@@ -63,6 +72,12 @@
   --fill-opaque: #26282e;
   --fill-sidebar: #202227;
   --fill-toolbar: rgb(40 40 40 / 0.8);
+  --fill-window: #1f1d1d;
+  --edge-window: rgb(255 255 255 / 0.085);
+  --scrim-sheet-macos: rgb(16 16 16 / 0.56);
+  --scrim-sheet-ios: rgb(0 0 0 / 0.48);
+  --fill-alert-button: rgb(255 255 255 / 0.16);
+  --text-alert: rgb(255 255 255 / 0.45);
   --shadow-floating: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 24px 60px rgb(0 0 0 / 0.58);
 }
 /* Increased contrast: a pane opened over the page is all but opaque. */
@@ -1427,24 +1442,30 @@
   border-radius: 34px;
 }
 /*
- * What opens over the page on the Mac (a sheet, a palette, a sidebar floating over the content) is
- * the thick tier (css/glass.css: a 32pt blur) under the theme's tint, so the page's text and
- * cards beneath cannot be read through it, as macOS 26's sheets and alerts are a thick material
- * (Yuki Desktop's before: its sheets, palette and the old palette's tint). Its tone and rim stay
- * its material's. A sheet has the corner of macOS 26's dialogs (26, Yuki Desktop's `r-container-l`)
- * and a sheet's shadow.
+ * What opens over the page on the Mac besides a sheet (a palette, a sidebar floating over the
+ * content) is the thick tier (css/glass.css: a 32pt blur) under the theme's tint, so the page's
+ * text and cards beneath cannot be read through it (Yuki Desktop's before: its palette and the old
+ * palette's tint). Its tone and rim stay its material's.
  */
 :is(
-    .meniscus-glass-sheet,
     .meniscus-glass-palette,
     .meniscus-glass-sidebar[data-overlay]
   )[data-platform='macos'][data-glass] {
   backdrop-filter: var(--glass-sheet);
   background-color: var(--fill-sheet);
 }
-.meniscus-glass-sheet[data-platform='macos'] {
-  border-radius: 26px;
-  box-shadow: var(--shadow-floating);
+/*
+ * The Mac's sheets and alerts (macOS 27, measured: scripts/native-ab). A sheet is no glass but the
+ * window's opaque face (white, or 31, 29, 29 in the dark), 16 round, a line a pixel deep along its
+ * top; an alert is its glass (`macos.alert`), 28 round. Neither casts a shadow the capture reads.
+ */
+.meniscus-glass-sheet[data-platform='macos']:not([data-glass]) {
+  border-radius: 16px;
+  background: var(--fill-window);
+  box-shadow: inset 0 var(--line) var(--edge-window);
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] {
+  border-radius: 28px;
 }
 /*
  * Transparency off: nothing is glass (css/glass.css), and what was is a face of the theme: a pane
@@ -1480,8 +1501,8 @@
   border-inline-end: 0;
   background-color: var(--fill-sidebar);
 }
-/* A sheet and a modal palette are dialogs: nothing of the browser's own drawn, their backdrop
-   clear (the page is not dimmed), at no specificity so that the host's styles win. */
+/* A sheet and a modal palette are dialogs: nothing of the browser's own drawn, at no specificity so
+   that the host's styles win; iOS's sheet 8 in from the screen's sides. */
 :where(.meniscus-glass-sheet, dialog.meniscus-glass-palette) {
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 32px);
@@ -1490,6 +1511,9 @@
   background: transparent;
   color: inherit;
 }
+:where(.meniscus-glass-sheet[data-platform='ios']) {
+  max-width: calc(100vw - 16px);
+}
 :where(dialog.meniscus-glass-palette) {
   overflow: hidden;
 }
@@ -1497,11 +1521,36 @@
   background: transparent;
 }
 /*
+ * What lies under a sheet or an alert (measured: scripts/native-ab). The Mac veils the window: a
+ * straight mix toward a light grey at 0.6 (grey 128 turns 159; over the picture, warm, its reds
+ * fall and its blues rise) or a near black at 0.56 (128 turns 65), with no blur. iOS dims the page:
+ * multiplied by 0.8, or 0.52 in the dark. A mix with no blur is a background, so the dialog's
+ * ::backdrop draws it, and the sheet's own glass sees the page through it. The ::backdrop covers
+ * the page only: what the system draws of the window (a native title bar, its traffic lights)
+ * stays as it is, which the web cannot reach. A sheet of another role (a popover's glass: iOS's
+ * confirmation dialog) leaves the page as it is.
+ */
+.meniscus-glass-sheet:is(
+    [data-role='sheet'],
+    [data-role='alert']
+  )[data-platform='macos']::backdrop {
+  background: var(--scrim-sheet-macos);
+}
+.meniscus-glass-sheet:is([data-role='sheet'], [data-role='alert'])[data-platform='ios']::backdrop {
+  background: var(--scrim-sheet-ios);
+}
+/*
  * A sheet laid out in regions (react/panels.tsx): its header and footer stay, its body scrolls
- * between them. On the Mac, an alert's: the heading 13pt bold at the start, its description 11pt,
- * the buttons in a row at the end, 20pt in from the sides. On iOS, a navigation bar's heading,
- * 17pt semibold, centred between its buttons; the buttons stacked across the sheet, the main one
- * (last) on top. Sizes inferred.
+ * between them, 12 apart. On the Mac (macOS 27's, measured): the heading 13pt bold at the start, 20
+ * in; the buttons in a row at the end. An alert's heading and description centred, 13pt bold over
+ * 13pt in the text's colour, the buttons side by side across it, 16 in and 8 apart (a 260 by 122
+ * alert: the heading's baseline 33 down, the description's 26 under it, 28pt buttons 16 under
+ * that). On iOS, a navigation bar's heading, 17pt semibold, centred between its buttons; the
+ * buttons stacked across the sheet, the main one (last) on top. Its alert and confirmation dialog
+ * (iOS 27's, measured): the heading 17pt semibold and the description 15pt (black at 0.55, white
+ * at 0.45) at the start, 30 in; the buttons 48 tall, grey capsules 16 in, an alert's side by side,
+ * a dialog's stacked (a 320 by 152 alert: the heading's baseline 39 down, the description's 25
+ * under it, the buttons 88 down).
  */
 .meniscus-glass-sheet[open]:has(> :is(.meniscus-glass-sheet-header, .meniscus-glass-sheet-footer)) {
   display: flex;
@@ -1546,7 +1595,27 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  padding: 16px 20px 20px;
+  padding: 8px 20px 20px;
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] .meniscus-glass-sheet-header {
+  padding: 20px 16px 0;
+  text-align: center;
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] .meniscus-glass-sheet-title > p {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 16px;
+  color: inherit;
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] .meniscus-glass-sheet-footer {
+  flex-wrap: nowrap;
+  padding: 16px;
+}
+.meniscus-glass-sheet[data-role='alert'] .meniscus-glass-sheet-footer > * {
+  flex: 1;
+}
+.meniscus-glass-sheet[data-platform='ios'][data-role='sheet'] {
+  border-radius: 43px;
 }
 .meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-header {
   display: grid;
@@ -1580,6 +1649,37 @@
 .meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-footer {
   flex-direction: column-reverse;
   padding: 16px;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet']) .meniscus-glass-sheet-header {
+  display: block;
+  padding: 22px 30px 0;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet']) .meniscus-glass-sheet-title {
+  text-align: start;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet'])
+  .meniscus-glass-sheet-title
+  > p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-alert);
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet']) .meniscus-glass-sheet-footer {
+  padding: 20px 16px 16px;
+}
+.meniscus-glass-sheet[data-platform='ios'][data-role='alert'] .meniscus-glass-sheet-footer {
+  flex-flow: row nowrap;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet'])
+  .meniscus-glass-sheet-footer
+  > .meniscus-glass-button {
+  --button-height: 48px;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet'])
+  .meniscus-glass-sheet-footer
+  > [data-on-glass] {
+  background: var(--fill-alert-button);
 }
 .meniscus-glass-dock {
   display: flex;

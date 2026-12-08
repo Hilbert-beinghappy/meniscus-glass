@@ -17,7 +17,8 @@
 | `card` | 卡片、玻璃小组件、实时活动 | `ios.platter` | `macos.pane` | iOS 实测（锁屏的通知和实时活动）；macOS 实测（148pt 的气泡 20pt 模糊） |
 | `card.flat` | 分组标题下的平台 | `ios.platter.flat` | `macos.pane` | iOS 实测（A 2.25，边光 0.4 倍）；macOS 同 `card` |
 | `notification` | 通知 | `ios.platter` | `macos.banner` | 都是实测（iOS 锁屏和通知中心；macOS 通知横幅） |
-| `sheet` | sheet（连同画在它上面的标题区和按钮区）、浮在页面上的面板 | `ios.panel` | `macos.pane` | iOS 实测（打开的文件夹面板，中等置信度）；macOS 实测（面板按短边定模糊），Mac 上的 sheet 再取厚的一档 |
+| `sheet` | sheet（连同画在它上面的标题区和按钮区）、浮在页面上的面板 | `ios.sheet` | — | 都是实测（2026-12 原生对照，`scripts/native-ab`）：iOS 27 的 sheet 是一块重模糊的磨砂玻璃（σ20，128 灰压暗后浅色 184、深色 87），四周边光，下面一层阴影；macOS 27 的 sheet 不是玻璃，是窗口不透明的面（第 2 节表后） |
+| `alert` | alert：标题、说明，按钮并排 | `ios.sheet` | `macos.alert` | 都是实测（2026-12 原生对照）：iOS 的 alert 与 sheet 是同一种玻璃；Mac 的 alert 是玻璃，压在罩了一层的窗口上，浅色 `148.6 + 0.422·Y`、g 0.94，深色 `46.9 + 0.629·Y`、g 1.04，上下边光 |
 | `menu` | 菜单、右键菜单、popover | `ios.panel` | `macos.menu` | macOS 实测（右键菜单、Apple 菜单；色彩增益 2026-12 按包里的模型重量，深色 0.88、浅色 0.6，见第 4 节）；iOS 推断：iOS 的菜单从按钮里长出来，与打开的文件夹面板同族 |
 | `palette` | 命令面板（Spotlight） | `ios.panel` | `macos.spotlight` | macOS 实测（色调与菜单逐项相同，阴影更深；增益同 `menu`；σ12 是 52pt 高的 Spotlight 栏量到的，留在数据里），窗口里的命令面板再取厚的一档；iOS 推断，同 `menu` |
 | `pill` | 主屏的页码点、搜索胶囊、tooltip | `ios.pill` | `macos.menu` | iOS 实测（主屏）；macOS 实测（Dock 的 tooltip，低置信度：浅色与菜单相同） |
@@ -60,7 +61,7 @@
 | 侧栏（macOS） | 侧栏 → `sidebar`；行分组，组标题 11pt 次要色，可折叠的组标题是带箭头的按钮；`Splitter` 调宽，不是玻璃 | 一块几乎不透的玻璃，贴着窗口；行 32 高、一行接一行、圆角 8，图标是强调色，字比常规略粗（460，同按钮）；收起时不显示、inert；窄窗口里浮在内容上（`overlay`，厚的一档，下面一层阴影）；Windows、Linux 上不是玻璃（见下） | — | 拖分隔条时侧栏跟着指针变宽，到界为止；拖到一半分隔条被移除就停 | — | 选中的行是强调色的底，字半粗，字和图标白色；上下箭头、Home、End 移动并选中，浮着的侧栏不因此收起 | macOS 实测（2026-12 原生对照：NavigationSplitView 的侧栏和它选中的行）；分组标题的样式推断自 Finder；收起、浮起和分隔条的样子推断（Finder 窄窗口的侧栏浮在内容上，分隔条只有光标） |
 | 卡片 / 平台 | 卡片 → `card`；分组标题下 → `card.flat` | 玻璃 | — | 移动时与静止相同（不模糊、不变形） | — | — | 实测：移动中的平台与静止的同一种玻璃，速度 120pt/s 以内模糊差不到 0.1pt |
 | 通知 / 横幅 | 通知 → `notification` | 玻璃；macOS 的浅色外面一道描边、深色下面淡阴影 | — | 同卡片 | — | — | 都是实测 |
-| sheet / 面板 / popover | sheet → `sheet`（原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert）；`SheetHeader`、`SheetBody`、`SheetFooter` 画在它上面，不另加玻璃；popover → `menu` | 玻璃；iOS 的面板四周都有边光，上方最亮；backdrop 透明，不压暗页面。分区时标题区和按钮区不动、只有中间滚动：Mac 上标题 13pt 粗体靠起始边、说明 11pt，按钮一行靠末端、主按钮在最右；iOS 上标题 17pt 居中、两端放按钮，按钮竖排铺满、主按钮在最上 | — | — | — | — | iOS 实测（面板）；macOS 实测（面板、菜单）；分区的排布推断（NSAlert、iOS 的导航栏与 sheet） |
+| sheet / alert / 面板 / popover | sheet → `sheet`、alert → `alert`（`Sheet` 的 `role`；原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert）；`SheetHeader`、`SheetBody`、`SheetFooter` 画在它上面，不另加玻璃；popover → `menu` | iOS 的 sheet 和 alert 是磨砂玻璃，四周边光、下面一层阴影，sheet 圆角 43；Mac 的 sheet 不是玻璃而是窗口不透明的面，alert 是玻璃（见表后）；sheet 和 alert 背后：Mac 给窗口罩一层，iOS 压暗页面。分区时标题区和按钮区不动、只有中间滚动：Mac 上标题 13pt 粗体靠起始边、说明 11pt，按钮一行靠末端、主按钮在最右；Mac 的 alert 标题和说明居中（都是 13pt，说明用正文色），按钮并排铺满，离边 16、相隔 8；iOS 上标题 17pt 居中、两端放按钮，按钮竖排铺满、主按钮在最上；iOS 的 alert 和确认对话框标题、说明靠起始边（17pt 半粗、15pt 浅一档），离边 30，按钮是 48 高的灰胶囊，alert 的并排、对话框的竖排 | — | — | — | — | 都是实测（2026-12 原生对照：macOS 27 的 sheet、alert，iOS 27 的 sheet、alert、确认对话框）；iOS sheet 的分区排布推断（导航栏） |
 | 菜单与右键菜单（macOS） | 菜单 → `menu`；项可带图标、次要文字、快捷键，可分组（组标题），单选或复选项的勾在左边的槽里 | 玻璃，外面一像素近黑描边，下面阴影；深色色调会转折（亮背景反而暗）、颜色略淡（增益 0.88），浅色提亮并压淡颜色（增益 0.6）；四周内边距 6，一行文字的项 22 高，带次要文字的项两行（13/16 与 11/14），勾、图标、文字从起始边依次排开、文字靠左；比窗口高时限在窗口里滚动 | 指着的项垫一层强调色；单击打开时没有项被指着，选中的项只有勾 | — | 项 40% 不透明 | 勾；指着时同按下 | 实测；行高、内边距推断（AppKit 的菜单） |
 | Spotlight 式命令面板 | 面板 → `palette`；输入框不再另加玻璃（画在面板上）；结果可分组（组标题），带图标、次要文字、快捷键；`modal` 时是原生模态 `<dialog>`，在外面按下关闭，关上后焦点回到打开它的元素；几百个结果一次打开，远离视野的不排版，图标和快捷键接近时才画 | 同菜单，阴影更深；出现时从无长出、关闭时缩走（同菜单）；搜索栏不随结果多少被压扁 | — | — | — | 选中的结果垫一层填色，滚进视野，末端显示 `hint`（默认 ↩）；按 id 记住，结果前面插进新的也不跳；Return 选中并 `preventDefault`，输入法组字时的 Return（`isComposing` 或 keyCode 229）不算 | macOS 实测；iOS 推断 |
 | 复选框 | 不是玻璃（填色的框） | Mac 14pt、圆角 4，iOS 22pt 的圆；关时是不透明的输入框底色（浅色白、深色深灰）加一圈描边，什么背景上都看得见 | — | — | 框和文字一起 40% 不透明，框仍是实色 | 强调色填满，白色勾 | 推断：AppKit 的 checkbox；iOS 没有复选框，用列表的选择圆；关时的底沿用 Yuki Desktop 原来的 |
@@ -81,11 +82,13 @@
 
 按住的拇指在 iOS 上换成 `ios.lens`（缩小 0.81 倍，红蓝分开：左上和右下偏蓝、左下和右上偏黄），在 macOS 上换成 `macos.lens` / `macos.slider`（任何地方都没有色散，实测红蓝与绿相差不到 0.3px）。
 
-### 厚的一档、透明度关闭、平台
+### 厚的一档、sheet 与 alert、透明度关闭、平台
 
-**厚的一档。** Mac 上 sheet、窗口里的命令面板和浮在内容上的侧栏比按短边定的模糊厚：`--glass-sheet`（32pt 模糊）加一层底色 `--fill-sheet`（浅色白 50%，深色 `rgb(30 32 50 / .74)`），页面上的字透过来不超过 16 个色阶。依据：macOS 26 的 sheet、alert 和浮起的侧栏都是厚玻璃，不是不透明；Yuki Desktop 原来的这几块就是 32pt 模糊加这层底，比 20pt 的 `macos.pane` 看得清，新的不比旧的差。σ、色调和边光仍是各材质实测的，只有模糊和底色换档。Mac 的 sheet 圆角 26（macOS 26 的对话框），居中，下面 `--shadow-floating`。
+**厚的一档。** Mac 上窗口里的命令面板和浮在内容上的侧栏比按短边定的模糊厚：`--glass-sheet`（32pt 模糊）加一层底色 `--fill-sheet`（浅色白 50%，深色 `rgb(30 32 50 / .74)`），页面上的字透过来不超过 16 个色阶。依据：Yuki Desktop 原来的这几块就是 32pt 模糊加这层底，比 20pt 的 `macos.pane` 看得清，新的不比旧的差。σ、色调和边光仍是各材质实测的，只有模糊和底色换档。
 
-**透明度关闭（`data-opaque`）。** 每块玻璃的面换成实色：sheet、命令面板、菜单、卡片、composer 是 `--fill-opaque`（浅色白，深色 #26282e），侧栏是 `--fill-sidebar`，不再透出页面；按钮不在其列，secondary 和 plain 换成输入框的底色加一圈描边，看得出是按钮。
+**sheet 与 alert。** 都是 2026-12 原生对照（`scripts/native-ab`）量的。macOS 27 的 sheet 不是玻璃：窗口不透明的面（浅色白，深色 31, 29, 29），圆角 16，顶上一像素的线（浅色暗 22 级、深色亮 19 级），量不到阴影；alert 是 `macos.alert` 的玻璃，圆角 28，260×122。两者背后的窗口罩一层：浅色向 180 灰按 0.6 混（128 灰变 159；图片上偏暖，红降蓝升），深色向 16 按 0.56 混（128 变 65），都不模糊；这正是一层不透明度 0.6 / 0.56 的底色，所以由 `<dialog>` 的 `::backdrop` 画（`--scrim-sheet-macos`），sheet 自己的玻璃隔着它看页面。iOS 27 的 sheet 和 alert 把页面压暗：乘 0.8（深色 0.52），即一层黑 0.2 / 0.48，同样由 `::backdrop` 画（`--scrim-sheet-ios`）；确认对话框（`role="menu"` 的 sheet）和菜单不压暗。`::backdrop` 只盖得住页面：原生窗口的标题栏、红绿灯是系统画的，网页够不着，Mac 上罩不到它们。
+
+**透明度关闭（`data-opaque`）。** 每块玻璃的面换成实色：sheet（Mac 上本来就不是玻璃）、alert、命令面板、菜单、卡片、composer 是 `--fill-opaque`（浅色白，深色 #26282e），侧栏是 `--fill-sidebar`，不再透出页面；按钮不在其列，secondary 和 plain 换成输入框的底色加一圈描边，看得出是按钮。
 
 **平台。** 根元素的 `data-platform`（Electron 的 `process.platform`：`darwin`、`win32`、`linux`）为 `win32` 或 `linux` 时侧栏不是玻璃：靠边的侧栏没有模糊，末端一条分隔线；浮起的侧栏是 `--fill-sidebar` 实色加阴影。这两个系统没有 macOS 的侧栏玻璃，Yuki Desktop 原来在上面也是实色。
 

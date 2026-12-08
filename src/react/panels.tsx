@@ -138,10 +138,11 @@ function Panel({
 const Heading = createContext('')
 
 /**
- * A sheet: a native modal dialog of the `sheet` glass, shown with `showModal` once it is mounted:
- * in the top layer, the page behind it inert, the focus within it (on what has `autoFocus`, or
- * the first thing that takes it); Escape closes it. Its backdrop is clear (style
- * `.meniscus-glass-sheet::backdrop` to dim the page). Everything a <dialog> takes is passed on,
+ * A sheet: a native modal dialog of its role's glass (`sheet`, or `alert` for an alert; the Mac's
+ * sheet is no glass but the window's face), shown with `showModal` once it is mounted: in the top
+ * layer, the page behind it inert, the focus within it (on what has `autoFocus`, or the first thing
+ * that takes it); Escape closes it. Its backdrop veils the page on the Mac and dims it on iOS, as
+ * the platform's do (css/controls.css). Everything a <dialog> takes is passed on,
  * its ref included; it is sized by its content unless styled. Laid out in a SheetHeader, a
  * SheetBody and a SheetFooter, it is named by the header's heading (unless given `label`) and
  * described by its description, and only the body scrolls.

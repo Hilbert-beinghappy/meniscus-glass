@@ -17,13 +17,14 @@ import { open } from './helpers.js'
  *      avatar not 40, or the menu's padding is not 6pt;
  *   4. a menu taller than the window runs past it: its bottom is below the window's, it does not
  *      scroll, or End does not bring its last item into view;
- *   5. a sheet shows the page through: dark or light, a pixel over the page's text changes by more
- *      than 16 levels as the text is hidden; its corner is not 26pt; it lies more than a point off
- *      the window's centre; it casts no shadow 40pt or more across;
- *   6. transparency off leaves a pane see-through: with `data-opaque`, a sheet, a palette, a menu,
- *      a floating sidebar, a card or a composer keeps a backdrop filter or a fill less than
- *      opaque, the page's text shows through a sheet at all, or a secondary button has no fill or
- *      no edge;
+ *   5. a sheet on the Mac is not the window's opaque face, as macOS 27's is (measured by the
+ *      native A/B, scripts/native-ab; Yuki Desktop's before was a thick glass, 26pt round, under a
+ *      shadow): dark or light, the page's text shows through it at all, or it is glass; its corner
+ *      is not 16pt; it lies more than a point off the window's centre; it casts a shadow;
+ *   6. transparency off leaves a pane see-through: with `data-opaque`, a sheet (iOS's, glass; the
+ *      Mac's is opaque already), a palette, a menu, a floating sidebar, a card or a composer keeps
+ *      a backdrop filter or a fill less than opaque, the page's text shows through a sheet at all,
+ *      or a secondary button has no fill or no edge;
  *   7. a floating sidebar shows the page through (more than 16 levels over its text, dark or
  *      light) or is not the thick tier (a 32pt blur); on Windows or Linux (`data-platform` win32
  *      or linux on the root) a sidebar is glass, a floating one is not opaque or casts no shadow,
@@ -37,7 +38,8 @@ import { open } from './helpers.js'
  *   9. a lone toolbar button is not the Mac's (measured: scripts/native-ab): not square (36 by
  *      36), its capsule not 38 across, or the capsule's map is cut into slices rather than drawn
  *      whole at the display's pixels;
- *  10. the first sheet opened paints its maps for more than 30ms, or the second for more than 2;
+ *  10. the first sheet of glass opened (iOS's; the Mac's is none) paints its maps for more than
+ *      30ms, or the second for more than 2;
  *  11. a borderless button is glass: on the page, on a card, or in a message's actions that turn
  *      to frost on hover, it has a backdrop filter or `data-glass`, before or after the hover, or
  *      any glass lies within other glass;
@@ -249,30 +251,33 @@ test('4. a menu taller than the window scrolls within it', async ({ page }) => {
 })
 
 for (const theme of themes)
-  test(`5. a sheet hides the page beneath it (${theme})`, async ({ page }) => {
+  test(`5. a sheet on the Mac is the window's opaque face (${theme})`, async ({ page }) => {
     await open(page, 'cancel', { theme })
     const sheet = page.getByRole('dialog', { name: 'Cancel this work?' })
-    await expect(sheet).toHaveAttribute('data-refracting', 'true')
+    await expect(sheet).toBeVisible()
     await page.waitForTimeout(900)
     const shape = await sheet.evaluate((element) => {
       const style = getComputedStyle(element),
         rect = element.getBoundingClientRect()
       return {
+        glass: element.hasAttribute('data-glass'),
         radius: parseFloat(style.borderTopLeftRadius),
         dx: rect.left + rect.width / 2 - innerWidth / 2,
         dy: rect.top + rect.height / 2 - innerHeight / 2,
         backdrop: style.backdropFilter,
       }
     })
-    const seen = await through(page, inset(await box(sheet), 4), hideText, 22)
+    // A focus ring's edge is drawn a level apart from one paint to the next, page or no page.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur())
+    const seen = await through(page, inset(await box(sheet), 4), hideText, 12)
     const shadow = await shadowBlur(sheet)
     evidence[`sheet-${theme}`] = { ...shape, through: seen, shadow }
     await page.screenshot({ path: test.info().outputPath(`sheet-${theme}.png`) })
-    expect(seen).toBeLessThanOrEqual(16)
-    expect(shape.radius).toBe(26)
+    expect(seen).toBe(0)
+    expect(shape).toMatchObject({ glass: false, backdrop: 'none', radius: 16 })
     expect(Math.abs(shape.dx)).toBeLessThanOrEqual(1)
     expect(Math.abs(shape.dy)).toBeLessThanOrEqual(1)
-    expect(shadow).toBeGreaterThanOrEqual(40)
+    expect(shadow).toBe(0)
   })
 
 for (const theme of themes)
@@ -289,14 +294,15 @@ for (const theme of themes)
       evidence[`opaque-${name}-${theme}`] = read
       expect(read, name).toEqual({ backdrop: 'none', alpha: 1 })
     }
-    await open(page, 'cancel', { theme })
+    await open(page, 'cancel', { theme, platform: 'ios' })
     const sheet = page.getByRole('dialog')
     await expect(sheet).toHaveAttribute('data-refracting', 'true')
     await page.waitForTimeout(900)
     await solid('sheet', sheet)
     // A focus ring's edge is drawn a level apart from one paint to the next, page or no page.
     await page.evaluate(() => (document.activeElement as HTMLElement).blur())
-    const seen = await through(page, inset(await box(sheet), 4), hideText, 22)
+    // Within its corner (43, iOS's sheet's) less the inset.
+    const seen = await through(page, inset(await box(sheet), 4), hideText, 39)
     evidence[`opaque-sheet-through-${theme}`] = seen
     expect(seen).toBe(0)
     await open(page, 'search', { theme })
@@ -535,7 +541,7 @@ test.describe('at 2x', () => {
     const maps = () => page.evaluate(() => (window as unknown as { maps(): number }).maps())
     const reset = () =>
       page.evaluate(() => (window as unknown as { resetMaps(): void }).resetMaps())
-    await open(page, 'cancel', { extra: 'closed=1' })
+    await open(page, 'cancel', { platform: 'ios', extra: 'closed=1' })
     await page.waitForTimeout(1000)
     const opener = page.getByRole('button', { name: 'Cancel work' })
     const once = async () => {

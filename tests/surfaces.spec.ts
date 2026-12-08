@@ -8,9 +8,10 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *   1. a card, a flat card or a notification is not its glass (`card`, `card.flat`,
  *      `notification`: on macOS the banner, its hairline or shadow outside); a notification is not
  *      an article named by its title, or its title, time and body are not in it;
- *   2. a sheet is not a modal dialog of the `sheet` glass; it does not grow out of the button that
- *      opened it (its first frame is not that button's box); Escape does not close it, or the
- *      focus does not return to the button;
+ *   2. a sheet is not a modal dialog of the `sheet` role (on the Mac no glass, the window's opaque
+ *      face, as macOS 27's is); it does not grow out of the button that opened it (its first frame
+ *      is not that button's box); Escape does not close it, or the focus does not return to the
+ *      button;
  *   3. a popover is not a dialog of the `menu` glass, or is modal; a press outside does not close
  *      it;
  *   4. a Dock is not the `dock` glass, not a toolbar, or arrow keys do not move along its items;

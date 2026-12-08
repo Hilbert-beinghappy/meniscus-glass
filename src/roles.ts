@@ -49,10 +49,12 @@ export const roles = {
   /** A notification. */
   notification: { ios: 'ios.platter', macos: 'macos.banner' },
   /**
-   * A sheet or a panel over the page, its header and footer drawn on it. On the Mac it takes the
-   * thick tier, a dialog's 32pt blur and tint, over the pane's measured bend, tone and rim.
+   * A sheet over the page, its header and footer drawn on it. On the Mac it is no glass but the
+   * window's opaque face (css/controls.css), as macOS 27's sheets are.
    */
-  sheet: { ios: 'ios.panel', macos: 'macos.pane' },
+  sheet: { ios: 'ios.sheet', macos: undefined },
+  /** An alert: a sheet of this glass, its buttons across it. */
+  alert: { ios: 'ios.sheet', macos: 'macos.alert' },
   /** A popover, a menu, a context menu. */
   menu: { ios: 'ios.panel', macos: 'macos.menu' },
   /**

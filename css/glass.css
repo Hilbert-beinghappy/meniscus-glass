@@ -45,15 +45,15 @@
 /*
  * What a material draws outside its shape (a hairline, a shadow below: material.ts `outside`),
  * which its filter cannot, its picture ending at the element's box: written by attachGlass into
- * `--glass-outside`, at no specificity, so a host's own shadow wins.
+ * `--glass-outside`, at no specificity, so a host's own shadow wins. It is the element's own: glass
+ * within it (a sheet's buttons, a group's) does not take it.
  */
-:where([data-glass]) {
-  box-shadow: var(--glass-outside, none);
-}
-/* It is the glass's own: glass drawn on it (a group's buttons) does not inherit its outline. */
 @property --glass-outside {
   syntax: '*';
   inherits: false;
+}
+:where([data-glass]) {
+  box-shadow: var(--glass-outside, none);
 }
 /*
  * Light catches a rim where the pointer is near (rim-light.ts, which writes the pointer's place

@@ -36,9 +36,11 @@ import { expectRole, open, pixel } from './helpers.js'
  *      not that glass, or disabled its content is not at 0.4;
  *   9. a Sheet is not a modal dialog: not a <dialog> shown modal in the top layer; the page
  *      behind takes a press; the focus is not within it; Escape does not close it and call
- *      onClose, or the focus does not go back to what opened it; it is not its role's glass; its
- *      glass does not show the page behind it (a pixel within it is the page's untouched), or a
- *      backdrop dims what lies outside it;
+ *      onClose, or the focus does not go back to what opened it; it is not its role's (on the Mac
+ *      no glass but the window's face); a pixel within it is the page's untouched; what lies
+ *      outside it on the Mac is not veiled as macOS 27's window is under a sheet (measured by the
+ *      native A/B, scripts/native-ab: each channel 0.4 of itself plus 0.6 of 180, within a level;
+ *      Yuki Desktop's before left it untouched);
  *  10. a plate does not follow into the top layer: a Sheet of a plated glass (`ios.lens`, a face
  *      that shows past its box) shows the page untouched within it, or its plate does not cover
  *      it;
@@ -265,9 +267,7 @@ for (const platform of platforms)
     expect(await opacity(page.getByRole('combobox', { name: 'On glass' }))).toBeCloseTo(0.4, 5)
   })
 
-test('9. a sheet is a modal dialog in the top layer, its glass showing the page', async ({
-  page,
-}) => {
+test('9. a sheet is a modal dialog in the top layer over the veiled window', async ({ page }) => {
   await open(page, 'panels', { platform: 'macos', extra: 'rgb=40,160,90' })
   const opener = page.getByRole('button', { name: 'Open sheet' })
   const centre = { x: 360 + 210, y: 80 + 60 }
@@ -291,7 +291,8 @@ test('9. a sheet is a modal dialog in the top layer, its glass showing the page'
     beside = await pixel(page, 40, 400)
   evidence.sheet = { state, raw, drawn, outside, beside }
   expect(drawn).not.toEqual(raw)
-  expect(beside).toEqual(outside)
+  for (const [k, level] of outside.entries())
+    expect(Math.abs(beside[k]! - (0.4 * level + 0.6 * 180))).toBeLessThanOrEqual(1)
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
   await expect(log(page)).toHaveText('sheet closed')

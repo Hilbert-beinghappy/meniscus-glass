@@ -174,6 +174,39 @@ export const macos = {
     }),
   },
   /*
+   * An alert (SwiftUI's `.alert`), read off the native A/B (scripts/native-ab) over the window it
+   * veils (css/controls.css), flat grey and the picture alike: light 148.6 + 0.422·Y, the colour
+   * 0.94 of what lies behind; dark 46.9 + 0.629·Y, 1.04; over grey 128 veiled, 216 and 88. Its
+   * blur is not read through the veil (any σ from 8pt fits as well): a pane's of its size, 20. Lit
+   * on top and bottom as a button's glass is: light +19, +5, +2; dark +32, +5, +1. No bend shows
+   * through that blur.
+   */
+  'macos.alert': {
+    blur: 20,
+    tone: {
+      light: { curve: [148.6, 0.422], gain: 0.94 },
+      dark: { curve: [46.9, 0.629], gain: 1.04 },
+    },
+    rim: rim({
+      light: vertical(
+        [0, 19],
+        [0, 0],
+        [
+          [0, 5],
+          [0, 2],
+        ],
+      ),
+      dark: vertical(
+        [0, 32],
+        [0, 0],
+        [
+          [0, 5],
+          [0, 1],
+        ],
+      ),
+    }),
+  },
+  /*
    * A notification banner: close to a menu (blurred 10pt, 11 dark and 9 light measured; a bend
    * A 20, λ 7, w 15), its own tone, the colour 0.93 of the backdrop's dark and 0.77 light; dark, a
    * side's outermost pixel 0.42·X and a faint shadow below (3.5 %); light, a hairline (0.82·X) and
