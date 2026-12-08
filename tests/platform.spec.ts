@@ -21,8 +21,9 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *      not carry `thumb`'s material (ios.lens, its colours parted in three passes, on iOS;
  *      macos.lens, one pass, on macOS), a slider's not `thumb.slider`'s; or a switch given a
  *      material carries the role's instead;
- *   7. a switch is not its platform's size: on iOS other than 63×28 (inferred: iOS 26), on macOS
- *      other than 40×22; or, on, its thumb does not travel to 2pt from the track's end;
+ *   7. a switch is not its platform's size (measured: scripts/native-ab): on iOS other than 63×28
+ *      with a 37×24 thumb, on macOS other than 54×24 with a 32×20 one; or, on, its thumb does not
+ *      travel to 2pt from the track's end;
  *   8. iOS's segmented selection at rest is not the opaque chip: its middle is not
  *      [235, 234, 239] dark (measured) or white light (inferred) over any backdrop, or it is glass
  *      (`data-refracting`) at rest.
@@ -173,10 +174,15 @@ for (const platform of ['ios', 'macos'] as const)
       thumb = (await toggle.locator('[data-glass]').boundingBox())!
     const read = {
       size: [box.width, box.height],
+      thumb: [thumb.width, thumb.height],
       endGap: +(box.x + box.width - (thumb.x + thumb.width)).toFixed(2),
     }
     evidence[`switch/${platform}`] = read
-    expect(read).toEqual({ size: platform === 'ios' ? [63, 28] : [40, 22], endGap: 2 })
+    expect(read).toEqual(
+      platform === 'ios'
+        ? { size: [63, 28], thumb: [37, 24], endGap: 2 }
+        : { size: [54, 24], thumb: [32, 20], endGap: 2 },
+    )
   })
 
 for (const theme of ['light', 'dark'] as const)

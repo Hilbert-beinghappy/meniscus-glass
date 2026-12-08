@@ -1,4 +1,5 @@
 import {
+  useContext,
   useLayoutEffect,
   useRef,
   useState,
@@ -13,14 +14,21 @@ import { materialFor } from '../roles.js'
 import { clamp, rubber, springs } from '../spring.js'
 import { attachGlassTrack, type GlassTrack } from '../track.js'
 import { usePress, useSprings } from './hooks.js'
+import { GlassPlatform } from './platform.js'
 import type { Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
 /*
- * A switch, its sizes the platform's (css/controls.css): the Mac's 40 by 22 (hig-audit.md
- * decision 10), its 18pt thumb travelling 18; held, the thumb widens by a third of itself, into
- * the track. Its thumb is the `thumb` role's glass while held.
+ * A switch (its track css/controls.css's): the Mac's 54 by 24, its thumb a 32 by 20 capsule
+ * travelling 18; iOS's 63 by 28, its thumb 37 by 24 travelling 22 (measured: scripts/native-ab).
+ * Held, its thumb is the `thumb` role's glass, made for the size it is held at: iOS's swells about
+ * its middle into a 59 by 39 lens, past the track; the Mac's keeps its size, as AppKit's does.
  */
+const switches = {
+  macos: { travel: 18, rest: [32, 20], held: [32, 20] },
+  ios: { travel: 22, rest: [37, 24], held: [59, 39] },
+} as const
+
 export function Toggle({
   label,
   checked,
@@ -34,40 +42,41 @@ export function Toggle({
   onChange(value: boolean): void
   disabled?: boolean
 } & Surface) {
-  const glass = useGlass<HTMLSpanElement>({ role, material, dynamic: true }),
+  const { travel, rest, held } = switches[useContext(GlassPlatform)]
+  const glass = useGlass<HTMLSpanElement>({
+      role,
+      material,
+      dynamic: true,
+      made: { width: held[0], height: held[1], radius: held[1] / 2 },
+    }),
     host = useRef<HTMLButtonElement>(null)
   const drag = useRef(false),
     latest = useRef({ checked, onChange }),
-    cancel = useRef<(() => void) | undefined>(undefined),
-    size = useRef({ travel: 0, thumb: 0 })
+    cancel = useRef<(() => void) | undefined>(undefined)
   useLayoutEffect(() => {
     latest.current = { checked, onChange }
   })
   const { values, wake } = useSprings({ x: 0, press: 0 }, (s, reduced) => {
-    if (!glass.ref.current) return
+    const thumb = glass.ref.current
+    if (!thumb) return
     const pressure = clamp(s.press.value, 0, 1),
-      p = reduced ? 0 : pressure
-    const x = s.x.value,
-      { travel, thumb } = size.current,
-      grow = thumb / 3
-    glass.ref.current.style.transform = `translateX(${x - (p * grow * x) / travel}px)`
-    glass.ref.current.style.width = `${thumb + p * grow}px`
+      p = reduced ? 0 : pressure,
+      x = s.x.value
+    const width = rest[0] + p * (held[0] - rest[0]),
+      height = rest[1] + p * (held[1] - rest[1])
+    thumb.style.width = `${width}px`
+    thumb.style.height = `${height}px`
+    thumb.style.transform = `translate(${x - (width - rest[0]) / 2}px, ${(rest[1] - height) / 2}px)`
     glass.setStrength(pressure)
     host.current?.style.setProperty('--toggle-progress', String(clamp(x / travel, 0, 1)))
   })
-  // Its sizes, from the platform's stylesheet.
   useLayoutEffect(() => {
-    const style = getComputedStyle(host.current!)
-    size.current = {
-      travel: parseFloat(style.getPropertyValue('--toggle-travel')),
-      thumb: parseFloat(style.getPropertyValue('--toggle-thumb')),
-    }
-    values.x.snap(latest.current.checked ? size.current.travel : 0)
+    values.x.snap(latest.current.checked ? travel : 0)
     wake()
-  }, [glass.platform])
+  }, [travel])
   useLayoutEffect(() => {
     if (!drag.current) {
-      values.x.aim(checked ? size.current.travel : 0, springs.toggle)
+      values.x.aim(checked ? travel : 0, springs.toggle)
       wake()
     }
   }, [checked])
@@ -89,8 +98,7 @@ export function Toggle({
       onPointerDown={(event) => {
         if (disabled || event.button !== 0 || !event.isPrimary) return
         cancel.current?.()
-        const { travel } = size.current,
-          start = event.clientX,
+        const start = event.clientX,
           initial = checked ? travel : 0
         let moved = false
         drag.current = true
@@ -128,6 +136,7 @@ export function Toggle({
         data-glass="toggle"
         data-role={role}
         className="meniscus-glass-toggle-thumb"
+        style={{ width: rest[0], height: rest[1] }}
       />
     </button>
   )
