@@ -10,10 +10,12 @@ import { expectRole, open, pixel } from './helpers.js'
  *      `aria-pressed` does not select it (its content the accent), its ref is not the <button>,
  *      a className given replaces the package's, or `data-*` is dropped;
  *   2. a variant is not drawn as the platform draws it (scripts/native-ab): primary is not the
- *      accent under a white label; destructive is not the `control` glass untinted under a label in
- *      the danger colour; plain is glass or has a fill, or its label is not the label colour (on
- *      the Mac the text's at 0.85, AppKit's labelColor); bordered prominent is glass, or not the
- *      accent under a white label; secondary is not the `control` glass;
+ *      accent as the prominent glass shows it (within 8 levels of it) under a white label (the
+ *      Mac's a vibrant white, 225 or more in each channel); destructive is not the `control`
+ *      glass untinted under a label in the danger colour; plain is glass or has a fill, or its
+ *      label is not the label colour (on the Mac the text's at 0.85, AppKit's labelColor);
+ *      bordered prominent is glass, or not the accent under a white label; secondary is not the
+ *      `control` glass;
  *   3. a size is not the platform's: small, regular and large are not 24, 28 and 36 tall on the
  *      Mac, 34, 44 and 50 on iOS;
  *   4. loading does not hold it: the button is not disabled and `aria-busy`, it shows no spinner,
@@ -83,6 +85,13 @@ const colourOf = (page: Page, css: string) =>
     element.remove()
     return colour
   }, css)
+const levels = (page: Page, css: string) =>
+  page.evaluate((css) => {
+    const context = document.createElement('canvas').getContext('2d')!
+    context.fillStyle = css
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+  }, css)
 const token = (page: Page, name: string) =>
   page.evaluate((name) => getComputedStyle(document.body).getPropertyValue(name).trim(), name)
 
@@ -119,8 +128,10 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
     page
       .getByRole('button', { name, exact: true })
       .evaluate((element) => getComputedStyle(element).color)
-  expect(read.primary).toBe(await colourOf(page, await token(page, '--accent')))
-  expect(await colour('Save')).toBe(await colourOf(page, await token(page, '--accent-on')))
+  const accent = await levels(page, await token(page, '--accent')),
+    face = await levels(page, read.primary as string)
+  expect(Math.max(...face.map((level, k) => Math.abs(level - accent[k]!)))).toBeLessThanOrEqual(8)
+  expect(Math.min(...(await levels(page, await colour('Save'))))).toBeGreaterThanOrEqual(225)
   await expectRole(page.getByRole('button', { name: 'Delete', exact: true }), 'control', 'macos')
   expect(read.destructive).toBe('rgba(0, 0, 0, 0)')
   expect(await colour('Delete')).toBe(await colourOf(page, await token(page, '--destructive')))
@@ -134,7 +145,7 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
   )
   const confirm = page.getByRole('button', { name: 'Confirm' })
   await expect(confirm).not.toHaveAttribute('data-glass')
-  expect(await background('Confirm')).toBe(read.primary)
+  expect(await background('Confirm')).toBe(await colourOf(page, await token(page, '--accent')))
   expect(await colour('Confirm')).toBe(await colourOf(page, await token(page, '--accent-on')))
 
   // 3.

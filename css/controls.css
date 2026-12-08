@@ -503,6 +503,11 @@
 [data-theme='dark'] .meniscus-glass-button[data-platform='macos'] {
   font-weight: 400;
 }
+/* On the prominent glass's accent lighter still (AppKit's stroke 1.01 light, 1.24 dark; Chromium's
+   1.41 at 460 and 1.14 at 300 in the light). */
+.meniscus-glass-button[data-platform='macos'][data-variant='primary'] {
+  font-weight: 300;
+}
 .meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='small'] {
   border-radius: 5px;
   padding-inline: 12px;
@@ -588,20 +593,104 @@
   background: none;
 }
 /* The variants as SwiftUI's button styles draw them on macOS 27 and iOS 27 (measured:
-   scripts/native-ab). Prominent (`.glassProminent`): the accent, its label white; disabled, the
-   plain glass with its label faded. Destructive: the plain glass, its label in the danger colour
-   (SwiftUI's draws it in the label's colour on glass, red only in alerts and menus: kept red, so
-   it reads as what it is). Plain and borderless: the label alone, in the text's colour, never
+   scripts/native-ab). Prominent (`.glassProminent`): the accent as the glass shows it (below), its
+   label white; disabled, the plain glass with its label faded. Destructive: the plain glass, its
+   label in the danger colour (SwiftUI's draws it in the label's colour on glass, red only in
+   alerts and menus: kept red, so it reads as what it is). Plain and borderless: the label alone, in the text's colour, never
    glass. Bordered (`.bordered`): no glass, a faint fill under the label: on the Mac 0.06 black
    (light) or 0.09 white (dark) in a rounded rectangle at small size, on iOS the secondary fill
    (120 120 128 at 0.16, 0.32 dark) under a label in the accent. Bordered prominent
    (`.borderedProminent`): no glass, the accent to its edge under a white label, no line round it
    and no shadow; disabled, the bordered fill. */
-.meniscus-glass-button:is([data-variant='primary'], [data-variant='borderedProminent']):not(
-    :disabled
-  ) {
+.meniscus-glass-button[data-variant='borderedProminent']:not(:disabled) {
   background: var(--accent);
   color: var(--accent-on);
+}
+.meniscus-glass-button[data-variant='primary']:not(:disabled) {
+  background: var(--prominent);
+  color: var(--prominent-label);
+}
+/* The prominent glass seen magnified (measured: scripts/native-ab), each colour the accent's as the
+   glass shows it (relative to the accent in OKLCH, so a host's accent keeps them). Its face: the
+   middle of what grey 128 and the picture give, the Mac's the accent itself in the light
+   ((0, 119, 240) and (0, 130, 255)), lighter in the dark ((0, 142, 255) and (0, 146, 255)); iOS's a
+   little less vivid in the light ((0, 121, 231) and (0, 131, 246)), lighter in the dark
+   ((19, 151, 251) and (27, 154, 250)). Lit along its top and bottom above the fill, thinning round
+   a corner to nothing on a side, the accent paler and toward cyan: the Mac's a pixel ((0, 155, 255)
+   over grey, (0, 165, 255) over the picture, light; (0, 176, 255) dark), iOS's four
+   ((16, 173, 255) falling to (3, 131, 239) light, (31, 199, 255) to (22, 161, 252) dark); each then
+   fading into the face over a few points. In the light a line just outside it in the accent
+   darkened, not grey: the Mac's a pixel ((0, 96, 206) along its top and bottom, (0, 87, 193) down
+   its sides, drawn (0, 88, 198) as the face is a little bluer), iOS's two ((0, 99, 195) within (46, 107, 164); (0, 86, 174) within (36, 93, 149));
+   dark, only the plain glass's grey line down its sides. The Mac's label the face with 229 levels
+   added (dark 242), as AppKit draws it: (229, 255, 255) on the accent. A layer `--lit-t` thick
+   along the top is the shape moved down by it, grown a pixel and moved a pixel further, so that
+   none shows down a side. */
+.meniscus-glass-button[data-variant='primary'] {
+  --prominent: oklch(from var(--accent) calc(l - 0.001) calc(c * 0.95) calc(h - 1.3));
+  --prominent-lit: oklch(from var(--accent) calc(l + 0.082) calc(c * 0.812) calc(h - 11.2));
+  --prominent-line: oklch(from var(--accent) calc(l - 0.092) calc(c * 0.858) calc(h + 0.3));
+  --prominent-side: oklch(from var(--accent) calc(l - 0.116) calc(c * 0.855) calc(h + 1.3));
+  --prominent-label: rgb(from var(--prominent) calc(r + 229) calc(g + 229) calc(b + 229));
+  --prominent-edge:
+    inset 0 2px 0 -1px var(--prominent-lit), inset 0 -2px 0 -1px var(--prominent-lit),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent),
+    0 -1px 0 var(--prominent-line), 0 1px 0 var(--prominent-line), -1px 0 0 var(--prominent-side),
+    1px 0 0 var(--prominent-side);
+}
+[data-theme='dark'] .meniscus-glass-button[data-variant='primary'] {
+  --prominent: oklch(from var(--accent) calc(l + 0.017) calc(c * 0.957) calc(h - 2.3));
+  --prominent-lit: oklch(from var(--accent) calc(l + 0.089) calc(c * 0.809) calc(h - 14.8));
+  --prominent-label: rgb(from var(--prominent) calc(r + 242) calc(g + 242) calc(b + 242));
+  --prominent-edge:
+    inset 0 2px 0 -1px var(--prominent-lit), inset 0 -2px 0 -1px var(--prominent-lit),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent);
+}
+.meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --prominent: oklch(from var(--accent) calc(l - 0.003) calc(c * 0.888) calc(h - 3));
+  --prominent-lit: oklch(from var(--accent) calc(l + 0.105) calc(c * 0.766) calc(h - 14.9));
+  --prominent-line: oklch(from var(--accent) calc(l - 0.094) calc(c * 0.777) calc(h - 2.2));
+  --prominent-side: oklch(from var(--accent) calc(l - 0.139) calc(c * 0.723) calc(h - 1.6));
+  --prominent-label: var(--accent-on);
+  --lit-2: color-mix(in srgb, var(--prominent-lit) 68%, var(--prominent));
+  --lit-3: color-mix(in srgb, var(--prominent-lit) 43%, var(--prominent));
+  --lit-4: color-mix(in srgb, var(--prominent-lit) 11%, var(--prominent));
+  --prominent-edge:
+    inset 0 calc(4px / 3) 0 -1px var(--prominent-lit),
+    inset 0 calc(-4px / 3) 0 -1px var(--prominent-lit), inset 0 calc(5px / 3) 0 -1px var(--lit-2),
+    inset 0 calc(-5px / 3) 0 -1px var(--lit-2), inset 0 2px 0 -1px var(--lit-3),
+    inset 0 -2px 0 -1px var(--lit-3), inset 0 calc(7px / 3) 0 -1px var(--lit-4),
+    inset 0 calc(-7px / 3) 0 -1px var(--lit-4),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent),
+    0 calc(-1px / 3) 0 var(--prominent-line), 0 calc(1px / 3) 0 var(--prominent-line),
+    calc(-1px / 3) 0 0 var(--prominent-side), calc(1px / 3) 0 0 var(--prominent-side),
+    0 calc(-2px / 3) 0 color-mix(in srgb, var(--prominent-line) 64%, transparent),
+    0 calc(2px / 3) 0 color-mix(in srgb, var(--prominent-line) 64%, transparent),
+    calc(-2px / 3) 0 0 color-mix(in srgb, var(--prominent-side) 72%, transparent),
+    calc(2px / 3) 0 0 color-mix(in srgb, var(--prominent-side) 72%, transparent);
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --prominent: oklch(from var(--accent) calc(l + 0.034) calc(c * 0.882) calc(h - 4.9));
+  --prominent-lit: oklch(from var(--accent) calc(l + 0.144) calc(c * 0.726) calc(h - 26.1));
+  --lit-2: color-mix(in srgb, var(--prominent-lit) 72%, var(--prominent));
+  --lit-3: color-mix(in srgb, var(--prominent-lit) 47%, var(--prominent));
+  --lit-4: color-mix(in srgb, var(--prominent-lit) 19%, var(--prominent));
+  --prominent-edge:
+    inset 0 calc(4px / 3) 0 -1px var(--prominent-lit),
+    inset 0 calc(-4px / 3) 0 -1px var(--prominent-lit), inset 0 calc(5px / 3) 0 -1px var(--lit-2),
+    inset 0 calc(-5px / 3) 0 -1px var(--lit-2), inset 0 2px 0 -1px var(--lit-3),
+    inset 0 -2px 0 -1px var(--lit-3), inset 0 calc(7px / 3) 0 -1px var(--lit-4),
+    inset 0 calc(-7px / 3) 0 -1px var(--lit-4),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent);
+}
+/* At no specificity, as the glass's own outside is (css/glass.css), so a host's shadow and the
+   increased contrast's edge win; over the glass's lines and shadow. */
+:where(.meniscus-glass-button[data-variant='primary']:not(:disabled)) {
+  box-shadow: var(--prominent-edge), var(--glass-outside, 0 0 #0000);
 }
 .meniscus-glass-button[data-variant='destructive'] {
   color: var(--destructive);
