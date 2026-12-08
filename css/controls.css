@@ -19,11 +19,17 @@
   --seg-thumb: rgb(255 255 255 / 0.24);
   --fill-selected: rgb(20 34 64 / 0.08);
   --tab-chip: rgb(20 34 64 / 0.07);
-  /* What is not glass but a control's own surface (a text field, a checkbox, a group of settings):
-     opaque, under an edge (the Mac's; Yuki Desktop's before it took the package). */
+  /* What is not glass but a control's own surface (a text field, a checkbox): opaque, under an
+     edge (the Mac's; Yuki Desktop's before it took the package). */
   --field: #ffffff;
   --field-edge: rgb(20 30 50 / 0.17);
-  --fill-grouped: #ffffff;
+  /* A group of settings (measured: scripts/native-ab): the Mac's a wash of black at 0.03 (white
+     dark) parted by lines at 0.04 (0.05), iOS's opaque, white (dark (28, 28, 30)). */
+  --fill-grouped: rgb(0 0 0 / 0.03);
+  --separator-grouped: rgb(0 0 0 / 0.04);
+  --fill-grouped-opaque: #ffffff;
+  /* iOS's secondary label: lighter than the Mac's, which is `--text-secondary` over a group. */
+  --text-secondary-ios: rgb(60 60 67 / 0.6);
   /* A pane opened over the page (a sheet, a palette, a sidebar floating over the content), laid
      over its thick glass; and the faces of what is glass once transparency is off (Yuki Desktop's
      before: its sheets' glass, its elevated and sidebar backgrounds). */
@@ -53,7 +59,10 @@
   --tab-chip: rgb(255 255 255 / 0.12);
   --field: #26282e;
   --field-edge: rgb(255 255 255 / 0.18);
-  --fill-grouped: #2a2b30;
+  --fill-grouped: rgb(255 255 255 / 0.03);
+  --separator-grouped: rgb(255 255 255 / 0.05);
+  --fill-grouped-opaque: #1c1c1e;
+  --text-secondary-ios: rgb(235 235 245 / 0.6);
   --fill-sheet: rgb(30 32 50 / 0.74);
   --fill-opaque: #26282e;
   --fill-sidebar: #202227;
@@ -1621,14 +1630,26 @@
 .meniscus-glass-disclosure[data-platform='ios'] > summary {
   font-size: 17px;
 }
+/*
+ * A group of settings as SwiftUI's grouped Form draws a section on macOS 27, and iOS 27's inset
+ * grouped list (measured: scripts/native-ab). The Mac's: its header 13pt bold, 10 above the group
+ * and 10 in; the group a faint wash with a 12pt corner and no edge; a row at least 36 tall, 10 in
+ * and 7 above and below what it holds (a pop-up, AppKit's regular 24, makes it 38), a 1pt line
+ * between two rows, 10 in from either end, taking its row's first pixel. iOS's: its header 17pt
+ * semibold in the secondary colour, 20 in and 9 above the group; the group opaque with a 26pt
+ * corner; a row 52 tall, 20 in, the line between two rows 20 in from either end, in the row above's
+ * last point. A value given as text (LabeledContent's) is in the secondary colour on both.
+ */
 .meniscus-glass-settings > h3 {
-  margin: 0 0 6px;
-  font-size: 15px;
-  line-height: 20px;
+  margin: 0 0 10px;
+  padding-inline: 10px;
+  font-size: 13px;
+  line-height: 16px;
   font-weight: 700;
 }
 .meniscus-glass-settings > p {
   margin: 0 0 8px;
+  padding-inline: 10px;
   font-size: 12px;
   line-height: 16px;
   color: var(--text-secondary);
@@ -1636,29 +1657,34 @@
 .meniscus-glass-settings-rows {
   border-radius: 12px;
   background: var(--fill-grouped);
-  box-shadow: inset 0 0 0 var(--line) var(--field-edge);
 }
-/* A group whose actions cannot be undone (logging out, deleting): its edge in the destructive
-   colour at 35 % (Yuki Desktop's before). */
+/* A group whose actions cannot be undone (logging out, deleting): an edge in the destructive
+   colour at 35 % (Yuki Desktop's before; the platforms draw no such group). */
 .meniscus-glass-settings[data-danger] > .meniscus-glass-settings-rows {
   box-shadow: inset 0 0 0 var(--line) color-mix(in srgb, var(--destructive) 35%, transparent);
 }
 .meniscus-glass-settings-row {
+  --row-inset: 10px;
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 16px;
-  min-height: 40px;
-  padding: 8px 12px;
+  min-height: 22px;
+  padding: 7px var(--row-inset);
+}
+.meniscus-glass-settings-row + .meniscus-glass-settings-row {
+  padding-top: 8px;
 }
 .meniscus-glass-settings-row + .meniscus-glass-settings-row::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 12px;
-  right: 0;
-  border-top: 1px solid var(--separator);
+  inset-inline: var(--row-inset);
+  border-top: 1px solid var(--separator-grouped);
+}
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select {
+  height: 24px;
 }
 .meniscus-glass-settings-label {
   display: flex;
@@ -1667,7 +1693,7 @@
   gap: 2px;
   min-width: min(100%, 160px);
   font-size: 13px;
-  line-height: 18px;
+  line-height: 16px;
   overflow-wrap: anywhere;
 }
 .meniscus-glass-settings-label > small {
@@ -1685,12 +1711,34 @@
   max-width: 100%;
   margin-inline-start: auto;
 }
+.meniscus-glass-settings-control:not(:has(> *)) {
+  color: var(--text-secondary);
+}
+.meniscus-glass-settings[data-platform='ios'] > :is(h3, p) {
+  padding-inline: 20px;
+}
+.meniscus-glass-settings[data-platform='ios'] > h3 {
+  margin-bottom: 9px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.meniscus-glass-settings[data-platform='ios'] > h3,
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-control:not(:has(> *)) {
+  color: var(--text-secondary-ios);
+}
 .meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-rows {
   border-radius: 26px;
+  background: var(--fill-grouped-opaque);
 }
 .meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-row {
-  min-height: 52px;
-  padding: 10px 16px;
+  --row-inset: 20px;
+  min-height: 44px;
+  padding-block: 4px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-row::before {
+  top: -1px;
+  border-top-color: var(--separator);
 }
 .meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-label {
   font-size: 17px;

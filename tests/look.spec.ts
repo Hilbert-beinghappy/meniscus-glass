@@ -24,8 +24,10 @@ import { open } from './helpers.js'
  *      and 7 in from its edge;
  *   5. a disabled switch is not faded whole: the switch is not at 0.4, or its thumb stays opaque
  *      over a faded track;
- *   6. a settings group is a faint wash: its rows' fill is not opaque (white light, dark grey
- *      dark) or has no edge; its heading is smaller than 15 or lighter than bold;
+ *   6. a settings group is not the platform's (measured: scripts/native-ab): on the Mac its rows
+ *      are not a wash of black at 0.03 (white dark) with a 12pt corner, or its heading is not 13
+ *      bold; on iOS they are not opaque, white (dark (28, 28, 30)), with a 26pt corner, or its
+ *      heading is not 17 semibold; on either they have an edge;
  *   7. a disabled control does not fade as the rest do: what it shows (a button's, a select's or
  *      a stepper half's content, a segmented control's items and selection, a switch, a slider,
  *      a checkbox, a field) is not at 0.4 in all;
@@ -227,19 +229,35 @@ test('5. a disabled switch fades whole', async ({ page }) => {
   evidence.toggle = read
 })
 
-for (const theme of themes)
-  test(`6. a settings group is an opaque box under a bold heading (${theme})`, async ({ page }) => {
-    await open(page, 'look', { platform: 'macos', theme })
-    const group = page.getByTestId('settings'),
-      rows = await style(group.locator('.meniscus-glass-settings-rows')),
-      heading = await style(group.getByRole('heading', { name: 'Notifications' })),
-      fill = await rgba(page, rows.background)
-    evidence[`settings/${theme}`] = { rows, fill, heading }
-    expect(opaqueFill(theme, fill), String(fill)).toBe(true)
-    expect(await edged(page, rows)).toBe(true)
-    expect(heading.fontSize).toBeGreaterThanOrEqual(15)
-    expect(heading.fontWeight).toBeGreaterThanOrEqual(700)
-  })
+// A group of settings as each platform draws it: its rows' fill by theme, their corner, and its
+// heading's size and weight.
+const settings = {
+  macos: {
+    fill: { light: [0, 0, 0, 0.03], dark: [255, 255, 255, 0.03] },
+    radius: 12,
+    heading: [13, 700],
+  },
+  ios: {
+    fill: { light: [255, 255, 255, 1], dark: [28, 28, 30, 1] },
+    radius: 26,
+    heading: [17, 600],
+  },
+}
+for (const platform of platforms)
+  for (const theme of themes)
+    test(`6. a settings group is the platform's (${platform}, ${theme})`, async ({ page }) => {
+      await open(page, 'look', { platform, theme })
+      const group = page.getByTestId('settings'),
+        rows = await style(group.locator('.meniscus-glass-settings-rows')),
+        heading = await style(group.getByRole('heading', { name: 'Notifications' })),
+        fill = await rgba(page, rows.background),
+        look = settings[platform]
+      evidence[`settings/${platform}/${theme}`] = { rows, fill, heading }
+      expect(fill).toEqual(look.fill[theme])
+      expect(rows.radius).toBe(look.radius)
+      expect(await edged(page, rows)).toBe(false)
+      expect([heading.fontSize, heading.fontWeight]).toEqual(look.heading)
+    })
 
 test('7. every disabled control fades to 0.4', async ({ page }) => {
   await open(page, 'look', { platform: 'macos' })

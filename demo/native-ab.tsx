@@ -170,9 +170,17 @@ function Control({ web }: { web: Web }) {
           ))}
         </GlassGroup>
       )
+    // The Mac's Form fills its frame and lays its section 20pt in from it, from the top; iOS's
+    // list is given as wide as its group (layout.json).
     case 'Settings':
       return (
-        <div style={{ width: web.width }}>
+        <div
+          style={
+            platform === 'macos'
+              ? { width: web.width, height: '100%', padding: 20, boxSizing: 'border-box' }
+              : { width: web.width }
+          }
+        >
           <SettingsGroup heading="Section">
             <SettingsRow label="Notifications">
               <Toggle label="Notifications" checked onChange={none} />

@@ -116,7 +116,8 @@ ASSERTIONS = [
      "Mac text field: fill"),
     ("ios", r"textfield\.roundedBorder", "base", ["height", "radius"], 1, BOTH, FLAT,
      "iOS text field: size"),
-    # A group of settings: the Mac's a translucent grey; iOS's inset grouped.
+    # A group of settings: the Mac's a faint wash with no edge, its rows read where its header and
+    # its labels lie (the wash is 4 levels off the grey, under the box's 5); iOS's inset grouped.
     ("macos ios", r"form\.grouped", "base", ["width", "height"], 1, BOTH, FLAT, "form: size"),
     ("macos ios", r"form\.grouped", "base", ["body.deltaE"], 4, BOTH, FLAT, "form: fill"),
     # The Mac's sidebar: all but opaque in the light.
