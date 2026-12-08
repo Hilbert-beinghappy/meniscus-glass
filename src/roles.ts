@@ -86,8 +86,8 @@ export const roles = {
    * they are (measured: scripts/native-ab): no glass.
    */
   thumb: { ios: 'ios.lens', macos: undefined },
-  /** A slider's thumb while held or dragged, and its track then, which bulges out to join it. */
-  'thumb.slider': { ios: 'ios.lens', macos: 'macos.slider' },
+  /** A slider's thumb while held or dragged (its track stays as it is). */
+  'thumb.slider': { ios: 'ios.slider.lens', macos: 'macos.slider.lens' },
   /** The scrim under Notification Center. */
   'scrim.notifications': { ios: 'ios.scrim.nc', macos: undefined },
   /** The scrim under Control Center. */

@@ -4,6 +4,7 @@ import {
   normalized,
   ring,
   sampled,
+  turning,
   type Material,
   type Points,
   type Rim,
@@ -75,32 +76,6 @@ const point: Points = [
   [0.5, 1],
   [1, 0],
 ]
-/*
- * A rim one way along its top and bottom (`crest`) and another down its sides (`flank`), read a
- * device pixel (1/3 pt) at a time, [mix, add] the outermost first (ring, material.ts): the one
- * giving way to the other through a corner as cos⁴ and sin⁴ of the angle from the vertical.
- */
-type Entries = readonly (readonly [number, number])[]
-const turning = (crest: Entries, flank: Entries): RimTable => {
-  const pad = (entries: Entries) =>
-    Array.from(
-      { length: Math.max(crest.length, flank.length) },
-      (_, k) => entries[k] ?? ([0, 0] as const),
-    )
-  const top = ring(pad(crest), 1 / 3),
-    side = ring(pad(flank), 1 / 3)
-  return {
-    ...top,
-    rows: top.rows.map((row, k) => {
-      const c = Math.cos(rad(15 * k)) ** 4,
-        s = Math.sin(rad(15 * k)) ** 4
-      return row.map(
-        ([mix, add], n) =>
-          [c * mix + s * side.rows[k]![n]![0], c * add + s * side.rows[k]![n]![1]] as const,
-      )
-    }),
-  }
-}
 const lift = (amount: number, light: number, angular: Points, radial: Points): Rim => ({
   mode: 'lift',
   amount,
@@ -215,6 +190,32 @@ const frosted = (outermost: readonly [number, number]): Material => ({
     dark: { lines: lines(0.5, 0, 0.71), shadow: { y: 8, blur: 32, opacity: 0.17 } },
   },
 })
+
+/*
+ * A held slider's rim (ios.slider.lens), a device pixel at a time from its edge: along its top and
+ * bottom, down its ends, and in the dark the shade its face takes toward its ends.
+ */
+const sliderCrest = [
+  [0.33, 0],
+  [0.3, 0],
+  [0, 8],
+  [0, 30],
+  [0, 20],
+  [0, 9],
+  [0, 7],
+  [0, 5],
+  [0, 4],
+  [0, 2],
+] as const
+const sliderFlank = [
+  [0.27, 0],
+  [0.55, 0],
+  [0.43, 0],
+  [0.23, 0],
+] as const
+const sliderShade = [0.12, 0.1, 0.1, 0.1, 0.1, 0.08, 0.07, 0.05, 0.045, 0.03, 0.02, 0.01].map(
+  (mix) => [mix, 0] as const,
+)
 
 /** The iOS materials (`ios.*`), and the scrims laid under a modal. */
 export const ios = {
@@ -369,11 +370,36 @@ export const ios = {
           [0.45, 0],
           [0.12, 0],
         ],
+        1 / 3,
       ),
       width: 'pixel',
       colour: [0.2, 0.7, 1],
     },
     outside: { lines: lines(2 / 3, 0.3, 0.2) },
+  },
+  /*
+   * A slider's thumb held (read off the native A/B, scripts/native-ab, over grey 128): clear, no
+   * blur, its face what lies beneath at its own size (the track seen through it as it is), a little
+   * lighter (+8: native's +4 to +10 toward its top, +14 toward its bottom). Along its top and bottom
+   * a dark line two pixels wide just inside its edge (native's 86 and 106 on top, 98 and 89 below;
+   * 91 and 95 here), then a neutral highlight (native's 161, 161, 150 on top, 127, 172, 163 below;
+   * +8, +30, +20 here) falling to nothing by 3pt; round its ends the line darker and wider, read
+   * across 0.78 of the way down (99, 67, 78, 105 light, 72, 56, 75, 103 dark), no highlight, the
+   * line holding its depth through the turn. In the dark the face darkens toward its ends, by 14
+   * levels 2pt in, gone 6pt in. Nothing parts. Its band bends as the switch's lens does, unminified.
+   */
+  'ios.slider.lens': {
+    blur: 0,
+    bend: { profile: { law: 'corner', share: 0.19, least: 3, pull: 2, power: 1 }, turn: 1 },
+    tone: tone(8, 1),
+    rim: {
+      mode: 'table',
+      table: {
+        light: turning(sliderCrest, [...sliderFlank, [0, 3], [0, 1]], 1 / 3, true),
+        dark: turning(sliderCrest, [...sliderFlank, ...sliderShade], 1 / 3, true),
+      },
+      width: 'pixel',
+    },
   },
   /*
    * The lock screen pushed up to unlock: a full-width sheet, no blur, dimmed (×0.93), a wide bend

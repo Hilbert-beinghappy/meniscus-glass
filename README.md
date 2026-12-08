@@ -114,7 +114,8 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `macos.pane` | 带文字的面板 | `min(20, 0.24 × 短边)` | 同上 | 同上 | 表格，细；短边超过 200pt 不画 |
 | `macos.control` | 窗口里的按钮、工具栏项（原来的 `{ lens: 'pane' }`） | 样式表的 2 | 同上 | 同上 | 表格，细 |
 | `macos.lens` | 原来的 `{ lens: 'lens' }`（按住的透镜；组件的开关、分段控件在 Mac 上按住不变成玻璃，不再用它） | 样式表的 0.4 | 圆角带 `0.19·r`，取 2.16 倍深处 | — | 表格，细 |
-| `macos.slider` | 按住的滑块拇指（原来的 `{ lens: 'slider' }`） | 样式表的 0.4 | 圆角带 `0.1·r`，取 6 倍深处 | — | — |
+| `macos.slider` | 原来的 `{ lens: 'slider' }`（按住的滑块拇指；组件的滑块换成了 `macos.slider.lens`） | 样式表的 0.4 | 圆角带 `0.1·r`，取 6 倍深处 | — | — |
+| `macos.slider.lens` | 按住的滑块拇指（29×24、10.5pt 圆角） | 0 | — | `8 + X` | 表格，按像素：上下沿最外一像素暗线（128 灰上 98），下一像素约同灰（下沿稍暗），再往里一道亮线（169）落回面；两侧一像素暗线（混黑 0.34），转弯处不变浅 |
 | `macos.cc` | 控制中心的模块和圆开关 | 4 | A 67，λ 4.8，w 12.5 | `35.6 + 0.61·X`，g 1.1，两种主题相同 | 表格，竖直：上下最外一像素 +74，往里 +19、+11、+8、+5、+3；两侧最外一像素 `0.65·X` |
 | `macos.cc.small` | 控制中心的小胶囊 | 3.25 | A 47，λ 2.15，w 4.6 | 同上 | 同上 |
 | `macos.menu` | tooltip、Dock 里打开的文件夹 | 12 | `17.1·(1 − d/10.8)^1.29` | 深色 `33.3 + 0.992·X − 0.00233·X²`，浅色 `145.4 + 0.486·X − 0.000213·X²`；g 深色 0.88、浅色 0.6 | 表格，竖直；外面一像素近黑描边，向下的阴影 |
@@ -138,6 +139,7 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `ios.app.control` | App 里的导航按钮 | 3 | 归一化，λ 2.7 | `9 + Y` | add +12，一圈 |
 | `ios.app.search` | App 的搜索框 | 3 | 归一化，λ 2.7 | `10 + Y` | add +45，45° 和 225° 最亮 |
 | `ios.lens` | 按住或拖动的控件 | 0 | 面缩小到 0.81 倍（看得到盒子外面），边带 `W = 0.19·r` | `Y − 2.5` | 表格，按通道配重：上下沿最外一像素偏蓝青（+8 / +29 / +41），往里两三像素比面亮；两端往里三像素变暗（留下面的四分之一、一半、九成）；外面一圈 0.67pt 的暗线；不分色 |
+| `ios.slider.lens` | 按住的滑块拇指（59×38 的胶囊） | 0 | 同 `ios.lens` 的边带，不缩小 | `8 + Y` | 表格，一圈：上下沿里面两像素暗线（128 灰上 91、95），再往里一道中性的亮线（+8、+30、+20）3pt 内落回面；两端四像素暗线，转弯处不变浅；深色里面向两端变暗（2pt 处暗 14 级，6pt 内消失）；不分色 |
 | `ios.lockSheet` | 上滑解锁时的锁屏 | 0 | `24.6·(1 − d/31.3)^2.33` | `0.93·X` | lift 0.07；色散（蓝深 9.7pt，红浅 4.8pt） |
 | `ios.scrim.nc` | 通知中心的底 | 0 | — | `0.448·X` | — |
 | `ios.scrim.cc` | 控制中心的底 | 8 | — | `10 + 0.40·X` | — |
@@ -191,7 +193,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
 | `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（透过玻璃的强调色、白字，上下沿一道更亮的光，`.glassProminent`；停用时退成玻璃）/ `destructive`（玻璃，字是危险色）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，Mac 上是正文色的 85%，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形、字是正文色的 85%，iOS 上是 secondary 填色（120 120 128，浅色 16%、深色 32%）、字是强调色）/ `borderedProminent`（不是玻璃，强调色一直铺到边、白字，没有描边和阴影，`.borderedProminent`；停用时是 bordered 的淡底）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形，大号圆角 17；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按住照平台（`usePress`，原生对照实测）：iOS 连字放大到 1.17 倍、从按住的地方亮起，Mac 不放大、浅色变暗深色变亮（`primary` 是强调色本身变深变亮），圆按钮 1.08 倍；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
-| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜，iOS 上鼓得比控件还大（开关 59×38、分段控件 75×44），外面一圈暗线，下面一圈阴影；Mac 上开关和分段控件的拇指按住不变（原生如此），分段控件按着的那一段压暗（深色提亮）；开关 Mac 54×24（设置组里是 36×16 的小号）、开时强调色，iOS 63×28、开时系统绿；分段控件各项等宽，Mac 选中的一段是强调色、白字，iOS 选中块是内缩 2 的白色胶囊（以上原生对照实测）；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
+| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜，iOS 上鼓得比控件还大（开关 59×38、分段控件 75×44），外面一圈暗线，下面一圈阴影；Mac 上开关和分段控件的拇指按住不变（原生如此），分段控件按着的那一段压暗（深色提亮）；开关 Mac 54×24（设置组里是 36×16 的小号）、开时强调色，iOS 63×28、开时系统绿；分段控件各项等宽，Mac 选中的一段是强调色、白字，iOS 选中块是内缩 2 的白色胶囊（以上原生对照实测）；滑块的拇指静止时是白色实心，下面一层软阴影（iOS 37×24，Mac 20×16），按住鼓成透镜（iOS 59×38，Mac 29×24、10.5pt 圆角），下面一圈阴影，轨道不变 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | —（不是玻璃） | 照平台画，给 `role` 才是玻璃：iOS 是 UIStepper 的 93×32 淡底胶囊，− 和 + 中间一条分隔；Mac 是 AppKit 的步进器：上下两个箭头叠在 20×24 的淡底方块里；到头的一半禁用 |
 | `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认照平台画，不是玻璃：Mac 是 24 高的半透明浅底、外面一圈细边（搜索框是同样的胶囊），iOS 是 34 高的白底（搜索框是 44 高的 tertiary 填色胶囊）；给的宽是整个框的宽；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
@@ -319,18 +321,7 @@ group.dispose()
 
 `GlassGroup` 的 ref 就是这个组（`move`、`shapes`）。算法和测量见 [docs/design.md](docs/design.md) 第 13 节。
 
-`Slider` 按住时，轨道变成拇指那种材质的玻璃，在拇指两侧鼓起来接住它，跟手拖动也连着；拇指本身仍是它自己的透镜（iOS 缩小 0.81 倍、红蓝分开）。轨道的贴图在空闲时分块画好，拖动时只挪各块的位置，不重画、不强制布局。自己做滑块时用 `attachGlassTrack`：
-
-```ts
-import { attachGlassTrack } from 'meniscus-glass'
-
-// track 是定位元素（轨道），板放在它后面、拇指前面
-const glass = attachGlassTrack(track, { material: 'ios.lens', spacing: 12, thumb: 33 })
-glass.slide(left, right, strength) // 拇指两侧离轨道左端多远（pt），玻璃有多强（0 时没有）
-glass.dispose()
-```
-
-还不支持的：组不缩放（`magnification`）、没有指针光和描边阴影；一般的组成员只能用 `move` 按弹簧移动，跟手拖动的融合只有滑块的轨道；组不能嵌套。
+还不支持的：组不缩放（`magnification`）、没有指针光和描边阴影；组成员只能用 `move` 按弹簧移动；组不能嵌套。
 
 ### 其他导出
 
@@ -343,8 +334,7 @@ glass.dispose()
 - `useSprings`、`usePress`、`capturePointer`、`swallowDragClick`：控件动效的基础件。
 - `materials`、`materialOf`、`exponential`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
 - `lens(width, height, radius, material, theme, space)`：一块玻璃的贴图（同一材质同一尺寸共用一份）。
-- `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）；`paintFused(shapes, spacing, material, theme, space, box, hole?)`：同样的场画在给定的范围里、挖掉 `hole`，不缓存。
-- `attachGlassTrack(track, { material, spacing, thumb })`：滑块按住时从轨道里鼓出来接住拇指的玻璃（上面玻璃组一节）。
+- `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）。
 - `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 
 控件的样式变量（`--accent`、`--toggle-off`、`--tab-chip` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。

@@ -27,7 +27,15 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *      travel to 2pt from the track's end;
  *   8. iOS's segmented selection at rest is not its chip (measured): light, its middle is not
  *      white over any backdrop; dark, not 0.29 of [237, 237, 247] over the track's 0.24 of
- *      [118, 118, 128] over the backdrop; or it is glass (`data-refracting`) at rest.
+ *      [118, 118, 128] over the backdrop; or it is glass (`data-refracting`) at rest;
+ *   9. a slider is not its platform's (measured: scripts/native-ab), or loses its motion: its
+ *      thumb at rest is other than iOS's 37×24 capsule or the Mac's 20×16 one; grabbed 3pt off its
+ *      middle, the value jumps, or the thumb is other than iOS's 59×38 capsule or the Mac's 29×24
+ *      with a 10.5pt corner, or not swollen about its middle; held, the track moves or changes size,
+ *      or its fill does not end at the thumb's middle; dragged quickly, the thumb does not stretch
+ *      along the drag (wider and shorter than held); pulled 40pt past the right end, the value is
+ *      not the maximum or the thumb does not follow a little way (its middle 1 to 12pt past where
+ *      it rests at the end); let go, it does not spring back to rest at the end.
  * Each role's material and the numbers read are written as the test's output (platform.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -232,4 +240,73 @@ for (const theme of ['light', 'dark'] as const)
       for (const [k, level] of read[backdrop]!.entries())
         expect(Math.abs(level - meant[k]!), `${backdrop} ${k}`).toBeLessThanOrEqual(2)
     }
+  })
+
+for (const platform of ['ios', 'macos'] as const)
+  test(`9. the slider is the ${platform}'s, held and dragged`, async ({ page }) => {
+    const sizes = {
+      ios: { rest: [37, 24, 12], held: [59, 38, 19] },
+      macos: { rest: [20, 16, 8], held: [29, 24, 10.5] },
+    }[platform]
+    await open(page, 'controls', { platform })
+    const slider = page.getByRole('slider', { name: 'Level' }),
+      thumb = slider.locator('[data-glass]'),
+      track = slider.locator('.meniscus-glass-slider-track')
+    // Box and corner of the thumb, the track's box, and where its fill ends.
+    const read = async () => {
+      const [knob, bar] = await Promise.all(
+        [thumb, track].map((locator) =>
+          locator.evaluate((element) => {
+            const box = element.getBoundingClientRect(),
+              fill = element.firstElementChild?.getBoundingClientRect()
+            return {
+              x: box.x + box.width / 2,
+              y: box.y + box.height / 2,
+              width: box.width,
+              height: box.height,
+              radius: parseFloat(getComputedStyle(element).borderTopLeftRadius),
+              left: box.left,
+              right: box.right,
+              fill: fill?.right ?? 0,
+            }
+          }),
+        ),
+      )
+      return { knob: knob!, bar: bar!, value: Number(await slider.getAttribute('aria-valuenow')) }
+    }
+    const rest = await read()
+    expect([rest.knob.width, rest.knob.height, rest.knob.radius]).toEqual(sizes.rest)
+
+    await page.mouse.move(rest.knob.x + 3, rest.knob.y)
+    await page.mouse.down()
+    await page.waitForTimeout(700)
+    const held = await read()
+    expect(held.value, 'no jump').toBe(rest.value)
+    expect([held.knob.width, held.knob.height, held.knob.radius]).toEqual(sizes.held)
+    expect(Math.abs(held.knob.x - rest.knob.x), 'about its middle').toBeLessThanOrEqual(0.5)
+    expect(Math.abs(held.knob.y - rest.knob.y), 'about its middle').toBeLessThanOrEqual(0.5)
+    expect(held.bar, 'the track as it was').toEqual(rest.bar)
+    expect(Math.abs(held.bar.fill - held.knob.x), 'filled to its middle').toBeLessThanOrEqual(0.5)
+
+    // Quickly, a few points a move.
+    for (let k = 1; k <= 8; k++) await page.mouse.move(rest.knob.x + 3 + 6 * k, rest.knob.y)
+    const moving = await read()
+    expect(moving.knob.width, 'stretched along').toBeGreaterThan(sizes.held[0]!)
+    expect(moving.knob.height, 'and thinner').toBeLessThan(sizes.held[1]!)
+
+    const end = rest.bar.right - sizes.rest[0]! / 2
+    await page.mouse.move(rest.bar.right + 40, rest.knob.y, { steps: 10 })
+    await page.waitForTimeout(400)
+    const pulled = await read()
+    expect(pulled.value).toBe(100)
+    expect(pulled.knob.x - end, 'follows a little way').toBeGreaterThan(1)
+    expect(pulled.knob.x - end, 'only a little way').toBeLessThan(12)
+
+    await page.mouse.up()
+    await page.waitForTimeout(1200)
+    const settled = await read()
+    evidence[`slider/${platform}`] = { rest, held, moving, pulled, settled }
+    expect([settled.knob.width, settled.knob.height]).toEqual(sizes.rest.slice(0, 2))
+    expect(Math.abs(settled.knob.x - end), 'back at the end').toBeLessThanOrEqual(0.5)
+    expect(settled.value).toBe(100)
   })

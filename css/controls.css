@@ -244,7 +244,6 @@
 .meniscus-glass-toggle[data-platform='ios'] {
   --toggle-on: #34c759;
   --toggle-off: var(--toggle-off-ios);
-  --toggle-shadow: 0.073;
   width: 63px;
   height: 28px;
 }
@@ -254,33 +253,50 @@
 }
 [data-theme='dark'] .meniscus-glass-toggle[data-platform='ios'] {
   --toggle-on: #30d158;
-  --toggle-shadow: 0.2;
 }
 .meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-thumb {
   --toggle-clear: 0.9;
   box-shadow: var(--glass-outside, 0 0 #0000);
 }
-/* What iOS's held lens casts (react/controls.tsx lays it under the thumb at the thumb's size, as
-   strong as the press): light passes through the clear lens and its rim casts the shadow, a ring
-   round its shape dropped 6pt, a little narrower (0.965), soft both ways (blurred 4, 3.4 wide),
-   black at 0.073 light and 0.2 dark; cut off above its lower half, so that the band along the
-   lens's top does not show it. So it is deepest 5pt below the lens and lighter just under its edge
-   (a ring fitted to the native's shadow round and under the lens, measured: scripts/native-ab). */
-.meniscus-glass-toggle-shade {
+/* What a held thumb's lens casts (react/controls.tsx lays it under the thumb at the thumb's size,
+   as strong as the press): light passes through the clear lens and its rim casts the shadow, a
+   ring round its shape dropped 6pt, a little narrower (0.965), soft both ways (blurred 4, 3.4
+   wide), black at 0.073 light and 0.2 dark; cut off above its lower half, so that the band along
+   the lens's top does not show it. So it is deepest 5pt below the lens and lighter just under its
+   edge (a ring fitted to the native's shadow round and under iOS's switch, measured:
+   scripts/native-ab). A slider's reads as deep, deepest nearer it: iOS's dropped 5pt, the Mac's
+   4pt and narrower (0.8), its shadow beside the thumb faint (5 levels light, 13 dark, gone by 3
+   or 4pt). The Mac's switch, which does not turn to glass, casts none. */
+.meniscus-glass-shade {
+  --shade: 0.073;
   position: absolute;
-  top: 2px;
-  left: 2px;
-  border-radius: var(--r-capsule);
+  top: 0;
+  left: 0;
   opacity: 0;
   pointer-events: none;
 }
-.meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-shade {
+[data-theme='dark'] .meniscus-glass-shade {
+  --shade: 0.2;
+}
+.meniscus-glass-toggle > .meniscus-glass-shade {
+  top: 2px;
+  left: 2px;
+  border-radius: var(--r-capsule);
   translate: 0 6px;
+}
+:is(.meniscus-glass-toggle[data-platform='ios'], .meniscus-glass-slider) > .meniscus-glass-shade {
   scale: 0.965 1;
   clip-path: inset(45% -12px -12px -12px);
   box-shadow:
-    0 0 4px 3.4px rgb(0 0 0 / var(--toggle-shadow)),
-    inset 0 0 4px 3.4px rgb(0 0 0 / var(--toggle-shadow));
+    0 0 4px 3.4px rgb(0 0 0 / var(--shade)),
+    inset 0 0 4px 3.4px rgb(0 0 0 / var(--shade));
+}
+.meniscus-glass-slider > .meniscus-glass-shade {
+  translate: 0 5px;
+}
+.meniscus-glass-slider[data-platform='macos'] > .meniscus-glass-shade {
+  translate: 0 4px;
+  scale: 0.8 1;
 }
 /*
  * iOS's segmented control (iOS 27, measured: scripts/native-ab): a 32pt capsule of the system's
@@ -325,16 +341,14 @@
       rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.047));
 }
 /*
- * The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. The track
- * beyond it is seen as the platform's is (measured: scripts/native-ab): black at 0.09 (117 over
- * grey 128 on the Mac, 115 on iOS), white at 0.1 dark (141, 140).
+ * A slider, the platform's (measured: scripts/native-ab): a 6pt track, the accent up to the thumb's
+ * centre. The track beyond it is seen as the platform's is: black at 0.09 (117 over grey 128 on
+ * the Mac, 115 on iOS), white at 0.1 dark (141, 140).
  */
 .meniscus-glass-slider {
   --slider-track: rgb(0 0 0 / 0.09);
-  /* The thumb at rest: white (light), 231 grey under a white hairline (dark). */
+  /* The thumb at rest: white; the Mac's 237 grey in the dark. */
   --slider-knob: #ffffff;
-  /* What the held glass adds to what it shows: WWDC25 219 reads it 13 levels darker. */
-  --slider-glass: rgb(0 0 0 / 0.05);
   position: relative;
   height: 36px;
   min-width: 60px;
@@ -346,8 +360,9 @@
 }
 [data-theme='dark'] .meniscus-glass-slider {
   --slider-track: rgb(255 255 255 / 0.1);
-  --slider-knob: #e7e7e9;
-  --slider-glass: rgb(255 255 255 / 0.04);
+}
+[data-theme='dark'] .meniscus-glass-slider[data-platform='macos'] {
+  --slider-knob: rgb(237 237 237);
 }
 .meniscus-glass-slider-track {
   position: absolute;
@@ -366,46 +381,29 @@
   border-radius: inherit;
   background: var(--accent);
 }
+/*
+ * The thumb (react/controls.tsx gives its size): solid at rest under a soft shadow, deepest just
+ * below it (iOS's 9 levels 1pt below over grey 128, reaching 8 or 9pt; the Mac's 10, reaching 10
+ * to 12pt, its halo a little deeper in the dark; fitted as box-shadows to the native's, measured:
+ * scripts/native-ab); held, clear glass, its shadow then the one laid under it
+ * (`.meniscus-glass-shade`), frosting back over as it settles.
+ */
 .meniscus-glass-slider-thumb {
-  --held: 0;
+  --slider-rest: calc(1 - var(--glass-pressure, 0));
   position: absolute;
   left: 0;
-  top: 8px;
-  width: 24px;
-  height: 20px;
-  border-radius: var(--r-capsule);
   pointer-events: none;
-  /* Solid at rest; held, clear glass that shows the track and bends it at its rim, then frosts
-     back over as it settles. */
-  background:
-    radial-gradient(
-      closest-side,
-      transparent 72%,
-      rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.06))
-    ),
-    color-mix(
-      in srgb,
-      var(--slider-knob) calc((1 - var(--glass-pressure, 0)) * 100%),
-      var(--slider-glass)
-    );
-  backdrop-filter: var(--refract,) blur(calc((1 - var(--glass-pressure, 0)) * 4px)) var(--seal,);
-  /* A white hairline at rest; held, a bright rim, the edge's thickness faintly shaded within, and
-     WWDC25 219's soft shadow (about 0.12 of the height down, 6% dark). */
+  background: color-mix(in srgb, var(--slider-knob) calc(var(--slider-rest) * 100%), transparent);
+  backdrop-filter: var(--refract,) blur(calc(var(--slider-rest) * 4px)) var(--seal,);
   box-shadow:
-    inset 0 0 0 0.5px rgb(255 255 255 / calc(0.7 + var(--glass-pressure, 0) * 0.3)),
-    inset 0 0.75px 0 rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.9)),
-    inset 0 0 2px rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.1)),
-    0 0 0 0.5px rgb(0 0 0 / calc(0.04 - var(--glass-pressure, 0) * 0.02)),
-    0 calc(0.5px + var(--held) * 3.5px) calc(2px + var(--held) * 8px)
-      rgb(0 0 0 / calc(0.12 - var(--held) * 0.04)),
-    0 calc(2px + var(--held) * 2px) calc(8px + var(--held) * 8px) rgb(0 0 0 / 0.06);
+    0 0.5px 3px rgb(0 0 0 / calc(var(--slider-rest) * 0.1)),
+    0 3px 20px rgb(0 0 0 / calc(var(--slider-rest) * var(--slider-halo, 0.1)));
 }
 [data-theme='dark'] .meniscus-glass-slider-thumb {
-  box-shadow:
-    inset 0 0 0 0.5px rgb(255 255 255 / calc(0.8 + var(--glass-pressure, 0) * 0.2)),
-    inset 0 0.75px 0 rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.6)),
-    0 calc(0.5px + var(--held) * 3px) calc(2px + var(--held) * 10px)
-      rgb(0 0 0 / calc(0.3 + var(--held) * 0.1));
+  --slider-halo: 0.12;
+}
+.meniscus-glass-slider[data-platform='ios'] > .meniscus-glass-slider-thumb {
+  box-shadow: 0 1px 10px rgb(0 0 0 / calc(var(--slider-rest) * 0.15));
 }
 /* Keyboard focus only: a press focuses without it. The macOS ring: accent, around the thumb. */
 .meniscus-glass-slider:focus-visible .meniscus-glass-slider-thumb {

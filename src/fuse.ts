@@ -136,19 +136,14 @@ export function fuse(
   return result
 }
 
-/**
- * The joined glass of `shapes` painted over `box` as fuse paints it, not kept; less the inside of
- * `hole` where one is given, its coverage there none, cut as finely as at the outline (track.ts: a
- * slider's thumb, which is its own glass, within its track's).
- */
-export function paintFused(
+// The joined glass of `shapes` painted over `box`.
+function paintFused(
   shapes: readonly Shape[],
   spacing: number,
   material: Material,
   look: 'light' | 'dark',
   space: string | undefined,
   box: Fused['box'],
-  hole?: Shape,
 ): Fused {
   const scale = Math.min(3, Math.max(2, Math.ceil(devicePixelRatio)))
   const bend = material.bend,
@@ -215,9 +210,7 @@ export function paintFused(
         y = box.y + (j + 0.5) / scale,
         field = join(x, y, shapes, corners, spacing),
         distance = field.d / Math.hypot(field.gx, field.gy),
-        coverage =
-          Math.max(0, Math.min(1, 0.5 - distance * scale)) *
-          (hole ? Math.max(0, Math.min(1, 0.5 + rounded(x, y, hole, hole.radius)[0] * scale)) : 1)
+        coverage = Math.max(0, Math.min(1, 0.5 - distance * scale))
       covered.image.data[(j * image.width + i) * 4 + 3] = Math.round(255 * coverage)
       if (distance > 1 / scale || -distance > depth) continue
       const bent = shape ? shape.bend(-distance, field.radius) : 0,

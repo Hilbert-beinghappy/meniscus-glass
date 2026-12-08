@@ -18,7 +18,7 @@ let sequence = 0
  * A glass's filter, as its material asks (design.md §1), in a hidden svg of its own: its map's
  * pieces merged; the blurred backdrop bent by them (where it bends), smoothed, toned in sRGB and
  * lit by the rim; kept where anything lies behind; and, `shaped`, cut to a group's shapes by its
- * coverage (Lens.cut: group.ts, track.ts).
+ * coverage (Lens.cut: group.ts).
  */
 export function glassFilter(material: Material, bending: boolean, shaped = false) {
   const rim = material.rim,

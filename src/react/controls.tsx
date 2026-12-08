@@ -10,9 +10,7 @@ import {
 } from 'react'
 import { reducedMotion } from '../environment.js'
 import { capturePointer, swallowDragClick } from '../pointer.js'
-import { materialFor } from '../roles.js'
 import { clamp, rubber, springs } from '../spring.js'
-import { attachGlassTrack, type GlassTrack } from '../track.js'
 import { InSettings } from './forms.js'
 import { usePress, useSprings } from './hooks.js'
 import { GlassPlatform } from './platform.js'
@@ -146,7 +144,7 @@ export function Toggle({
         )
       }}
     >
-      <span ref={shade} className="meniscus-glass-toggle-shade" />
+      <span ref={shade} className="meniscus-glass-shade" />
       <span
         ref={glass.ref}
         data-glass="toggle"
@@ -476,18 +474,21 @@ function Tab({
 }
 
 /*
- * A settings slider after the Liquid Glass slider of iOS 26 and macOS 26
- * (slider-v2.md): a 6pt track filled with the accent up to a
- * solid thumb. Held, the thumb grows and clears into glass (the `thumb.slider` role's) that bends
- * the track at its rim, and the track turns to the same glass and bulges out to join it
- * (track.ts), as a glass group joins its members `neck` apart; let go, it springs back and frosts
- * over. Grabbed on the thumb it does not jump; pressed elsewhere on the track the thumb comes to
- * the pointer. Dragged quickly it stretches along the drag.
+ * A settings slider, the platform's (measured: scripts/native-ab): a 6pt track filled with the
+ * accent up to a solid thumb under a soft shadow, iOS's 37 by 24, the Mac's 20 by 16. Held, the
+ * thumb swells about its middle and clears into the `thumb.slider` role's glass, iOS's a 59 by 38
+ * capsule, the Mac's 29 by 24 with a 10.5pt corner (its edges on whole pixels, as the native's
+ * are), with a shadow under it; the track stays as it is. Let go, it springs back
+ * and frosts over. Grabbed on the thumb it does not jump; pressed elsewhere on the track the thumb
+ * comes to the pointer. Dragged quickly it stretches along the drag; pulled past an end it follows
+ * a little way and springs back once let go.
  */
-const thumb = { rest: [24, 20], held: [37, 33] } as const
+const knobs = {
+  macos: { rest: [20, 16], held: [29, 24], corner: 10.5 },
+  ios: { rest: [37, 24], held: [59, 38], corner: Infinity },
+} as const
 const stretchPerSpeed = 0.002,
-  stretchLimit = 0.2,
-  neck = 12
+  stretchLimit = 0.2
 
 export function Slider({
   label,
@@ -512,15 +513,19 @@ export function Slider({
   /** The value it was let go at, or keyed to. */
   onCommit?(value: number): void
 }) {
-  const host = useRef<HTMLDivElement>(null),
+  const thumb = knobs[useContext(GlassPlatform)],
+    host = useRef<HTMLDivElement>(null),
     glass = useGlass<HTMLSpanElement>({
       role,
       material,
       dynamic: true,
-      made: { width: thumb.held[0], height: thumb.held[1], radius: thumb.held[1] / 2 },
+      made: {
+        width: thumb.held[0],
+        height: thumb.held[1],
+        radius: Math.min(thumb.corner, thumb.held[1] / 2),
+      },
     }),
-    track = useRef<HTMLSpanElement>(null),
-    fused = useRef<GlassTrack | undefined>(undefined),
+    shade = useRef<HTMLSpanElement>(null),
     // The slider's size, read once it is laid out, never from within a frame that moves it.
     size = useRef({ width: 0, height: 0 })
   // The thumb's place along the track, 0–1, continuous while dragged; the value is its rounding.
@@ -544,22 +549,26 @@ export function Slider({
       stretch = reduced ? 1 : 1 + clamp(s.stretch.value, 0, stretchLimit)
     const w = (thumb.rest[0] + (thumb.held[0] - thumb.rest[0]) * held) * stretch,
       h = (thumb.rest[1] + (thumb.held[1] - thumb.rest[1]) * held) / stretch
+    // Its left edge on a whole device pixel, as the native's edges are: a rim a pixel wide stays
+    // one pixel wide wherever the thumb stops.
     const { width, height } = size.current,
       centre = thumb.rest[0] / 2 + (width - thumb.rest[0]) * position.current,
-      left = centre + (reduced ? 0 : s.edge.value) - w / 2
+      left =
+        Math.round((centre + (reduced ? 0 : s.edge.value) - w / 2) * devicePixelRatio) /
+        devicePixelRatio
     element.style.setProperty('--fill', `${centre}px`)
-    knob.style.width = `${w}px`
-    knob.style.height = `${h}px`
-    knob.style.borderRadius = `${h / 2}px`
-    knob.style.left = `${left}px`
-    knob.style.top = `${(height - h) / 2}px`
-    knob.style.setProperty('--held', clamp(held, 0, 1).toFixed(3))
+    // The shadow it casts while held lies under it, where its glass shows it too
+    // (css/controls.css).
+    for (const node of [knob, shade.current!]) {
+      node.style.width = `${w}px`
+      node.style.height = `${h}px`
+      node.style.borderRadius = `${Math.min(thumb.corner, h / 2)}px`
+      node.style.left = `${left}px`
+      node.style.top = `${(height - h) / 2}px`
+    }
+    shade.current!.style.opacity = String(clear)
     glass.setStrength(clear)
-    fused.current?.slide(left, left + w, clear)
   })
-  // The track is the thumb's glass while it is held: its material, given or the role's.
-  const trackMaterial = material ?? materialFor(role, glass.platform),
-    trackLook = typeof trackMaterial === 'string' ? trackMaterial : JSON.stringify(trackMaterial)
   useLayoutEffect(() => {
     const element = host.current!,
       measure = () => (size.current = { width: element.clientWidth, height: element.clientHeight })
@@ -571,21 +580,6 @@ export function Slider({
     measured.observe(element)
     return () => measured.disconnect()
   }, [])
-  useLayoutEffect(() => {
-    if (!trackMaterial) return
-    const attached = attachGlassTrack(track.current!, {
-      material: trackMaterial,
-      spacing: neck,
-      thumb: thumb.held[1],
-    })
-    fused.current = attached
-    wake()
-    return () => {
-      attached.dispose()
-      fused.current = undefined
-    }
-    // The material is compared by what it is, not by which object it is.
-  }, [trackLook])
   const show = (next: number) => {
     shown.current = next
     host.current?.setAttribute('aria-valuenow', String(next))
@@ -711,15 +705,22 @@ export function Slider({
         wake()
       }}
     >
-      <span ref={track} className="meniscus-glass-slider-track" aria-hidden="true">
+      <span className="meniscus-glass-slider-track" aria-hidden="true">
         <span />
       </span>
+      <span ref={shade} className="meniscus-glass-shade" aria-hidden="true" />
       <span
         ref={glass.ref}
         data-glass="slider"
         data-role={role}
         className="meniscus-glass-slider-thumb"
         aria-hidden="true"
+        style={{
+          width: thumb.rest[0],
+          height: thumb.rest[1],
+          top: `calc(50% - ${thumb.rest[1] / 2}px)`,
+          borderRadius: Math.min(thumb.corner, thumb.rest[1] / 2),
+        }}
       />
     </div>
   )

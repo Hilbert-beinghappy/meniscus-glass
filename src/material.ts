@@ -163,6 +163,40 @@ export const ring = (entries: readonly (readonly [number, number])[], pixel: num
     rows: Array.from({ length: 7 }, () => [first!, ...rest.slice(0, 1), ...rest]),
   }
 }
+type Entries = readonly (readonly [number, number])[]
+/**
+ * A rim one way along its top and bottom (`crest`) and another down its sides (`flank`), each read
+ * a device pixel (`pixel` pt) at a time as `ring` reads it: the one giving way to the other through
+ * a corner as cos⁴ and sin⁴ of the angle from the vertical, or, `shared`, as those two's shares of
+ * their sum (a line both draw keeps its depth through the corner).
+ */
+export const turning = (
+  crest: Entries,
+  flank: Entries,
+  pixel: number,
+  shared = false,
+): RimTable => {
+  const pad = (entries: Entries) =>
+    Array.from(
+      { length: Math.max(crest.length, flank.length) },
+      (_, k) => entries[k] ?? ([0, 0] as const),
+    )
+  const top = ring(pad(crest), pixel),
+    side = ring(pad(flank), pixel)
+  return {
+    ...top,
+    rows: top.rows.map((row, k) => {
+      const angle = (15 * k * Math.PI) / 180,
+        whole = shared ? Math.cos(angle) ** 4 + Math.sin(angle) ** 4 : 1,
+        c = Math.cos(angle) ** 4 / whole,
+        s = Math.sin(angle) ** 4 / whole
+      return row.map(
+        ([mix, add], n) =>
+          [c * mix + s * side.rows[k]![n]![0], c * add + s * side.rows[k]![n]![1]] as const,
+      )
+    }),
+  }
+}
 /** The table's mix and added levels at an angle from the vertical (radians) and a depth (pt), for a
  * band `band` pt wide and the rest pressed to `tail` of its depth. */
 export function tableRim(table: RimTable, angle: number, depth: number, band = 1, tail = 1) {
