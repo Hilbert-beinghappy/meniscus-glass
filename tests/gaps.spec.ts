@@ -9,10 +9,10 @@ import { expectRole, open, pixel } from './helpers.js'
  *   1. a Button does not pass on what a button takes: `aria-label` does not name it,
  *      `aria-pressed` does not select it (its content the accent), its ref is not the <button>,
  *      a className given replaces the package's, or `data-*` is dropped;
- *   2. a variant is not drawn: primary or destructive carry no tint of the accent or the danger
- *      colour over their glass; plain is not the `control` glass untinted, or its label is not the
- *      accent; secondary is not
- *      the `control` glass;
+ *   2. a variant is not drawn as the platform draws it (scripts/native-ab): primary is not the
+ *      accent under a white label; destructive is not the `control` glass untinted under a label in
+ *      the danger colour; plain is glass or has a fill, or its label is not the text's colour;
+ *      secondary is not the `control` glass;
  *   3. a size is not the platform's: small, regular and large are not 24, 28 and 36 tall on the
  *      Mac, 34, 44 and 50 on iOS;
  *   4. loading does not hold it: the button is not disabled and `aria-busy`, it shows no spinner,
@@ -107,19 +107,22 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
       .evaluate((element) => getComputedStyle(element).backgroundColor)
   read.primary = await background('Save')
   read.destructive = await background('Delete')
-  const tint = async (name: string) => {
-    const colour = await colourOf(page, `color-mix(in srgb, var(${name}) 38%, transparent)`)
-    return colour
-  }
-  expect(read.primary).toBe(await tint('--accent'))
-  expect(read.destructive).toBe(await tint('--destructive'))
+  const colour = (name: string) =>
+    page
+      .getByRole('button', { name, exact: true })
+      .evaluate((element) => getComputedStyle(element).color)
+  expect(read.primary).toBe(await colourOf(page, await token(page, '--accent')))
+  expect(await colour('Save')).toBe(await colourOf(page, await token(page, '--accent-on')))
+  await expectRole(page.getByRole('button', { name: 'Delete', exact: true }), 'control', 'macos')
+  expect(read.destructive).toBe('rgba(0, 0, 0, 0)')
+  expect(await colour('Delete')).toBe(await colourOf(page, await token(page, '--destructive')))
   const plain = page.getByRole('button', { name: 'Learn more' })
-  await expectRole(plain, 'control', 'macos')
+  await expect(plain).not.toHaveAttribute('data-glass')
   expect(await plain.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
     'rgba(0, 0, 0, 0)',
   )
-  expect(await plain.evaluate((element) => getComputedStyle(element).color)).toBe(
-    await colourOf(page, await token(page, '--accent')),
+  expect(await colour('Learn more')).toBe(
+    await page.evaluate(() => getComputedStyle(document.body).color),
   )
 
   // 3.

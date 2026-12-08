@@ -717,7 +717,7 @@ function Frames() {
   )
 }
 
-/** Plain round buttons of one size, as many as `count` (case plains): `setCount(n)` changes it. */
+/** Round glass buttons of one size, as many as `count` (case plains): `setCount(n)` changes it. */
 function Plains() {
   const [count, setCount] = useState(Number(query.get('count') ?? 12))
   useLayoutEffect(() => {
@@ -726,7 +726,7 @@ function Plains() {
   return (
     <div className="look-row">
       {Array.from({ length: count }, (_, k) => (
-        <Button key={k} kind="round" variant="plain" aria-label={`Copy ${k + 1}`}>
+        <Button key={k} kind="round" aria-label={`Copy ${k + 1}`}>
           <Icon name="doc" />
         </Button>
       ))}

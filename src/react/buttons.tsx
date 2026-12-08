@@ -9,13 +9,14 @@ import { useGlass } from './use-glass.js'
  */
 export type ButtonKind = 'round' | 'capsule' | 'toolbar'
 /**
- * secondary: the glass alone; primary: the glass tinted with the accent; destructive: tinted with
- * the danger colour; plain: the glass untinted, its label in the accent, and on another glass (a
- * toolbar's, a composer's) its label alone, with no fill; borderless: never glass, its label
- * alone in the text's colour wherever it lies (AppKit's borderless button: a message's actions on
- * a frost that comes and goes, which no glass can be drawn on).
+ * The platform's button styles (SwiftUI's on macOS 27 and iOS 27): secondary, the glass alone
+ * (`.glass`); primary, the accent with a white label (`.glassProminent`), disabled the glass alone;
+ * destructive, the glass with its label in the danger colour; plain and borderless, never glass,
+ * the label alone in the text's colour (`.plain`, AppKit's borderless: a message's actions on a
+ * frost that comes and goes); bordered, never glass, a faint fill under the label (`.bordered`).
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'plain' | 'destructive' | 'borderless'
+export type ButtonVariant =
+  'primary' | 'secondary' | 'plain' | 'destructive' | 'borderless' | 'bordered'
 /** The Mac's 24, 28 and 36; iOS's 34, 44 and 50. */
 export type ButtonSize = 'small' | 'regular' | 'large'
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role'> &
@@ -50,10 +51,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
-  const glass = useGlass<HTMLButtonElement>(
-      { role, material, drawnOnGlass: true },
-      variant !== 'borderless',
-    ),
+  const glassy = variant !== 'borderless' && variant !== 'plain' && variant !== 'bordered'
+  const glass = useGlass<HTMLButtonElement>({ role, material, drawnOnGlass: true }, glassy),
     press = usePress<HTMLButtonElement>(kind === 'round' ? 'compact' : 'command')
   return (
     <button
@@ -70,7 +69,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-kind={kind}
       data-variant={variant}
       data-size={size}
-      data-glass={glass.glass && variant !== 'borderless' ? role : undefined}
+      data-glass={glass.glass && glassy ? role : undefined}
       data-role={role}
       data-platform={glass.platform}
       data-press

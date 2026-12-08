@@ -5,15 +5,16 @@
  * (`data-platform`), and its sizes follow it.
  */
 :where(:root) {
-  --accent: #3a6bd6;
+  --accent: #007aff;
   --accent-on: #ffffff;
-  --destructive: #e0383e;
+  --destructive: #ff383c;
   --control: #ffffff;
   --text-primary: #1b1c20;
   --text-secondary: #3d3f45;
   --separator: rgba(20, 30, 50, 0.1);
   --fill-code: rgba(20, 34, 64, 0.055);
   --fill-control: rgba(20, 34, 64, 0.065);
+  --fill-bordered: rgb(0 0 0 / 0.06);
   --toggle-off: rgba(20, 34, 64, 0.16);
   --seg-thumb: rgb(255 255 255 / 0.24);
   --fill-selected: rgb(20 34 64 / 0.08);
@@ -37,15 +38,15 @@
   --space-5: 12px;
 }
 :where(:root[data-theme='dark']) {
-  --accent: #7fa4ff;
-  --accent-on: #0e1a33;
-  --destructive: #ff6166;
+  --accent: #0088ff;
+  --destructive: #ff4245;
   --control: rgb(255 255 255 / 0.1);
   --text-primary: #f1f2f5;
   --text-secondary: #caccd2;
   --separator: rgba(255, 255, 255, 0.1);
   --fill-code: rgba(255, 255, 255, 0.07);
   --fill-control: rgba(255, 255, 255, 0.09);
+  --fill-bordered: rgb(255 255 255 / 0.09);
   --toggle-off: rgba(255, 255, 255, 0.18);
   --seg-thumb: rgb(255 255 255 / 0.12);
   --fill-selected: rgb(255 255 255 / 0.12);
@@ -504,33 +505,38 @@
   background: var(--accent);
   color: var(--accent-on);
 }
-/* On another glass a button is drawn on it: no filter of its own, a quiet fill; in a group, or
-   plain, none (its label alone: a toolbar's icons, a composer's attach button). */
+/* On another glass a button is drawn on it: no filter of its own, a quiet fill; in a group, none
+   (its label alone: a toolbar's icons, a composer's attach button). */
 .meniscus-glass-button[data-on-glass] {
   backdrop-filter: none;
   background: var(--fill-control);
 }
-.meniscus-glass-group > .meniscus-glass-button[data-on-glass],
-.meniscus-glass-button[data-variant='plain'][data-on-glass] {
+.meniscus-glass-group > .meniscus-glass-button[data-on-glass] {
   background: none;
 }
-/* Tinted glass: the tint laid over the glass at 38 %, 52 % held, so what lies behind, the lens
-   and the rim still show, on other glass too (inferred: macOS 26's prominent glass button). */
-.meniscus-glass-button:is([data-variant='primary'], [data-variant='destructive']) {
-  background: color-mix(in srgb, var(--button-tint) calc(38% + var(--hp, 0) * 14%), transparent);
-}
-.meniscus-glass-button[data-variant='primary'] {
-  --button-tint: var(--accent);
-  font-weight: 600;
+/* The variants as SwiftUI's button styles draw them on macOS 27 and iOS 27 (measured:
+   scripts/native-ab). Prominent (`.glassProminent`): the accent, its label white; disabled, the
+   plain glass with its label faded. Destructive: the plain glass, its label in the danger colour
+   (SwiftUI's draws it in the label's colour on glass, red only in alerts and menus: kept red, so
+   it reads as what it is). Plain and borderless: the label alone, in the text's colour, never
+   glass. Bordered (`.bordered`): no glass, a faint fill under the label: on the Mac 0.06 black
+   (light) or 0.09 white (dark) in a rounded rectangle at small size, on iOS all but unseen under
+   a label in the accent. */
+.meniscus-glass-button[data-variant='primary']:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-on);
 }
 .meniscus-glass-button[data-variant='destructive'] {
-  --button-tint: var(--destructive);
+  color: var(--destructive);
 }
-/* Plain: the glass untinted, its label in the accent (Yuki Desktop's before: its label on the
-   glass, legible over any picture). Borderless: no glass and no fill anywhere, its label alone in
-   the text's colour (AppKit's borderless button; a message's actions over a frost that comes and
-   goes, which no glass can be drawn on). */
-.meniscus-glass-button[data-variant='plain'] {
+.meniscus-glass-button[data-variant='bordered'] {
+  background: var(--fill-bordered);
+}
+.meniscus-glass-button[data-platform='macos'][data-variant='bordered'][data-size='small'] {
+  border-radius: 6px;
+}
+.meniscus-glass-button[data-platform='ios'][data-variant='bordered'] {
+  background: color-mix(in srgb, var(--accent) 3%, transparent);
   color: var(--accent);
 }
 /* Busy: a spinner beside the label, after 0.3 s, so that a quick action does not flash one. */

@@ -56,7 +56,7 @@ import { open } from './helpers.js'
  *  19. a Splitter removed while dragged goes on resizing: moving the pointer after it has gone
  *      still calls onChange, or the page stays marked as dragging (`data-control-drag`);
  *  20. a Button given `aria-busy` by its host loses it;
- *  21. plain buttons of one size and material each build a filter and maps of their own: twelve
+ *  21. round buttons of one size and material each build a filter and maps of their own: twelve
  *      of them carry more than one filter, a theme's change parts them, or removing some takes the
  *      others' filter away.
  * The numbers read are written as the test's output (desktop.json).
@@ -723,7 +723,7 @@ test('20. a button keeps the aria-busy its host gives it', async ({ page }) => {
 
 test('21. glass of one size and material shares one filter and its maps', async ({ page }) => {
   await open(page, 'plains')
-  const buttons = page.locator('[data-variant="plain"]')
+  const buttons = page.locator('[data-kind="round"]')
   await expect(buttons.first()).toHaveAttribute('data-refracting', 'true')
   await expect(buttons.last()).toHaveAttribute('data-refracting', 'true')
   const filters = () =>

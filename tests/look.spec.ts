@@ -6,10 +6,9 @@ import { open } from './helpers.js'
  * How the controls look together (demo/components case look: every control in each of its states
  * over the picture), against macOS and what Yuki Desktop drew before it took the package (v0.1.1).
  * Failure cases, written before the code:
- *   1. a plain button has nothing under its label: it is not the `control` glass (no backdrop
- *      filter), or its glass is tinted, or its label is not the accent; disabled, it loses its
- *      glass; drawn on another glass (a composer's attach button) it still gets a fill or a filter
- *      of its own instead of its label alone;
+ *   1. a plain button is more than its label (SwiftUI's `.plain`, measured: scripts/native-ab):
+ *      it is glass, has a backdrop filter or a fill, or its label is not the text's colour; drawn
+ *      on another glass (a composer's attach button) it gets a fill or a filter of its own;
  *   2. an unchecked checkbox is see-through: its box is not opaque (white light, dark grey dark)
  *      or has no visible edge; disabled, the box is not still opaque under the label's 0.4;
  *   3. a button's size is not the platform's (measured: scripts/native-ab): small, regular and
@@ -85,13 +84,6 @@ const shown = (locator: Locator) =>
       opacity *= Number(getComputedStyle(node).opacity)
     return Math.round(opacity * 1000) / 1000
   })
-const accent = async (page: Page) =>
-  rgba(
-    page,
-    await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
-    ),
-  )
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const field = (page: Page, name: string) =>
   page.locator('.meniscus-glass-field').filter({ has: page.getByLabel(name, { exact: true }) })
@@ -111,24 +103,25 @@ const edged = async (
 }
 
 for (const theme of themes)
-  test(`1. a plain button is glass under an accent label (${theme})`, async ({ page }) => {
+  test(`1. a plain button is its label alone (${theme})`, async ({ page }) => {
     await open(page, 'look', { platform: 'macos', theme })
     await page.waitForTimeout(800)
     const read: Record<string, unknown> = {}
+    const text = await page.evaluate(() => getComputedStyle(document.body).color)
     for (const name of ['Learn more', 'Learn off', 'Add']) {
       const plain = button(page, name),
         look = await style(plain)
       read[name] = { glass: await plain.getAttribute('data-glass'), ...look }
-      await expect(plain, name).toHaveAttribute('data-glass', 'control')
-      expect(look.backdrop, name).toContain('url(')
-      expect((await rgba(page, look.background))[3], `${name}: untinted`).toBe(0)
-      expect(await rgba(page, look.colour), name).toEqual(await accent(page))
+      await expect(plain, name).not.toHaveAttribute('data-glass')
+      expect(look.backdrop, name).toBe('none')
+      expect((await rgba(page, look.background))[3], `${name}: no fill`).toBe(0)
+      expect(await rgba(page, look.colour), name).toEqual(await rgba(page, text))
     }
     // On a composer's glass, its label alone.
     const attach = field(page, 'Prompt').getByRole('button', { name: 'Attach' }),
       on = await style(attach)
     read.attach = on
-    await expect(attach).toHaveAttribute('data-on-glass', '')
+    await expect(attach).not.toHaveAttribute('data-glass')
     expect(on.backdrop).toBe('none')
     expect((await rgba(page, on.background))[3]).toBe(0)
     evidence[`plain/${theme}`] = read
