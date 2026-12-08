@@ -438,7 +438,8 @@ test('13. a palette holds groups of rich results, keys, IME and a modal dialog',
       b = element.getBoundingClientRect()
     return {
       scrolls: element.scrollHeight > element.clientHeight,
-      within: a.top >= b.top && a.bottom <= b.bottom,
+      // Read while it still swells in, the scale leaves the bottoms a ten-millionth apart.
+      within: a.top >= b.top - 0.01 && a.bottom <= b.bottom + 0.01,
     }
   })
   expect(shown).toEqual({ scrolls: true, within: true })
