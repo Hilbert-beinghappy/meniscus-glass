@@ -180,7 +180,11 @@ test("5. the Mac's desktop and its context menu", async ({ page }) => {
   await page.mouse.click(at.x, at.y, { button: 'right' })
   const menu = mac.getByRole('menu', { name: 'Desktop' })
   await expect(menu).toBeVisible()
-  await page.waitForTimeout(600)
+  // Where it rests once it has swelled in (emerge.ts): until its animation starts, which a slow
+  // renderer can put off past any fixed wait, it is drawn at 0.94 of its size, 3% in.
+  await menu.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)).then(() => {}),
+  )
   const placed = (await menu.boundingBox())!
   evidence.contextMenu = { at, placed }
   // At the pointer, or kept within the desktop.
