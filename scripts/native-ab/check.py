@@ -83,8 +83,9 @@ ASSERTIONS = [
      "Mac button, dark: width"),
     ("ios", r"button\.(glass|glassProminent)\.(regular|large)", "base", ["width", "height"], 1,
      BOTH, FLAT, "iOS button: size"),
-    # Held on iOS: a button grows and brightens; a switch's thumb turns into a 73 by 48 lens; a
-    # segmented control's into one 52 tall.
+    # Held on iOS: a button grows and brightens; a switch's thumb turns into a 59 by 39 lens (73
+    # by 48 with the track and its shadow); a segmented control's into a 75 by 44.5 one (52 tall
+    # with its shadow).
     ("ios", r"press\.button\.glass", "press.button.glass", ["width", "height"], 1, BOTH, FLAT,
      "iOS held button: grows"),
     ("ios", r"press\.button\.glass", "press.button.glass", ["body.deltaE"], 5, BOTH, FLAT,
@@ -94,6 +95,29 @@ ASSERTIONS = [
     ("ios", r"press\.segmented", "press.segmented", ["height"], 1, BOTH, FLAT,
      "iOS held segmented control: lens"),
     ("ios", r"toggle\.switch\.on", "base", ["ink.colour"], 5, BOTH, FLAT, "iOS switch: green"),
+    # Held on the Mac nothing swells (AppKit's buttons, switch and segmented control keep their
+    # size); a button darkens in the light and lightens in the dark, its label as it was. A
+    # prominent one is held to 6, as at rest.
+    ("macos", r"press\.button\.glass", "press.button.glass", ["width", "height"], 1, BOTH, FLAT,
+     "Mac held button: keeps its size"),
+    ("macos", r"press\.button\.glass", "press.button.glass", ["body.deltaE"], 4, BOTH, FLAT,
+     "Mac held button: darker (light), lighter (dark)"),
+    ("macos", r"press\.button\.glassProminent", "press.button.glassProminent", ["body.deltaE"], 6,
+     BOTH, FLAT, "Mac held prominent button: darker (light), lighter (dark)"),
+    ("macos", r"press\.toggle\.switch", "press.toggle.switch", ["width", "height"], 1, BOTH, FLAT,
+     "Mac held switch: keeps its size"),
+    ("macos", r"press\.segmented", "press.segmented", ["width", "height"], 1, BOTH, FLAT,
+     "Mac held segmented control: keeps its size"),
+    # A switch: the Mac's 54 by 24 (the box a row taller, its thumb's shadow), iOS's 63 by 28; on,
+    # the Mac's the accent (its dark blue, [18, 124, 250], ΔE 4.4 from the dark accent).
+    ("macos ios", r"toggle\.switch\.(on|off|disabled)|press\.toggle\.switch", "base",
+     ["width", "height"], 1, BOTH, FLAT, "switch: size"),
+    ("macos", r"toggle\.switch\.on", "base", ["ink.colour"], 5, BOTH, FLAT, "Mac switch: accent"),
+    # A segmented control at rest: the Mac's 180 by 24, three 60pt segments; iOS's track too faint
+    # to read (2 or 3 levels off the grey), so its box is its labels' span (416 at 3x, three 55pt
+    # segments) by its chip's 28.
+    ("macos ios", r"picker\.segmented(\.disabled)?|press\.segmented", "base", ["width", "height"], 1,
+     BOTH, FLAT, "segmented control: size"),
     # A sheet and an alert. The Mac's: opaque, the window behind lightened (light) or darkened
     # (dark). iOS's: 386 wide with a 43 corner, the page dimmed, a shadow.
     ("macos", r"sheet|alert", None, ["body.deltaE"], 3, BOTH, FLAT, "Mac sheet: opaque"),
