@@ -2,6 +2,7 @@ import {
   cloneElement,
   createElement,
   forwardRef,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -18,7 +19,7 @@ import type { MaterialId } from '../materials.js'
 import { capturePointer, swallowDragClick } from '../pointer.js'
 import type { Role } from '../roles.js'
 import { springs, type Spring } from '../spring.js'
-import { useSprings } from './hooks.js'
+import { setRef, useSprings } from './hooks.js'
 import { useGlass } from './use-glass.js'
 
 /** What a surface is for, and the material that draws it instead of the role's, if any. */
@@ -40,22 +41,21 @@ export const classes = (...names: (string | false | undefined)[]) => names.filte
  * A piece of glass: the element named (`as`), drawn in the material its platform gives `role`
  * (a card's unless named), or `material`. Where the platform has no glass for the role it is a
  * plain element. Glass inside it would see nothing behind it: lay glass over glass as siblings.
+ * Its ref is the element.
  */
-export function Glass({
-  as = 'div',
-  role = 'card',
-  material,
-  ariaRole,
-  className,
-  children,
-  ...rest
-}: GlassProps) {
+export const Glass = forwardRef<HTMLElement, GlassProps>(function Glass(
+  { as = 'div', role = 'card', material, ariaRole, className, children, ...rest },
+  ref,
+) {
   const glass = useGlass<HTMLElement>({ role, material })
   return createElement(
     as,
     {
       ...rest,
-      ref: glass.ref,
+      ref: (node: HTMLElement | null) => {
+        glass.ref.current = node
+        setRef(ref, node)
+      },
       role: ariaRole,
       className: classes('meniscus-glass-surface', className),
       'data-glass': glass.glass ? role : undefined,
@@ -64,7 +64,7 @@ export function Glass({
     },
     children,
   )
-}
+})
 
 // The rows of a sidebar that are shown and enabled, in order.
 const rows = (sidebar: HTMLElement) =>
@@ -76,18 +76,66 @@ const rows = (sidebar: HTMLElement) =>
  * A sidebar, of the `sidebar` glass: a navigation landmark of rows, in groups or not. The arrow
  * keys move the focus along the rows shown (Up and Down, Home and End); each row is also a stop
  * of the Tab key, as links are.
+ *
+ * Closed (`open` false) it is inert and not shown. Floating (`overlay`: a narrow window's) it lies
+ * over the content, with a shadow; while it is open, a press anywhere else, Escape within it or a
+ * row chosen calls `onOpenChange(false)`. Its toggle is what names it by `aria-controls` (its id):
+ * a press there is the toggle's, and Escape gives the focus back to it. When to float, how wide
+ * it is (a Splitter beside it) and how it moves are its host's. Its ref is the <nav>.
  */
-export function Sidebar({
-  label,
-  role = 'sidebar',
-  className,
-  onKeyDown,
-  ...rest
-}: GlassProps & { label: string }) {
+export const Sidebar = forwardRef<
+  HTMLElement,
+  GlassProps & {
+    label: string
+    open?: boolean
+    overlay?: boolean
+    onOpenChange?(open: boolean): void
+  }
+>(function Sidebar(
+  {
+    label,
+    role = 'sidebar',
+    open = true,
+    overlay = false,
+    onOpenChange,
+    id,
+    className,
+    onKeyDown,
+    onClick,
+    ...rest
+  },
+  ref,
+) {
+  const own = useId(),
+    name = id ?? own,
+    pane = useRef<HTMLElement>(null),
+    latest = useRef(onOpenChange)
+  useLayoutEffect(() => {
+    latest.current = onOpenChange
+    pane.current!.inert = !open
+  })
+  const toggle = () => document.querySelector<HTMLElement>(`[aria-controls~="${CSS.escape(name)}"]`)
+  const floating = overlay && open
+  useEffect(() => {
+    if (!floating) return
+    const press = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (!pane.current!.contains(target) && !toggle()?.contains(target)) latest.current?.(false)
+    }
+    document.addEventListener('pointerdown', press, true)
+    return () => document.removeEventListener('pointerdown', press, true)
+  }, [floating, name])
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(event)
+    if (event.defaultPrevented) return
+    if (floating && event.key === 'Escape') {
+      event.preventDefault()
+      onOpenChange?.(false)
+      toggle()?.focus()
+      return
+    }
     const step = { ArrowDown: 1, ArrowUp: -1, Home: 0, End: 0 }[event.key]
-    if (step === undefined || event.defaultPrevented) return
+    if (step === undefined) return
     const all = rows(event.currentTarget),
       at = all.indexOf(document.activeElement as HTMLButtonElement)
     if (at < 0) return
@@ -105,12 +153,93 @@ export function Sidebar({
       as="nav"
       role={role}
       aria-label={label}
+      id={name}
       className={classes('meniscus-glass-sidebar', className)}
+      data-open={open}
+      data-overlay={overlay || undefined}
       onKeyDown={keys}
+      onClick={(event) => {
+        onClick?.(event)
+        if (floating && (event.target as Element).closest('.meniscus-glass-sidebar-item'))
+          onOpenChange?.(false)
+      }}
       {...rest}
+      ref={(node) => {
+        pane.current = node
+        setRef(ref, node)
+      }}
     />
   )
-}
+})
+
+/**
+ * What resizes a pane beside it: a vertical separator that takes the focus, its value the pane's
+ * width (`aria-valuenow`, between `min` and `max`). Dragged, the pane follows the pointer; the
+ * arrow keys step it by `step` (4), Home and End go to the bounds, a double click calls
+ * `onReset`. It lies on the pane's `edge` (its right unless said): dragged away from the pane,
+ * the pane grows. It takes no room between the panes. What a <div> takes is passed on (its name
+ * is its `aria-label`), its ref included.
+ */
+export const Splitter = forwardRef<
+  HTMLDivElement,
+  Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> & {
+    value: number
+    min: number
+    max: number
+    onChange(value: number): void
+    onReset?(): void
+    edge?: 'left' | 'right'
+    step?: number
+  }
+>(function Splitter(
+  { value, min, max, onChange, onReset, edge = 'right', step = 4, className, ...rest },
+  ref,
+) {
+  const away = edge === 'right' ? 1 : -1
+  const set = (next: number) => onChange(Math.min(max, Math.max(min, next)))
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-valuenow={value}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      tabIndex={0}
+      {...rest}
+      ref={ref}
+      className={classes('meniscus-glass-splitter', className)}
+      data-edge={edge}
+      onPointerDown={(event) => {
+        rest.onPointerDown?.(event)
+        if (event.button !== 0) return
+        const start = event.clientX,
+          from = value
+        capturePointer(
+          event.currentTarget,
+          event.nativeEvent,
+          (move) => set(from + (move.clientX - start) * away),
+          () => {},
+        )
+      }}
+      onKeyDown={(event) => {
+        rest.onKeyDown?.(event)
+        const next = {
+          ArrowRight: value + step * away,
+          ArrowLeft: value - step * away,
+          Home: min,
+          End: max,
+        }[event.key]
+        if (next === undefined) return
+        event.preventDefault()
+        set(next)
+      }}
+      onDoubleClick={(event) => {
+        rest.onDoubleClick?.(event)
+        onReset?.()
+      }}
+    />
+  )
+})
 
 /**
  * A group of a sidebar's rows under its heading, which names it. Collapsible, the heading is a

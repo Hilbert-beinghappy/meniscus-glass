@@ -11,7 +11,9 @@ import { roles } from '../src/roles.js'
  *      missing from the doc;
  *   2. a role names a material that does not exist;
  *   3. a glass is left unclassified: a material no role names, besides the Dock re-measured on
- *      macOS 27, which a host opts into.
+ *      macOS 27, which a host opts into;
+ *   4. a component is undocumented: one exported from meniscus-glass/react is not named in the
+ *      README's usage (its table of components, or for a provider, its own section).
  */
 const optIn = new Set(['macos.dock.27'])
 
@@ -45,4 +47,17 @@ test('every role names a material, and every material has a role', () => {
     (id) => !named.has(id as never) && !optIn.has(id),
   )
   expect(unclassified).toEqual([])
+})
+
+test("every component exported is in the README's usage", async () => {
+  const read = (path: string) => readFile(new URL(path, import.meta.url), 'utf8')
+  const index = await read('../src/react/index.ts'),
+    readme = await read('../README.md')
+  // Values, not types: the PascalCase names not after `type`.
+  const exported = [...index.matchAll(/(?<![\w.])(?<!type )([A-Z]\w+)(?=[,\s}])/g)].map(
+    ([, name]) => name!,
+  )
+  const usage = readme.slice(readme.indexOf('## 用法'), readme.indexOf('## 设计'))
+  const named = new Set([...usage.matchAll(/`(\w+)`/g)].map(([, name]) => name))
+  expect(exported.filter((name) => !named.has(name))).toEqual([])
 })

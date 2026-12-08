@@ -382,6 +382,7 @@ button {
 
 /* The desktop. */
 .desktop {
+  anchor-name: --mac-desktop;
   position: relative;
   z-index: 0;
   flex-shrink: 0;
@@ -536,7 +537,10 @@ button {
   width: 460px;
 }
 .context {
-  position: absolute;
+  position-anchor: --mac-desktop;
+  left: calc(anchor(left) + var(--x, 0px));
+  top: calc(anchor(top) + var(--y, 0px));
+  margin: 0;
   width: 220px;
 }
 .mac-dock {

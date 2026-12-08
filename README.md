@@ -191,18 +191,25 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
 | `TextField`、`SearchField`、`TextArea` | `field`、`search`、`field` | 原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的玻璃；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动；搜索框是 search 地标 |
 | `Select` | `control` | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；属性和 `ref` 透传 |
-| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页；上下方向键、Home、End 在显示的行之间移动焦点；行透传原生按钮属性和 `ref` |
+| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页；上下方向键、Home、End 在显示的行之间移动焦点；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；什么时候浮起、多宽归宿主 |
 | `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
 | `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
-| `Sheet`、`Popover` | `sheet`、`menu` | `Sheet` 是原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素，backdrop 透明；都从打开它的按钮里长出来（`emerge`），关闭时缩回；Escape 关闭，`Popover` 在外面按下也关闭 |
-| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | 打开时焦点在勾选的项，否则第一个可用项；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`；`MenuGroup` 是带标题的一组 |
-| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；结果按 `group` 分组，带 `icon`、`detail`、`shortcut`；方向键移动选中的结果（`aria-activedescendant`，滚进视野），Enter 选择（输入法组字时不选），`onSelect` 拿到事件可读修饰键；没有结果时显示 `empty`；`modal` 时是原生模态 `<dialog>` |
+| `Sheet`、`Popover` | `sheet`、`menu` | `Sheet` 是原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素，backdrop 透明；都从打开它的按钮里长出来（`emerge`），关闭时缩回（宿主直接移除时也缩回）；Escape 关闭，`Popover` 在外面按下也关闭（在打开它的按钮上按下归按钮） |
+| `SheetHeader`、`SheetBody`、`SheetFooter` | —（画在 sheet 上） | sheet 的标题区、中间和按钮区：标题区和按钮区不动，只有中间滚动；没给 `label` 时 sheet 以标题命名、以说明描述；Mac 上标题靠起始边、按钮一行靠末端（主按钮放最后，在最右），iOS 上标题居中、`start`、`end` 放两端的按钮，按钮竖排铺满、主按钮在最上；原生属性和 `ref` 透传 |
+| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | top layer 里的 popover，按钮所在的玻璃和裁切挡不住它；锚在打开它的按钮下面（popover 的 source，`position-anchor: auto`），至少一样宽，下面放不下就翻上去，按钮移动时跟着走；宿主自己的 `left`、`top` 优先（右键菜单另设 `margin: 0`）。打开时焦点在勾选的项，否则第一个可用项；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭并把焦点还给按钮，Tab 关闭并从按钮往后走；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`；`MenuGroup` 是带标题的一组 |
+| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；结果按 `group` 分组，带 `icon`、`detail`、`shortcut`；方向键移动选中的结果（`aria-activedescendant`，滚进视野），Enter 选择（输入法组字时不选），`onSelect` 拿到事件可读修饰键；没有结果时显示 `empty`；`modal` 时是原生模态 `<dialog>`，在外面按下关闭；`input` 给输入框（`readOnly`、描述、`ref`、先于面板的 `onKeyDown`，它 `preventDefault` 的键面板不处理），其余原生属性和 `ref` 给根元素；几百个结果一次打开：每 16 个一批，远离视野的批不排版（`content-visibility: auto`），图标和快捷键接近视野时才画，每个结果一直是带 id 的 option |
 | `Dock` | `dock` | 工具栏，方向键移动焦点 |
 | `Folder` | `folder`，打开后 `folder.open` 盖在 `scrim.folder` 上 | 主屏的文件夹，面板从图块里长出来 |
 | `ControlModule`、`ControlButton`、`ControlSlider` | `module`、`module.button` / `module.capsule`、`module` | 控制中心；开着的按钮是白色（约 250），仍带一半背景的色相 |
 | `LockSheet` | `lock.sheet` | 锁屏上拉：推上去时才是玻璃，过三分之一高度松手就解锁 |
 | `Scrim` | `scrim.notifications` | 模态下面的一整片（`scrim.controls`、`scrim.folder`、`scrim.wallpaper` 同理），沿 `springs.scrim` 出现和消失 |
 | `Pill`、`PageDots`、`Tooltip` | `pill` | 胶囊、页码点（当前页更亮）、悬停或聚焦时出现的提示（长文字换行，最宽 280pt） |
+| `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
+| `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
+| `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头；`open`、`onToggle` 等原生属性和 `ref` 透传 |
+| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块淡填色上；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
+| `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
+| `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
 | `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
 
 ```tsx
@@ -235,6 +242,7 @@ function Screen() {
 - 玻璃里面的玻璃看不到页面：带 `backdrop-filter`、`filter`、小于 1 的 `opacity`、`mask` 或 `clip-path` 的元素会挡住它背后的东西。叠在玻璃上的玻璃要做成兄弟元素。
 - `Folder` 的面板和 scrim 盖住最近的定位祖先（屏幕），所以放文件夹的格子本身不要定位。
 - 按住的拇指（`ios.lens`）挂在元素前面的一块板上，拇指必须是定位元素；组件的样式已经是。
+- 复选框、展开、设置组、横幅和空状态不是玻璃：macOS 的系统设置和 iOS 的分组列表都是不透明的填色。
 
 ### 动效
 

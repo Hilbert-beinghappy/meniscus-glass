@@ -29,7 +29,7 @@ export const roles = {
   field: { ios: 'ios.app.control', macos: 'macos.pane' },
   /** A bar holding controls: a tab bar, a toolbar's group. */
   bar: { ios: 'ios.app.control', macos: 'macos.control' },
-  /** A sidebar. */
+  /** A sidebar, beside the content or floating over it (a narrow window's). */
   sidebar: { ios: 'ios.platter', macos: 'macos.pane' },
   /** A card, a widget of glass, a live activity. */
   card: { ios: 'ios.platter', macos: 'macos.pane' },
@@ -37,7 +37,7 @@ export const roles = {
   'card.flat': { ios: 'ios.platter.flat', macos: 'macos.pane' },
   /** A notification. */
   notification: { ios: 'ios.platter', macos: 'macos.banner' },
-  /** A sheet or a panel over the page. */
+  /** A sheet or a panel over the page, its header and footer drawn on it. */
   sheet: { ios: 'ios.panel', macos: 'macos.pane' },
   /** A popover, a menu, a context menu. */
   menu: { ios: 'ios.panel', macos: 'macos.menu' },

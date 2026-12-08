@@ -13,11 +13,11 @@
 | `search` | 搜索框 | `ios.app.search` | `macos.control` | iOS 实测（App 的搜索框，45° 和 225° 最亮）；macOS 推断，同 `control` |
 | `field` | 文本框、会长高的多行文本框（composer） | `ios.app.control` | `macos.pane` | iOS 推断：与搜索框同族，但没有方向性边光（只有搜索框量到了）；macOS 实测（按短边定模糊，42pt 的输入框是 10pt，对着 NSGlassEffectView 拟合） |
 | `bar` | 标签栏、工具栏里的一组控件 | `ios.app.control` | `macos.control` | 推断：iOS 26 的标签栏是一条浮起的胶囊，与 App 的导航按钮同族；macOS 的工具栏分组同 `control` |
-| `sidebar` | 侧栏 | `ios.platter` | `macos.pane` | macOS 实测（245pt 宽的侧栏 20pt 模糊）；iOS 推断：带文字的一大块玻璃，最近的是平台 |
+| `sidebar` | 侧栏（窗口里，或窄窗口里浮在内容上） | `ios.platter` | `macos.pane` | macOS 实测（245pt 宽的侧栏 20pt 模糊）；iOS 推断：带文字的一大块玻璃，最近的是平台 |
 | `card` | 卡片、玻璃小组件、实时活动 | `ios.platter` | `macos.pane` | iOS 实测（锁屏的通知和实时活动）；macOS 实测（148pt 的气泡 20pt 模糊） |
 | `card.flat` | 分组标题下的平台 | `ios.platter.flat` | `macos.pane` | iOS 实测（A 2.25，边光 0.4 倍）；macOS 同 `card` |
 | `notification` | 通知 | `ios.platter` | `macos.banner` | 都是实测（iOS 锁屏和通知中心；macOS 通知横幅） |
-| `sheet` | sheet、浮在页面上的面板 | `ios.panel` | `macos.pane` | iOS 实测（打开的文件夹面板，中等置信度）；macOS 实测（面板按短边定模糊） |
+| `sheet` | sheet（连同画在它上面的标题区和按钮区）、浮在页面上的面板 | `ios.panel` | `macos.pane` | iOS 实测（打开的文件夹面板，中等置信度）；macOS 实测（面板按短边定模糊） |
 | `menu` | 菜单、右键菜单、popover | `ios.panel` | `macos.menu` | macOS 实测（右键菜单、Apple 菜单；浅色的色彩增益 0.6 是 2026-12 补量的，见第 4 节）；iOS 推断：iOS 的菜单从按钮里长出来，与打开的文件夹面板同族 |
 | `palette` | 命令面板（Spotlight） | `ios.panel` | `macos.spotlight` | macOS 实测（色调与菜单逐项相同，阴影更深；浅色增益同 `menu`）；iOS 推断，同 `menu` |
 | `pill` | 主屏的页码点、搜索胶囊、tooltip | `ios.pill` | `macos.menu` | iOS 实测（主屏）；macOS 实测（Dock 的 tooltip，低置信度：浅色与菜单相同） |
@@ -57,18 +57,25 @@
 | 弹出式按钮（select） | 按钮 → `control`；原生 `<select>`，末端上下箭头 | 玻璃 | 系统菜单弹出 | — | 内容 40% 不透明，玻璃不变 | 显示选中项 | 推断：AppKit 的 pop-up button、iOS 的菜单按钮；弹出的列表是系统的 |
 | 标签栏（iOS） | 栏 → `bar`；选中项的块是填色；拖动 → `thumb` | 一条浮起的胶囊，选中项垫一块 | 按下的项鼓起 | 选中块变成透镜跟着手指（同分段控件） | — | 选中项强调色 | 推断：iOS 26 的标签栏，选择块的行为与分段控件相同 |
 | 工具栏 / 导航栏 | 栏本身不是玻璃（内容从下面滚过）；按钮和按钮组 → `control` / `bar` | 按钮浮在内容上 | 同按钮 | — | 同按钮 | 同按钮 | iOS 实测（导航按钮）；macOS 推断（窗口外框不取桌面） |
-| 侧栏（macOS） | 侧栏 → `sidebar`；行分组，组标题 11pt 次要色，可折叠的组标题是带箭头的按钮 | 一块按短边模糊的玻璃，浮在窗口里 | — | — | — | 选中的行垫一层填色 | macOS 实测（NSGlassEffectView）；分组标题的样式推断自 Finder |
+| 侧栏（macOS） | 侧栏 → `sidebar`；行分组，组标题 11pt 次要色，可折叠的组标题是带箭头的按钮；`Splitter` 调宽，不是玻璃 | 一块按短边模糊的玻璃，浮在窗口里；收起时不显示、inert；窄窗口里浮在内容上（`overlay`，下面一层阴影） | — | 拖分隔条时侧栏跟着指针变宽，到界为止 | — | 选中的行垫一层填色 | macOS 实测（NSGlassEffectView）；分组标题的样式推断自 Finder；收起、浮起和分隔条的样子推断（Finder 窄窗口的侧栏浮在内容上，分隔条只有光标） |
 | 卡片 / 平台 | 卡片 → `card`；分组标题下 → `card.flat` | 玻璃 | — | 移动时与静止相同（不模糊、不变形） | — | — | 实测：移动中的平台与静止的同一种玻璃，速度 120pt/s 以内模糊差不到 0.1pt |
 | 通知 / 横幅 | 通知 → `notification` | 玻璃；macOS 的浅色外面一道描边、深色下面淡阴影 | — | 同卡片 | — | — | 都是实测 |
-| sheet / 面板 / popover | sheet → `sheet`（原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert）；popover → `menu` | 玻璃；iOS 的面板四周都有边光，上方最亮；backdrop 透明，不压暗页面 | — | — | — | — | iOS 实测（面板）；macOS 实测（面板、菜单） |
+| sheet / 面板 / popover | sheet → `sheet`（原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert）；`SheetHeader`、`SheetBody`、`SheetFooter` 画在它上面，不另加玻璃；popover → `menu` | 玻璃；iOS 的面板四周都有边光，上方最亮；backdrop 透明，不压暗页面。分区时标题区和按钮区不动、只有中间滚动：Mac 上标题 13pt 粗体靠起始边、说明 11pt，按钮一行靠末端、主按钮在最右；iOS 上标题 17pt 居中、两端放按钮，按钮竖排铺满、主按钮在最上 | — | — | — | — | iOS 实测（面板）；macOS 实测（面板、菜单）；分区的排布推断（NSAlert、iOS 的导航栏与 sheet） |
 | 菜单与右键菜单（macOS） | 菜单 → `menu`；项可带图标、次要文字、快捷键，可分组（组标题），单选或复选项的勾在左边的槽里 | 玻璃，外面一像素近黑描边，下面阴影；深色色调会转折（亮背景反而暗），浅色提亮并压淡颜色（增益 0.6） | 指着的项垫一层强调色 | — | 项 40% 不透明 | 同按下 | 实测 |
-| Spotlight 式命令面板 | 面板 → `palette`；输入框不再另加玻璃（画在面板上）；结果可分组（组标题），带图标、次要文字、快捷键；`modal` 时是原生模态 `<dialog>` | 同菜单，阴影更深 | — | — | — | 选中的结果垫一层填色，滚进视野 | macOS 实测；iOS 推断 |
+| Spotlight 式命令面板 | 面板 → `palette`；输入框不再另加玻璃（画在面板上）；结果可分组（组标题），带图标、次要文字、快捷键；`modal` 时是原生模态 `<dialog>`，在外面按下关闭；几百个结果一次打开，远离视野的不排版，图标和快捷键接近时才画 | 同菜单，阴影更深 | — | — | — | 选中的结果垫一层填色，滚进视野 | macOS 实测；iOS 推断 |
+| 复选框 | 不是玻璃（填色的框） | Mac 14pt、圆角 4，iOS 22pt 的圆；关时浅填色加一圈分隔色 | — | — | 框和文字 40% 不透明 | 强调色填满，白色勾 | 推断：AppKit 的 checkbox；iOS 没有复选框，用列表的选择圆 |
+| 展开（disclosure） | 不是玻璃；原生 `<details>` | 一行文字，前面一个箭头 | — | — | — | 箭头转 90°，内容出现 | 推断：AppKit 的 disclosure 按钮 |
+| 设置组与设置行 | 不是玻璃：一组行垫在一块淡填色上（黑 3.5%，深色白 5%） | 行至少 40pt（iOS 52），标签和说明在起始边，控件在末端；两行之间一条从文字起点开始的分隔线 | — | — | — | — | 推断：macOS 的系统设置、iOS 的分组列表（都不是玻璃） |
+| 横幅 | 不是玻璃：它的色调（`--banner-tone`，默认强调色）12% 的底，字和图标是色调本身 | 图标、文字、末端一个操作 | — | — | — | — | 推断 |
+| 空状态 | 不是玻璃 | 图标、标题、一两行说明、一个操作，居中 | — | — | — | — | 推断：ContentUnavailableView |
 | Dock | 栏 → `dock` | 玻璃 | — | — | — | — | 都是实测 |
 | 主屏文件夹 | 图块 → `folder`；打开 → `folder.open` 在 `scrim.folder` 上，从图块里长出来 | 图块是玻璃 | — | — | — | 打开的面板 | iOS 实测（图块、面板和底） |
 | 控制中心 | 模块 → `module`；圆开关 → `module.button`；小胶囊 → `module.capsule`；iOS 下面是 `scrim.controls`，macOS 没有底 | 玻璃；iOS 的边光是两瓣，随设备倾角转（72°–89°） | — | 滑块的填色是不透明白，跟着胶囊的轮廓 | — | 开着的圆开关是白色 ≈250，仍带一半背景的色相；macOS 同 | 都是实测（iOS 的光源角度随倾角，量到两种：72° 和 89°） |
 | 锁屏上滑 | 整屏 → `lock.sheet` | — | — | 跟着手指往上推：宽斜面、静止时就有色散 | — | — | iOS 实测 |
 | scrim | 通知中心 → `scrim.notifications`；控制中心 → `scrim.controls`；文件夹 → `scrim.folder`；深色主屏 → `scrim.wallpaper` | 铺满一整面，不弯曲、没有边光 | — | — | — | — | iOS 实测；macOS 没有 |
 | 页码点 / 搜索胶囊 / tooltip | → `pill` | 玻璃；tooltip 长文字换行，最宽 280pt，一行时是胶囊 | — | — | — | 当前页的点更亮（填色） | iOS 实测；macOS 的 tooltip 实测（低置信度）；tooltip 的宽度推断 |
+
+菜单（`Menu`）是 top layer 里的 popover：按钮所在的玻璃或裁切的容器挡不住它看页面；它锚在打开它的按钮下面，隔 4pt，至少和按钮一样宽，下面放不下就翻到上面，按钮移动时跟着走（推断：macOS 的弹出菜单）。右键菜单自己定位（`left`、`top`，`margin: 0`）。
 
 按住的拇指在 iOS 上换成 `ios.lens`（缩小 0.81 倍，红蓝分开：左上和右下偏蓝、左下和右上偏黄），在 macOS 上换成 `macos.lens` / `macos.slider`（任何地方都没有色散，实测红蓝与绿相差不到 0.3px）。
 

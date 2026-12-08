@@ -1,9 +1,13 @@
 import {
+  createContext,
   forwardRef,
+  useContext,
+  useId,
   useLayoutEffect,
   useRef,
   type CSSProperties,
   type DialogHTMLAttributes,
+  type HTMLAttributes,
   type ReactNode,
 } from 'react'
 import { emerge, withdraw } from '../emerge.js'
@@ -14,11 +18,13 @@ import { useGlass } from './use-glass.js'
 
 /**
  * A pane that opens over the page (a sheet, a popover, a menu, an opened folder): `show` shows it
- * and puts the focus in it (a dialog's `showModal`, which lays it in the top layer), then its
- * glass grows out of the button that opened it (emerge); `close` shrinks it back (withdraw),
- * `hide`s it (a dialog's `close`, which lets the page behind take the focus again), returns the
- * focus where it was and calls `onClose`, once however often it is called. With `outside`, a
- * press anywhere else closes it too.
+ * and puts the focus in it (a dialog's `showModal`, a popover's `showPopover`, which lay it in the
+ * top layer), given what had the focus (its opener: the button that opened it), then its glass
+ * grows out of that button (emerge); `close` shrinks it back (withdraw), `hide`s it, gives the
+ * focus back to the opener if it was within, and calls `onClose`, once however often it is
+ * called. Removed by its host while open, it shrinks back and gives the focus back the same way,
+ * without `onClose`. With `outside`, a press anywhere but on it or its opener closes it (a press
+ * on the opener is the opener's: a host that toggles closes it there).
  */
 export function usePanel<T extends HTMLElement>({
   role,
@@ -31,33 +37,47 @@ export function usePanel<T extends HTMLElement>({
   role: Role
   onClose(): void
   outside: boolean
-  show(pane: T): void
+  show(pane: T, opener: HTMLElement | null): void
   hide?(pane: T): void
 }) {
-  const glass = useGlass<T>({ role, material }),
-    opener = useRef<Element | null>(null),
+  const opener = useRef<HTMLElement | null>(null),
     closed = useRef(false),
     latest = useRef(onClose)
+  // Declared before its glass, so that it is copied before the glass is taken down.
+  useLayoutEffect(
+    () => () => {
+      if (!closed.current) leave()
+    },
+    [],
+  )
+  const glass = useGlass<T>({ role, material })
   useLayoutEffect(() => {
     latest.current = onClose
   })
   // Reads only refs: the first one serves throughout.
+  const leave = () => {
+    closed.current = true
+    const pane = glass.ref.current!,
+      within = pane.contains(document.activeElement)
+    withdraw(pane)
+    hide?.(pane)
+    if (within) opener.current?.focus()
+  }
   const close = () => {
     if (closed.current) return
-    closed.current = true
-    withdraw(glass.ref.current!)
-    hide?.(glass.ref.current!)
-    ;(opener.current as HTMLElement | null)?.focus?.()
+    leave()
     latest.current()
   }
   useLayoutEffect(() => {
-    const pane = glass.ref.current!
-    opener.current = document.activeElement
-    show(pane)
+    const pane = glass.ref.current!,
+      active = document.activeElement as HTMLElement | null
+    opener.current = active === document.body ? null : active
+    show(pane, opener.current)
     emerge(pane)
     if (!outside) return
     const press = (event: PointerEvent) => {
-      if (!pane.contains(event.target as Node)) close()
+      const target = event.target as Node
+      if (!pane.contains(target) && !opener.current?.contains(target)) close()
     }
     document.addEventListener('pointerdown', press, true)
     return () => document.removeEventListener('pointerdown', press, true)
@@ -114,17 +134,25 @@ function Panel({
   )
 }
 
+// The id a sheet's heading and description take, for the sheet to be named and described by.
+const Heading = createContext('')
+
 /**
  * A sheet: a native modal dialog of the `sheet` glass, shown with `showModal` once it is mounted:
  * in the top layer, the page behind it inert, the focus within it (on what has `autoFocus`, or
  * the first thing that takes it); Escape closes it. Its backdrop is clear (style
  * `.meniscus-glass-sheet::backdrop` to dim the page). Everything a <dialog> takes is passed on,
- * its ref included; it is sized by its content unless styled.
+ * its ref included; it is sized by its content unless styled. Laid out in a SheetHeader, a
+ * SheetBody and a SheetFooter, it is named by the header's heading (unless given `label`) and
+ * described by its description, and only the body scrolls.
  */
 export const Sheet = forwardRef<
   HTMLDialogElement,
-  PanelProps & Omit<DialogHTMLAttributes<HTMLDialogElement>, 'role' | 'open'>
+  Omit<PanelProps, 'label'> & {
+    label?: string
+  } & Omit<DialogHTMLAttributes<HTMLDialogElement>, 'role' | 'open'>
 >(function Sheet({ label, onClose, role = 'sheet', material, className, children, ...rest }, ref) {
+  const id = useId()
   const { glass, close } = usePanel<HTMLDialogElement>({
     role,
     material,
@@ -136,6 +164,8 @@ export const Sheet = forwardRef<
   return (
     <dialog
       aria-label={label}
+      aria-labelledby={label === undefined ? `${id}-heading` : undefined}
+      aria-describedby={`${id}-description`}
       {...rest}
       ref={(node) => {
         glass.ref.current = node
@@ -155,10 +185,58 @@ export const Sheet = forwardRef<
       // Closed by the browser itself (Escape without a cancel event, a form of method "dialog").
       onClose={close}
     >
-      {children}
+      <Heading value={id}>{children}</Heading>
     </dialog>
   )
 })
+
+/**
+ * A sheet's header: its heading (which names the sheet) and a description under it (which
+ * describes it), with what lies at its start and end (iOS's close and done buttons). On the Mac
+ * the heading is at the start, as an alert's message is; on iOS it is centred between them, as
+ * a navigation bar's title is. What a <header> takes is passed on, its ref included.
+ */
+export const SheetHeader = forwardRef<
+  HTMLElement,
+  HTMLAttributes<HTMLElement> & {
+    heading: ReactNode
+    description?: ReactNode
+    start?: ReactNode
+    end?: ReactNode
+  }
+>(function SheetHeader({ heading, description, start, end, className, ...rest }, ref) {
+  const id = useContext(Heading)
+  return (
+    <header {...rest} ref={ref} className={classes('meniscus-glass-sheet-header', className)}>
+      {start && <div className="meniscus-glass-sheet-start">{start}</div>}
+      <div className="meniscus-glass-sheet-title">
+        <h2 id={`${id}-heading`}>{heading}</h2>
+        {description && <p id={`${id}-description`}>{description}</p>}
+      </div>
+      {end && <div className="meniscus-glass-sheet-end">{end}</div>}
+    </header>
+  )
+})
+
+/** A sheet's body: what scrolls between its header and footer. What a <div> takes is passed on. */
+export const SheetBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
+  function SheetBody({ className, ...rest }, ref) {
+    return <div {...rest} ref={ref} className={classes('meniscus-glass-sheet-body', className)} />
+  },
+)
+
+/**
+ * A sheet's buttons, the main one last: on the Mac in a row at the end, the main one rightmost (a
+ * button that does not fit goes to the next line); on iOS stacked across the sheet, the main one
+ * on top. What a <footer> takes is passed on, its ref included.
+ */
+export const SheetFooter = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(
+  function SheetFooter({ className, ...rest }, ref) {
+    return (
+      <footer {...rest} ref={ref} className={classes('meniscus-glass-sheet-footer', className)} />
+    )
+  },
+)
 
 /** A popover: a dialog of the `menu` glass beside what opened it; a press outside closes it. */
 export const Popover = ({ role = 'menu', ...props }: PanelProps) => (

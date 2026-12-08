@@ -18,6 +18,8 @@
   --seg-thumb: rgb(255 255 255 / 0.24);
   --fill-selected: rgb(20 34 64 / 0.08);
   --tab-chip: rgb(20 34 64 / 0.07);
+  --fill-grouped: rgb(0 0 0 / 0.035);
+  --shadow-floating: 0 0 0 0.5px rgb(20 30 50 / 0.12), 0 24px 60px rgb(16 24 40 / 0.22);
   --r-capsule: 999px;
   --h-regular: 24px;
   --space-1: 2px;
@@ -37,6 +39,8 @@
   --seg-thumb: rgb(255 255 255 / 0.12);
   --fill-selected: rgb(255 255 255 / 0.12);
   --tab-chip: rgb(255 255 255 / 0.12);
+  --fill-grouped: rgb(255 255 255 / 0.05);
+  --shadow-floating: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 24px 60px rgb(0 0 0 / 0.58);
 }
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */
@@ -711,6 +715,41 @@
 .meniscus-glass-sidebar-item[aria-current='page'] {
   background: var(--fill-selected);
 }
+/* Closed, beside the content it is gone; floating over it (a narrow window's), it is hidden where
+   it lies, a shadow under it while shown (inferred: a sheet's). Its host animates either. */
+.meniscus-glass-sidebar[data-open='false']:not([data-overlay]) {
+  display: none;
+}
+:where(.meniscus-glass-sidebar[data-overlay]) {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 8px;
+  z-index: 3;
+  box-shadow: var(--shadow-floating);
+}
+:where(.meniscus-glass-sidebar[data-overlay][data-open='false']) {
+  visibility: hidden;
+}
+/* A splitter: 8pt to grab, taking no room between the panes; seen only while pointed at, held or
+   focused (the Mac shows nothing but the cursor; the tint is inferred). */
+.meniscus-glass-splitter {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  align-self: stretch;
+  width: 8px;
+  margin-inline: -4px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.meniscus-glass-splitter:is(:hover, :active) {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.meniscus-glass-splitter:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
 /*
  * Menus (react/menus.tsx): the Mac's rows 22 tall within a 12pt corner, the focused one on the
  * accent; iOS's 44 within a 26pt one, on a fill (inferred).
@@ -727,6 +766,24 @@
   padding: 8px;
   border-radius: 26px;
   font-size: 17px;
+}
+/* A popover in the top layer: none of the browser's own look; below what opened it (its source),
+   4pt apart, at least as wide, flipped above where there is no room below. At no specificity, so
+   that a host's own placement wins. */
+:where(.meniscus-glass-menu[popover]) {
+  position: fixed;
+  position-anchor: auto;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline;
+  inset: auto;
+  min-width: anchor-size(width);
+  margin: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.meniscus-glass-menu[popover]:not(:popover-open) {
+  display: none;
 }
 .meniscus-glass-menu-item {
   position: relative;
@@ -841,6 +898,10 @@
 }
 .meniscus-glass-palette [role='option'][aria-selected='true'] {
   background: var(--fill-selected);
+}
+/* A batch of results far from the view is neither laid out nor painted (react/menus.tsx). */
+.meniscus-glass-palette-batch {
+  content-visibility: auto;
 }
 .meniscus-glass-palette-heading {
   padding: 8px 10px 4px;
@@ -967,6 +1028,91 @@
 }
 :where(.meniscus-glass-sheet, dialog.meniscus-glass-palette)::backdrop {
   background: transparent;
+}
+/*
+ * A sheet laid out in regions (react/panels.tsx): its header and footer stay, its body scrolls
+ * between them. On the Mac, an alert's: the heading 13pt bold at the start, its description 11pt,
+ * the buttons in a row at the end, 20pt in from the sides. On iOS, a navigation bar's heading,
+ * 17pt semibold, centred between its buttons; the buttons stacked across the sheet, the main one
+ * (last) on top. Sizes inferred.
+ */
+.meniscus-glass-sheet[open]:has(> :is(.meniscus-glass-sheet-header, .meniscus-glass-sheet-footer)) {
+  display: flex;
+  flex-direction: column;
+}
+.meniscus-glass-sheet-header,
+.meniscus-glass-sheet-footer {
+  flex: none;
+}
+.meniscus-glass-sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 20px 8px;
+}
+.meniscus-glass-sheet-title {
+  flex: 1;
+  min-width: 0;
+}
+.meniscus-glass-sheet-title > h2 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.meniscus-glass-sheet-title > p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-secondary);
+}
+.meniscus-glass-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  /* Room for a focus ring at either end of what scrolls. */
+  padding: 4px 20px;
+}
+.meniscus-glass-sheet-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px 20px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding: 16px 16px 8px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-start {
+  grid-column: 1;
+  justify-self: start;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-title {
+  grid-column: 2;
+  text-align: center;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-end {
+  grid-column: 3;
+  justify-self: end;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-title > h2 {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-title > p {
+  font-size: 13px;
+  line-height: 18px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-body {
+  padding: 4px 16px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-footer {
+  flex-direction: column-reverse;
+  padding: 16px;
 }
 .meniscus-glass-dock {
   display: flex;
@@ -1186,4 +1332,209 @@
 }
 .meniscus-glass-tooltip[hidden] {
   display: none;
+}
+/*
+ * Settings (react/forms.tsx), none of it glass. The Mac's checkbox is 14pt with a 4pt corner,
+ * iOS's a 22pt circle (a list's selection mark); a disclosure's chevron turns a quarter as it
+ * opens; a group's rows lie on a quiet fill, 40pt or taller (HIG grouped form), a line between
+ * each two from where the text starts; a banner is tinted 12% with its tone. Sizes inferred.
+ */
+.meniscus-glass-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.meniscus-glass-checkbox > input {
+  flex: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid var(--separator);
+  border-radius: 4px;
+  background: var(--fill-control) center / 10px no-repeat;
+}
+.meniscus-glass-checkbox > input:checked {
+  border-color: transparent;
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.meniscus-glass-checkbox > input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.meniscus-glass-checkbox:has(> input:disabled) {
+  opacity: 0.4;
+}
+.meniscus-glass-checkbox[data-platform='ios'] {
+  gap: 10px;
+  font-size: 17px;
+}
+.meniscus-glass-checkbox[data-platform='ios'] > input {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-size: 14px;
+}
+.meniscus-glass-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  cursor: default;
+  font-weight: 500;
+}
+.meniscus-glass-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.meniscus-glass-disclosure > summary > svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  transition: rotate 0.15s;
+}
+.meniscus-glass-disclosure[open] > summary > svg {
+  rotate: 90deg;
+}
+.meniscus-glass-disclosure[open] > summary {
+  margin-bottom: 6px;
+}
+.meniscus-glass-disclosure[data-platform='ios'] > summary {
+  font-size: 17px;
+}
+.meniscus-glass-settings > h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.meniscus-glass-settings > p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+.meniscus-glass-settings-rows {
+  border-radius: 12px;
+  background: var(--fill-grouped);
+}
+.meniscus-glass-settings-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.meniscus-glass-settings-row + .meniscus-glass-settings-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 0;
+  border-top: 1px solid var(--separator);
+}
+.meniscus-glass-settings-label {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: min(100%, 160px);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.meniscus-glass-settings-label > small {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-secondary);
+}
+.meniscus-glass-settings-control {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-rows {
+  border-radius: 26px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-row {
+  min-height: 52px;
+  padding: 10px 16px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-label {
+  font-size: 17px;
+  line-height: 22px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-label > small {
+  font-size: 13px;
+  line-height: 18px;
+}
+:where(.meniscus-glass-banner) {
+  --banner-tone: var(--accent);
+}
+.meniscus-glass-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--banner-tone);
+  background: color-mix(in srgb, var(--banner-tone) 12%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+}
+.meniscus-glass-banner > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.meniscus-glass-banner > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.meniscus-glass-banner[data-platform='ios'] {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.meniscus-glass-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 480px;
+  margin: auto;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.meniscus-glass-empty > h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.meniscus-glass-empty > p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+}
+.meniscus-glass-empty[data-platform='ios'] > h3 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+}
+.meniscus-glass-empty[data-platform='ios'] > p {
+  font-size: 15px;
+  line-height: 20px;
 }

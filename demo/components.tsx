@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as meniscus from '../src/index.js'
 import {
@@ -11,13 +11,17 @@ import {
   type Role,
 } from '../src/index.js'
 import {
+  Banner,
   Button,
   ButtonGroup,
   Card,
+  Checkbox,
   ControlButton,
   ControlModule,
   ControlSlider,
+  Disclosure,
   Dock,
+  EmptyState,
   Folder,
   Glass,
   GlassPlatform,
@@ -36,11 +40,17 @@ import {
   SearchField,
   Segmented,
   Select,
+  SettingsGroup,
+  SettingsRow,
   Sheet,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
   Sidebar,
   SidebarGroup,
   SidebarItem,
   Slider,
+  Splitter,
   Stepper,
   TabBar,
   TextArea,
@@ -562,6 +572,276 @@ function Spotlight() {
   )
 }
 
+// A menu opened from a button in a clipping card of glass (a backdrop root), anchored to it.
+function Anchored() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="column">
+      <Card className="clip" data-testid="clip">
+        <Button
+          className="trigger"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((shown) => !shown)}
+        >
+          Switcher
+        </Button>
+        {open && (
+          <Menu
+            label="Switcher"
+            className="anchored"
+            material={(query.get('menu') as MaterialId | null) ?? undefined}
+            onClose={() => {
+              setOpen(false)
+              say('closed')
+            }}
+          >
+            {['Yuki', 'Alma', 'Kami', 'Mori', 'Sora'].map((name) => (
+              <MenuItem key={name} onSelect={() => say(`chose:${name}`)}>
+                {name}
+              </MenuItem>
+            ))}
+          </Menu>
+        )}
+      </Card>
+      <Button>After</Button>
+    </div>
+  )
+}
+
+// Hundreds of results, as a long conversation's palette has.
+const many = [
+  ...Array.from({ length: 500 }, (_, k) => ({
+    id: `message-${k}`,
+    label: `Message ${k}`,
+    detail: `${k % 28} days ago`,
+    group: 'Messages',
+    icon: <Icon name="mail" />,
+    shortcut: '↩',
+  })),
+  ...Array.from({ length: 100 }, (_, k) => ({
+    id: `command-${k}`,
+    label: `Command ${k}`,
+    detail: 'Command',
+    group: 'Commands',
+    icon: <Icon name="gear" />,
+    shortcut: '↩',
+  })),
+]
+function Many() {
+  const [text, setText] = useState('')
+  const busy = query.has('busy')
+  return (
+    <Palette
+      modal
+      label="Search"
+      placeholder="Search"
+      query={text}
+      onQuery={setText}
+      results={many.filter((result) => result.label.toLowerCase().includes(text.toLowerCase()))}
+      onSelect={(id) => say(`run:${id}`)}
+      onClose={() => say('closed')}
+      className="palette commands"
+      data-testid="many"
+      ref={(node) => node?.setAttribute('data-ref', node.tagName)}
+      input={{
+        readOnly: busy,
+        'aria-describedby': 'scope',
+        ref: (node) => node?.setAttribute('data-ref', 'input'),
+        onKeyDown: (event) => {
+          // The host's keys come first: one it takes is not the palette's.
+          if (event.key === 'ArrowDown' && event.altKey) event.preventDefault()
+        },
+      }}
+    >
+      <p id="scope">Only what is loaded</p>
+    </Palette>
+  )
+}
+
+// A sheet laid out in its header, body and footer.
+function Regions() {
+  const [open, setOpen] = useState(false)
+  const ios = platform === 'ios'
+  return (
+    <div className="column">
+      <Button onClick={() => setOpen(true)}>Rename</Button>
+      {open && (
+        <Sheet className="regions" onClose={() => setOpen(false)}>
+          <SheetHeader
+            heading="Rename character"
+            description="The new name shows everywhere it is used."
+            className="mine"
+            data-testid="header"
+            ref={(node) => node?.setAttribute('data-ref', 'header')}
+            start={
+              ios && (
+                <Button kind="round" aria-label="Cancel" onClick={() => setOpen(false)}>
+                  <Icon name="close" />
+                </Button>
+              )
+            }
+            end={
+              ios && (
+                <Button kind="round" aria-label="Done" onClick={() => setOpen(false)}>
+                  <Icon name="share" />
+                </Button>
+              )
+            }
+          />
+          <SheetBody data-testid="body" ref={(node) => node?.setAttribute('data-ref', 'body')}>
+            <TextField aria-label="Name" defaultValue="Yuki" />
+            {Array.from({ length: query.has('long') ? 30 : 1 }, (_, k) => (
+              <p key={k}>Paragraph {k + 1} of what the sheet says.</p>
+            ))}
+          </SheetBody>
+          <SheetFooter
+            data-testid="footer"
+            ref={(node) => node?.setAttribute('data-ref', 'footer')}
+          >
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => say('saved')}>
+              Save
+            </Button>
+          </SheetFooter>
+        </Sheet>
+      )}
+    </div>
+  )
+}
+
+// A window's sidebar: it collapses, floats over the content when narrow, and is resized.
+function Shell() {
+  const [open, setOpen] = useState(!query.has('closed'))
+  const [width, setWidth] = useState(240)
+  const overlay = query.has('overlay')
+  const [place, setPlace] = useState('home')
+  const id = useId()
+  return (
+    <div className="shell">
+      <Sidebar
+        id={id}
+        label="Places"
+        className="side"
+        style={{ width }}
+        open={open}
+        overlay={overlay}
+        onOpenChange={(next) => {
+          setOpen(next)
+          say(`open:${next}`)
+        }}
+        data-testid="sidebar"
+        ref={(node) => node?.setAttribute('data-ref', 'sidebar')}
+      >
+        {['home', 'documents', 'photos'].map((name) => (
+          <SidebarItem key={name} selected={place === name} onClick={() => setPlace(name)}>
+            {name[0]!.toUpperCase() + name.slice(1)}
+          </SidebarItem>
+        ))}
+      </Sidebar>
+      {open && !overlay && (
+        <Splitter
+          aria-label="Resize sidebar"
+          value={width}
+          min={180}
+          max={320}
+          onChange={(value) => {
+            setWidth(value)
+            say(`width:${value}`)
+          }}
+          onReset={() => {
+            setWidth(240)
+            say('reset')
+          }}
+          className="mine"
+          data-testid="splitter"
+          ref={(node) => node?.setAttribute('data-ref', 'splitter')}
+        />
+      )}
+      <main className="content" data-testid="content">
+        <Button>Elsewhere</Button>
+        <Button
+          aria-label="Sidebar"
+          aria-controls={id}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          Sidebar
+        </Button>
+      </main>
+    </div>
+  )
+}
+
+// What a settings page is made of.
+function Forms() {
+  const [login, setLogin] = useState(true)
+  const [models, setModels] = useState(['fast'])
+  return (
+    <div className="column wide">
+      <SettingsGroup heading="General" description="How the app starts." data-testid="group">
+        <SettingsRow label="Launch at login" description="Opens when you sign in.">
+          <Toggle label="Launch at login" checked={login} onChange={setLogin} />
+        </SettingsRow>
+        <SettingsRow
+          label="Models"
+          description="The ones offered."
+          data-testid="row"
+          ref={(node) => node?.setAttribute('data-ref', 'row')}
+        >
+          {['fast', 'deep'].map((model) => (
+            <Checkbox
+              key={model}
+              checked={models.includes(model)}
+              onChange={(event) => {
+                const next = event.target.checked
+                  ? [...models, model]
+                  : models.filter((name) => name !== model)
+                setModels(next)
+                say(`models:${next.join(',')}`)
+              }}
+              className={model === 'fast' ? 'mine' : undefined}
+              style={model === 'fast' ? { marginRight: 4 } : undefined}
+              data-testid={model}
+              ref={model === 'fast' ? (node) => node?.setAttribute('data-ref', 'check') : undefined}
+            >
+              {model[0]!.toUpperCase() + model.slice(1)}
+            </Checkbox>
+          ))}
+        </SettingsRow>
+      </SettingsGroup>
+      <Checkbox disabled data-testid="off">
+        Unavailable
+      </Checkbox>
+      <Disclosure
+        summary="Advanced"
+        className="mine"
+        data-testid="advanced"
+        ref={(node) => node?.setAttribute('data-ref', 'details')}
+        onToggle={(event) => say(`advanced:${event.currentTarget.open}`)}
+      >
+        <p>Only what most people never change.</p>
+      </Disclosure>
+      <Banner
+        icon={<Icon name="wifi" />}
+        action={<Button size="small">Retry</Button>}
+        style={{ '--banner-tone': 'rgb(200, 40, 40)' } as CSSProperties}
+        data-testid="banner"
+      >
+        Offline: changes are kept until the connection is back.
+      </Banner>
+      <EmptyState
+        heading="No files yet"
+        icon={<Icon name="folder" size={40} />}
+        action={<Button onClick={() => say('upload')}>Upload</Button>}
+        data-testid="empty"
+      >
+        Files Yuki makes or receives appear here.
+      </EmptyState>
+    </div>
+  )
+}
+
 const cases: Record<string, () => ReactNode> = {
   roles: () => (
     <div className="grid">
@@ -686,6 +966,11 @@ const cases: Record<string, () => ReactNode> = {
   select: () => <Choices />,
   richmenu: () => <RichMenu />,
   commands: () => <Commands />,
+  anchored: () => <Anchored />,
+  many: () => <Many />,
+  regions: () => <Regions />,
+  shell: () => <Shell />,
+  forms: () => <Forms />,
   dock: () => (
     <Dock label="Dock" className="dock">
       {(['mail', 'music', 'calendar', 'photo'] as const).map((name) => (

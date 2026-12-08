@@ -409,13 +409,14 @@ function Desktop() {
   const [size, setSize] = useState(64)
   const [icons, setIcons] = useState('medium')
   const [columns, setColumns] = useState(4)
-  // A menu opened near the desktop's edge is kept within it.
+  // A menu opened near the desktop's edge is kept within it. It lies in the top layer, placed
+  // from the desktop's corner (its anchor).
   useLayoutEffect(() => {
     if (!menu) return
     const stage = desktop.current!,
-      pane = stage.querySelector<HTMLElement>('.context')!
-    pane.style.left = `${Math.min(menu.x, stage.clientWidth - pane.offsetWidth)}px`
-    pane.style.top = `${Math.min(menu.y, stage.clientHeight - pane.offsetHeight)}px`
+      pane = document.querySelector<HTMLElement>('.context')!
+    pane.style.setProperty('--x', `${Math.min(menu.x, stage.clientWidth - pane.offsetWidth)}px`)
+    pane.style.setProperty('--y', `${Math.min(menu.y, stage.clientHeight - pane.offsetHeight)}px`)
   }, [menu])
   const round = (key: keyof typeof on, label: string, icon: IconName) => (
     <ControlButton label={label} on={on[key]} onChange={(value) => setOn({ ...on, [key]: value })}>
@@ -580,7 +581,6 @@ function Desktop() {
           label="Desktop"
           onClose={() => setMenu(null)}
           className="context"
-          style={{ left: menu.x, top: menu.y }}
         >
           <MenuItem onSelect={() => {}}>New Folder</MenuItem>
           <MenuItem onSelect={() => {}} shortcut="⌘I">
