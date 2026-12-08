@@ -13,6 +13,7 @@ import { capturePointer, swallowDragClick } from '../pointer.js'
 import { materialFor } from '../roles.js'
 import { clamp, rubber, springs } from '../spring.js'
 import { attachGlassTrack, type GlassTrack } from '../track.js'
+import { InSettings } from './forms.js'
 import { usePress, useSprings } from './hooks.js'
 import { GlassPlatform } from './platform.js'
 import type { Surface } from './surfaces.js'
@@ -20,12 +21,15 @@ import { useGlass } from './use-glass.js'
 
 /*
  * A switch (its track css/controls.css's): the Mac's 54 by 24, its thumb a 32 by 20 capsule
- * travelling 18; iOS's 63 by 28, its thumb 37 by 24 travelling 22 (measured: scripts/native-ab).
- * Held, its thumb is the `thumb` role's glass, made for the size it is held at: iOS's swells about
- * its middle into a 59 by 39 lens, past the track; the Mac's keeps its size, as AppKit's does.
+ * travelling 18; in a group of settings the Mac's small one, 36 by 16, its thumb 21 by 14
+ * travelling 13, as SwiftUI's grouped Form draws it; iOS's 63 by 28 anywhere, its thumb 37 by 24
+ * travelling 22 (measured: scripts/native-ab). Held, its thumb is the `thumb` role's glass, made
+ * for the size it is held at: iOS's swells about its middle into a 59 by 39 lens, past the track;
+ * the Mac's keeps its size, as AppKit's does.
  */
 const switches = {
   macos: { travel: 18, rest: [32, 20], held: [32, 20] },
+  small: { travel: 13, rest: [21, 14], held: [21, 14] },
   ios: { travel: 22, rest: [37, 24], held: [59, 39] },
 } as const
 
@@ -42,7 +46,9 @@ export function Toggle({
   onChange(value: boolean): void
   disabled?: boolean
 } & Surface) {
-  const { travel, rest, held } = switches[useContext(GlassPlatform)]
+  const platform = useContext(GlassPlatform),
+    small = useContext(InSettings) && platform === 'macos'
+  const { travel, rest, held } = switches[small ? 'small' : platform]
   const glass = useGlass<HTMLSpanElement>({
       role,
       material,
@@ -94,6 +100,7 @@ export function Toggle({
       disabled={disabled}
       className="meniscus-glass-toggle"
       data-platform={glass.platform}
+      data-size={small ? 'small' : undefined}
       onClick={() => latest.current.onChange(!latest.current.checked)}
       onPointerDown={(event) => {
         if (disabled || event.button !== 0 || !event.isPrimary) return

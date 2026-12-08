@@ -31,7 +31,12 @@ import { open } from './helpers.js'
  *   6. a settings group is not the platform's (measured: scripts/native-ab): on the Mac its rows
  *      are not a wash of black at 0.03 (white dark) with a 12pt corner, or its heading is not 13
  *      bold; on iOS they are not opaque, white (dark (28, 28, 30)), with a 26pt corner, or its
- *      heading is not 17 semibold; on either they have an edge;
+ *      heading is not 17 semibold; on either they have an edge. Its controls are not the
+ *      platform's in a form: on the Mac a switch in it is not the small one (36 by 16, its thumb
+ *      21 by 14, 1 in at either end of its travel) or a switch outside it not the regular 54 by 24
+ *      (its thumb 32 by 20, 2 in); its pop-up button keeps the bordered fill, or has no 20pt
+ *      circle of that fill 3 in from its end behind its chevrons, or is not 24 tall; on iOS its
+ *      switch is not the regular 63 by 28, or its pop-up button draws a circle;
  *   7. a disabled control does not fade as the rest do: what it shows (a button's, a select's or
  *      a stepper half's content, a segmented control's items and selection, a switch, a checkbox,
  *      a field) is not at 0.4 in all; the Mac's disabled slider fades, or its fill stays the
@@ -262,19 +267,64 @@ test('5. a disabled switch fades whole', async ({ page }) => {
 })
 
 // A group of settings as each platform draws it: its rows' fill by theme, their corner, and its
-// heading's size and weight.
+// heading's size and weight; a switch in it and one outside it (each its track, its thumb's size
+// and inset) and whether its pop-up button is the form's (no fill, a 20pt circle at its end).
 const settings = {
   macos: {
     fill: { light: [0, 0, 0, 0.03], dark: [255, 255, 255, 0.03] },
     radius: 12,
     heading: [13, 700],
+    switches: [
+      [36, 16, 21, 14, 1, 1],
+      [54, 24, 32, 20, 2, 2],
+    ],
+    circle: true,
   },
   ios: {
     fill: { light: [255, 255, 255, 1], dark: [28, 28, 30, 1] },
     radius: 26,
     heading: [17, 600],
+    switches: [
+      [63, 28, 37, 24, 2, 2],
+      [63, 28, 37, 24, 2, 2],
+    ],
+    circle: false,
   },
 }
+// A switch's track and thumb, and how far in the thumb lies from the track's top and from the end
+// it rests at (its travel's end).
+const switchBox = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const track = element.getBoundingClientRect(),
+      thumb = element.firstElementChild!.getBoundingClientRect(),
+      end =
+        element.getAttribute('aria-checked') === 'true'
+          ? track.right - thumb.right
+          : thumb.left - track.left
+    return [track.width, track.height, thumb.width, thumb.height, thumb.top - track.top, end].map(
+      (length) => +length.toFixed(2),
+    )
+  })
+// A pop-up button's frame and the circle drawn before its content (none: no circle).
+const popUp = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const frame = getComputedStyle(element),
+      circle = getComputedStyle(element, '::before'),
+      box = element.getBoundingClientRect()
+    return {
+      background: frame.backgroundColor,
+      height: box.height,
+      circle:
+        circle.content === 'none'
+          ? null
+          : {
+              size: [parseFloat(circle.width), parseFloat(circle.height)],
+              right: parseFloat(circle.right),
+              radius: circle.borderRadius,
+              background: circle.backgroundColor,
+            },
+    }
+  })
 for (const platform of platforms)
   for (const theme of themes)
     test(`6. a settings group is the platform's (${platform}, ${theme})`, async ({ page }) => {
@@ -283,12 +333,29 @@ for (const platform of platforms)
         rows = await style(group.locator('.meniscus-glass-settings-rows')),
         heading = await style(group.getByRole('heading', { name: 'Notifications' })),
         fill = await rgba(page, rows.background),
-        look = settings[platform]
-      evidence[`settings/${platform}/${theme}`] = { rows, fill, heading }
+        look = settings[platform],
+        switches = [
+          await switchBox(group.getByRole('switch', { name: 'Alerts' })),
+          await switchBox(page.getByRole('switch', { name: 'Off locked' })),
+        ],
+        select = await popUp(group.locator('.meniscus-glass-select')),
+        bordered = await style(field(page, 'Mode'))
+      evidence[`settings/${platform}/${theme}`] = { rows, fill, heading, switches, select }
       expect(fill).toEqual(look.fill[theme])
       expect(rows.radius).toBe(look.radius)
       expect(await edged(page, rows)).toBe(false)
       expect([heading.fontSize, heading.fontWeight]).toEqual(look.heading)
+      expect(switches).toEqual(look.switches)
+      if (look.circle) {
+        expect((await rgba(page, select.background))[3]).toBe(0)
+        expect(select.height).toBe(24)
+        expect(select.circle).toEqual({
+          size: [20, 20],
+          right: 3,
+          radius: '50%',
+          background: bordered.background,
+        })
+      } else expect(select.circle).toBeNull()
     })
 
 test('7. every disabled control fades to 0.4', async ({ page }) => {

@@ -199,6 +199,20 @@
 [data-theme='dark'] .meniscus-glass-toggle[data-platform='macos'] > .meniscus-glass-toggle-thumb {
   background: rgb(255 255 255 / calc(0.86 - var(--glass-pressure, 0) * 0.36));
 }
+/* In a group of settings the Mac's switch is its small one, as SwiftUI's grouped Form draws it
+   (measured: scripts/native-ab): 36 by 16, its thumb 21 by 14 and 1 in, under a shadow 7 levels
+   deep just below it with a faint halo (1 or 2 levels) reaching 8 or more round it. */
+.meniscus-glass-toggle[data-size='small'] {
+  width: 36px;
+  height: 16px;
+}
+.meniscus-glass-toggle[data-size='small'] > .meniscus-glass-toggle-thumb {
+  top: 1px;
+  left: 1px;
+  box-shadow:
+    0 0.5px 3px rgb(0 0 0 / 0.15),
+    0 2px 20px rgb(0 0 0 / 0.1);
+}
 /* Disabled, the whole switch at 0.4, its thumb with its track. */
 .meniscus-glass-toggle:disabled {
   opacity: 0.4;
@@ -2082,6 +2096,22 @@
 }
 .meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select {
   height: 24px;
+}
+/* The Mac's pop-up button in a group of settings, as SwiftUI's grouped Form draws its menu picker
+   (measured: scripts/native-ab): laid out as the bordered one, with no box; behind its chevrons a
+   20pt circle of the bordered fill, 3 in from its end. */
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass]) {
+  background: none;
+}
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass])::before {
+  content: '';
+  position: absolute;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fill-bordered);
+  pointer-events: none;
 }
 .meniscus-glass-settings-label {
   display: flex;

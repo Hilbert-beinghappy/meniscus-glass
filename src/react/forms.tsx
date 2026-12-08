@@ -1,4 +1,5 @@
 import {
+  createContext,
   forwardRef,
   useContext,
   useId,
@@ -69,10 +70,17 @@ export const Disclosure = forwardRef<
 })
 
 /**
+ * Whether what lies below is in a group of settings: the controls there are a form's, as SwiftUI's
+ * grouped Form draws them (the Mac's switch its small one: react/controls.tsx).
+ */
+export const InSettings = createContext(false)
+
+/**
  * A group of settings (the Mac's System Settings, iOS's grouped list): a region named by its
  * heading, its description under it, then its rows on one rounded fill, a line between each two;
  * in `danger` (what cannot be undone: logging out, deleting), that fill's edge in the destructive
- * colour. What a <section> takes is passed on, its ref included.
+ * colour. The controls in its rows are a form's (on the Mac a small switch, a pop-up button with
+ * no box). What a <section> takes is passed on, its ref included.
  */
 export const SettingsGroup = forwardRef<
   HTMLElement,
@@ -94,7 +102,9 @@ export const SettingsGroup = forwardRef<
     >
       {heading !== undefined && <h3 id={id}>{heading}</h3>}
       {description !== undefined && <p>{description}</p>}
-      <div className="meniscus-glass-settings-rows">{children}</div>
+      <div className="meniscus-glass-settings-rows">
+        <InSettings value>{children}</InSettings>
+      </div>
     </section>
   )
 })

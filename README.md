@@ -190,11 +190,11 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
 | `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（强调色底、白字，`.glassProminent`；停用时退成玻璃）/ `destructive`（玻璃，字是危险色）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形，iOS 上几乎看不出底、字是强调色）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形，大号圆角 17；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按住照平台（`usePress`，原生对照实测）：iOS 连字放大到 1.17 倍、从按住的地方亮起，Mac 不放大、浅色变暗深色变亮，圆按钮 1.08 倍；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
-| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜，iOS 上鼓得比控件还大（开关 59×39、分段控件 75×44.5），Mac 上不变大；开关 Mac 54×24、开时强调色，iOS 63×28、开时系统绿；分段控件各项等宽，Mac 选中的一段是强调色、白字，iOS 选中块是内缩 2 的白色胶囊（以上原生对照实测）；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
+| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜，iOS 上鼓得比控件还大（开关 59×39、分段控件 75×44.5），Mac 上不变大；开关 Mac 54×24（设置组里是 36×16 的小号）、开时强调色，iOS 63×28、开时系统绿；分段控件各项等宽，Mac 选中的一段是强调色、白字，iOS 选中块是内缩 2 的白色胶囊（以上原生对照实测）；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | `control`（iOS） | iOS 是一条胶囊，中间一条分隔；Mac 是 AppKit 的步进器：上下两个箭头叠在 20×24 的淡底方块里，给 `role` 才是玻璃；到头的一半禁用 |
 | `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认照平台画，不是玻璃：Mac 是 24 高的半透明浅底、外面一圈细边（搜索框是同样的胶囊），iOS 是 34 高的白底（搜索框是 44 高的 tertiary 填色胶囊）；给的宽是整个框的宽；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
-| `Select` | —（不是玻璃） | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；默认照平台画：Mac 是 bordered 按钮（淡底、6pt 圆角、24 高），iOS 只有强调色的字和箭头；给 `role` 时是那个角色的玻璃；属性和 `ref` 透传 |
+| `Select` | —（不是玻璃） | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；默认照平台画：Mac 是 bordered 按钮（淡底、6pt 圆角、24 高），设置组里没有底、箭头后面垫一个淡底的圆，iOS 只有强调色的字和箭头；给 `role` 时是那个角色的玻璃；属性和 `ref` 透传 |
 | `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页（Mac 上是强调色的底、白字，各行的图标是强调色）；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
 | `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
 | `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
@@ -211,7 +211,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
 | `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；没勾时是不透明的输入框底色加描边，勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
 | `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头，Mac 上内容缩进到标题下；`open`、`onToggle` 等原生属性和 `ref` 透传 |
-| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
+| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；组里的控件照平台的表单画（Mac 的开关是小号、弹出式按钮没有底）；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
 | `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
 | `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
 | `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
