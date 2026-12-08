@@ -8,8 +8,8 @@ over the flat backdrop unless it says otherwise. Fails (exit 1) on any assertion
 
     uv run scripts/native-ab/check.py <macos|ios> <results.json>
 
-Lengths are in points (1 px on the Mac's capture, 3 on iOS's), colours ΔE2000, edges and shadows
-in levels of luminance, scrims in levels of the page's mean change. The bounds sit above the
+Lengths are in points (1 px on the Mac's capture, 3 on iOS's), colours ΔE2000 (`body.L` the
+body's CIE L* alone), edges and shadows in levels of luminance, scrims in levels of the page's mean change. The bounds sit above the
 captures' noise floor (2 levels at most on the Mac, none on iOS): ΔE 3 is the least two captures of
 one flat colour differ by after the Mac's colour conversion, so a body of glass, which also carries
 its bend and the antialiased label's fringe, is held to 4 and an opaque one to 3.
@@ -380,11 +380,13 @@ ASSERTIONS = [
     ("macos", PROMINENT, "base", ["ink.baseline"], 0.5, BOTH, FLAT,
      "Mac prominent glass: where the label sits"),
     # --- button-destructive
-    # The destructive button is the plain glass (its red label the one deviation, above), seen
-    # magnified as a button's glass is: lit along its top and bottom alone (the Mac's +21 light,
-    # +29 dark; iOS's +33 and +42), a dark line down each side (the Mac's −56 to −64, iOS's −76),
-    # a faint shadow below (−8 to −10 levels·pt), and over the picture darker than a light
-    # backdrop in the dark (the Mac's (203, 176, 135), iOS's (200, 166, 117)).
+    # The destructive button is the plain glass, seen magnified as a button's glass is: lit along
+    # its top and bottom alone (the Mac's +21 light, +29 dark; iOS's +33 and +42), a dark line down
+    # each side (the Mac's −56 to −64, iOS's −76), a faint shadow below (−8 to −10 levels·pt). Two
+    # deviations (docs/controls.md): its label red, and its glass passing none of the backdrop's
+    # colour, so that the red never lies on red: over the picture (the platform's (203, 176, 135)
+    # on the Mac, (200, 166, 117) on iOS, darker than a light backdrop in the dark) it is held to
+    # the platform's lightness alone.
     ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["left.hi", "right.hi"], 8, BOTH,
      FLAT, "destructive: no highlight down its sides"),
     ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["top.hi", "bottom.hi"], 6, BOTH,
@@ -393,8 +395,8 @@ ASSERTIONS = [
      FLAT, "destructive: the dark line down each side"),
     ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["bottom.shadow.sum"], 4, BOTH,
      FLAT, "destructive: a faint shadow below"),
-    ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["body.deltaE"], 4, BOTH,
-     ("picture",), "destructive over the picture: its tone"),
+    ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["body.L"], 4, BOTH,
+     ("picture",), "destructive over the picture: its lightness"),
     ("macos", r"button\.glass\.destructive\.\w+", "base", ["ink.baseline"], 0.5, BOTH, FLAT,
      "Mac destructive: where the label sits"),
     # --- press
@@ -608,6 +610,20 @@ ASSERTIONS = [
      "iOS form: its strongest ink"),
 ]
 
+def lightness(rgb: list[float]) -> float:
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+              for c in (v / 255 for v in rgb)]
+    y = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return 116 * (y ** (1 / 3) if y > 216 / 24389 else (24389 / 27 * y + 16) / 116) - 16
+
+
+def delta(row: dict, metric: str) -> float | None:
+    if metric == "body.L":
+        body = row.get("body")
+        return round(lightness(body["native"]) - lightness(body["web"]), 2) if body else None
+    return row.get("delta", {}).get(metric)
+
+
 failed = 0
 for platforms, pattern, state, metrics, bound, themes, backdrops, what in ASSERTIONS:
     if platform not in platforms.split():
@@ -621,7 +637,7 @@ for platforms, pattern, state, metrics, bound, themes, backdrops, what in ASSERT
             and (state is None or re.fullmatch(state, r["state"]))
             and r["theme"] in themes and r["backdrop"] in backdrops
         ]
-        measured = [(r, r.get("delta", {}).get(metric)) for r in rows]
+        measured = [(r, delta(r, metric)) for r in rows]
         missing = [r for r, value in measured if value is None]
         worst = max(((r, v) for r, v in measured if v is not None), key=lambda m: abs(m[1]),
                     default=None)
