@@ -846,12 +846,12 @@ test.describe('macOS 27', () => {
     outside: Record<'light' | 'dark', { hairline: boolean; shadow: boolean }>
   }
   const control = {
-    tone: { curve: [35.6, 0.61], g: 1.8 },
+    tone: { curve: [35.6, 0.61], g: 1.1 },
     rim: { top: [-0.127, 73.6], side: [-0.066, -37.9] },
   } as const
   const menuTone = {
-    light: { curve: [145.4, 0.486, -0.000213], g: 1.86 },
-    dark: { curve: [33.3, 0.992, -0.00233], g: 1.86 },
+    light: { curve: [145.4, 0.486, -0.000213], g: 0.6 },
+    dark: { curve: [33.3, 0.992, -0.00233], g: 0.88 },
   }
   const menuRim = {
     light: { top: [0.211, 68.3], side: [0.123, 29.7] },
@@ -894,8 +894,8 @@ test.describe('macOS 27', () => {
     'macos.banner': {
       ...{ w: 350, h: 95, r: 22, blur: 10, lens: exp(20, 7, 15) },
       tone: {
-        light: { curve: [145.4, 0.383, 0.000124], g: 1.83 },
-        dark: { curve: [36.2, 0.971, -0.00197], g: 2.05 },
+        light: { curve: [145.4, 0.383, 0.000124], g: 0.77 },
+        dark: { curve: [36.2, 0.971, -0.00197], g: 0.93 },
       },
       rim: {
         light: { top: [0.132, 48.8], side: [0, 0] },
@@ -910,8 +910,8 @@ test.describe('macOS 27', () => {
     'macos.dock.27': {
       ...{ w: 400, h: 80, r: 24, blur: 2, lens: exp(25, 4.6, 11) },
       tone: {
-        light: { curve: [43.6, 0.723], g: 1.7 },
-        dark: { curve: [11.7, 0.895, -0.000847], g: 1.7 },
+        light: { curve: [43.6, 0.723], g: 1.21 },
+        dark: { curve: [11.7, 0.895, -0.000847], g: 1.12 },
       },
       rim: {
         light: { top: [0.096, 70.1], side: [0.032, -42.2] },
