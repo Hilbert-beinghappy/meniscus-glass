@@ -540,8 +540,11 @@ button {
   position-anchor: --mac-desktop;
   left: calc(anchor(left) + var(--x, 0px));
   top: calc(anchor(top) + var(--y, 0px));
+  position-area: none;
   margin: 0;
   width: 220px;
+  /* Anchored to the desktop, not to a button: not as wide as its anchor. */
+  min-width: 0;
 }
 .mac-dock {
   position: absolute;
