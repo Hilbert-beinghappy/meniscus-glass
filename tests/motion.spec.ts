@@ -10,9 +10,9 @@ import { open, type Signature } from './helpers.js'
  *      path, a frame at a time, departs from p(t) = 1 − (1 + t/τ)·e^(−t/τ), τ 0.24 s, by more than
  *      0.01 (the integrator's step);
  *   2. a scrim closed when the page is drawn is shown at all, even for a frame; opened, its
- *      opacity does not follow p(t) within 0.06 (a frame's worth), or it jumps; closed again, it
- *      takes presses while it fades, it does not fade along 1 − p(t), or once faded it is still
- *      shown;
+ *      opacity does not follow p(t) within 0.06 (a frame's worth), or it jumps, or it does not come
+ *      to rest at 1; closed from rest, it takes presses while it fades, it does not fade along
+ *      1 − p(t), or once faded it is still shown;
  *   3. a notification list's header (its title and its close button) is not at opacity 0.22 and
  *      blurred 3px before the list has moved, 0.61 and 1.5px at 12pt of travel, 1 and unblurred at
  *      24pt and beyond; or the header itself is faded or filtered, so the glass button in it sees
@@ -96,6 +96,9 @@ test('2. a scrim fades on that spring (ios)', async ({ page }) => {
     Math.min(...[0, 1 / 60, 2 / 60].map((lag) => Math.abs(sample.opacity - law(sample.t - lag))))
   const openingWorst = Math.max(...opening.map(late))
   await expect(scrim).toBeVisible()
+  // Closed from rest: when the samples end the spring is still short of 1 (p(1.2 s) is 0.96), and
+  // closed from there its path starts that much ahead of 1 − p(t).
+  await expect(scrim).toHaveCSS('opacity', '1')
 
   const closing = await fade(scrim, 'Close scrims', 1.2)
   const closingWorst = Math.max(
