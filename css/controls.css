@@ -2,7 +2,10 @@
  * The glass components (react/): controls whose thumbs turn to glass while held, and surfaces of
  * glass by role. What the host does not give itself is given here, at no specificity, so the
  * host's own tokens always win. A component marks the platform it is drawn for
- * (`data-platform`), and its sizes follow it.
+ * (`data-platform`), and its sizes follow it; a control whose look a Mac app may take from iOS
+ * (react/platform.ts GlassLooks: a segmented control, a switch, a slider, a sidebar's selection)
+ * also marks the look it is drawn in (`data-look`, its own platform's unless chosen), and its
+ * shape, fills, selection and shadow follow that.
  */
 :where(:root) {
   /* The system's blue (macOS 27 and iOS 27, measured: scripts/native-ab): the Mac's one in both
@@ -23,6 +26,9 @@
   --toggle-off: rgb(0 0 0 / 0.086);
   --toggle-off-ios: rgb(0 0 10 / 0.16);
   --fill-selected: rgb(20 34 64 / 0.08);
+  /* The Mac's selected row where its list is not focused (macOS 27's sidebar, measured once
+     beside the A/B: docs/controls.md): black at 0.08 over the sidebar, white at 0.16 dark. */
+  --fill-selected-neutral: rgb(0 0 0 / 0.08);
   --tab-chip: rgb(0 0 0 / 0.1);
   /* What is not glass but a control's own surface (a text field, a checkbox): opaque, under an
      edge (the Mac's; Yuki Desktop's before it took the package). */
@@ -70,6 +76,7 @@
   --toggle-off: rgb(255 255 255 / 0.094);
   --toggle-off-ios: rgb(240 240 255 / 0.28);
   --fill-selected: rgb(255 255 255 / 0.12);
+  --fill-selected-neutral: rgb(255 255 255 / 0.16);
   --tab-chip: rgb(0 0 0 / 0.24);
   --field: #26282e;
   --field-edge: rgb(255 255 255 / 0.18);
@@ -168,10 +175,10 @@
 /* Held, the Mac's segment darkens under the press (light: the track, 120 over grey 128, to 102)
    or lightens (dark: 139 to 159), the selection beside it as it was (measured:
    scripts/native-ab). */
-.meniscus-glass-segment[data-platform='macos'] button:active {
+.meniscus-glass-segment[data-look='macos'] button:active {
   background: rgb(0 0 0 / 0.15);
 }
-[data-theme='dark'] .meniscus-glass-segment[data-platform='macos'] button:active {
+[data-theme='dark'] .meniscus-glass-segment[data-look='macos'] button:active {
   background: rgb(255 255 255 / 0.17);
 }
 /* The Mac's switch, 54 by 24 (measured: scripts/native-ab), the accent when on; its thumb
@@ -220,7 +227,7 @@
 }
 /* The Mac's thumb in the dark: white at 0.86, the track showing through (238 over the grey track,
    [226, 237, 255] over the accent). */
-[data-theme='dark'] .meniscus-glass-toggle[data-platform='macos'] > .meniscus-glass-toggle-thumb {
+[data-theme='dark'] .meniscus-glass-toggle[data-look='macos'] > .meniscus-glass-toggle-thumb {
   --toggle-thumb: 0.86;
 }
 /* In a group of settings the Mac's switch is its small one, as SwiftUI's grouped Form draws it
@@ -245,22 +252,29 @@
    shadow at rest; held, a clear lens (`thumb`'s glass, with the dark line it draws outside it), a
    little lighter than what it shows (+11 over the grey: white at 0.1) (measured:
    scripts/native-ab). */
-.meniscus-glass-toggle[data-platform='ios'] {
+.meniscus-glass-toggle[data-look='ios'] {
   --toggle-on: #34c759;
   --toggle-off: var(--toggle-off-ios);
   width: 63px;
   height: 28px;
 }
-.meniscus-glass-toggle[data-platform='ios']:disabled {
+.meniscus-glass-toggle[data-look='ios']:disabled {
   background: var(--toggle-track);
   opacity: 0.5;
 }
-[data-theme='dark'] .meniscus-glass-toggle[data-platform='ios'] {
+[data-theme='dark'] .meniscus-glass-toggle[data-look='ios'] {
   --toggle-on: #30d158;
 }
-.meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-thumb {
+.meniscus-glass-toggle[data-look='ios'] > .meniscus-glass-toggle-thumb {
   --toggle-clear: 0.9;
   box-shadow: var(--glass-outside, 0 0 #0000);
+}
+/* iOS's switch in a Mac app (GlassLooks), at the Mac's density: 54 by 24, its thumb 32 by 20 and
+   2pt in (react/controls.tsx), 6/7 of iOS's as the Mac's own switch is; in a group of settings
+   too, as iOS's is one size everywhere. */
+.meniscus-glass-toggle[data-look='ios'][data-platform='macos'] {
+  width: 54px;
+  height: 24px;
 }
 /* What a held thumb's lens casts (react/controls.tsx lays it under the thumb at the thumb's size,
    as strong as the press): light passes through the clear lens and its rim casts the shadow, a
@@ -288,7 +302,7 @@
   border-radius: var(--r-capsule);
   translate: 0 6px;
 }
-:is(.meniscus-glass-toggle[data-platform='ios'], .meniscus-glass-slider) > .meniscus-glass-shade {
+:is(.meniscus-glass-toggle[data-look='ios'], .meniscus-glass-slider) > .meniscus-glass-shade {
   scale: 0.965 1;
   clip-path: inset(45% -12px -12px -12px);
   box-shadow:
@@ -298,7 +312,7 @@
 .meniscus-glass-slider > .meniscus-glass-shade {
   translate: 0 5px;
 }
-.meniscus-glass-slider[data-platform='macos'] > .meniscus-glass-shade {
+.meniscus-glass-slider[data-look='macos'] > .meniscus-glass-shade {
   translate: 0 4px;
   scale: 0.8 1;
 }
@@ -311,7 +325,7 @@
  * lens, the dark line its glass draws outside it (`--glass-outside`) and its shadow, 6 levels deep
  * 7pt below it, as strong as the press.
  */
-.meniscus-glass-segment[data-platform='ios'] {
+.meniscus-glass-segment[data-look='ios'] {
   --seg-chip: #ffffff;
   --seg-track: rgb(118 118 128 / 0.12);
   --frost-radius: var(--r-capsule);
@@ -319,20 +333,24 @@
   border-radius: var(--r-capsule);
   background: var(--seg-track);
 }
-[data-theme='dark'] .meniscus-glass-segment[data-platform='ios'] {
+[data-theme='dark'] .meniscus-glass-segment[data-look='ios'] {
   --seg-chip: rgb(237 237 247 / 0.29);
   --seg-track: rgb(118 118 128 / 0.24);
 }
-.meniscus-glass-segment[data-platform='ios'] button {
+.meniscus-glass-segment[data-look='ios'] button {
   padding: 0 10px;
   font-weight: 400;
 }
-.meniscus-glass-segment[data-platform='ios']
-  button:is([aria-selected='true'], [aria-checked='true']) {
+/* iOS's segmented control in a Mac app (GlassLooks), at the Mac's density: 28pt, 6/7 of iOS's 32
+   as the Mac's own switch is of iOS's, its chip 2pt in and its labels the 13pt they are on iOS. */
+.meniscus-glass-segment[data-look='ios'][data-platform='macos'] {
+  height: 28px;
+}
+.meniscus-glass-segment[data-look='ios'] button:is([aria-selected='true'], [aria-checked='true']) {
   color: var(--text-primary);
   font-weight: 600;
 }
-.meniscus-glass-segment[data-platform='ios'] > .meniscus-glass-segment-thumb {
+.meniscus-glass-segment[data-look='ios'] > .meniscus-glass-segment-thumb {
   top: 2px;
   background: color-mix(
     in srgb,
@@ -365,7 +383,7 @@
 [data-theme='dark'] .meniscus-glass-slider {
   --slider-track: rgb(255 255 255 / 0.1);
 }
-[data-theme='dark'] .meniscus-glass-slider[data-platform='macos'] {
+[data-theme='dark'] .meniscus-glass-slider[data-look='macos'] {
   --slider-knob: rgb(237 237 237);
 }
 .meniscus-glass-slider-track {
@@ -406,7 +424,7 @@
 [data-theme='dark'] .meniscus-glass-slider-thumb {
   --slider-halo: 0.12;
 }
-.meniscus-glass-slider[data-platform='ios'] > .meniscus-glass-slider-thumb {
+.meniscus-glass-slider[data-look='ios'] > .meniscus-glass-slider-thumb {
   box-shadow: 0 1px 10px rgb(0 0 0 / calc(var(--slider-rest) * 0.15));
 }
 /* Keyboard focus only: a press focuses without it. The macOS ring: accent, around the thumb. */
@@ -419,10 +437,10 @@
  * over grey 128, its thumb 192); the Mac's track and thumb unchanged, the accent turned to the
  * track's grey, a little darker (111 over grey 128, 147 dark).
  */
-.meniscus-glass-slider[data-platform='ios'][aria-disabled='true'] {
+.meniscus-glass-slider[data-look='ios'][aria-disabled='true'] {
   opacity: 0.5;
 }
-.meniscus-glass-slider[data-platform='macos'][aria-disabled='true']
+.meniscus-glass-slider[data-look='macos'][aria-disabled='true']
   .meniscus-glass-slider-track
   > span {
   background: color-mix(in srgb, currentColor 5%, transparent);
@@ -1411,15 +1429,24 @@
 .meniscus-glass-sidebar-item[aria-current='page'] {
   background: var(--fill-selected);
 }
-.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item[aria-current='page'] {
+.meniscus-glass-sidebar[data-look='macos'] .meniscus-glass-sidebar-item[aria-current='page'] {
   background: var(--accent);
   color: var(--accent-on);
   font-weight: 600;
 }
-.meniscus-glass-sidebar[data-platform='macos']
+.meniscus-glass-sidebar[data-look='macos']
   .meniscus-glass-sidebar-item[aria-current='page']
   > :not(:last-child) {
   color: inherit;
+}
+/* iOS's selection (on a fill) in a Mac app (GlassLooks), at the Mac's density: the row on the
+   Mac's own neutral selection (its sidebar's where the list is not focused: macOS 27, measured
+   once beside the A/B, docs/controls.md), its label in the text's colour, semibold, its icon the
+   accent. */
+.meniscus-glass-sidebar[data-look='ios'][data-platform='macos']
+  .meniscus-glass-sidebar-item[aria-current='page'] {
+  background: var(--fill-selected-neutral);
+  font-weight: 600;
 }
 /* Closed, beside the content it is gone; floating over it (a narrow window's), it is hidden where
    it lies, a shadow under it while shown (inferred: a sheet's). Its host animates either. */

@@ -9,19 +9,23 @@ import { GlassPlatform } from './platform.js'
 /**
  * Glass by what it is for: the material its platform (GlassPlatform) gives the role, or the one
  * given here instead; and how it behaves, as attachGlass takes it. With `tilt`, its rim's light
- * turns with the device's tilt (tilt.ts), where the material's light can turn.
+ * turns with the device's tilt (tilt.ts), where the material's light can turn. With `look`, the
+ * role takes that platform's material instead (a control drawn in another platform's look, its
+ * thumb that platform's glass: GlassLooks).
  */
-export type RoleGlass = { role: Role; material?: MaterialId | Material; tilt?: boolean } & Pick<
-  AttachOptions,
-  'dynamic' | 'made' | 'drawnOnGlass'
->
+export type RoleGlass = {
+  role: Role
+  material?: MaterialId | Material
+  tilt?: boolean
+  look?: Platform
+} & Pick<AttachOptions, 'dynamic' | 'made' | 'drawnOnGlass'>
 
 // The options a role comes to on a platform; none where the platform has no such glass.
 const byRole = (
-  { role, material, dynamic, made, drawnOnGlass }: RoleGlass,
+  { role, material, dynamic, made, drawnOnGlass, look }: RoleGlass,
   platform: Platform,
 ): AttachOptions | undefined => {
-  const chosen = material ?? materialFor(role, platform)
+  const chosen = material ?? materialFor(role, look ?? platform)
   return chosen && { dynamic, made, drawnOnGlass, material: chosen }
 }
 
@@ -59,14 +63,14 @@ export function useGlass<T extends HTMLElement>(
     fills.current = true
     attachment.current?.glass.fill(tone)
   }
-  const look = !attach
+  const drawn = !attach
     ? ''
     : 'material' in attach
       ? typeof attach.material === 'string'
         ? attach.material
         : JSON.stringify(attach.material)
       : `${attach.lens}/${attach.sized}/${attach.dockRim}`
-  const key = `${look}/${attach?.drawnOnGlass}/${attach?.dynamic}`
+  const key = `${drawn}/${attach?.drawnOnGlass}/${attach?.dynamic}`
   useLayoutEffect(() => {
     const element = enabled && attach ? ref.current : null
     if (attachment.current?.element === element && attachment.current?.key === key) return

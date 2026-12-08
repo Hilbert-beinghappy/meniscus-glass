@@ -13,7 +13,8 @@ import { capturePointer, swallowDragClick } from '../pointer.js'
 import { clamp, rubber, springs } from '../spring.js'
 import { InSettings } from './forms.js'
 import { usePress, useSprings } from './hooks.js'
-import { GlassPlatform } from './platform.js'
+import { useLook } from './platform.js'
+import type { Platform } from '../roles.js'
 import type { Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
@@ -25,12 +26,15 @@ import { useGlass } from './use-glass.js'
  * for the size it is held at: iOS's swells about its middle into a 59 by 38 lens (38⅓ between
  * the dark lines outside it as read; as much taller as wider than at rest by an even count, so
  * that its edges stay on whole pixels), past the track; the Mac's stays as it is, as AppKit's
- * does (the role names no glass there).
+ * does (the role names no glass there). iOS's in a Mac app (GlassLooks) is 6/7 of iOS's, as the
+ * Mac's own switch is: 54 by 24, its thumb 32 by 20 travelling 18, held a 50 by 32 lens (grown by
+ * 6/7 of iOS's 22 and 14, to even counts), in a group of settings too.
  */
 const switches = {
   macos: { travel: 18, rest: [32, 20], held: [32, 20] },
   small: { travel: 13, rest: [21, 14], held: [21, 14] },
   ios: { travel: 22, rest: [37, 24], held: [59, 38] },
+  iosOnMac: { travel: 18, rest: [32, 20], held: [50, 32] },
 } as const
 
 export function Toggle({
@@ -46,12 +50,16 @@ export function Toggle({
   onChange(value: boolean): void
   disabled?: boolean
 } & Surface) {
-  const platform = useContext(GlassPlatform),
-    small = useContext(InSettings) && platform === 'macos'
-  const { travel, rest, held } = switches[small ? 'small' : platform]
+  const { platform, look } = useLook('switch'),
+    small = useContext(InSettings) && look === 'macos'
+  const { travel, rest, held } =
+    switches[
+      look === 'macos' ? (small ? 'small' : 'macos') : platform === 'macos' ? 'iosOnMac' : 'ios'
+    ]
   const glass = useGlass<HTMLSpanElement>({
       role,
       material,
+      look,
       dynamic: true,
       made: { width: held[0], height: held[1], radius: held[1] / 2 },
     }),
@@ -105,7 +113,8 @@ export function Toggle({
       aria-checked={checked}
       disabled={disabled}
       className="meniscus-glass-toggle"
-      data-platform={glass.platform}
+      data-platform={platform}
+      data-look={look}
       data-size={small ? 'small' : undefined}
       onClick={() => latest.current.onChange(!latest.current.checked)}
       onPointerDown={(event) => {
@@ -175,6 +184,7 @@ function useSegments<T extends string>({
   held,
   role,
   material,
+  look,
 }: {
   items: readonly { value: T }[]
   value: T
@@ -183,9 +193,10 @@ function useSegments<T extends string>({
   kind: 'tabs' | 'radio'
   inset: number
   held: readonly [number, number]
+  look?: Platform
 } & Surface) {
   const root = useRef<HTMLDivElement>(null),
-    glass = useGlass<HTMLSpanElement>({ role: role!, material, dynamic: true })
+    glass = useGlass<HTMLSpanElement>({ role: role!, material, look, dynamic: true })
   const latest = useRef({ value, onChange }),
     active = useRef(false),
     initialized = useRef(false),
@@ -340,7 +351,8 @@ function useSegments<T extends string>({
  * about its middle from the 51 by 28 chip into a 75 by 44 lens (45⅓ between the dark lines
  * outside it as read; grown by whole points, so that its edges stay on whole pixels); the Mac's
  * stays as it is, as AppKit's does (the role names no glass there), the segment held shaded
- * (measured: scripts/native-ab).
+ * (measured: scripts/native-ab). iOS's in a Mac app (GlassLooks) is 28 tall (css/controls.css),
+ * its chip 2pt in and swelling as iOS's does, its lens iOS's glass.
  */
 const selections = {
   macos: { inset: 0, held: [1, 1] },
@@ -364,21 +376,24 @@ export function Segmented<T extends string>({
   disabled?: boolean
   kind?: 'tabs' | 'radio'
 } & Surface) {
+  const { platform, look } = useLook('segmented')
   const { root, glass, item } = useSegments({
     items,
     value,
     onChange,
     disabled,
     kind,
-    ...selections[useContext(GlassPlatform)],
+    ...selections[look],
     role,
     material,
+    look,
   })
   return (
     <div
       ref={root}
       className="meniscus-glass-segment"
-      data-platform={glass.platform}
+      data-platform={platform}
+      data-look={look}
       data-frost
       role={kind === 'tabs' ? 'tablist' : 'radiogroup'}
       aria-label={label}
@@ -481,11 +496,13 @@ function Tab({
  * are), with a shadow under it; the track stays as it is. Let go, it springs back
  * and frosts over. Grabbed on the thumb it does not jump; pressed elsewhere on the track the thumb
  * comes to the pointer. Dragged quickly it stretches along the drag; pulled past an end it follows
- * a little way and springs back once let go.
+ * a little way and springs back once let go. iOS's in a Mac app (GlassLooks) is 6/7 of iOS's, as
+ * the Mac's switch is: its thumb the iOS switch's at the Mac's density, 32 by 20, held 50 by 32.
  */
 const knobs = {
   macos: { rest: [20, 16], held: [29, 24], corner: 10.5 },
   ios: { rest: [37, 24], held: [59, 38], corner: Infinity },
+  iosOnMac: { rest: [32, 20], held: [50, 32], corner: Infinity },
 } as const
 const stretchPerSpeed = 0.002,
   stretchLimit = 0.2
@@ -513,11 +530,13 @@ export function Slider({
   /** The value it was let go at, or keyed to. */
   onCommit?(value: number): void
 }) {
-  const thumb = knobs[useContext(GlassPlatform)],
+  const { platform, look } = useLook('slider'),
+    thumb = knobs[look === platform ? look : 'iosOnMac'],
     host = useRef<HTMLDivElement>(null),
     glass = useGlass<HTMLSpanElement>({
       role,
       material,
+      look,
       dynamic: true,
       made: {
         width: thumb.held[0],
@@ -617,7 +636,8 @@ export function Slider({
     <div
       ref={host}
       className="meniscus-glass-slider"
-      data-platform={glass.platform}
+      data-platform={platform}
+      data-look={look}
       role="slider"
       aria-label={label}
       tabIndex={disabled ? -1 : 0}

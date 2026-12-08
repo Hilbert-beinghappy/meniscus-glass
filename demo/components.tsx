@@ -24,6 +24,7 @@ import {
   EmptyState,
   Folder,
   Glass,
+  GlassLooks,
   GlassPlatform,
   LockSheet,
   Menu,
@@ -70,6 +71,8 @@ import { Icon } from './icons.js'
  * tests/components.spec.ts, tests/motion.spec.ts):
  *   case=<name>: the case below;
  *   platform=ios|macos: drawn under GlassPlatform; none, no provider (the default platform);
+ *   looks=<control>[:<platform>],…: those controls in that platform's look (iOS's unless named),
+ *     under GlassLooks (segmented, switch, slider, sidebar);
  *   theme=dark; backdrop=picture (default) | grey=<level> | rgb=<r,g,b>;
  *   closed=1: the scrims start closed.
  * What a component reports (a selection, a value) is written in `<output>`. `inspect` reads what a
@@ -1102,6 +1105,61 @@ function Forms() {
 }
 
 /*
+ * The controls whose look a Mac app may take from iOS (tests/looks.spec.ts), and the buttons whose
+ * glass a fix changed: a segmented control, a switch on its own and one in a group of settings,
+ * a slider, a sidebar with a row chosen, a destructive and a secondary button.
+ */
+function Looks() {
+  const [view, setView] = useState('week')
+  const [on, setOn] = useState(query.get('on') === 'true')
+  const [grouped, setGrouped] = useState(false)
+  const [level, setLevel] = useState(40)
+  const [blur, setBlur] = useState(20)
+  const [place, setPlace] = useState('home')
+  return (
+    <div className="column looks">
+      <Segmented
+        label="View"
+        kind="radio"
+        items={[
+          { value: 'day', label: 'Day' },
+          { value: 'week', label: 'Week' },
+          { value: 'month', label: 'Month' },
+        ]}
+        value={view}
+        onChange={setView}
+      />
+      <Toggle label="Switch" checked={on} onChange={setOn} />
+      <SettingsGroup heading="General" data-testid="group">
+        <SettingsRow label="Grouped">
+          <Toggle label="Grouped switch" checked={grouped} onChange={setGrouped} />
+        </SettingsRow>
+        <SettingsRow label="Blur">
+          <Slider label="Blur" value={blur} min={0} max={100} onChange={setBlur} />
+        </SettingsRow>
+      </SettingsGroup>
+      <Slider label="Level" value={level} min={0} max={100} onChange={setLevel} />
+      <Sidebar label="Places" className="side">
+        {['home', 'photos'].map((name) => (
+          <SidebarItem
+            key={name}
+            selected={place === name}
+            onClick={() => setPlace(name)}
+            icon={<Icon name={name === 'home' ? 'house' : 'photo'} />}
+          >
+            {name[0]!.toUpperCase() + name.slice(1)}
+          </SidebarItem>
+        ))}
+      </Sidebar>
+      <div className="row">
+        <Button variant="destructive">Delete</Button>
+        <Button>Keep</Button>
+      </div>
+    </div>
+  )
+}
+
+/*
  * Every control together, in each of its states, as a host's window lays them out: the look of
  * the whole set over the picture (tests/look.spec.ts).
  */
@@ -1256,6 +1314,7 @@ function Look() {
 
 const cases: Record<string, () => ReactNode> = {
   look: () => <Look />,
+  looks: () => <Looks />,
   roles: () => (
     <div className="grid">
       {(Object.keys(roles) as Role[]).map((role) => (
@@ -1438,6 +1497,21 @@ const content = (
     <output data-testid="log" />
   </>
 )
+const looks = query.get('looks'),
+  looking = looks ? (
+    <GlassLooks
+      value={Object.fromEntries(
+        looks.split(',').map((entry) => {
+          const [control, look = 'ios'] = entry.split(':')
+          return [control, look as Platform]
+        }),
+      )}
+    >
+      {content}
+    </GlassLooks>
+  ) : (
+    content
+  )
 createRoot(document.getElementById('root')!).render(
-  platform ? <GlassPlatform value={platform}>{content}</GlassPlatform> : content,
+  platform ? <GlassPlatform value={platform}>{looking}</GlassPlatform> : looking,
 )
