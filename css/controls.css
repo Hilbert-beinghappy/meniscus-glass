@@ -243,9 +243,13 @@
   > .meniscus-glass-segment-thumb:not([data-refracting]) {
   backdrop-filter: none;
 }
-/* The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. */
+/*
+ * The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. The track
+ * beyond it is seen as the platform's is (measured: scripts/native-ab): black at 0.09 (117 over
+ * grey 128 on the Mac, 115 on iOS), white at 0.1 dark (141, 140).
+ */
 .meniscus-glass-slider {
-  --slider-track: rgb(120 120 128 / 0.14);
+  --slider-track: rgb(0 0 0 / 0.09);
   /* The thumb at rest: white (light), 231 grey under a white hairline (dark). */
   --slider-knob: #ffffff;
   /* What the held glass adds to what it shows: WWDC25 219 reads it 13 levels darker. */
@@ -260,7 +264,7 @@
   cursor: default;
 }
 [data-theme='dark'] .meniscus-glass-slider {
-  --slider-track: rgb(255 255 255 / 0.19);
+  --slider-track: rgb(255 255 255 / 0.1);
   --slider-knob: #e7e7e9;
   --slider-glass: rgb(255 255 255 / 0.04);
 }
@@ -327,9 +331,18 @@
   outline: 3px solid var(--focus-ring);
   outline-offset: 0.5px;
 }
-.meniscus-glass-slider[aria-disabled='true'] {
-  opacity: 0.4;
-  cursor: default;
+/*
+ * Disabled, as the platform's (measured: scripts/native-ab): iOS's whole at 0.5 (its track 122
+ * over grey 128, its thumb 192); the Mac's track and thumb unchanged, the accent turned to the
+ * track's grey, a little darker (111 over grey 128, 147 dark).
+ */
+.meniscus-glass-slider[data-platform='ios'][aria-disabled='true'] {
+  opacity: 0.5;
+}
+.meniscus-glass-slider[data-platform='macos'][aria-disabled='true']
+  .meniscus-glass-slider-track
+  > span {
+  background: color-mix(in srgb, currentColor 5%, transparent);
 }
 [data-opaque='true']
   :is(.meniscus-glass-segment-thumb, .meniscus-glass-slider-thumb, .meniscus-glass-toggle-thumb) {

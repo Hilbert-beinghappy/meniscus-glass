@@ -29,8 +29,9 @@ import { open } from './helpers.js'
  *      bold; on iOS they are not opaque, white (dark (28, 28, 30)), with a 26pt corner, or its
  *      heading is not 17 semibold; on either they have an edge;
  *   7. a disabled control does not fade as the rest do: what it shows (a button's, a select's or
- *      a stepper half's content, a segmented control's items and selection, a switch, a slider,
- *      a checkbox, a field) is not at 0.4 in all;
+ *      a stepper half's content, a segmented control's items and selection, a switch, a checkbox,
+ *      a field) is not at 0.4 in all; the Mac's disabled slider fades, or its fill stays the
+ *      accent (AppKit's keeps its track and thumb and greys its fill: scripts/native-ab);
  *   8. a row of regular controls is uneven: a button, a select, a text field and a stepper side by
  *      side on the Mac are not one height, or their labels do not start the same distance in from
  *      their ends (half the height);
@@ -273,14 +274,23 @@ test('7. every disabled control fades to 0.4', async ({ page }) => {
       .getByRole('tablist', { name: 'Locked range' })
       .locator('.meniscus-glass-segment-thumb'),
     switch: page.getByRole('switch', { name: 'Off locked' }),
-    slider: page.getByRole('slider', { name: 'Locked level' }),
     checkbox: page.getByRole('checkbox', { name: 'Unavailable' }),
     field: field(page, 'Locked'),
   }
   const read: Record<string, number> = {}
   for (const [name, locator] of Object.entries(faded)) read[name] = await shown(locator)
-  evidence.disabled = read
+  // The Mac's slider keeps its track and thumb, its fill turned from the accent to a grey.
+  const slider = page.getByRole('slider', { name: 'Locked level' }),
+    fill = await style(slider.locator('.meniscus-glass-slider-track > span')),
+    accent = await style(
+      page
+        .getByRole('slider', { name: 'Level', exact: true })
+        .locator('.meniscus-glass-slider-track > span'),
+    )
+  evidence.disabled = { ...read, slider: await shown(slider), fill: fill.background }
   expect(read).toEqual(Object.fromEntries(Object.keys(faded).map((name) => [name, 0.4])))
+  expect(await shown(slider)).toBe(1)
+  expect(fill.background).not.toBe(accent.background)
 })
 
 test('8. a row of regular controls is one height, its labels as far in', async ({ page }) => {
