@@ -1616,6 +1616,10 @@
   /* Room for a focus ring at either end of what scrolls. */
   padding: 4px 20px;
 }
+/* The Mac's 13pt text on its 16pt lines (a sheet 120 tall with a line of it). */
+.meniscus-glass-sheet[data-platform='macos'] .meniscus-glass-sheet-body {
+  line-height: 16px;
+}
 .meniscus-glass-sheet-footer {
   display: flex;
   flex-wrap: wrap;
