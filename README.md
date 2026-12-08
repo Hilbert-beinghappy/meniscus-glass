@@ -183,20 +183,20 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | 组件 | 默认角色 | 说明 |
 |---|---|---|
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
-| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant`：`secondary`（默认）/ `primary` / `destructive`（玻璃上叠强调色或危险色）/ `plain`（不加色的玻璃，字是强调色；放在别的玻璃上时只有字）；`size`：`small` / `regular` / `large`（左右内边距是高度的一半，至少两倍高度宽）；`loading` 时禁用并转圈；标签放不下时换行；按下鼓起（`usePress`）；放在别的玻璃里时画在那块玻璃上 |
+| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant`：`secondary`（默认）/ `primary` / `destructive`（玻璃上叠强调色或危险色）/ `plain`（不加色的玻璃，字是强调色；放在别的玻璃上时只有字）/ `borderless`（在哪里都不是玻璃，只有字，正文色：行内的图标按钮，如消息上的操作、列表行末的按钮）；`size`：`small` / `regular` / `large`（左右内边距是高度的一半，至少两倍高度宽）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按下鼓起（`usePress`）；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点 |
 | `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
-| `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认是不透明的输入框（浅色白、深色深灰，一圈描边），像 Mac 的文本框；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
+| `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认是不透明的输入框（浅色白、深色深灰，一圈描边），像 Mac 的文本框；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
 | `Select` | `control` | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；属性和 `ref` 透传 |
-| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页；上下方向键、Home、End 在显示的行之间移动焦点；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；什么时候浮起、多宽归宿主 |
+| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
 | `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
 | `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
-| `Sheet`、`Popover` | `sheet`、`menu` | `Sheet` 是原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素，backdrop 透明；都从打开它的按钮里长出来（`emerge`），关闭时缩回（宿主直接移除时也缩回）；Escape 关闭，`Popover` 在外面按下也关闭（在打开它的按钮上按下归按钮） |
+| `Sheet`、`Popover` | `sheet`、`menu` | `Sheet` 是原生 `<dialog>`，Mac 上是厚的一档（32pt 模糊加底色）、圆角 26，`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素，backdrop 透明；都从打开它的按钮里长出来（`emerge`），关闭时缩回（宿主直接移除时也缩回）；Escape 关闭，`Popover` 在外面按下也关闭（在打开它的按钮上按下归按钮） |
 | `SheetHeader`、`SheetBody`、`SheetFooter` | —（画在 sheet 上） | sheet 的标题区、中间和按钮区：标题区和按钮区不动，只有中间滚动；没给 `label` 时 sheet 以标题命名、以说明描述；Mac 上标题靠起始边、按钮一行靠末端（主按钮放最后，在最右），iOS 上标题居中、`start`、`end` 放两端的按钮，按钮竖排铺满、主按钮在最上；原生属性和 `ref` 透传 |
-| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | top layer 里的 popover，按钮所在的玻璃和裁切挡不住它；锚在打开它的按钮下面（popover 的 source，`position-anchor: auto`），至少一样宽，下面放不下就翻上去，按钮移动时跟着走；宿主自己的 `left`、`top` 优先（右键菜单另设 `margin: 0`）。打开时焦点在勾选的项，否则第一个可用项；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭并把焦点还给按钮，Tab 关闭并从按钮往后走；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`；`MenuGroup` 是带标题的一组 |
-| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；结果按 `group` 分组，带 `icon`、`detail`、`shortcut`；方向键移动选中的结果（`aria-activedescendant`，滚进视野），Enter 选择（输入法组字时不选），`onSelect` 拿到事件可读修饰键；没有结果时显示 `empty`；`modal` 时是原生模态 `<dialog>`，在外面按下关闭；`input` 给输入框（`readOnly`、描述、`ref`、先于面板的 `onKeyDown`，它 `preventDefault` 的键面板不处理），其余原生属性和 `ref` 给根元素；几百个结果一次打开：每 16 个一批，远离视野的批不排版（`content-visibility: auto`），图标和快捷键接近视野时才画，每个结果一直是带 id 的 option |
+| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | top layer 里的 popover，按钮所在的玻璃和裁切挡不住它；锚在打开它的按钮下面（popover 的 source，`position-anchor: auto`），至少一样宽，下面放不下就放到高的一边，最高到窗口减 8，再多就滚动，按钮移动时跟着走；宿主自己的 `left`、`top` 优先（右键菜单另设 `margin: 0`）。打开时焦点在勾选的项，否则第一个可用项；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭并把焦点还给按钮，Tab 关闭并从按钮往后走；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`（勾在起始边的槽里，图标在勾后，文字靠左；一行文字 22 高，带 `detail` 的项两行）；`MenuGroup` 是带标题的一组 |
+| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；结果按 `group` 分组，带 `icon`、`detail`、`shortcut`；方向键移动选中的结果（`aria-activedescendant`，滚进视野，按 id 记住，结果变了也不跳），选中的结果末端显示 `hint`（默认 ↩，结果自己的快捷键相同时不重复），Enter 选择并 `preventDefault`（输入法组字时不选：`isComposing` 或 keyCode 229），`onSelect` 拿到事件可读修饰键；没有结果时显示 `empty`；`modal` 时是原生模态 `<dialog>`，在外面按下关闭，关上后焦点回到打开它的元素；出现时长出来、关闭时缩走；`input` 给输入框（`readOnly`、描述、`ref`、先于面板的 `onKeyDown`，它 `preventDefault` 的键面板不处理），其余原生属性和 `ref` 给根元素；几百个结果一次打开：每 16 个一批，远离视野的批不排版（`content-visibility: auto`），图标和快捷键接近视野时才画，每个结果一直是带 id 的 option |
 | `Dock` | `dock` | 工具栏，方向键移动焦点 |
 | `Folder` | `folder`，打开后 `folder.open` 盖在 `scrim.folder` 上 | 主屏的文件夹，面板从图块里长出来 |
 | `ControlModule`、`ControlButton`、`ControlSlider` | `module`、`module.button` / `module.capsule`、`module` | 控制中心；开着的按钮是白色（约 250），仍带一半背景的色相 |
@@ -206,7 +206,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
 | `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；没勾时是不透明的输入框底色加描边，勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
 | `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头；`open`、`onToggle` 等原生属性和 `ref` 透传 |
-| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块不透明的底上（浅色白、深色深灰，一圈描边），组标题 15pt 粗体；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
+| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块不透明的底上（浅色白、深色深灰，一圈描边），组标题 15pt 粗体，`danger` 时描边是危险色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
 | `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
 | `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
 | `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
@@ -263,7 +263,8 @@ function Screen() {
 | `data-glass-tint` | 系统"清透 ↔ 着色"滑块，0–1，默认 0.49 |
 | `data-display-color-space` | 显示器色彩空间（Chromium 的写法），默认 sRGB |
 | `data-gpu-compositing` | `false` 时不做弯曲，只保留模糊、色调和边光 |
-| `data-opaque` | `true` 时完全不用玻璃 |
+| `data-opaque` | `true` 时完全不用玻璃：每块玻璃的面换成实色（`--fill-opaque`，侧栏 `--fill-sidebar`），按钮换成输入框的底色加描边 |
+| `data-platform` | 宿主的系统（Electron 的 `process.platform`）：`win32`、`linux` 时侧栏不是玻璃；组件自己的 `data-platform`（`macos`、`ios`）另由 `GlassPlatform` 给 |
 | `data-material` | 窗口自己的材质（改变时重绘） |
 | `data-motion` | `reduced` 时停止动效，和 `prefers-reduced-motion` 一样 |
 | `data-contrast` | `true` 时画出玻璃的边线 |

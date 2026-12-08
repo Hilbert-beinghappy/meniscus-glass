@@ -4,7 +4,7 @@
 
 ## 1. 滤镜链
 
-每块玻璃有一个自己的 SVG filter，名字写进元素的 `--refract`，再由 CSS 层组合起来：
+每块玻璃有一个 SVG filter，名字写进元素的 `--refract`，再由 CSS 层组合起来。材质、尺寸、圆角、主题和色域都相同的静止玻璃画的是同一张图，共用一个 filter 和其中的贴图（`glass.ts` 的 `sharedFilters`，最后一块离开时删掉）：一列一样大的按钮、每条消息上的同一组按钮只有一个 filter。按住会变形的（`dynamic`）、垫底板的、换了强度或光源角度的、填了色的玻璃各有自己的；共用的那个由先建它的玻璃让它弯进来，后来的直接用：
 
 ```
 backdrop-filter: blur(σ) url(#meniscus-glass-N) url(#meniscus-seal)
@@ -140,6 +140,8 @@ macOS 27 的表格（`macos.ts` 的 `vertical`）由三样东西生成：顶边�
 
 每种材质有自己的模糊量，写进元素的 `--glass-blur`。带文字的面板（`macos.pane`、`sized`）按短边定：`σ = min(20, 0.24 × 短边)` pt。这是对着 `NSGlassEffectView` 在同一组图片上的截图拟合的：短边 42pt（输入框）是 10pt，148pt（气泡）和 245pt（侧栏）是 20pt。Dock 和原来的其他选项用样式表的 2pt。iOS 的在 0 到 8.75pt 之间（README 的材质表）。
 
+Mac 上 sheet、窗口里的命令面板和浮起的侧栏另取厚的一档（`controls.css`）：`--glass-sheet` 的 32pt 模糊加一层底色 `--fill-sheet`（浅色白 50%，深色 `rgb(30 32 50 / .74)`），页面上的字透过来不超过 16 个色阶。macOS 26 的 sheet、alert 和浮起的侧栏是厚玻璃；Yuki Desktop 原来的这几块就是这一档，按短边定的 20pt 在深色下让页面上的字透出 19 级，看得出字形。弯曲、色调和边光仍是材质实测的。
+
 ## 8. seal（`filters.ts`）
 
 backdrop-filter 的结果是叠加在下层之上，而不是替换下层。如果背后是系统的半透明材质，模糊后的背景本身就是半透明的，清晰的内容会从里面透出来。seal 把 alpha 乘 8：只要有一点覆盖就变成不透明，完全透明的地方保持透明，系统材质仍然能从没有画东西的地方透出来。
@@ -163,7 +165,8 @@ HIG 不把 Liquid Glass 用在内容层。气泡和内容块是磨砂：不动�
 
 | 条件 | 表现 |
 |---|---|
-| `data-opaque="true"` | 不用玻璃，`backdrop-filter: none` |
+| `data-opaque="true"` | 不用玻璃，`backdrop-filter: none`；面换成实色（`--fill-opaque`、侧栏 `--fill-sidebar`），按钮换成输入框的底色加描边 |
+| 根元素 `data-platform` 为 `win32`、`linux` | 侧栏不是玻璃：靠边的有分隔线，浮起的是 `--fill-sidebar` 实色加阴影 |
 | `data-gpu-compositing="false"` | 不弯曲、没有指针光，保留模糊、色调和边光（玻璃组还保留轮廓） |
 | `data-contrast="true"` | 画出边线 |
 | `forced-colors` | 由宿主处理 |
@@ -177,10 +180,10 @@ HIG 不把 Liquid Glass 用在内容层。气泡和内容块是磨砂：不动�
 - **面板关闭的顺序。** `withdraw` 要用还连在页面上的面板做副本，而 React 会先移除子元素、再执行父元素的清理，所以缩回在面板自己（`usePanel`）里做：`close` 先缩回、把焦点还给打开它的元素（焦点在面板里时），再调用 `onClose`；宿主不经 `close` 直接移除面板时（开关按钮再按一次），`usePanel` 自己的布局清理在元素还连着页面时同样缩回、还焦点，不调用 `onClose`。这个清理声明在玻璃之前，React 按声明顺序清理，所以复制时玻璃还在。外面按下时，打开它的按钮不算外面：按钮自己决定开关，否则按钮上的按下先关、随后的 click 又打开。
 - **按住的拇指**（iOS 的 `ios.lens`）挂在元素前面的一块板上（第 4 节），拇指必须是定位元素；组件的拇指本来就是绝对定位的。
 - **组件照原生元素写。** 按钮、文本框、多行文本框、select、sheet 和它的三个区、侧栏和它的行、分隔条、命令面板、`Glass` 以及设置控件透传原生属性和 `ref`（`forwardRef`），名字用 `aria-label`，选中用 `aria-pressed`，不为每个属性写包装；输入框的 `className`、`style` 给外面的框，其余给控件本身。弹出式按钮就是原生 `<select>`，列表、按键和可及性都是系统的。
-- **top layer 里的玻璃。** `Sheet` 和模态的 `Palette` 是原生 `<dialog>`，`showModal` 后进 top layer：它自己的 `backdrop-filter` 看到的是整个页面（top layer 不是 backdrop root），所以直接画；`::backdrop` 设成透明。前置板（第 4 节）原来放在元素前面，top layer 之外的东西都被画在它下面，所以元素在 top layer 里时板放进元素里，`z-index: -1` 垫在内容下面，按元素自己的坐标摆，跟着元素的 transform 走（`emerge` 时也对），元素设 `overflow: clip`，免得板多出来的边让它能滚动。关闭时先 `withdraw` 再 `dialog.close()`：模态时背后的页面是 inert 的，焦点只有关掉之后才还得回去；关闭路径只走一次，浏览器自己关掉（没有 cancel 的 Escape、`method="dialog"` 的表单）也走同一条。
+- **top layer 里的玻璃。** `Sheet` 和模态的 `Palette` 是原生 `<dialog>`，`showModal` 后进 top layer：它自己的 `backdrop-filter` 看到的是整个页面（top layer 不是 backdrop root），所以直接画；`::backdrop` 设成透明。前置板（第 4 节）原来放在元素前面，top layer 之外的东西都被画在它下面，所以元素在 top layer 里时板放进元素里，`z-index: -1` 垫在内容下面，按元素自己的坐标摆，跟着元素的 transform 走（`emerge` 时也对），元素设 `overflow: clip`，免得板多出来的边让它能滚动。关闭时先 `withdraw` 再 `dialog.close()`：模态时背后的页面是 inert 的，焦点只有关掉之后才还得回去（模态的 `Palette` 同样先关再还焦点；它的输入框在 `showModal` 之后才拿焦点，这样记下的是打开它的元素）；关闭路径只走一次，浏览器自己关掉（没有 cancel 的 Escape、`method="dialog"` 的表单）也走同一条。
 - **菜单在 top layer 里。** 菜单是 `popover="manual"`，`showPopover({ source })` 进 top layer，source 是打开它的按钮：放在一块玻璃（backdrop root）或裁切的容器里的按钮，打开的菜单也看得到整个页面、不被裁掉。位置用 CSS anchor positioning：`position-anchor: auto` 取 source 作锚，`position-area` 放在它下面，`position-try-fallbacks` 下面放不下就翻上去，`min-width: anchor-size(width)`；锚移动时浏览器重排，不用脚本。这些都在 `:where()` 里，宿主自己的 `left`、`top`（右键菜单）优先。前置板同 `Sheet`：元素是 `:popover-open` 时板放进元素里，跟着元素走。关着的 popover 显式 `display: none`，因为菜单自己的 `display: flex` 会盖过浏览器的。Escape 关闭，Tab 先把焦点还给按钮再由浏览器往后走，外面按下关闭，都和以前一样走 `usePanel`。
-- **命令面板的长列表。** 结果每 16 个一批，批是 `content-visibility: auto`，没画过时按每行 36pt 估高度（`contain-intrinsic-block-size: auto`，画过一次后记住真实高度），离视野远的批不排版也不画；前两批之外，批进入视野一屏以内（IntersectionObserver，`rootMargin: 100%`）才画图标和快捷键。每个结果一开始就是带 id 的 option，方向键可以直接跳到最后一个（`aria-activedescendant`、滚进视野后它那一批再画全）。这是照 Desktop 的实际数据量做的：已载入的消息有几百条。
-- **侧栏的收起、浮起和调宽。** `Sidebar` 收起时 inert（布局效果里设 DOM 属性，不依赖 React 版本对 `inert` 的处理），浮起（`overlay`）时绝对定位在最近的定位祖先里；关掉它的几种方式（外面按下、Escape、选了一行）都只调用 `onOpenChange(false)`，开关按钮用 `aria-controls` 认出来。什么时候浮起（窗口宽度）、宽度存在哪、怎么动画都留给宿主。`Splitter` 用负外边距不占位置，拖动用 `capturePointer`，值夹在 `min`、`max` 之间。
+- **命令面板的长列表。** 结果每 16 个一批，批是 `content-visibility: auto`，没画过时按每行 36pt 估高度（`contain-intrinsic-block-size: auto`，画过一次后记住真实高度），离视野远的批不排版也不画；前两批之外，批进入视野一屏以内（IntersectionObserver，`rootMargin: 100%`）才画图标和快捷键。每个结果一开始就是带 id 的 option，方向键可以直接跳到最后一个（`aria-activedescendant`、滚进视野后它那一批再画全）。这是照 Desktop 的实际数据量做的：已载入的消息有几百条。选中的结果按 id 记住，结果在前面插进新的时仍是那一个；Enter 选择时 `preventDefault`，宿主的快捷键不会再收到它。
+- **侧栏的收起、浮起和调宽。** `Sidebar` 收起时 inert（布局效果里设 DOM 属性，不依赖 React 版本对 `inert` 的处理），浮起（`overlay`）时绝对定位在最近的定位祖先里；关掉它的几种方式（外面按下、Escape、选了一行）都只调用 `onOpenChange(false)`，开关按钮用 `aria-controls` 认出来。什么时候浮起（窗口宽度）、宽度存在哪、怎么动画都留给宿主。`Splitter` 用负外边距不占位置，拖动用 `capturePointer`，值夹在 `min`、`max` 之间；拖到一半分隔条被移除时，`lostpointercapture` 发在 document 上，`capturePointer` 在 document 上听它并结束拖动。上下方向键移动焦点时也选中那一行（点它一下），浮着的侧栏不因此收起。
 - **不是玻璃的设置控件。** 文本框、搜索框、多行文本框（没给角色时）、复选框、展开、设置组、横幅和空状态不加滤镜，只标 `data-platform`：macOS 的系统设置和 iOS 的分组列表是不透明的填色，复选框是填色的框。复选框画在 `appearance: none` 的原生 input 上，勾是背景图，原生的键盘、表单和可及性都保留。
 - 控件的尺寸按 `data-platform` 写在 `controls.css`：iOS 的数值能量到的标为实测（搜索框 48、控制中心的模块 155.33 和按钮 70、锁屏圆角 59），其余在注释里标为推断。
 
