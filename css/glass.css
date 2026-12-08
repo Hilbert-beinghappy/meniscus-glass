@@ -50,6 +50,11 @@
 :where([data-glass]) {
   box-shadow: var(--glass-outside, none);
 }
+/* It is the glass's own: glass drawn on it (a group's buttons) does not inherit its outline. */
+@property --glass-outside {
+  syntax: '*';
+  inherits: false;
+}
 /*
  * Light catches a rim where the pointer is near (rim-light.ts, which writes the pointer's place
  * only on the rims within its reach): white at 0.1 at the pointer, gone 100px from it, laid on the
