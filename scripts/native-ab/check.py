@@ -31,17 +31,31 @@ LENGTHS = {"width", "height", "radius", "ink.height", "ink.width", "ink.left", "
 # (platforms, slot pattern, state, metrics, bound, themes, backdrops, what it holds)
 BOTH, LIGHT, DARK, FLAT, ALL = ("light", "dark"), ("light",), ("dark",), ("flat",), ("flat", "picture")
 GLASS = r"button\.glass\.(regular|large|extraLarge|cjk|disabled\.\w+)|glass\.regular\.capsule"
+GLASS_DARK = (r"button\.glass\.(large|extraLarge|cjk|disabled\.(large|extraLarge))"
+              r"|glass\.regular\.capsule")
 ASSERTIONS = [
     # A control's glass (a button's, a capsule's): as bright as the platform's, and edged as it is:
     # light, a dark line about 0.7pt wide with a bright one inside it; dark, a bright rim alone.
     ("macos ios", GLASS, "base", ["body.deltaE"], 4, BOTH, FLAT, "control glass: body"),
-    ("macos ios", GLASS, "base", ["edge.top.outline", "edge.bottom.outline"], 20, BOTH, FLAT,
+    ("macos ios", GLASS, "base", ["edge.top.outline", "edge.bottom.outline"], 20, LIGHT, FLAT,
      "control glass: the outermost row (the dark line)"),
-    ("macos ios", GLASS, "base", ["edge.top.rim", "edge.bottom.rim"], 12, BOTH, FLAT,
+    ("macos ios", GLASS, "base", ["edge.top.rim", "edge.bottom.rim"], 12, LIGHT, FLAT,
      "control glass: the rim inside it"),
-    # Prominent: the accent, its label white; disabled, the plain glass's grey.
+    # Dark, the Mac's rounded rectangle (its regular size) has a dark pixel outside its sides that
+    # reaches a row past its top and bottom, which shifts the rows read: its capsules alone.
+    ("macos ios", GLASS_DARK, "base", ["edge.top.outline", "edge.bottom.outline", "edge.top.rim",
+                                       "edge.bottom.rim"], 12, DARK, FLAT,
+     "control glass, dark: the rim"),
+    # Prominent: the accent, its label white; disabled, the plain glass's grey. One accent serves
+    # both prominent styles, which the Mac draws ΔE 7 apart in the dark (its glass lifts the
+    # accent): held to 6. The Mac's glass draws the label vibrant, (229, 255, 255) over its
+    # accent: white is held only where the platform draws it white.
     ("macos ios", r"button\.(glass|bordered)Prominent\.(regular|large|extraLarge)", "base",
-     ["ink.colour", "body.deltaE"], 5, BOTH, FLAT, "prominent: accent body, white label"),
+     ["body.deltaE"], 6, BOTH, FLAT, "prominent: accent body"),
+    ("macos ios", r"button\.borderedProminent\.(regular|large|extraLarge)", "base",
+     ["ink.colour"], 5, BOTH, FLAT, "prominent: white label"),
+    ("ios", r"button\.glassProminent\.(regular|large)", "base", ["ink.colour"], 5, BOTH, FLAT,
+     "prominent glass: white label"),
     ("macos ios", r"button\.glassProminent\.disabled\.\w+", "base", ["body.deltaE"], 4, BOTH,
      FLAT, "prominent, disabled: grey glass"),
     # Destructive: the plain glass, its label red (the label's colour is the one deviation: see
@@ -58,10 +72,15 @@ ASSERTIONS = [
      "bordered: faint fill"),
     ("macos ios", r"picker\.menu", "base", ["width", "height"], 1, BOTH, FLAT, "menu picker: size"),
     ("macos", r"picker\.menu", "base", ["body.deltaE"], 3, BOTH, FLAT, "menu picker: fill"),
-    # The Mac's buttons: a rounded rectangle at regular size (about 5.4 light, 8 dark: the dark
-    # line rounds it), a capsule from large up; and the sizes.
+    # The Mac's buttons: a rounded rectangle at regular size (a 5.4 corner), a capsule from large
+    # up; and the sizes. Dark, the regular one's box takes in the dark pixels just outside its
+    # corners, a row past its top and bottom (a 26 by 8 box for a 24 by 5 shape): its width alone.
     ("macos", r"button\.(glass|glassProminent)\.(regular|large|extraLarge)", "base",
-     ["width", "height", "radius"], 1, BOTH, FLAT, "Mac button: size and corner"),
+     ["width", "height", "radius"], 1, LIGHT, FLAT, "Mac button: size and corner"),
+    ("macos", r"button\.(glass|glassProminent)\.(large|extraLarge)", "base",
+     ["width", "height", "radius"], 1, DARK, FLAT, "Mac button, dark: size and corner"),
+    ("macos", r"button\.(glass|glassProminent)\.regular", "base", ["width"], 1, DARK, FLAT,
+     "Mac button, dark: width"),
     ("ios", r"button\.(glass|glassProminent)\.(regular|large)", "base", ["width", "height"], 1,
      BOTH, FLAT, "iOS button: size"),
     # Held on iOS: a button grows and brightens; a switch's thumb turns into a 73 by 48 lens; a

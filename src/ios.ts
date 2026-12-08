@@ -1,6 +1,8 @@
 import {
   exponential,
+  lines,
   normalized,
+  ring,
   sampled,
   type Material,
   type Points,
@@ -186,6 +188,43 @@ export const ios = {
     bend: { profile: normalized(2.7), turn: 1.4 },
     tone: tone(9, 1),
     rim: add(12, 0, uniform, point),
+  },
+  /*
+   * An app's button and the glass of its controls (SwiftUI's `.glass` button, `.glassEffect()`,
+   * a tab bar), read off the native A/B (scripts/native-ab) over grey 128 at 3x. Light, lifted to
+   * 193 (0.5·X + 129), a dark line two pixels (0.67pt) wide just outside its top and bottom
+   * (0.81·X), lit +22, +26 and +12 inside it; dark, +5 under a bright rim (+37, +32, +22, +9). In
+   * either a dark line as wide just outside each side (0.5·X). The bend and blur of the app's
+   * other controls.
+   */
+  'ios.app.button': {
+    blur: 3,
+    bend: { profile: normalized(2.7), turn: 1.4 },
+    tone: { light: { curve: [129, 0.5], gain: 0.9 }, dark: { curve: [5, 1], gain: 1 } },
+    rim: {
+      mode: 'table',
+      table: {
+        light: ring(
+          [
+            [0, 22],
+            [0, 26],
+            [0, 12],
+          ],
+          1 / 3,
+        ),
+        dark: ring(
+          [
+            [0, 37],
+            [0, 32],
+            [0, 22],
+            [0, 9],
+          ],
+          1 / 3,
+        ),
+      },
+      width: 'pixel',
+    },
+    outside: { light: { lines: lines(2 / 3, 0.19, 0.5) }, dark: { lines: lines(2 / 3, 0, 0.5) } },
   },
   'ios.app.search': {
     blur: 3,

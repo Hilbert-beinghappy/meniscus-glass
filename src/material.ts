@@ -141,6 +141,28 @@ export interface RimTable {
   depths: readonly number[]
   fade: number
 }
+/**
+ * Lines `width` pt wide just outside a shape (`Outside`): along its top and bottom black at
+ * `crest`, down its sides at `sides`.
+ */
+export const lines = (width: number, crest: number, sides: number) => [
+  ...(crest ? [-1, 1].map((y) => ({ x: 0, y: y * width, opacity: crest })) : []),
+  ...[-1, 1].map((x) => ({ x: x * width, y: 0, opacity: sides })),
+]
+
+/**
+ * A table rim the same all round, read off an edge a device pixel at a time (`pixel` pt each, the
+ * outermost first, [mix, add] each): the outermost held through its pixel (drawn `width: 'pixel'`),
+ * each other at its pixel's centre, gone by the far edge of the last.
+ */
+export const ring = (entries: readonly (readonly [number, number])[], pixel: number): RimTable => {
+  const [first, ...rest] = entries
+  return {
+    depths: [pixel, ...rest.flatMap((_, k) => [...(k ? [] : [pixel]), (k + 1.5) * pixel])],
+    fade: entries.length * pixel,
+    rows: Array.from({ length: 7 }, () => [first!, ...rest.slice(0, 1), ...rest]),
+  }
+}
 /** The table's mix and added levels at an angle from the vertical (radians) and a depth (pt), for a
  * band `band` pt wide and the rest pressed to `tail` of its depth. */
 export function tableRim(table: RimTable, angle: number, depth: number, band = 1, tail = 1) {
@@ -191,11 +213,15 @@ export type Rim =
 
 /**
  * What is drawn outside the shape, where a backdrop filter cannot reach (its picture ends at the
- * element's box): a hairline one device pixel wide (`--line`), black at this opacity, and a shadow
+ * element's box): a hairline one device pixel wide (`--line`), black at this opacity; lines where
+ * copies of the shape moved `x` and `y` pt peek out, black at their opacity (moved up and down, a
+ * line along the top and the bottom that thins to nothing at the sides; moved left and right, one
+ * down the sides); and a shadow
  * `y` pt below, as a box-shadow (css/glass.css `--glass-outside`).
  */
 export interface Outside {
   hairline?: number
+  lines?: readonly { x: number; y: number; opacity: number }[]
   shadow?: { y: number; blur: number; opacity: number }
 }
 
@@ -234,6 +260,8 @@ export const rimDrawn = (material: Material, width: number, height: number) =>
 export function outsideShadow(outside: Outside) {
   const shadows = []
   if (outside.hairline) shadows.push(`0 0 0 var(--line) rgb(0 0 0 / ${outside.hairline})`)
+  for (const { x, y, opacity } of outside.lines ?? [])
+    shadows.push(`${x}px ${y}px 0 rgb(0 0 0 / ${opacity})`)
   if (outside.shadow) {
     const { y, blur, opacity } = outside.shadow
     shadows.push(`0 ${y}px ${blur}px rgb(0 0 0 / ${opacity})`)

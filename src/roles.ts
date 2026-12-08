@@ -20,9 +20,9 @@ export const roles = {
    * A button, a toolbar's or navigation bar's item, a stepper, a capsule of controls, a pop-up
    * button (a select).
    */
-  control: { ios: 'ios.app.control', macos: 'macos.control' },
+  control: { ios: 'ios.app.button', macos: 'macos.button' },
   /** A round button over a wallpaper: the lock screen's flashlight and camera, a close button. */
-  'control.round': { ios: 'ios.button', macos: 'macos.control' },
+  'control.round': { ios: 'ios.button', macos: 'macos.button' },
   /**
    * A search capsule floating over the content (iOS's in an app). A SearchField on its own is not
    * glass but an opaque field; given this role, it is this glass.
@@ -35,7 +35,7 @@ export const roles = {
    */
   field: { ios: 'ios.app.control', macos: 'macos.pane' },
   /** A bar holding controls: a tab bar, a toolbar's group. */
-  bar: { ios: 'ios.app.control', macos: 'macos.control' },
+  bar: { ios: 'ios.app.button', macos: 'macos.button' },
   /**
    * A sidebar, beside the content or floating over it (a narrow window's). Floating on the Mac it
    * takes the thick tier (css/controls.css); on win32 and Linux it is not glass.

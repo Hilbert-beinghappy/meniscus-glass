@@ -8,11 +8,11 @@
 
 | 角色 | 用在 | iOS | macOS | 来源 |
 |---|---|---|---|---|
-| `control` | 按钮、工具栏和导航栏的项、步进器、一组控件的胶囊、弹出式按钮（select） | `ios.app.control` | `macos.control` | iOS 实测（App 里的导航按钮：+9，一圈 +12 的淡边光）；macOS 推断：窗口里的控件在 macOS 27 上不取桌面（只随壁纸整体着色），量不到更细的，沿用包里一直画的 Dock 玻璃、细边光 |
-| `control.round` | 浮在壁纸上的圆按钮：锁屏的手电筒和相机、关闭按钮 | `ios.button` | `macos.control` | iOS 实测（锁屏，λ 2.9）；macOS 推断，同 `control` |
+| `control` | 按钮、工具栏和导航栏的项、步进器、一组控件的胶囊、弹出式按钮（select） | `ios.app.button` | `macos.button` | 都是实测（2026-12 原生对照，`scripts/native-ab`）：SwiftUI 的 `.glass` 按钮和 `.glassEffect()`，128 灰上浅色提到 193（iOS）/ 196（Mac），上下边外一道暗线（iOS 0.67pt、Mac 一像素），里面一道亮边；深色只提 +5 / +10，上下一道亮边；两侧外面在两种外观下都有一道暗线。弯折和模糊沿用原来的（iOS 同 App 的其它控件，Mac 同 Dock） |
+| `control.round` | 浮在壁纸上的圆按钮：锁屏的手电筒和相机、关闭按钮 | `ios.button` | `macos.button` | iOS 实测（锁屏，λ 2.9）；macOS 同 `control` |
 | `search` | 浮在内容上的搜索胶囊（iOS App 底部的搜索框）；单独的 `SearchField` 默认不是玻璃，给 `role="search"` 才是 | `ios.app.search` | `macos.control` | iOS 实测（App 的搜索框，45° 和 225° 最亮）；macOS 推断，同 `control` |
 | `field` | 整条是玻璃的输入栏（composer）：文字和两端的按钮都画在这块玻璃上；单独的文本框、搜索框、多行文本框默认不是玻璃，给 `role="field"` 才是 | `ios.app.control` | `macos.pane` | iOS 推断：与搜索框同族，但没有方向性边光（只有搜索框量到了）；macOS 实测的是这块玻璃的模糊（按短边定模糊，42pt 高的一块 NSGlassEffectView 是 10pt），不是说 macOS 的文本框是玻璃 |
-| `bar` | 标签栏、工具栏里的一组控件 | `ios.app.control` | `macos.control` | 推断：iOS 26 的标签栏是一条浮起的胶囊，与 App 的导航按钮同族；macOS 的工具栏分组同 `control` |
+| `bar` | 标签栏、工具栏里的一组控件 | `ios.app.button` | `macos.button` | 实测：iOS 27 的标签栏与按钮的玻璃同一种亮度和边（原生对照的 `tabbar`）；macOS 的工具栏分组同 `control` |
 | `sidebar` | 侧栏（窗口里，或窄窗口里浮在内容上） | `ios.platter` | `macos.pane` | macOS 实测（245pt 宽的侧栏 20pt 模糊）；iOS 推断：带文字的一大块玻璃，最近的是平台。浮在内容上的那块在 Mac 上是厚的一档（第 2 节表后） |
 | `card` | 卡片、玻璃小组件、实时活动 | `ios.platter` | `macos.pane` | iOS 实测（锁屏的通知和实时活动）；macOS 实测（148pt 的气泡 20pt 模糊） |
 | `card.flat` | 分组标题下的平台 | `ios.platter.flat` | `macos.pane` | iOS 实测（A 2.25，边光 0.4 倍）；macOS 同 `card` |

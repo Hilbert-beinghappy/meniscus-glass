@@ -1,4 +1,12 @@
-import { exponential, type Material, type Outside, type RimTable, type Themed } from './material.js'
+import { dockLens } from './dock.js'
+import {
+  exponential,
+  lines,
+  type Material,
+  type Outside,
+  type RimTable,
+  type Themed,
+} from './material.js'
 
 /*
  * The Mac's glass besides the Dock's own (materials.ts), measured live on macOS 27 at 1 px = 1 pt
@@ -84,8 +92,38 @@ const menu = {
   }),
 } satisfies Material
 
+/*
+ * A control's glass (a button's, a capsule's, a stepper's): SwiftUI's `.glass` button and
+ * `.glassEffect()` on macOS 27, read off the native A/B (scripts/native-ab) over grey 128 at 1x.
+ * Light, lifted to 196 (0.5·X + 132), a dark line just outside its top and bottom (0.85·X), lit +21
+ * and +3 inside it; dark, +10, lit +30, +7, +4 and +1 on top and bottom. In either a dark line
+ * just outside each side (0.5·X). The Dock's bend; the stylesheet's 2pt blur.
+ */
+const button = {
+  bend: { profile: { law: 'exp', ...dockLens }, turn: 1.4 },
+  tone: {
+    light: { curve: [132, 0.5], gain: 0.9 },
+    dark: { curve: [10, 1], gain: 1 },
+  },
+  rim: rim({
+    light: vertical([0, 21], [0, 0], [[0, 3]]),
+    dark: vertical(
+      [0, 30],
+      [0, 0],
+      [
+        [0, 7],
+        [0, 4],
+        [0, 1],
+      ],
+    ),
+  }),
+  outside: { light: { lines: lines(1, 0.15, 0.5) }, dark: { lines: lines(1, 0, 0.5) } },
+  pointerLight: true,
+} satisfies Material
+
 /** The macOS materials (`macos.*`) besides the Dock's and a pane's. */
 export const macos = {
+  'macos.button': button,
   'macos.cc': control,
   'macos.cc.small': {
     ...control,
