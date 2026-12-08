@@ -7,6 +7,7 @@
 :where(:root) {
   --accent: #3a6bd6;
   --accent-on: #ffffff;
+  --destructive: #e0383e;
   --control: #ffffff;
   --text-primary: #1b1c20;
   --text-secondary: #3d3f45;
@@ -25,6 +26,7 @@
 :where(:root[data-theme='dark']) {
   --accent: #7fa4ff;
   --accent-on: #0e1a33;
+  --destructive: #ff6166;
   --control: rgb(255 255 255 / 0.1);
   --text-primary: #f1f2f5;
   --text-secondary: #caccd2;
@@ -326,7 +328,8 @@
   .meniscus-glass-stepper button,
   .meniscus-glass-sidebar-item,
   .meniscus-glass-tabbar button,
-  .meniscus-glass-field input,
+  .meniscus-glass-field > :is(input, textarea, select),
+  .meniscus-glass-sidebar-heading,
   .meniscus-glass-palette input
 ) {
   margin: 0;
@@ -338,7 +341,10 @@
 }
 /*
  * Buttons (react/buttons.tsx). iOS's capsule is 44 tall (measured: a 92 by 44 capsule), its round
- * and toolbar buttons 44 (inferred); the Mac's 28, a toolbar's 32 (inferred).
+ * and toolbar buttons 44 (inferred); the Mac's 28, a toolbar's 32 (inferred). Small and large are
+ * the Mac's 24 and 36 (AppKit's regular and extra large) and iOS's 34 and 52 (inferred). A
+ * capsule's label wraps, balanced, the capsule as tall as it needs, never wider than where it
+ * sits.
  */
 .meniscus-glass-button {
   --button-height: 28px;
@@ -356,12 +362,40 @@
   user-select: none;
   -webkit-app-region: no-drag;
 }
+.meniscus-glass-button[data-kind='capsule'] {
+  height: auto;
+  min-height: var(--button-height);
+  max-width: 100%;
+  padding-block: 3px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
 .meniscus-glass-button[data-platform='macos'][data-kind='toolbar'] {
   --button-height: 32px;
 }
 .meniscus-glass-button[data-platform='ios'] {
   --button-height: 44px;
   --button-padding: 18px;
+  font-size: 17px;
+}
+.meniscus-glass-button[data-size='small'] {
+  --button-height: 24px;
+  --button-padding: 10px;
+}
+.meniscus-glass-button[data-size='large'] {
+  --button-height: 36px;
+  --button-padding: 20px;
+  font-size: 14px;
+}
+.meniscus-glass-button[data-platform='ios'][data-size='small'] {
+  --button-height: 34px;
+  --button-padding: 14px;
+  font-size: 15px;
+}
+.meniscus-glass-button[data-platform='ios'][data-size='large'] {
+  --button-height: 52px;
+  --button-padding: 24px;
   font-size: 17px;
 }
 .meniscus-glass-button:is([data-kind='round'], [data-kind='toolbar']) {
@@ -400,6 +434,46 @@
 }
 .meniscus-glass-group > .meniscus-glass-button[data-on-glass] {
   background: none;
+}
+/* Tinted glass: the tint laid over the glass at 38 %, 52 % held, so what lies behind, the lens
+   and the rim still show, on other glass too (inferred: macOS 26's prominent glass button). */
+.meniscus-glass-button:is([data-variant='primary'], [data-variant='destructive']) {
+  background: color-mix(in srgb, var(--button-tint) calc(38% + var(--hp, 0) * 14%), transparent);
+}
+.meniscus-glass-button[data-variant='primary'] {
+  --button-tint: var(--accent);
+  font-weight: 600;
+}
+.meniscus-glass-button[data-variant='destructive'] {
+  --button-tint: var(--destructive);
+}
+/* Plain: no glass, its label in the accent. */
+.meniscus-glass-button[data-variant='plain'] {
+  --button-padding: 8px;
+  color: var(--accent);
+}
+/* Busy: a spinner beside the label, after 0.3 s, so that a quick action does not flash one. */
+.meniscus-glass-spinner {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation:
+    meniscus-glass-spin 0.8s linear infinite,
+    meniscus-glass-appear 0.15s 0.3s both;
+}
+@keyframes meniscus-glass-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes meniscus-glass-appear {
+  from {
+    opacity: 0;
+  }
 }
 .meniscus-glass-group {
   display: inline-flex;
@@ -456,7 +530,8 @@
 }
 /*
  * Fields (react/fields.tsx): iOS's search field 48 tall (measured: a 346 by 48 capsule), a text
- * field 44 (inferred); the Mac's 28 (inferred).
+ * field 44 (inferred); the Mac's 28 (inferred). A text area grows from one line to eight, its
+ * corner half of one line's height: a capsule on one line, a rounded box on more.
  */
 .meniscus-glass-field {
   display: flex;
@@ -476,20 +551,63 @@
 .meniscus-glass-field[data-platform='ios'][role='search'] {
   height: 48px;
 }
-.meniscus-glass-field > input {
+.meniscus-glass-field > :is(input, textarea) {
   flex: 1;
   min-width: 0;
   height: 100%;
   outline: none;
 }
-.meniscus-glass-field > input::placeholder,
+.meniscus-glass-field[data-multiline] {
+  --field-line: 18px;
+  height: auto;
+  align-items: flex-end;
+  border-radius: 14px;
+}
+.meniscus-glass-field[data-platform='ios'][data-multiline] {
+  --field-line: 22px;
+  border-radius: 22px;
+}
+.meniscus-glass-field > textarea {
+  --field-pad: 5px;
+  height: auto;
+  max-height: calc(8 * var(--field-line) + 2 * var(--field-pad));
+  padding-block: var(--field-pad);
+  line-height: var(--field-line);
+  field-sizing: content;
+  resize: none;
+}
+.meniscus-glass-field[data-platform='ios'] > textarea {
+  --field-pad: 11px;
+}
+/* A pop-up button: the select fills the glass, its chevrons at the end. */
+.meniscus-glass-select {
+  display: inline-flex;
+  padding: 0;
+  cursor: default;
+}
+.meniscus-glass-select > select {
+  flex: 1;
+  height: 100%;
+  padding: 0 28px 0 12px;
+  appearance: none;
+  outline: none;
+  cursor: inherit;
+}
+.meniscus-glass-select > .meniscus-glass-chevrons {
+  position: absolute;
+  right: 10px;
+  width: 9px;
+  height: 12px;
+  pointer-events: none;
+}
+.meniscus-glass-field > :is(input, textarea)::placeholder,
 .meniscus-glass-palette input::placeholder {
   color: var(--text-secondary);
 }
-.meniscus-glass-field:has(> input:focus-visible) {
+.meniscus-glass-field:has(> :is(input, textarea, select):focus-visible) {
   outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
 }
-.meniscus-glass-field:has(> input:disabled) > * {
+.meniscus-glass-field:has(> :is(input, textarea, select):disabled) > * {
   opacity: 0.4;
 }
 .meniscus-glass-magnifier {
@@ -547,11 +665,33 @@
 .meniscus-glass-tabbar button[aria-selected='true'] {
   color: var(--accent);
 }
-/* A sidebar's rows: 28 tall on the Mac, 44 on iOS (inferred), the selected one on a fill. */
-.meniscus-glass-sidebar {
+/*
+ * A sidebar's rows: 28 tall on the Mac, 44 on iOS (inferred), the selected one on a fill; a group's
+ * heading 11pt, semibold, secondary (Finder's), its chevron turning as it collapses.
+ */
+.meniscus-glass-sidebar,
+.meniscus-glass-sidebar-group,
+.meniscus-glass-sidebar-rows:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.meniscus-glass-sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: start;
+  color: var(--text-secondary);
+}
+.meniscus-glass-sidebar-heading > svg {
+  width: 10px;
+  height: 10px;
+}
+.meniscus-glass-sidebar-heading[aria-expanded='false'] > svg {
+  rotate: -90deg;
 }
 .meniscus-glass-sidebar-item {
   display: flex;
@@ -563,7 +703,7 @@
   text-align: start;
   font-size: 13px;
 }
-.meniscus-glass-sidebar[data-platform='ios'] > .meniscus-glass-sidebar-item {
+.meniscus-glass-sidebar[data-platform='ios'] .meniscus-glass-sidebar-item {
   height: 44px;
   border-radius: 12px;
   font-size: 17px;
@@ -589,20 +729,46 @@
   font-size: 17px;
 }
 .meniscus-glass-menu-item {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 22px;
+  gap: 6px;
+  min-height: 22px;
   padding: 0 9px;
   border-radius: 6px;
   outline: none;
   cursor: default;
 }
 .meniscus-glass-menu[data-platform='ios'] .meniscus-glass-menu-item {
-  height: 44px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 18px;
+}
+/* An item's text, with its detail under it; a checkable item's check in the gutter before it. */
+.meniscus-glass-menu-item > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: 2px;
+}
+.meniscus-glass-menu-item small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.meniscus-glass-menu-item[data-checkable] {
+  padding-left: 22px;
+}
+.meniscus-glass-check {
+  position: absolute;
+  left: 7px;
+  width: 11px;
+  height: 11px;
+}
+.meniscus-glass-menu-heading {
+  padding: 4px 9px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 .meniscus-glass-menu-item:focus {
   background: var(--accent);
@@ -616,6 +782,7 @@
   opacity: 0.4;
 }
 .meniscus-glass-menu-item kbd {
+  margin-left: 10px;
   font: inherit;
   opacity: 0.6;
 }
@@ -643,13 +810,14 @@
   min-width: 0;
   outline: none;
 }
-.meniscus-glass-palette ul {
-  margin: 0;
+.meniscus-glass-palette [role='listbox'] {
+  flex: 1;
+  min-height: 0;
   padding: 6px 8px 8px;
-  list-style: none;
+  overflow-y: auto;
   border-top: 1px solid var(--separator);
 }
-.meniscus-glass-palette li {
+.meniscus-glass-palette [role='option'] {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -659,13 +827,33 @@
   font-size: 14px;
   cursor: default;
 }
-.meniscus-glass-palette li small {
-  margin-left: auto;
+.meniscus-glass-palette [role='option'] > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meniscus-glass-palette [role='option'] > :is(small, kbd) {
+  font: inherit;
   font-size: 12px;
   opacity: 0.6;
 }
-.meniscus-glass-palette li[aria-selected='true'] {
+.meniscus-glass-palette [role='option'][aria-selected='true'] {
   background: var(--fill-selected);
+}
+.meniscus-glass-palette-heading {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.meniscus-glass-palette-empty {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--separator);
 }
 /*
  * Surfaces (react/surfaces.tsx, panels.tsx, control-center.tsx). Their corners and paddings are
@@ -763,6 +951,22 @@
 }
 .meniscus-glass-panel[data-platform='ios'] {
   border-radius: 34px;
+}
+/* A sheet and a modal palette are dialogs: nothing of the browser's own drawn, their backdrop
+   clear (the page is not dimmed), at no specificity so that the host's styles win. */
+:where(.meniscus-glass-sheet, dialog.meniscus-glass-palette) {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+:where(dialog.meniscus-glass-palette) {
+  overflow: hidden;
+}
+:where(.meniscus-glass-sheet, dialog.meniscus-glass-palette)::backdrop {
+  background: transparent;
 }
 .meniscus-glass-dock {
   display: flex;
@@ -972,10 +1176,12 @@
   bottom: calc(100% + 8px);
   left: 50%;
   z-index: 20;
+  width: max-content;
+  max-width: 280px;
   padding: 4px 10px;
+  border-radius: 12px;
   translate: -50% 0;
   font-size: 12px;
-  white-space: nowrap;
   pointer-events: none;
 }
 .meniscus-glass-tooltip[hidden] {

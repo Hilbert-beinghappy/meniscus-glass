@@ -16,13 +16,16 @@ export type Platform = 'ios' | 'macos'
 export const platforms: readonly Platform[] = ['ios', 'macos']
 
 export const roles = {
-  /** A button, a toolbar's or navigation bar's item, a stepper, a capsule of controls. */
+  /**
+   * A button, a toolbar's or navigation bar's item, a stepper, a capsule of controls, a pop-up
+   * button (a select).
+   */
   control: { ios: 'ios.app.control', macos: 'macos.control' },
   /** A round button over a wallpaper: the lock screen's flashlight and camera, a close button. */
   'control.round': { ios: 'ios.button', macos: 'macos.control' },
   /** A search field. */
   search: { ios: 'ios.app.search', macos: 'macos.control' },
-  /** A text field. */
+  /** A text field, and a text area that grows (a composer). */
   field: { ios: 'ios.app.control', macos: 'macos.pane' },
   /** A bar holding controls: a tab bar, a toolbar's group. */
   bar: { ios: 'ios.app.control', macos: 'macos.control' },

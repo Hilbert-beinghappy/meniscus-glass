@@ -174,6 +174,8 @@ HIG 不把 Liquid Glass 用在内容层。气泡和内容块是磨砂：不动�
 - **开着的控制中心按钮**不是另一种 CSS 填色，而是同一块玻璃换了色调和边光：色调曲线 `[250, 0]`、增益 0.5（白色约 250，留一半背景的色相），没有边光。所以它在任何背景上都按同一条规律变色。
 - **面板关闭的顺序。** `withdraw` 要用还连在页面上的面板做副本，而 React 会先移除子元素、再执行父元素的清理，所以缩回只能在组件自己的关闭路径上做：`usePanel` 的 `close` 先缩回、把焦点还给打开它的元素，再调用 `onClose`。
 - **按住的拇指**（iOS 的 `ios.lens`）挂在元素前面的一块板上（第 4 节），拇指必须是定位元素；组件的拇指本来就是绝对定位的。
+- **组件照原生元素写。** 按钮、文本框、多行文本框、select、sheet 和侧栏的行透传原生属性和 `ref`（`forwardRef`），名字用 `aria-label`，选中用 `aria-pressed`，不为每个属性写包装；输入框的 `className`、`style` 给外面的玻璃，其余给控件本身。弹出式按钮就是原生 `<select>`，列表、按键和可及性都是系统的。
+- **top layer 里的玻璃。** `Sheet` 和模态的 `Palette` 是原生 `<dialog>`，`showModal` 后进 top layer：它自己的 `backdrop-filter` 看到的是整个页面（top layer 不是 backdrop root），所以直接画；`::backdrop` 设成透明。前置板（第 4 节）原来放在元素前面，top layer 之外的东西都被画在它下面，所以元素在 top layer 里时板放进元素里，`z-index: -1` 垫在内容下面，按元素自己的坐标摆，跟着元素的 transform 走（`emerge` 时也对），元素设 `overflow: clip`，免得板多出来的边让它能滚动。关闭时先 `withdraw` 再 `dialog.close()`：模态时背后的页面是 inert 的，焦点只有关掉之后才还得回去；关闭路径只走一次，浏览器自己关掉（没有 cancel 的 Escape、`method="dialog"` 的表单）也走同一条。
 - 控件的尺寸按 `data-platform` 写在 `controls.css`：iOS 的数值能量到的标为实测（搜索框 48、控制中心的模块 155.33 和按钮 70、锁屏圆角 59），其余在注释里标为推断。
 
 ## 13. 形状融合（`fuse.ts`、`group.ts`）

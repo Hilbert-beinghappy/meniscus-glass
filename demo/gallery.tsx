@@ -155,10 +155,10 @@ function Lock({ onUnlock }: { onUnlock(): void }) {
         ))}
       </NotificationList>
       <div className="lock-buttons">
-        <Button kind="round" role="control.round" label="Flashlight">
+        <Button kind="round" role="control.round" aria-label="Flashlight">
           <Icon name="torch" size={22} />
         </Button>
-        <Button kind="round" role="control.round" label="Camera">
+        <Button kind="round" role="control.round" aria-label="Camera">
           <Icon name="camera" size={22} />
         </Button>
       </div>
@@ -309,10 +309,10 @@ function AppScreen() {
       <div className="app-scroll">
         <h2>Library</h2>
         <SearchField
-          label="Search the library"
+          aria-label="Search the library"
           placeholder="Artists, Songs, Albums"
           value={query}
-          onChange={setQuery}
+          onChange={(event) => setQuery(event.target.value)}
         />
         <Segmented
           label="Library view"
@@ -337,10 +337,10 @@ function AppScreen() {
         </div>
       </div>
       <div className="app-nav">
-        <Button kind="round" label="Add">
+        <Button kind="round" aria-label="Add">
           <Icon name="plus" size={20} />
         </Button>
-        <Button kind="round" label="Account">
+        <Button kind="round" aria-label="Account">
           <Icon name="person" size={20} />
         </Button>
       </div>
@@ -476,15 +476,15 @@ function Desktop() {
         </Sidebar>
         <Toolbar label="Photos" className="photos-toolbar">
           <ButtonGroup label="Navigation">
-            <Button kind="toolbar" label="Back">
+            <Button kind="toolbar" aria-label="Back">
               <Icon name="back" />
             </Button>
-            <Button kind="toolbar" label="Forward">
+            <Button kind="toolbar" aria-label="Forward">
               <Icon name="forward" />
             </Button>
           </ButtonGroup>
           <strong className="photos-title">Library</strong>
-          <Button kind="toolbar" label="Share">
+          <Button kind="toolbar" aria-label="Share">
             <Icon name="share" />
           </Button>
         </Toolbar>

@@ -64,7 +64,7 @@ export function NotificationList({
       <header ref={header}>
         <h2>{label}</h2>
         {onClear && (
-          <Button kind="round" role="control.round" label={clearLabel} onClick={onClear}>
+          <Button kind="round" role="control.round" aria-label={clearLabel} onClick={onClear}>
             <Cross />
           </Button>
         )}

@@ -1,12 +1,15 @@
 import {
   cloneElement,
   createElement,
+  forwardRef,
   useId,
   useLayoutEffect,
   useRef,
   useState,
   type AriaRole,
+  type ButtonHTMLAttributes,
   type HTMLAttributes,
+  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from 'react'
@@ -63,48 +66,124 @@ export function Glass({
   )
 }
 
-/** A sidebar, of the `sidebar` glass: a navigation landmark of rows. */
+// The rows of a sidebar that are shown and enabled, in order.
+const rows = (sidebar: HTMLElement) =>
+  [
+    ...sidebar.querySelectorAll<HTMLButtonElement>('.meniscus-glass-sidebar-item:not(:disabled)'),
+  ].filter((row) => row.checkVisibility())
+
+/**
+ * A sidebar, of the `sidebar` glass: a navigation landmark of rows, in groups or not. The arrow
+ * keys move the focus along the rows shown (Up and Down, Home and End); each row is also a stop
+ * of the Tab key, as links are.
+ */
 export function Sidebar({
   label,
   role = 'sidebar',
   className,
+  onKeyDown,
   ...rest
 }: GlassProps & { label: string }) {
+  const keys = (event: KeyboardEvent<HTMLElement>) => {
+    onKeyDown?.(event)
+    const step = { ArrowDown: 1, ArrowUp: -1, Home: 0, End: 0 }[event.key]
+    if (step === undefined || event.defaultPrevented) return
+    const all = rows(event.currentTarget),
+      at = all.indexOf(document.activeElement as HTMLButtonElement)
+    if (at < 0) return
+    event.preventDefault()
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? all.length - 1
+          : (at + step + all.length) % all.length
+    all[next]!.focus()
+  }
   return (
     <Glass
       as="nav"
       role={role}
       aria-label={label}
       className={classes('meniscus-glass-sidebar', className)}
+      onKeyDown={keys}
       {...rest}
     />
   )
 }
 
-/** A row of a sidebar; the selected one is the current page, laid on a fill. */
-export function SidebarItem({
-  selected = false,
-  onClick,
-  icon,
+/**
+ * A group of a sidebar's rows under its heading, which names it. Collapsible, the heading is a
+ * button that shows and hides the rows (`aria-expanded`), open at first unless `defaultOpen` is
+ * false.
+ */
+export function SidebarGroup({
+  label,
+  collapsible = false,
+  defaultOpen = true,
+  className,
   children,
-}: {
-  selected?: boolean
-  onClick(): void
-  icon?: ReactNode
-  children: ReactNode
+  ...rest
+}: Omit<HTMLAttributes<HTMLDivElement>, 'role'> & {
+  label: ReactNode
+  collapsible?: boolean
+  defaultOpen?: boolean
 }) {
+  const id = useId(),
+    [open, setOpen] = useState(defaultOpen)
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      className={classes('meniscus-glass-sidebar-group', className)}
+      {...rest}
+    >
+      {collapsible ? (
+        <button
+          type="button"
+          id={id}
+          className="meniscus-glass-sidebar-heading"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {label}
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+      ) : (
+        <div id={id} className="meniscus-glass-sidebar-heading">
+          {label}
+        </div>
+      )}
+      <div className="meniscus-glass-sidebar-rows" hidden={!open}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A row of a sidebar, a button: the selected one is the current page, laid on a fill. Everything
+ * a <button> takes is passed on, its ref included.
+ */
+export const SidebarItem = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; icon?: ReactNode }
+>(function SidebarItem({ selected = false, icon, className, children, ...rest }, ref) {
   return (
     <button
       type="button"
-      className="meniscus-glass-sidebar-item"
+      {...rest}
+      ref={ref}
+      className={classes('meniscus-glass-sidebar-item', className)}
       aria-current={selected ? 'page' : undefined}
-      onClick={onClick}
     >
       {icon}
       <span>{children}</span>
     </button>
   )
-}
+})
 
 /** A card, a widget of glass, a live activity: the `card` glass (`card.flat` under a header). */
 export const Card = ({ className, ...props }: GlassProps) => (
@@ -229,7 +308,7 @@ export function PageDots({
 /**
  * A tooltip on the `pill` glass (on the Mac the Dock's tooltip, a menu's glass): shown while the
  * pointer is over its trigger or the trigger has the focus, gone on Escape; it describes the
- * trigger.
+ * trigger. Long text wraps, up to 280pt wide: a capsule on one line, a rounded box on more.
  */
 export function Tooltip({
   text,
@@ -237,7 +316,7 @@ export function Tooltip({
   role = 'pill',
   material,
 }: Surface & {
-  text: string
+  text: ReactNode
   children: ReactElement<{ 'aria-describedby'?: string }>
 }) {
   const id = useId(),

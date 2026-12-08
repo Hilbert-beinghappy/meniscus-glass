@@ -79,11 +79,20 @@ output {
   bottom: 12px;
 }
 .sheet {
-  position: absolute;
-  left: 360px;
-  top: 80px;
+  position: fixed;
+  inset: 80px auto auto 360px;
+  margin: 0;
   width: 420px;
   padding: 24px;
+}
+.narrow {
+  width: 140px;
+}
+.composer {
+  width: 320px;
+}
+.commands {
+  max-height: 420px;
 }
 .popover {
   position: absolute;

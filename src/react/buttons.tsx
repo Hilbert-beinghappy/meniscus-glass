@@ -1,5 +1,5 @@
-import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from 'react'
-import { usePress } from './hooks.js'
+import { forwardRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import { setRef, usePress } from './hooks.js'
 import { classes, Glass, type Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
@@ -8,31 +8,49 @@ import { useGlass } from './use-glass.js'
  * that carries words; toolbar: an icon in a toolbar or a bar.
  */
 export type ButtonKind = 'round' | 'capsule' | 'toolbar'
+/**
+ * secondary: the glass alone; primary: the glass tinted with the accent; destructive: tinted with
+ * the danger colour; plain: no glass, its label in the accent (a borderless button).
+ */
+export type ButtonVariant = 'primary' | 'secondary' | 'plain' | 'destructive'
+/** The Mac's 24, 28 and 36; iOS's 34, 44 and 52. */
+export type ButtonSize = 'small' | 'regular' | 'large'
+export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role'> &
+  Surface & {
+    kind?: ButtonKind
+    variant?: ButtonVariant
+    size?: ButtonSize
+    /** Busy: disabled and `aria-busy`, a spinner beside its label. */
+    loading?: boolean
+  }
 
 /**
  * A button of glass, the `control` role's unless given another (`control.round` over a
- * wallpaper). Pressed, it bulges and glows where it is held (usePress: 1.08 for a round one, 1.03
- * otherwise); disabled, its content fades to 0.4 and the glass stays; selected (`aria-pressed`),
- * a capsule's content takes the accent and a toolbar button's sits on an accent chip. On another
- * glass (a group, a sheet) it is drawn on that glass, with no filter of its own.
+ * wallpaper); everything a <button> takes is passed on, its ref included. Pressed, it bulges and
+ * glows where it is held (usePress: 1.08 for a round one, 1.03 otherwise); disabled, its content
+ * fades to 0.4 and the glass stays; selected (`aria-pressed`), a capsule's content takes the
+ * accent and a toolbar button's sits on an accent chip. A capsule's label wraps rather than being
+ * cut. On another glass (a group, a sheet) it is drawn on that glass, with no filter of its own.
  */
-export function Button({
-  kind = 'capsule',
-  role = 'control',
-  material,
-  label,
-  selected,
-  className,
-  children,
-  ...rest
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role'> &
-  Surface & {
-    kind?: ButtonKind
-    /** Its accessible name, for a button that shows only an icon. */
-    label?: string
-    selected?: boolean
-  }) {
-  const glass = useGlass<HTMLButtonElement>({ role, material, drawnOnGlass: true }),
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    kind = 'capsule',
+    variant = 'secondary',
+    size = 'regular',
+    loading = false,
+    role = 'control',
+    material,
+    disabled,
+    className,
+    children,
+    ...rest
+  },
+  ref,
+) {
+  const glass = useGlass<HTMLButtonElement>(
+      { role, material, drawnOnGlass: true },
+      variant !== 'plain',
+    ),
     press = usePress<HTMLButtonElement>(kind === 'round' ? 'compact' : 'command')
   return (
     <button
@@ -41,20 +59,26 @@ export function Button({
       ref={(node) => {
         glass.ref.current = node
         press.current = node
+        setRef(ref, node)
       }}
-      aria-label={label}
-      aria-pressed={selected}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={classes('meniscus-glass-surface meniscus-glass-button', className)}
       data-kind={kind}
-      data-glass={glass.glass ? role : undefined}
+      data-variant={variant}
+      data-size={size}
+      data-glass={glass.glass && variant !== 'plain' ? role : undefined}
       data-role={role}
       data-platform={glass.platform}
       data-press
     >
-      <span className="meniscus-glass-content">{children}</span>
+      <span className="meniscus-glass-content">
+        {loading && <span className="meniscus-glass-spinner" aria-hidden="true" />}
+        {children}
+      </span>
     </button>
   )
-}
+})
 
 /** Buttons that share one capsule of glass, the `bar` role's; they are drawn on it. */
 export function ButtonGroup({

@@ -95,7 +95,7 @@ for (const platform of platforms)
     const opener = page.getByRole('button', { name: 'Open sheet' })
     await opener.click()
     const sheet = page.getByRole('dialog', { name: 'Sheet' })
-    await expect(sheet).toHaveAttribute('aria-modal', 'true')
+    expect(await sheet.evaluate((element) => element.matches(':modal'))).toBe(true)
     const from = (await opener.boundingBox())!,
       first = await firstFrame(sheet)
     evidence[`sheet/${platform}`] = { button: from, first }

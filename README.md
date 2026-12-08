@@ -184,24 +184,25 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | 组件 | 默认角色 | 说明 |
 |---|---|---|
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
-| `Button` | `control` | `kind`：`round` / `capsule` / `toolbar`；按下鼓起（`usePress`）；`selected` 即 `aria-pressed`；放在别的玻璃里时画在那块玻璃上 |
+| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant`：`secondary`（默认）/ `primary` / `destructive`（玻璃上叠强调色或危险色）/ `plain`（不是玻璃）；`size`：`small` / `regular` / `large`；`loading` 时禁用并转圈；标签放不下时换行；按下鼓起（`usePress`）；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点 |
 | `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
-| `TextField`、`SearchField` | `field`、`search` | 搜索框是 search 地标 |
-| `Sidebar`、`SidebarItem` | `sidebar` | 导航地标，选中的行是当前页 |
+| `TextField`、`SearchField`、`TextArea` | `field`、`search`、`field` | 原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的玻璃；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动；搜索框是 search 地标 |
+| `Select` | `control` | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；属性和 `ref` 透传 |
+| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页；上下方向键、Home、End 在显示的行之间移动焦点；行透传原生按钮属性和 `ref` |
 | `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
 | `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
-| `Sheet`、`Popover` | `sheet`、`menu` | 从打开它的按钮里长出来（`emerge`），关闭时缩回；Escape 关闭，`Popover` 在外面按下也关闭 |
-| `Menu`、`MenuItem`、`MenuSeparator` | `menu` | 打开时焦点在第一个可用项；方向键、Home、End 在可用项之间移动并循环，Enter 或空格选择，Escape 关闭 |
-| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；方向键移动选中的结果，Enter 选择 |
+| `Sheet`、`Popover` | `sheet`、`menu` | `Sheet` 是原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素，backdrop 透明；都从打开它的按钮里长出来（`emerge`），关闭时缩回；Escape 关闭，`Popover` 在外面按下也关闭 |
+| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | 打开时焦点在勾选的项，否则第一个可用项；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`；`MenuGroup` 是带标题的一组 |
+| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；结果按 `group` 分组，带 `icon`、`detail`、`shortcut`；方向键移动选中的结果（`aria-activedescendant`，滚进视野），Enter 选择（输入法组字时不选），`onSelect` 拿到事件可读修饰键；没有结果时显示 `empty`；`modal` 时是原生模态 `<dialog>` |
 | `Dock` | `dock` | 工具栏，方向键移动焦点 |
 | `Folder` | `folder`，打开后 `folder.open` 盖在 `scrim.folder` 上 | 主屏的文件夹，面板从图块里长出来 |
 | `ControlModule`、`ControlButton`、`ControlSlider` | `module`、`module.button` / `module.capsule`、`module` | 控制中心；开着的按钮是白色（约 250），仍带一半背景的色相 |
 | `LockSheet` | `lock.sheet` | 锁屏上拉：推上去时才是玻璃，过三分之一高度松手就解锁 |
 | `Scrim` | `scrim.notifications` | 模态下面的一整片（`scrim.controls`、`scrim.folder`、`scrim.wallpaper` 同理），沿 `springs.scrim` 出现和消失 |
-| `Pill`、`PageDots`、`Tooltip` | `pill` | 胶囊、页码点（当前页更亮）、悬停或聚焦时出现的提示 |
+| `Pill`、`PageDots`、`Tooltip` | `pill` | 胶囊、页码点（当前页更亮）、悬停或聚焦时出现的提示（长文字换行，最宽 280pt） |
 | `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
 
 ```tsx
@@ -223,7 +224,7 @@ function Screen() {
         onChange={setView}
       />
       <Notification title="日历" time="现在" body="10:00 设计评审" />
-      <Button kind="round" role="control.round" label="手电筒">…</Button>
+      <Button kind="round" role="control.round" aria-label="手电筒">…</Button>
     </GlassPlatform>
   )
 }

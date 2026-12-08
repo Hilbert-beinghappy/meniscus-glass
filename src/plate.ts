@@ -7,17 +7,46 @@ let plates = 0
  * to it (CSS anchor positioning, which follows any layout, its transform included); absolutely
  * placed (where an anchor laid out after the plate is not one), at the offset last measured within
  * the containing block they share, measured again as that block changes size.
+ *
+ * An element in the top layer (a modal dialog, an open popover) is drawn over everything outside
+ * it, a plate before it included: its plate lies within it (`inside`), beneath its content
+ * (z-index −1 in its stacking context), placed in the element's own coordinates and moved with it
+ * by its transform; the element clips what overflows it (`overflow: clip`), so that the plate's
+ * margin, cut away by its clip path, does not make it scroll.
  */
 export function createPlate(element: HTMLElement, moved: () => void) {
+  const plate = document.createElement('div')
+  plate.dataset.glassPlate = ''
+  plate.setAttribute('aria-hidden', 'true')
+  const base =
+    'position:absolute;margin:0;box-sizing:border-box;pointer-events:none;backdrop-filter:none'
+  if (element.matches(':modal, :popover-open')) {
+    const overflow = element.style.overflow
+    plate.style.cssText = `${base};z-index:-1`
+    element.style.overflow = 'clip'
+    element.prepend(plate)
+    return {
+      plate,
+      inside: true,
+      /** Lays it over `x`, `y` from the element's padding box, `width` by `height` (CSS px). */
+      place(x: number, y: number, width: number, height: number) {
+        plate.style.left = `${x}px`
+        plate.style.top = `${y}px`
+        plate.style.width = `${width}px`
+        plate.style.height = `${height}px`
+      },
+      remove() {
+        plate.remove()
+        element.style.overflow = overflow
+      },
+    }
+  }
   const name = `--meniscus-glass-plate-${++plates}`,
     own = element.style.getPropertyValue('anchor-name'),
     style = getComputedStyle(element),
     shown = style.getPropertyValue('anchor-name')
   element.style.setProperty('anchor-name', shown === 'none' ? name : `${shown}, ${name}`)
-  const plate = document.createElement('div')
-  plate.dataset.glassPlate = ''
-  plate.setAttribute('aria-hidden', 'true')
-  plate.style.cssText = `position:absolute;position-anchor:${name};margin:0;box-sizing:border-box;pointer-events:none;backdrop-filter:none;z-index:${style.zIndex}`
+  plate.style.cssText = `${base};position-anchor:${name};z-index:${style.zIndex}`
   element.before(plate)
   const block = new ResizeObserver(moved)
   block.observe(plate.offsetParent ?? document.documentElement)
@@ -29,6 +58,7 @@ export function createPlate(element: HTMLElement, moved: () => void) {
     given = ''
   return {
     plate,
+    inside: false,
     /** Lays it over `x`, `y` (from the element's box as drawn), `width` by `height` (CSS px). */
     place(x: number, y: number, width: number, height: number) {
       const box = element.getBoundingClientRect(),

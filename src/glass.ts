@@ -158,7 +158,10 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   let laid: { lens: Lens; box: string } | undefined
   const underlay = () => {
     if (!plate || !current) return
-    const box = element.getBoundingClientRect(),
+    // Within the element, its own size: the element's transform carries the plate.
+    const box = plate.inside
+        ? { width: element.offsetWidth, height: element.offsetHeight }
+        : element.getBoundingClientRect(),
       pad = current.pad,
       round = `${corner * (box.width / element.offsetWidth)}px / ${corner * (box.height / element.offsetHeight)}px`
     plate.place(-pad, -pad, box.width + 2 * pad, box.height + 2 * pad)

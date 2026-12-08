@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as meniscus from '../src/index.js'
 import {
@@ -23,6 +23,7 @@ import {
   GlassPlatform,
   LockSheet,
   Menu,
+  MenuGroup,
   MenuItem,
   MenuSeparator,
   Notification,
@@ -34,12 +35,15 @@ import {
   Scrim,
   SearchField,
   Segmented,
+  Select,
   Sheet,
   Sidebar,
+  SidebarGroup,
   SidebarItem,
   Slider,
   Stepper,
   TabBar,
+  TextArea,
   TextField,
   Toggle,
   Toolbar,
@@ -168,24 +172,24 @@ function Fields() {
   return (
     <div className="column">
       <TextField
-        label="Name"
+        aria-label="Name"
         value={name}
         placeholder="Name"
-        onChange={(value) => {
-          setName(value)
-          say(`name:${value}`)
+        onChange={(event) => {
+          setName(event.target.value)
+          say(`name:${event.target.value}`)
         }}
       />
       <SearchField
-        label="Search"
+        aria-label="Search"
         value={search}
         placeholder="Search"
-        onChange={(value) => {
-          setSearch(value)
-          say(`search:${value}`)
+        onChange={(event) => {
+          setSearch(event.target.value)
+          say(`search:${event.target.value}`)
         }}
       />
-      <TextField label="Locked" value="read only" onChange={() => {}} disabled />
+      <TextField aria-label="Locked" defaultValue="read only" disabled />
     </div>
   )
 }
@@ -212,13 +216,28 @@ function Tabs() {
 
 function Places() {
   const [place, setPlace] = useState('home')
+  const row = (name: string, title?: string) => (
+    <SidebarItem
+      key={name}
+      selected={place === name}
+      onClick={() => setPlace(name)}
+      title={title}
+      ref={name === 'home' ? (node) => node?.setAttribute('data-ref', 'row') : undefined}
+    >
+      {name[0]!.toUpperCase() + name.slice(1)}
+    </SidebarItem>
+  )
   return (
     <Sidebar label="Places" className="side">
-      {['home', 'documents', 'photos'].map((name) => (
-        <SidebarItem key={name} selected={place === name} onClick={() => setPlace(name)}>
-          {name[0]!.toUpperCase() + name.slice(1)}
-        </SidebarItem>
-      ))}
+      <SidebarGroup label="Favourites">
+        {row('home', 'Your home folder')}
+        {row('documents')}
+        {row('photos')}
+      </SidebarGroup>
+      <SidebarGroup label="Locations" collapsible>
+        {row('desktop')}
+        {row('downloads')}
+      </SidebarGroup>
     </Sidebar>
   )
 }
@@ -249,10 +268,20 @@ function Panels() {
     <div className="column">
       <Button onClick={() => setSheet(true)}>Open sheet</Button>
       <Button onClick={() => setPopover(true)}>Open popover</Button>
+      <Button onClick={() => say('behind')}>Behind</Button>
       {sheet && (
-        <Sheet label="Sheet" className="sheet" onClose={() => setSheet(false)}>
+        <Sheet
+          label="Sheet"
+          className="sheet"
+          material={(query.get('sheet') as MaterialId | null) ?? undefined}
+          onClose={() => {
+            setSheet(false)
+            say('sheet closed')
+          }}
+        >
           <h2>Sheet</h2>
           <p>A pane over the page.</p>
+          <Button>Done</Button>
         </Sheet>
       )}
       {popover && (
@@ -261,6 +290,193 @@ function Panels() {
         </Popover>
       )}
     </div>
+  )
+}
+
+function Variants() {
+  return (
+    <div className="column">
+      <div className="row">
+        <Button variant="primary" onClick={() => say('primary')}>
+          Save
+        </Button>
+        <Button variant="secondary">Cancel</Button>
+        <Button variant="plain">Learn more</Button>
+        <Button variant="destructive">Delete</Button>
+      </div>
+      <div className="row">
+        <Button size="small">Small</Button>
+        <Button size="regular">Regular</Button>
+        <Button size="large">Large</Button>
+      </div>
+      <div className="row">
+        <Button loading onClick={() => say('loading')}>
+          Saving
+        </Button>
+        <Button aria-pressed>Pinned</Button>
+        <Button
+          kind="toolbar"
+          aria-label="Bold"
+          aria-pressed
+          className="mine"
+          data-testid="bold"
+          ref={(node) => node?.setAttribute('data-ref', 'button')}
+        >
+          <Icon name="star" />
+        </Button>
+      </div>
+      <div className="narrow" data-testid="narrow">
+        <Button data-testid="long">A label far too long to sit on one line in here</Button>
+      </div>
+    </div>
+  )
+}
+
+function Inputs() {
+  const title = useRef<HTMLInputElement>(null)
+  const [read, setRead] = useState('')
+  return (
+    <div className="column">
+      <TextField
+        ref={title}
+        aria-label="Title"
+        placeholder="Untitled"
+        autoFocus
+        className="mine"
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') say(`enter:${event.currentTarget.value}`)
+        }}
+      />
+      <Button onClick={() => setRead(title.current!.value)}>Read</Button>
+      <span data-testid="read">{read}</span>
+      <TextArea
+        aria-label="Message"
+        placeholder="Message"
+        className="composer"
+        start={
+          <Button kind="round" aria-label="Attach" onClick={() => say('attach')}>
+            <Icon name="plus" />
+          </Button>
+        }
+        end={
+          <Button kind="round" aria-label="Send">
+            <Icon name="share" />
+          </Button>
+        }
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          say(`send:${event.currentTarget.value}`)
+        }}
+      />
+    </div>
+  )
+}
+
+function Choices() {
+  const [model, setModel] = useState('fast')
+  return (
+    <div className="column">
+      <Select
+        aria-label="Model"
+        className="mine"
+        value={model}
+        onChange={(event) => {
+          setModel(event.target.value)
+          say(`model:${event.target.value}`)
+        }}
+      >
+        <option value="fast">Fast</option>
+        <option value="deep">Deep</option>
+        <option value="mini">Mini</option>
+      </Select>
+      <Select aria-label="Locked" className="locked" disabled defaultValue="a">
+        <option value="a">Alpha</option>
+      </Select>
+    </div>
+  )
+}
+
+function RichMenu() {
+  const [open, setOpen] = useState(false)
+  const [character, setCharacter] = useState('yuki')
+  const choose = (name: string) => () => {
+    setCharacter(name)
+    say(`character:${name}`)
+  }
+  return (
+    <div className="column">
+      <Button onClick={() => setOpen(true)}>Characters</Button>
+      {open && (
+        <Menu label="Characters" className="menu" data-testid="rich" onClose={() => setOpen(false)}>
+          <MenuGroup label="Characters">
+            {[
+              ['yuki', 'Yuki', 'Online'],
+              ['alma', 'Alma', 'Away'],
+            ].map(([id, name, status]) => (
+              <MenuItem
+                key={id}
+                type="radio"
+                checked={character === id}
+                icon={<Icon name="person" />}
+                detail={status}
+                onSelect={choose(id!)}
+              >
+                {name}
+              </MenuItem>
+            ))}
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup label="Actions">
+            <MenuItem icon={<Icon name="plus" />} shortcut="⌘N" onSelect={() => say('new')}>
+              New character
+            </MenuItem>
+            <MenuItem disabled onSelect={() => say('deploy')}>
+              Deploy
+            </MenuItem>
+            <MenuItem onSelect={() => say('about')}>About</MenuItem>
+          </MenuGroup>
+        </Menu>
+      )}
+    </div>
+  )
+}
+
+const commands = [
+  ...Array.from({ length: 4 }, (_, k) => ({
+    id: `message-${k}`,
+    label: `Message ${k}`,
+    detail: 'Yesterday',
+    group: 'Messages',
+    icon: <Icon name="mail" />,
+    shortcut: '↩',
+  })),
+  ...Array.from({ length: 16 }, (_, k) => ({
+    id: `command-${k}`,
+    label: `Command ${k}`,
+    detail: 'Command',
+    group: 'Commands',
+    icon: <Icon name="gear" />,
+    shortcut: '↩',
+  })),
+]
+function Commands() {
+  const [text, setText] = useState('')
+  return (
+    <Palette
+      modal
+      label="Commands"
+      placeholder="Search"
+      query={text}
+      onQuery={setText}
+      results={commands.filter((command) =>
+        command.label.toLowerCase().includes(text.toLowerCase()),
+      )}
+      empty="No results"
+      onSelect={(id, event) => say(`run:${id}${event.metaKey || event.ctrlKey ? ':staged' : ''}`)}
+      onClose={() => say('closed')}
+      className="palette commands"
+    />
   )
 }
 
@@ -384,30 +600,30 @@ const cases: Record<string, () => ReactNode> = {
   buttons: () => (
     <div className="column">
       <div className="row">
-        <Button kind="round" label="Add" onClick={() => say('add')}>
+        <Button kind="round" aria-label="Add" onClick={() => say('add')}>
           <Icon name="plus" />
         </Button>
-        <Button kind="round" role="control.round" label="Torch" onClick={() => say('torch')}>
+        <Button kind="round" role="control.round" aria-label="Torch" onClick={() => say('torch')}>
           <Icon name="torch" />
         </Button>
         <Button onClick={() => say('capsule')}>Capsule</Button>
       </div>
       <div className="row">
-        <Button selected onClick={() => say('selected')}>
+        <Button aria-pressed onClick={() => say('selected')}>
           Selected
         </Button>
         <Button disabled onClick={() => say('disabled')}>
           Disabled
         </Button>
-        <Button kind="toolbar" label="Share" selected>
+        <Button kind="toolbar" aria-label="Share" aria-pressed>
           <Icon name="share" />
         </Button>
       </div>
       <ButtonGroup label="Navigation">
-        <Button kind="toolbar" label="Back" onClick={() => say('back')}>
+        <Button kind="toolbar" aria-label="Back" onClick={() => say('back')}>
           <Icon name="back" />
         </Button>
-        <Button kind="toolbar" label="Forward" selected>
+        <Button kind="toolbar" aria-label="Forward" aria-pressed>
           <Icon name="forward" />
         </Button>
       </ButtonGroup>
@@ -416,17 +632,17 @@ const cases: Record<string, () => ReactNode> = {
   toolbar: () => (
     <Toolbar label="Editing">
       <ButtonGroup label="History">
-        <Button kind="toolbar" label="Back">
+        <Button kind="toolbar" aria-label="Back">
           <Icon name="back" />
         </Button>
-        <Button kind="toolbar" label="Forward" disabled>
+        <Button kind="toolbar" aria-label="Forward" disabled>
           <Icon name="forward" />
         </Button>
       </ButtonGroup>
-      <Button kind="toolbar" label="Share">
+      <Button kind="toolbar" aria-label="Share">
         <Icon name="share" />
       </Button>
-      <Button kind="toolbar" label="Star">
+      <Button kind="toolbar" aria-label="Star">
         <Icon name="star" />
       </Button>
     </Toolbar>
@@ -465,6 +681,11 @@ const cases: Record<string, () => ReactNode> = {
     </NotificationList>
   ),
   panels: () => <Panels />,
+  variants: () => <Variants />,
+  inputs: () => <Inputs />,
+  select: () => <Choices />,
+  richmenu: () => <RichMenu />,
+  commands: () => <Commands />,
   dock: () => (
     <Dock label="Dock" className="dock">
       {(['mail', 'music', 'calendar', 'photo'] as const).map((name) => (
@@ -494,8 +715,13 @@ const cases: Record<string, () => ReactNode> = {
       </Pill>
       <PageDots count={4} current={1} label="Page 2 of 4" />
       <Tooltip text="Share this page">
-        <Button kind="round" label="Share">
+        <Button kind="round" aria-label="Share">
           <Icon name="share" />
+        </Button>
+      </Tooltip>
+      <Tooltip text="A longer description that runs well past one line, as a help tag does when it explains a setting.">
+        <Button kind="round" aria-label="Help">
+          ?
         </Button>
       </Tooltip>
     </div>

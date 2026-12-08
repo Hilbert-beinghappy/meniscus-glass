@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { reducedMotion } from '../environment.js'
 import { Spring, springs } from '../spring.js'
 
@@ -176,4 +176,10 @@ export function usePress<T extends HTMLElement>(role: 'command' | 'compact' = 'c
     }
   }, [role])
   return ref
+}
+
+/** Puts `node` in a ref given from outside, a function or an object. */
+export function setRef<T>(ref: Ref<T> | undefined, node: T | null) {
+  if (typeof ref === 'function') ref(node)
+  else if (ref) ref.current = node
 }
