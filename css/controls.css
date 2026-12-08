@@ -805,8 +805,11 @@
   color: var(--accent);
 }
 /*
- * A sidebar's rows: 28 tall on the Mac, 44 on iOS (inferred), the selected one on a fill; a group's
- * heading 11pt, semibold, secondary (Finder's), its chevron turning as it collapses.
+ * A sidebar's rows: on the Mac 32 tall one after another, an 8pt corner, their icons in the accent,
+ * their text a little heavier than regular (460, as a button's), the selected one the accent with
+ * its text semibold and it and its icon white (macOS 27's NavigationSplitView, measured:
+ * scripts/native-ab); on iOS 44 tall (inferred), the selected one on a fill. A group's heading
+ * 11pt, semibold, secondary (Finder's), its chevron turning as it collapses.
  */
 .meniscus-glass-sidebar,
 .meniscus-glass-sidebar-group,
@@ -814,6 +817,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.meniscus-glass-sidebar[data-platform='macos'],
+.meniscus-glass-sidebar[data-platform='macos']
+  :is(.meniscus-glass-sidebar-group, .meniscus-glass-sidebar-rows) {
+  gap: 0;
 }
 .meniscus-glass-sidebar-heading {
   display: flex;
@@ -847,8 +855,26 @@
   border-radius: 12px;
   font-size: 17px;
 }
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item {
+  height: 32px;
+  font-weight: 460;
+}
+/* Its icon: what lies before its label. */
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item > :not(:last-child) {
+  color: var(--accent);
+}
 .meniscus-glass-sidebar-item[aria-current='page'] {
   background: var(--fill-selected);
+}
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item[aria-current='page'] {
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+}
+.meniscus-glass-sidebar[data-platform='macos']
+  .meniscus-glass-sidebar-item[aria-current='page']
+  > :not(:last-child) {
+  color: inherit;
 }
 /* Closed, beside the content it is gone; floating over it (a narrow window's), it is hidden where
    it lies, a shadow under it while shown (inferred: a sheet's). Its host animates either. */

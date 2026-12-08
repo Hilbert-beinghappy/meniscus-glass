@@ -124,6 +124,20 @@ const button = {
 /** The macOS materials (`macos.*`) besides the Dock's and a pane's. */
 export const macos = {
   'macos.button': button,
+  /*
+   * A window's sidebar: SwiftUI's NavigationSplitView on macOS 27, read off the native A/B
+   * (scripts/native-ab). All but opaque: over grey 128 light 198, dark 82; fitted over the picture
+   * at a pane's 20pt blur, through those, light 153.5 + 0.348·Y with the colour 0.9 of the
+   * backdrop's, dark 25.4 + 0.442·Y with 0.68 (residuals 0.8 and 0.4 levels). It lies flush with
+   * the window: no rim, nothing bent at its edge.
+   */
+  'macos.sidebar': {
+    blur: 20,
+    tone: {
+      light: { curve: [153.5, 0.348], gain: 0.9 },
+      dark: { curve: [25.4, 0.442], gain: 0.68 },
+    },
+  },
   'macos.cc': control,
   'macos.cc.small': {
     ...control,

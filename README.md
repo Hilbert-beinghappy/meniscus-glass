@@ -120,6 +120,7 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `macos.menu` | 菜单、右键菜单、tooltip | 12 | `17.1·(1 − d/10.8)^1.29` | 深色 `33.3 + 0.992·X − 0.00233·X²`，浅色 `145.4 + 0.486·X − 0.000213·X²`；g 深色 0.88、浅色 0.6 | 表格，竖直；外面一像素近黑描边，向下的阴影 |
 | `macos.spotlight` | Spotlight | 12 | 同上 | 同上 | 同上，阴影更深 |
 | `macos.banner` | 通知横幅 | 10 | A 20，λ 7，w 15 | 深色 `36.2 + 0.971·X − 0.00197·X²`，g 0.93；浅色 `145.4 + 0.383·X + 0.000124·X²`，g 0.77 | 表格，竖直；浅色外面一道描边，深色下方淡阴影 |
+| `macos.sidebar` | 窗口的侧栏 | 20 | — | 浅色 `153.5 + 0.348·Y`，g 0.9；深色 `25.4 + 0.442·Y`，g 0.68 | — |
 | `ios.platter` | 锁屏的通知、实时活动、卡片 | 3 | 归一化，λ 2.7 | `19 + Y` | lift 0.48，`cos²(θ − 45°)` |
 | `ios.button` | 锁屏的手电筒、相机按钮 | 3 | 归一化，λ 2.9 | `19 + Y` | lift 0.5，同上 |
 | `ios.platter.flat` | 分组标题下的平台 | 3 | A 2.25，λ 2.39，w 6.91 | `19 + Y` | lift 0.19，同上 |
@@ -190,7 +191,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
 | `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认是不透明的输入框（浅色白、深色深灰，一圈描边），像 Mac 的文本框；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
 | `Select` | `control` | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；属性和 `ref` 透传 |
-| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
+| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页（Mac 上是强调色的底、白字，各行的图标是强调色）；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
 | `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
 | `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
 | `Sheet`、`Popover` | `sheet`、`menu` | `Sheet` 是原生 `<dialog>`，Mac 上是厚的一档（32pt 模糊加底色）、圆角 26，`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素，backdrop 透明；都从打开它的按钮里长出来（`emerge`），关闭时缩回（宿主直接移除时也缩回）；Escape 关闭，`Popover` 在外面按下也关闭（在打开它的按钮上按下归按钮） |

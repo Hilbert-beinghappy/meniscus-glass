@@ -13,7 +13,7 @@
 | `search` | 浮在内容上的搜索胶囊（iOS App 底部的搜索框）；单独的 `SearchField` 默认不是玻璃，给 `role="search"` 才是 | `ios.app.search` | `macos.control` | iOS 实测（App 的搜索框，45° 和 225° 最亮）；macOS 推断，同 `control` |
 | `field` | 整条是玻璃的输入栏（composer）：文字和两端的按钮都画在这块玻璃上；单独的文本框、搜索框、多行文本框默认不是玻璃，给 `role="field"` 才是 | `ios.app.control` | `macos.pane` | iOS 推断：与搜索框同族，但没有方向性边光（只有搜索框量到了）；macOS 实测的是这块玻璃的模糊（按短边定模糊，42pt 高的一块 NSGlassEffectView 是 10pt），不是说 macOS 的文本框是玻璃 |
 | `bar` | 标签栏、工具栏里的一组控件 | `ios.app.button` | `macos.button` | 实测：iOS 27 的标签栏与按钮的玻璃同一种亮度和边（原生对照的 `tabbar`）；macOS 的工具栏分组同 `control` |
-| `sidebar` | 侧栏（窗口里，或窄窗口里浮在内容上） | `ios.platter` | `macos.pane` | macOS 实测（245pt 宽的侧栏 20pt 模糊）；iOS 推断：带文字的一大块玻璃，最近的是平台。浮在内容上的那块在 Mac 上是厚的一档（第 2 节表后） |
+| `sidebar` | 侧栏（窗口里，或窄窗口里浮在内容上） | `ios.platter` | `macos.sidebar` | macOS 实测（2026-12 原生对照：NavigationSplitView 的侧栏几乎不透，128 灰上浅色 198、深色 82；按面板的 20pt 模糊在画面上拟合色调，浅色 `153.5 + 0.348·Y`、g 0.9，深色 `25.4 + 0.442·Y`、g 0.68；贴着窗口，没有边光，边上不弯折）；iOS 推断：带文字的一大块玻璃，最近的是平台。浮在内容上的那块在 Mac 上是厚的一档（第 2 节表后） |
 | `card` | 卡片、玻璃小组件、实时活动 | `ios.platter` | `macos.pane` | iOS 实测（锁屏的通知和实时活动）；macOS 实测（148pt 的气泡 20pt 模糊） |
 | `card.flat` | 分组标题下的平台 | `ios.platter.flat` | `macos.pane` | iOS 实测（A 2.25，边光 0.4 倍）；macOS 同 `card` |
 | `notification` | 通知 | `ios.platter` | `macos.banner` | 都是实测（iOS 锁屏和通知中心；macOS 通知横幅） |
@@ -57,7 +57,7 @@
 | 弹出式按钮（select） | 按钮 → `control`；原生 `<select>`，末端上下箭头 | 玻璃 | 系统菜单弹出 | — | 内容 40% 不透明，玻璃不变 | 显示选中项 | 推断：AppKit 的 pop-up button、iOS 的菜单按钮；弹出的列表是系统的 |
 | 标签栏（iOS） | 栏 → `bar`；选中项的块是填色；拖动 → `thumb` | 一条浮起的胶囊，选中项垫一块 | 按下的项鼓起 | 选中块变成透镜跟着手指（同分段控件） | — | 选中项强调色 | 推断：iOS 26 的标签栏，选择块的行为与分段控件相同 |
 | 工具栏 / 导航栏 | 栏本身不是玻璃（内容从下面滚过）；按钮和按钮组 → `control` / `bar` | 按钮浮在内容上 | 同按钮 | — | 同按钮 | 同按钮 | iOS 实测（导航按钮）；macOS 推断（窗口外框不取桌面） |
-| 侧栏（macOS） | 侧栏 → `sidebar`；行分组，组标题 11pt 次要色，可折叠的组标题是带箭头的按钮；`Splitter` 调宽，不是玻璃 | 一块按短边模糊的玻璃，浮在窗口里；收起时不显示、inert；窄窗口里浮在内容上（`overlay`，厚的一档，下面一层阴影）；Windows、Linux 上不是玻璃（见下） | — | 拖分隔条时侧栏跟着指针变宽，到界为止；拖到一半分隔条被移除就停 | — | 选中的行垫一层填色；上下箭头、Home、End 移动并选中，浮着的侧栏不因此收起 | macOS 实测（NSGlassEffectView）；分组标题的样式推断自 Finder；收起、浮起和分隔条的样子推断（Finder 窄窗口的侧栏浮在内容上，分隔条只有光标） |
+| 侧栏（macOS） | 侧栏 → `sidebar`；行分组，组标题 11pt 次要色，可折叠的组标题是带箭头的按钮；`Splitter` 调宽，不是玻璃 | 一块几乎不透的玻璃，贴着窗口；行 32 高、一行接一行、圆角 8，图标是强调色，字比常规略粗（460，同按钮）；收起时不显示、inert；窄窗口里浮在内容上（`overlay`，厚的一档，下面一层阴影）；Windows、Linux 上不是玻璃（见下） | — | 拖分隔条时侧栏跟着指针变宽，到界为止；拖到一半分隔条被移除就停 | — | 选中的行是强调色的底，字半粗，字和图标白色；上下箭头、Home、End 移动并选中，浮着的侧栏不因此收起 | macOS 实测（2026-12 原生对照：NavigationSplitView 的侧栏和它选中的行）；分组标题的样式推断自 Finder；收起、浮起和分隔条的样子推断（Finder 窄窗口的侧栏浮在内容上，分隔条只有光标） |
 | 卡片 / 平台 | 卡片 → `card`；分组标题下 → `card.flat` | 玻璃 | — | 移动时与静止相同（不模糊、不变形） | — | — | 实测：移动中的平台与静止的同一种玻璃，速度 120pt/s 以内模糊差不到 0.1pt |
 | 通知 / 横幅 | 通知 → `notification` | 玻璃；macOS 的浅色外面一道描边、深色下面淡阴影 | — | 同卡片 | — | — | 都是实测 |
 | sheet / 面板 / popover | sheet → `sheet`（原生 `<dialog>`，`showModal` 进 top layer，背后的页面 inert）；`SheetHeader`、`SheetBody`、`SheetFooter` 画在它上面，不另加玻璃；popover → `menu` | 玻璃；iOS 的面板四周都有边光，上方最亮；backdrop 透明，不压暗页面。分区时标题区和按钮区不动、只有中间滚动：Mac 上标题 13pt 粗体靠起始边、说明 11pt，按钮一行靠末端、主按钮在最右；iOS 上标题 17pt 居中、两端放按钮，按钮竖排铺满、主按钮在最上 | — | — | — | — | iOS 实测（面板）；macOS 实测（面板、菜单）；分区的排布推断（NSAlert、iOS 的导航栏与 sheet） |

@@ -40,7 +40,7 @@ export const roles = {
    * A sidebar, beside the content or floating over it (a narrow window's). Floating on the Mac it
    * takes the thick tier (css/controls.css); on win32 and Linux it is not glass.
    */
-  sidebar: { ios: 'ios.platter', macos: 'macos.pane' },
+  sidebar: { ios: 'ios.platter', macos: 'macos.sidebar' },
   /** A card, a widget of glass, a live activity. */
   card: { ios: 'ios.platter', macos: 'macos.pane' },
   /** A card under a section's header, barely bent. */

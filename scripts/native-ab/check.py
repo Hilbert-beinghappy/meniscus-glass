@@ -122,6 +122,12 @@ ASSERTIONS = [
     ("macos ios", r"form\.grouped", "base", ["body.deltaE"], 4, BOTH, FLAT, "form: fill"),
     # The Mac's sidebar: all but opaque in the light.
     ("macos", r"sidebar", "base", ["body.deltaE"], 4, BOTH, FLAT, "Mac sidebar: fill"),
+    # Its selected row: the accent, its label and icon white, the other rows' icons in the accent.
+    # What the measure reads as a sidebar's ink (over 40 levels off its fill, away from its edges)
+    # is mostly that row's fill: a faint fill reads as the labels' black or white instead (ΔE 40
+    # and more). One accent serves every control, and the Mac's sidebar draws its own up to ΔE 5
+    # from it ((0, 113, 245) against #007aff light, (0, 122, 255) against #0088ff dark): held to 6.
+    ("macos", r"sidebar", "base", ["ink.colour"], 6, BOTH, FLAT, "Mac sidebar: selected row"),
     # Text as thin as the platform's.
     ("macos ios", r"button\.glass\.(regular|large|cjk)|textfield\.roundedBorder|label\.cjk",
      "base", ["ink.stroke"], 0.15, BOTH, FLAT, "text: stroke"),

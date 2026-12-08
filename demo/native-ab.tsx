@@ -195,9 +195,14 @@ function Control({ web }: { web: Web }) {
           </SettingsGroup>
         </div>
       )
+    // Its rows 10 in from its sides, below the title bar's 52, which lies over the sidebar on the
+    // Mac (the window's lights and its toggle: the host's).
     case 'Sidebar':
       return (
-        <Sidebar label="Mailboxes" style={{ width: '100%', height: '100%' }}>
+        <Sidebar
+          label="Mailboxes"
+          style={{ width: '100%', height: '100%', padding: '52px 10px 0', boxSizing: 'border-box' }}
+        >
           {web.items!.map((item, index) => (
             <SidebarItem key={item} selected={index === web.selected} icon={<Icon name="doc" />}>
               {item}
