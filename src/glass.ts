@@ -348,9 +348,12 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     if (blur !== undefined)
       for (const node of [element, plate?.plate])
         node?.style.setProperty('--glass-blur', `${blur}px`)
-    // What is drawn outside the shape (css/glass.css).
+    // What is drawn outside the shape (css/glass.css); a held control's, as it is pressed.
     if (material.outside)
-      element.style.setProperty('--glass-outside', outsideShadow(themed(material.outside, look)))
+      element.style.setProperty(
+        '--glass-outside',
+        outsideShadow(themed(material.outside, look), dynamic),
+      )
     size = next
     const tone = filled ?? material.tone,
       drawn = filter!

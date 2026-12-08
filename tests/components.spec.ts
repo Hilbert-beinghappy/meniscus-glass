@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
+import { roles } from '../src/roles.js'
 import { carried, expectRole, open } from './helpers.js'
 
 /*
@@ -28,9 +29,10 @@ import { carried, expectRole, open } from './helpers.js'
  *   8. a field is glass: a TextField or a SearchField on its own carries a material instead of
  *      being the platform's field, or a SearchField is not a search landmark; typing does not
  *      reach onChange; disabled, the input is not disabled or the field not at 0.4 opacity;
- *   9. a tab bar is not the `bar` glass with the `thumb` glass over it as a sibling (glass inside
- *      glass sees nothing); its selection is glass at rest, or not the `thumb` glass while dragged;
- *      a click, an arrow key or a drag let go over another tab does not select that tab;
+ *   9. a tab bar is not the `bar` glass with its selection over it as a sibling (glass inside
+ *      glass sees nothing); its selection is glass at rest, or while dragged is not the `thumb`
+ *      glass where the platform has one (iOS) or is glass where it has none (the Mac); a click, an
+ *      arrow key or a drag let go over another tab does not select that tab;
  *  10. a sidebar is not the `sidebar` glass; its selected row is not `aria-current="page"` or has
  *      no fill, or another row has one;
  *  11. a menu is not the `menu` glass; opened, its first enabled item is not focused; ArrowDown
@@ -265,20 +267,23 @@ for (const platform of platforms)
     await expect(bar.getByRole('tab', { name: 'Profile' })).toHaveAttribute('aria-selected', 'true')
     await expect(log(page)).toHaveText('profile')
 
-    // Dragged from the selection to the last tab: the thumb is the lens while held.
+    // Dragged from the selection to the last tab: the thumb is the `thumb` glass while held, or
+    // stays plain where that names none.
     const from = (await bar.getByRole('tab', { name: 'Profile' }).boundingBox())!,
       to = (await bar.getByRole('tab', { name: 'Search' }).boundingBox())!
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
     await page.mouse.down()
     await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2, { steps: 3 })
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 })
-    const lens = await carried(thumb, platform === 'ios' ? 'ios.lens' : 'macos.lens', {
-      images: false,
-      settle: 300,
-    })
+    const material = roles.thumb[platform]
+    const lens = material && (await carried(thumb, material, { images: false, settle: 300 }))
+    if (!lens) {
+      await page.waitForTimeout(300)
+      await expect(thumb).not.toHaveAttribute('data-refracting')
+    }
     await shot(page, `tabbar-held-${platform}`)
     await page.mouse.up()
-    expect(lens.shown.filter).toBe(lens.meant.filter)
+    if (lens) expect(lens.shown.filter).toBe(lens.meant.filter)
     await expect(bar.getByRole('tab', { name: 'Search' })).toHaveAttribute('aria-selected', 'true')
     await expect(thumb).not.toHaveAttribute('data-refracting', { timeout: 3000 })
   })

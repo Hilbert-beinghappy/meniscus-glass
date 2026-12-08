@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { materials } from '../src/materials.js'
+import { isDeepStrictEqual } from 'node:util'
+import { materialOf, materials } from '../src/materials.js'
 import { roles } from '../src/roles.js'
 
 /*
@@ -10,7 +11,9 @@ import { roles } from '../src/roles.js'
  *      or names another material on either platform ("—" for none), or a role in the data is
  *      missing from the doc;
  *   2. a role names a material that does not exist;
- *   3. a glass is left unclassified: a material no role names;
+ *   3. a glass is left unclassified: a material that no role names and that is not one the original
+ *      options lay (materialOf's `pane`, `lens` and `slider`: `macos.lens` is a host's held lens
+ *      though no component's on the Mac, AppKit's staying as they are when held);
  *   4. a component is undocumented: one exported from meniscus-glass/react is not named in the
  *      README's usage (its table of components, or for a provider, its own section).
  */
@@ -38,10 +41,16 @@ test('the doc and the data name the same roles and materials', async () => {
   )
 })
 
-test('every role names a material, and every material has a role', () => {
+test('every role names a material, and every material has a role or is an original option', () => {
   const named = new Set(Object.values(roles).flatMap(({ ios, macos }) => [ios, macos]))
   for (const id of named) if (id) expect(materials, id).toHaveProperty([id])
-  const unclassified = Object.keys(materials).filter((id) => !named.has(id as never))
+  const options = (['pane', 'lens', 'slider'] as const).map((lens) => materialOf({ lens }))
+  const unclassified = Object.entries(materials)
+    .filter(
+      ([id, material]) =>
+        !named.has(id as never) && !options.some((option) => isDeepStrictEqual(option, material)),
+    )
+    .map(([id]) => id)
   expect(unclassified).toEqual([])
 })
 

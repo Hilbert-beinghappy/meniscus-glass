@@ -15,8 +15,9 @@ import { writeFile } from 'node:fs/promises'
  *      grey by more than 1 level;
  *   5. the rim is not lit: over mid grey the top rim's outermost device pixel is not brighter than
  *      the face by at least 20 levels (the Dock's adds about 39 there, dark; 65 light);
- *   6. a held control does not turn to glass: a switch's thumb is glass (`data-refracting`) at
- *      rest, or is not while pressed, or still is once let go and settled;
+ *   6. a held switch is not the Mac's: the showcase's (the Mac's) switch thumb is glass
+ *      (`data-refracting`) at rest, while pressed (AppKit's stays as it is, measured:
+ *      scripts/native-ab) or once let go;
  *   7. transparency off leaves glass: with `data-opaque="true"` a pane keeps `--refract` or a
  *      backdrop filter;
  *   8. the host's tokens lose to the package's defaults: a host's own `--accent` does not fill
@@ -96,16 +97,18 @@ test('the showcase: held controls, transparency, host tokens, a drop', async ({ 
   await page.waitForTimeout(800)
   await page.screenshot({ path: test.info().outputPath('showcase-light.png') })
 
-  // A held switch is glass only while held.
+  // The Mac's switch, held, stays as it is.
   const toggle = page.getByRole('switch', { name: 'Glass switch' }),
     thumb = toggle.locator('[data-glass="toggle"]')
   await expect(thumb).not.toHaveAttribute('data-refracting')
   const box = (await toggle.boundingBox())!
   await page.mouse.move(box.x + 10, box.y + box.height / 2)
   await page.mouse.down()
-  await expect(thumb).toHaveAttribute('data-refracting', 'true', { timeout: 2000 })
+  await page.waitForTimeout(600)
+  await expect(thumb).not.toHaveAttribute('data-refracting')
   await page.mouse.up()
-  await expect(thumb).not.toHaveAttribute('data-refracting', { timeout: 3000 })
+  await page.waitForTimeout(600)
+  await expect(thumb).not.toHaveAttribute('data-refracting')
 
   // The press was a click: the switch is on, filled with the host's accent.
   await expect(toggle).toHaveAttribute('aria-checked', 'true')

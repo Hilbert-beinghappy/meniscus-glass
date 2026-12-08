@@ -129,7 +129,8 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     outOfSRGB = encoding('lit', 'shown')
   const colour = toneNodes('srgb', '')
   /*
-   * The rim. A table's (dock.ts): out = (1 − mix)·toned + added, on red, green and blue alike, the
+   * The rim. A table's (dock.ts): out = (1 − mix)·toned + added, on red, green and blue alike (the
+   * added levels weighed per channel where the rim is lit in a colour), the
    * map's blue as the share kept (halved, so that a little more than all is kept where the mix is
    * less than none) and its alpha as a grey (128 the neutral). An `add` or `lift` rim's strength
    * f(θ)·r(d): the map's blue (the normal's angle) through the law as a table, times its alpha
@@ -187,10 +188,15 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
             k1: '2',
             result: 'mixed',
           }),
+          // The added levels, weighed per channel where the rim is lit in a colour (its 128
+          // neutral kept at 128).
           primitive('feColorMatrix', {
             in: 'bevel',
             type: 'matrix',
-            values: '0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1',
+            values: (rim.colour ?? [1, 1, 1])
+              .map((weight) => `0 0 0 ${weight} ${((1 - weight) * 128) / 255}`)
+              .concat('0 0 0 0 1')
+              .join(' '),
             result: 'rimGrey',
           }),
           primitive('feComposite', {

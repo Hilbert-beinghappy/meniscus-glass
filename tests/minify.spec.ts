@@ -20,15 +20,16 @@ import { traced } from './helpers.js'
  *   4. layout moves: the element's box is not where it was before it became glass;
  *   5. a stretched lens breaks: a dynamic lens made at 100pt wide and stretched to 142pt does not
  *      keep showing what lies beyond its box (what it shows along its middle turns back before the
- *      band), or its rim is not on its new edge (over a flat grey, the outermost pixel not 60
- *      levels above the face), or anything is drawn outside it;
+ *      band), or its rim is not on its new edge (over a flat grey, the outermost pixel down its
+ *      side not 60 levels below the face: the dark line there keeps a quarter of it), or anything
+ *      is drawn outside it;
  *   6. disposing leaves something behind: the page does not hold the same elements as before, or
  *      the element's own style is not what it was;
  *   7. the glass takes the pointer: the point in its middle does not hit the element;
  *   8. a layout shift leaves the glass behind: over a flat grey, once an element in flow is moved
  *      70pt down by the box before it growing, or an absolutely placed one 100pt across by its
- *      containing block widening (it keeps to the right), the rim on its right side is not lit
- *      (60 levels above its face) where it now is, or the page at its left side's middle where it
+ *      containing block widening (it keeps to the right), the rim on its right side is not drawn
+ *      (60 levels below its face) where it now is, or the page at its left side's middle where it
  *      was is not the bare grey (within 1);
  *   9. a held lens dragged makes work each frame: over 30 frames, each moving a pressed dynamic
  *      lens 3pt across (its transform) and setting its pressure, as a thumb's spring does, the
@@ -214,7 +215,7 @@ test('5. made at 100pt and stretched to 142pt, it still shows what lies beyond',
   evidence.stretched = { read, rim, outside }
   expect(turns, 'what the face shows turns back').toEqual([])
   expect(face.at(-1)![1], 'reaches past the box').toBeGreaterThan(142 + 2)
-  expect(rim, 'the rim on the new edge').toBeGreaterThanOrEqual(60)
+  expect(rim, 'the rim on the new edge').toBeLessThanOrEqual(-60)
   expect(Math.abs(outside), 'nothing outside').toBeLessThanOrEqual(1)
 })
 
@@ -291,7 +292,7 @@ for (const flow of ['in flow', 'absolutely placed'] as const)
     const rim = at(after.right - 0.25, after.y) - at(after.right - 30, after.y),
       left = at(before.left + 0.25, before.y)
     evidence[`shift/${flow}`] = { moved, rim, left }
-    expect(rim, 'the rim where it is').toBeGreaterThanOrEqual(60)
+    expect(rim, 'the rim where it is').toBeLessThanOrEqual(-60)
     expect(Math.abs(left - grey), 'nothing where it was').toBeLessThanOrEqual(1)
   })
 

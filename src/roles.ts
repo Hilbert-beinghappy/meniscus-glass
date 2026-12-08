@@ -81,8 +81,11 @@ export const roles = {
   'module.capsule': { ios: 'ios.cc.button', macos: 'macos.cc.small' },
   /** The lock screen pushed up to unlock. */
   'lock.sheet': { ios: 'ios.lockSheet', macos: undefined },
-  /** A control's thumb while held or dragged: a switch's, a segmented control's. */
-  thumb: { ios: 'ios.lens', macos: 'macos.lens' },
+  /**
+   * A control's thumb while held or dragged: a switch's, a segmented control's. The Mac's stay as
+   * they are (measured: scripts/native-ab): no glass.
+   */
+  thumb: { ios: 'ios.lens', macos: undefined },
   /** A slider's thumb while held or dragged, and its track then, which bulges out to join it. */
   'thumb.slider': { ios: 'ios.lens', macos: 'macos.slider' },
   /** The scrim under Notification Center. */

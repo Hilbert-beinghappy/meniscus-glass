@@ -75,6 +75,32 @@ const point: Points = [
   [0.5, 1],
   [1, 0],
 ]
+/*
+ * A rim one way along its top and bottom (`crest`) and another down its sides (`flank`), read a
+ * device pixel (1/3 pt) at a time, [mix, add] the outermost first (ring, material.ts): the one
+ * giving way to the other through a corner as cos⁴ and sin⁴ of the angle from the vertical.
+ */
+type Entries = readonly (readonly [number, number])[]
+const turning = (crest: Entries, flank: Entries): RimTable => {
+  const pad = (entries: Entries) =>
+    Array.from(
+      { length: Math.max(crest.length, flank.length) },
+      (_, k) => entries[k] ?? ([0, 0] as const),
+    )
+  const top = ring(pad(crest), 1 / 3),
+    side = ring(pad(flank), 1 / 3)
+  return {
+    ...top,
+    rows: top.rows.map((row, k) => {
+      const c = Math.cos(rad(15 * k)) ** 4,
+        s = Math.sin(rad(15 * k)) ** 4
+      return row.map(
+        ([mix, add], n) =>
+          [c * mix + s * side.rows[k]![n]![0], c * add + s * side.rows[k]![n]![1]] as const,
+      )
+    }),
+  }
+}
 const lift = (amount: number, light: number, angular: Points, radial: Points): Rim => ({
   mode: 'lift',
   amount,
@@ -304,13 +330,22 @@ export const ios = {
     rim: add(45, 45, notched, point),
   },
   /*
-   * A control held or dragged (a segmented control's thumb, a switch's, a slider's): clear, no
-   * blur, a little darker (−2.5), its face showing what lies beneath at 0.81 the size, past its own
-   * box too (a 32pt track under a 44pt lens appears 26pt tall); its band (a fifth of the radius
-   * less 0.81's share, W = 0.19·r) bends D = 2(W − d)/0.81, mirroring the strip its face reaches
-   * at the edge, as a rounded rim does; a strong rim, +145, with a darker line (−5) just inside
-   * it; and its colours part, blue sampling deeper and red less deep (TL and BR blue, BL and TR
-   * yellow), by the lock sheet's law scaled to the band (not measured).
+   * A control held or dragged (a switch's thumb, a segmented control's): clear, no blur, a little
+   * darker (−2.5), its face showing what lies beneath at 0.81 the size, past its own box too (a
+   * 32pt track under a 44pt lens appears 26pt tall); its band (a fifth of the radius less 0.81's
+   * share, W = 0.19·r) bends D = 2(W − d)/0.81, mirroring the strip its face reaches at the edge,
+   * as a rounded rim does. Read off the native A/B (scripts/native-ab) over grey 128, alike in
+   * either appearance: a dark line two pixels (0.67pt) wide just outside it (−30 to −42 on top and
+   * bottom, −56 to −68 down its ends: there the shape shifted up and down darkens it too, so the
+   * copies shifted across add only 0.2), running on inside it down its ends (its first pixels there
+   * 62, 88 and 115 over a face of 125 dark; 74, 98 and 129 over 139 light; the table keeps a
+   * quarter, a half and nine tenths of the face, fitted to the line and the highlight down the end
+   * as the A/B reads them rather than to these pixels one by one). Along its top and bottom, just
+   * inside, a pixel lit in blue and cyan (a segmented control's: +7 / +27 / +45 in red, green and
+   * blue) and two or three brighter than its face, +25 falling to +2 (a switch's neutral, a
+   * segmented control's still bluish: +7 / +24 / +28, then +10 / +15 / +15): no strong white rim.
+   * What it shows does not part: a switch's track seen in its band is green through and through
+   * (native's outermost pixel shows the track itself, pulled in further than this bend reaches).
    */
   'ios.lens': {
     blur: 0,
@@ -320,8 +355,25 @@ export const ios = {
       magnification: 0.81,
     },
     tone: tone(-2.5, 1),
-    rim: add(145, 45, notched, [...toggle, [7 / 6, -5 / 145], [1.5, 0]]),
-    dispersion: { blue: exponential(4, 0.6, 2.5), red: exponential(-2, 0.75, 2.5) },
+    rim: {
+      mode: 'table',
+      table: turning(
+        [
+          [0.073, 41],
+          [-0.12, 20],
+          [-0.06, 8],
+          [-0.02, 0],
+        ],
+        [
+          [0.75, 0],
+          [0.45, 0],
+          [0.12, 0],
+        ],
+      ),
+      width: 'pixel',
+      colour: [0.2, 0.7, 1],
+    },
+    outside: { lines: lines(2 / 3, 0.3, 0.2) },
   },
   /*
    * The lock screen pushed up to unlock: a full-width sheet, no blur, dimmed (×0.93), a wide bend

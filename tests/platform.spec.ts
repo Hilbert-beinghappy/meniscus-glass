@@ -17,10 +17,11 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *      object, carries anything else on either platform;
  *   5. Glass is not the element asked for: `as="nav"` renders another element, or its ARIA role,
  *      id or label are lost, or its content is not inside it;
- *   6. a held thumb is not its platform's: a switch's or a segmented control's thumb, held, does
- *      not carry `thumb`'s material (ios.lens, its colours parted in three passes, on iOS;
- *      macos.lens, one pass, on macOS), a slider's not `thumb.slider`'s; or a switch given a
- *      material carries the role's instead;
+ *   6. a held thumb is not its platform's: on iOS a switch's or a segmented control's thumb, held,
+ *      does not carry `thumb`'s material (ios.lens, in one pass: its colours do not part); on
+ *      macOS it turns to glass at all (AppKit's stay as they are, measured: scripts/native-ab); a
+ *      slider's does not carry `thumb.slider`'s; or a switch given a material carries anything
+ *      else, or stays plain on macOS;
  *   7. a switch is not its platform's size (measured: scripts/native-ab): on iOS other than 63×28
  *      with a 37×24 thumb, on macOS other than 54×24 with a 32×20 one; or, on, its thumb does not
  *      travel to 2pt from the track's end;
@@ -83,7 +84,8 @@ test('5. Glass is the element asked for', async ({ page }) => {
   await expectRole(nav, 'sidebar', 'ios')
 })
 
-// Holds the control at (x, y) until its thumb refracts, and reads what the thumb carries.
+// Holds the control at (x, y) until its thumb refracts, and reads what the thumb carries; where
+// the role names no glass, what the thumb holds once its press has risen in.
 async function held(
   page: Page,
   x: number,
@@ -94,8 +96,18 @@ async function held(
 ) {
   await page.mouse.move(x, y)
   await page.mouse.down()
-  const glass = page.locator(thumb)
-  const read = await carried(glass, roles[role][platform]!, { images: false })
+  const glass = page.locator(thumb),
+    material = roles[role][platform]
+  if (!material) {
+    await page.waitForTimeout(600)
+    const plain = await glass.evaluate((element) => ({
+      refracting: element.hasAttribute('data-refracting'),
+      refract: (element as HTMLElement).style.getPropertyValue('--refract'),
+    }))
+    await page.mouse.up()
+    return { plain }
+  }
+  const read = await carried(glass, material, { images: false })
   const passes = await glass.evaluate((element) => {
     const id = (element as HTMLElement).style.getPropertyValue('--refract').match(/#([^)]+)\)/)![1]!
     return document.getElementById(id)!.querySelectorAll('feDisplacementMap').length
@@ -117,9 +129,6 @@ for (const platform of ['ios', 'macos'] as const)
       platform,
       'thumb',
     )
-    expect(t.shown.filter, 'switch').toBe(t.meant.filter)
-    expect(t.passes).toBe(platform === 'ios' ? 3 : 1)
-    result.toggle = t.passes
     await page.waitForTimeout(600)
 
     const selected = (await page.getByRole('tab', { name: 'One' }).boundingBox())!
@@ -131,9 +140,20 @@ for (const platform of ['ios', 'macos'] as const)
       platform,
       'thumb',
     )
-    expect(s.shown.filter, 'segmented').toBe(s.meant.filter)
-    result.segmented = s.passes
     await page.waitForTimeout(600)
+    result.toggle = t
+    result.segmented = s
+    for (const [name, read] of [
+      ['switch', t],
+      ['segmented', s],
+    ] as const) {
+      expect('plain' in read, `${name}: plain while held`).toBe(platform === 'macos')
+      if ('plain' in read) expect(read.plain, name).toEqual({ refracting: false, refract: '' })
+      else {
+        expect(read.shown.filter, name).toBe(read.meant.filter)
+        expect(read.passes, name).toBe(1)
+      }
+    }
 
     const slider = page.getByRole('slider', { name: 'Level' }),
       knob = (await slider.locator('[data-glass]').boundingBox())!
@@ -145,6 +165,7 @@ for (const platform of ['ios', 'macos'] as const)
       platform,
       'thumb.slider',
     )
+    if ('plain' in l) throw new Error('a held slider thumb is glass on either platform')
     expect(l.shown.filter, 'slider').toBe(l.meant.filter)
     result.slider = l.passes
     await page.waitForTimeout(600)

@@ -24,11 +24,13 @@ import { writeFile } from 'node:fs/promises'
  *      θ0 and θ0 + 180°, or turning it repaints the map (an feImage's picture changes);
  *   8. no dispersion where declared, or dispersion where not: over a grey ramp the lock sheet's
  *      blue does not sample ΔB = 9.7·e^(−d/1.43) deeper and its red ΔR = −4.8·e^(−d/1.8) less deep
- *      than its green (within 0.6 pt + 15 %), the held lens's blue not deeper and red not less
- *      deep, or a platter's channels part at all;
+ *      than its green (within 0.6 pt + 15 %), or the held lens's (past its rim) or a platter's
+ *      channels part at all;
  *   9. the held lens does not minify: its face shows the ramp 1/0.81 as steep as it is;
- *  10. no inner dark line: just inside the held lens's rim the face is not at least 2 levels
- *      darker than its tone;
+ *  10. the held lens's edge is not as measured (scripts/native-ab): along its top its outermost
+ *      pixel is not lit blue over red, the next not brighter than its face, or it is still lit 2pt
+ *      in; down its side its outermost pixel is not half as dark as its face; or the pixel just
+ *      outside it, above or beside, is not darker by a line;
  *  11. a scrim is not a scrim: it lays any map or bend, or its tone or blur is not its own;
  *  12. a material pays for what it does not declare: a filter has three displacement passes
  *      without dispersion, a luma (1 − Y) term without a `lift` rim, or a scrim any displacement;
@@ -240,10 +242,6 @@ const presets: Record<string, Preset> = {
   'ios.lens': {
     ...{ w: 142, h: 44, r: 22, blur: 0, bends: true },
     tone: { a: -2.5, b: 1 },
-    rim: {
-      ...{ mode: 'add', amount: 145, law: notched },
-      radial: [...ccRadial, [7 / 6, -5 / 145], [1.5, 0]],
-    },
   },
   'ios.lockSheet': {
     ...{ w: 402, h: 300, r: 40, blur: 0, bends: true, lens: power(24.6, 31.3, 2.33) },
@@ -591,16 +589,26 @@ test.describe('rim', () => {
     for (const [, shown, meant] of read) expect(Math.abs(shown! - meant!)).toBeLessThanOrEqual(4)
   })
 
-  test('ios.lens: a dark line just inside the rim', async ({ page }) => {
+  test('ios.lens: a line lit in colour along its top, a dark one outside', async ({ page }) => {
     const preset = presets['ios.lens']!
     await open(page, 'ios.lens', { backdrop: 'flat', grey: 128 })
     const { at } = await pixels(page)
     const face = tone(preset, 128),
-      added = [0, 1, 2, 3, 4, 5, 6].map((row) => at(x0 + 40, y0 + (row + 0.5) / 3).rgb[1]! - face)
-    evidence['rim lens line'] = added
-    expect(added[0]).toBeGreaterThan(100)
-    expect(added[3]).toBeLessThanOrEqual(-2)
-    expect(Math.abs(added[6]!)).toBeLessThanOrEqual(1.5)
+      top = [0, 1, 6].map((row) => at(x0 + 40, y0 + (row + 0.5) / 3).rgb),
+      side = at(x0 + preset.w - 0.5 / 3, y0 + preset.h / 2).rgb,
+      above = at(x0 + 40, y0 - 0.5 / 3).rgb[1]!,
+      beside = at(x0 + preset.w + 0.5 / 3, y0 + preset.h / 2).rgb[1]!
+    evidence['rim lens'] = { top, side, above, beside }
+    // Its outermost pixel a fourteenth of the toned grey kept back and 8 / 29 / 41 added (read
+    // 124, 145, 157 over 125.5), the next brighter (+19 / +29 / +35), nothing 2pt in.
+    expect(top[0]![2]! - top[0]![0]!).toBeGreaterThanOrEqual(25)
+    for (const channel of top[1]!) expect(channel - face).toBeGreaterThanOrEqual(12)
+    for (const channel of top[2]!) expect(Math.abs(channel - face)).toBeLessThanOrEqual(2)
+    // Down its side the dark line runs on inside: its outermost pixel keeps a quarter of the face
+    // (read 35 over 31.4).
+    for (const channel of side) expect(Math.abs(channel - face / 4)).toBeLessThanOrEqual(4)
+    expect(above).toBeLessThanOrEqual(128 - 25)
+    expect(beside).toBeLessThanOrEqual(128 - 25)
   })
 
   test('ios.cc.button: setLight turns the lobes and paints nothing', async ({ page }) => {
@@ -657,23 +665,22 @@ test.describe('dispersion', () => {
       expect(Math.abs(r! - red(d!)), `red at ${d}`).toBeLessThanOrEqual(0.6 + 0.15 * -red(d!))
     }
   })
-  test('ios.lens: blue deeper and red less deep; a platter not at all', async ({ page }) => {
+  test('the held lens and a platter: no colour parts', async ({ page }) => {
     const slope = 3
     await open(page, 'ios.lens', { backdrop: 'ramp', base: 20, slope })
-    const lens = await channels(page, 'ios.lens', slope)
+    // Past its rim: five device pixels lit in colour (2.5pt at this scale).
+    const lens = (await channels(page, 'ios.lens', slope)).filter(([d]) => d! > 2.5)
     await open(page, 'ios.platter', { backdrop: 'ramp', base: 20, slope })
     const platter = await channels(page, 'ios.platter', slope)
     evidence['dispersion lens'] = lens
     evidence['dispersion platter'] = platter
-    expect(lens[0]![1]).toBeGreaterThan(0.4)
-    expect(lens[0]![2]).toBeLessThan(-0.2)
-    for (const [, b, r] of platter) {
+    for (const [, b, r] of [...lens, ...platter]) {
       expect(Math.abs(b!)).toBeLessThanOrEqual(0.2)
       expect(Math.abs(r!)).toBeLessThanOrEqual(0.2)
     }
   })
   test('over colour bars (screenshots)', async ({ page }) => {
-    for (const id of ['ios.lockSheet', 'ios.lens']) {
+    for (const id of ['ios.lockSheet']) {
       await open(page, id, { backdrop: 'bars' })
       await page.screenshot({
         path: test.info().outputPath(`bars-${id}.png`),
@@ -716,7 +723,7 @@ test.describe('cost', () => {
       ['ios.platter', 1, 1],
       ['ios.folder', 1, 0],
       ['ios.lockSheet', 3, 1],
-      ['ios.lens', 3, 0],
+      ['ios.lens', 1, 0],
       ['ios.scrim.cc', 0, 0],
     ] as const) {
       await open(page, id)

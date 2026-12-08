@@ -24,13 +24,15 @@ import { useGlass } from './use-glass.js'
  * travelling 18; in a group of settings the Mac's small one, 36 by 16, its thumb 21 by 14
  * travelling 13, as SwiftUI's grouped Form draws it; iOS's 63 by 28 anywhere, its thumb 37 by 24
  * travelling 22 (measured: scripts/native-ab). Held, its thumb is the `thumb` role's glass, made
- * for the size it is held at: iOS's swells about its middle into a 59 by 39 lens, past the track;
- * the Mac's keeps its size, as AppKit's does.
+ * for the size it is held at: iOS's swells about its middle into a 59 by 38 lens (38⅓ between
+ * the dark lines outside it as read; as much taller as wider than at rest by an even count, so
+ * that its edges stay on whole pixels), past the track; the Mac's stays as it is, as AppKit's
+ * does (the role names no glass there).
  */
 const switches = {
   macos: { travel: 18, rest: [32, 20], held: [32, 20] },
   small: { travel: 13, rest: [21, 14], held: [21, 14] },
-  ios: { travel: 22, rest: [37, 24], held: [59, 39] },
+  ios: { travel: 22, rest: [37, 24], held: [59, 38] },
 } as const
 
 export function Toggle({
@@ -55,7 +57,8 @@ export function Toggle({
       dynamic: true,
       made: { width: held[0], height: held[1], radius: held[1] / 2 },
     }),
-    host = useRef<HTMLButtonElement>(null)
+    host = useRef<HTMLButtonElement>(null),
+    shade = useRef<HTMLSpanElement>(null)
   const drag = useRef(false),
     latest = useRef({ checked, onChange }),
     cancel = useRef<(() => void) | undefined>(undefined)
@@ -70,9 +73,14 @@ export function Toggle({
       x = s.x.value
     const width = rest[0] + p * (held[0] - rest[0]),
       height = rest[1] + p * (held[1] - rest[1])
-    thumb.style.width = `${width}px`
-    thumb.style.height = `${height}px`
-    thumb.style.transform = `translate(${x - (width - rest[0]) / 2}px, ${(rest[1] - height) / 2}px)`
+    // The shadow it casts while held lies under it, where its glass shows it too
+    // (css/controls.css).
+    for (const node of [thumb, shade.current!]) {
+      node.style.width = `${width}px`
+      node.style.height = `${height}px`
+      node.style.transform = `translate(${x - (width - rest[0]) / 2}px, ${(rest[1] - height) / 2}px)`
+    }
+    shade.current!.style.opacity = String(pressure)
     glass.setStrength(pressure)
     host.current?.style.setProperty('--toggle-progress', String(clamp(x / travel, 0, 1)))
   })
@@ -138,6 +146,7 @@ export function Toggle({
         )
       }}
     >
+      <span ref={shade} className="meniscus-glass-toggle-shade" />
       <span
         ref={glass.ref}
         data-glass="toggle"

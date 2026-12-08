@@ -202,7 +202,17 @@ export function tableRim(table: RimTable, angle: number, depth: number, band = 1
  * darker line, which only `add` can).
  */
 export type Rim =
-  | { mode: 'table'; table: Themed<RimTable>; width: 'dock' | 'pixel' | 'thin'; upTo?: number }
+  | {
+      mode: 'table'
+      table: Themed<RimTable>
+      width: 'dock' | 'pixel' | 'thin'
+      upTo?: number
+      /**
+       * The added levels weighed on red, green and blue (each 1 if not given): a line lit in a
+       * colour, its parts mixed toward black alike.
+       */
+      colour?: readonly [number, number, number]
+    }
   | {
       mode: 'add' | 'lift'
       amount: number
@@ -257,15 +267,20 @@ export const rimDrawn = (material: Material, width: number, height: number) =>
   !!material.rim &&
   (material.rim.mode !== 'table' || Math.min(width, height) <= (material.rim.upTo ?? Infinity))
 
-/** The box-shadow for what is drawn outside the shape. */
-export function outsideShadow(outside: Outside) {
-  const shadows = []
-  if (outside.hairline) shadows.push(`0 0 0 var(--line) rgb(0 0 0 / ${outside.hairline})`)
+/**
+ * The box-shadow for what is drawn outside the shape; on a control that turns to glass as it is
+ * pressed (`held`), as strong as its pressure (`--glass-pressure`).
+ */
+export function outsideShadow(outside: Outside, held = false) {
+  const black = (opacity: number) =>
+      `rgb(0 0 0 / ${held ? `calc(${opacity} * var(--glass-pressure, 0))` : opacity})`,
+    shadows = []
+  if (outside.hairline) shadows.push(`0 0 0 var(--line) ${black(outside.hairline)}`)
   for (const { x, y, opacity } of outside.lines ?? [])
-    shadows.push(`${x}px ${y}px 0 rgb(0 0 0 / ${opacity})`)
+    shadows.push(`${x}px ${y}px 0 ${black(opacity)}`)
   if (outside.shadow) {
     const { y, blur, spread, opacity } = outside.shadow
-    shadows.push(`0 ${y}px ${blur}px ${spread ? `${spread}px ` : ''}rgb(0 0 0 / ${opacity})`)
+    shadows.push(`0 ${y}px ${blur}px ${spread ? `${spread}px ` : ''}${black(opacity)}`)
   }
   return shadows.join(', ') || 'none'
 }

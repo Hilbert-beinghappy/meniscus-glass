@@ -15,7 +15,10 @@
   --fill-code: rgba(20, 34, 64, 0.055);
   --fill-control: rgba(20, 34, 64, 0.065);
   --fill-bordered: rgb(0 0 0 / 0.06);
-  --toggle-off: rgba(20, 34, 64, 0.16);
+  /* A switch's track when off (measured over grey 128: scripts/native-ab): the Mac's (117, 117,
+     117), iOS's (108, 108, 110). */
+  --toggle-off: rgb(0 0 0 / 0.086);
+  --toggle-off-ios: rgb(0 0 10 / 0.16);
   --fill-selected: rgb(20 34 64 / 0.08);
   --tab-chip: rgb(0 0 0 / 0.1);
   /* What is not glass but a control's own surface (a text field, a checkbox): opaque, under an
@@ -60,7 +63,9 @@
   --fill-code: rgba(255, 255, 255, 0.07);
   --fill-control: rgba(255, 255, 255, 0.09);
   --fill-bordered: rgb(255 255 255 / 0.09);
-  --toggle-off: rgba(255, 255, 255, 0.18);
+  /* (140, 140, 140) and (160, 160, 163). */
+  --toggle-off: rgb(255 255 255 / 0.094);
+  --toggle-off-ios: rgb(240 240 255 / 0.28);
   --fill-selected: rgb(255 255 255 / 0.12);
   --tab-chip: rgb(0 0 0 / 0.24);
   --field: #26282e;
@@ -143,7 +148,8 @@
 .meniscus-glass-segment:has(> button:disabled) > * {
   opacity: 0.4;
 }
-/* The selection: not glass at rest; held, the clear lens (glass.ts) over what is left of it. */
+/* The selection: the Mac's the accent, held or not (no glass there); iOS's (below) a chip that
+   clears into the lens (glass.ts) while held. */
 .meniscus-glass-segment-thumb {
   position: absolute;
   top: 0;
@@ -151,11 +157,7 @@
   height: 100%;
   border-radius: inherit;
   pointer-events: none;
-  background: color-mix(
-    in srgb,
-    var(--accent) calc(100% - var(--glass-pressure, 0) * 60%),
-    transparent
-  );
+  background: var(--accent);
 }
 .meniscus-glass-segment-thumb[data-refracting] {
   backdrop-filter: var(--glass-lens);
@@ -164,45 +166,54 @@
    (react/controls.tsx gives its size and travel) 2pt in. */
 .meniscus-glass-toggle {
   --toggle-on: var(--accent);
+  --toggle-track: color-mix(
+    in srgb,
+    var(--toggle-on) calc(var(--toggle-progress, 0) * 100%),
+    var(--toggle-off)
+  );
   position: relative;
   width: 54px;
   height: 24px;
   border-radius: var(--r-capsule);
   padding: 0;
-  background: color-mix(
-    in srgb,
-    var(--toggle-on) calc(var(--toggle-progress, 0) * 100%),
-    var(--toggle-off)
-  );
+  background: var(--toggle-track);
   touch-action: none;
   flex-shrink: 0;
 }
 .meniscus-glass-toggle:hover,
 .meniscus-glass-toggle:active {
-  background: color-mix(
-    in srgb,
-    var(--toggle-on) calc(var(--toggle-progress, 0) * 100%),
-    var(--toggle-off)
-  );
+  background: var(--toggle-track);
 }
+/* The Mac's thumb: white, under a shadow 3 or 4 levels deep just below the track with a faint halo
+   reaching 10pt or more round it (measured: scripts/native-ab); held, as it was (AppKit's does
+   not turn to glass). Given glass of the host's, it clears to half while it is glass. */
 .meniscus-glass-toggle-thumb {
+  --toggle-thumb: 1;
   position: absolute;
   top: 2px;
   left: 2px;
   border-radius: var(--r-capsule);
-  background: rgb(255 255 255 / calc(1 - var(--glass-pressure, 0) * 0.5));
+  background: rgb(
+    255 255 255 / calc(var(--toggle-thumb) - var(--glass-pressure, 0) * var(--toggle-clear, 0))
+  );
   backdrop-filter: var(--glass-lens);
-  box-shadow: 0 1px 3px #0003;
+  box-shadow:
+    var(--glass-outside, 0 0 #0000),
+    0 0.5px 3px rgb(0 0 0 / 0.15),
+    0 2px 20px rgb(0 0 0 / 0.1);
   pointer-events: none;
+}
+.meniscus-glass-toggle-thumb[data-refracting] {
+  --toggle-clear: 0.5;
 }
 /* The Mac's thumb in the dark: white at 0.86, the track showing through (238 over the grey track,
    [226, 237, 255] over the accent). */
 [data-theme='dark'] .meniscus-glass-toggle[data-platform='macos'] > .meniscus-glass-toggle-thumb {
-  background: rgb(255 255 255 / calc(0.86 - var(--glass-pressure, 0) * 0.36));
+  --toggle-thumb: 0.86;
 }
 /* In a group of settings the Mac's switch is its small one, as SwiftUI's grouped Form draws it
-   (measured: scripts/native-ab): 36 by 16, its thumb 21 by 14 and 1 in, under a shadow 7 levels
-   deep just below it with a faint halo (1 or 2 levels) reaching 8 or more round it. */
+   (measured: scripts/native-ab): 36 by 16, its thumb 21 by 14 and 1 in, under the regular one's
+   shadow: 7 levels deep just below it with a faint halo (1 or 2 levels) reaching 8 or more. */
 .meniscus-glass-toggle[data-size='small'] {
   width: 36px;
   height: 16px;
@@ -210,34 +221,58 @@
 .meniscus-glass-toggle[data-size='small'] > .meniscus-glass-toggle-thumb {
   top: 1px;
   left: 1px;
-  box-shadow:
-    0 0.5px 3px rgb(0 0 0 / 0.15),
-    0 2px 20px rgb(0 0 0 / 0.1);
 }
-/* Disabled, the whole switch at 0.4, its thumb with its track. */
+/* Disabled (measured: scripts/native-ab): the Mac's track alone faded, its thumb as white as it
+   was (over grey 128 the accent reads (58, 119, 209): 0.54 of the way in red, 0.66 in blue, as
+   AppKit blends in the display's space; 0.7 here); iOS's whole switch at 0.5, its thumb with its
+   track. */
 .meniscus-glass-toggle:disabled {
-  opacity: 0.4;
+  background: color-mix(in srgb, var(--toggle-track) 70%, transparent);
 }
-/* iOS's switch, 63 by 28, green when on (the system's green, not the accent); held, its thumb a
-   clear lens, a little lighter than what it shows (+11 over the grey: white at 0.1), its shadow
-   deepest about 6pt below it, 9 levels light and 25 dark (measured: scripts/native-ab). */
+/* iOS's switch, 63 by 28, green when on (the system's green, not the accent); its thumb casting no
+   shadow at rest; held, a clear lens (`thumb`'s glass, with the dark line it draws outside it), a
+   little lighter than what it shows (+11 over the grey: white at 0.1) (measured:
+   scripts/native-ab). */
 .meniscus-glass-toggle[data-platform='ios'] {
   --toggle-on: #34c759;
+  --toggle-off: var(--toggle-off-ios);
+  --toggle-shadow: 0.073;
   width: 63px;
   height: 28px;
 }
+.meniscus-glass-toggle[data-platform='ios']:disabled {
+  background: var(--toggle-track);
+  opacity: 0.5;
+}
 [data-theme='dark'] .meniscus-glass-toggle[data-platform='ios'] {
   --toggle-on: #30d158;
+  --toggle-shadow: 0.2;
 }
 .meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-thumb {
-  --toggle-shadow: 0.07;
-  background: rgb(255 255 255 / calc(1 - var(--glass-pressure, 0) * 0.9));
-  box-shadow: 0 calc(1px + var(--glass-pressure, 0) * 7px)
-    calc(3px + var(--glass-pressure, 0) * 1.9px) calc(var(--glass-pressure, 0) * 1.3px)
-    rgb(0 0 0 / calc(0.2 + var(--glass-pressure, 0) * (var(--toggle-shadow) - 0.2)));
+  --toggle-clear: 0.9;
+  box-shadow: var(--glass-outside, 0 0 #0000);
 }
-[data-theme='dark'] .meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-thumb {
-  --toggle-shadow: 0.195;
+/* What iOS's held lens casts (react/controls.tsx lays it under the thumb at the thumb's size, as
+   strong as the press): light passes through the clear lens and its rim casts the shadow, a ring
+   round its shape dropped 6pt, a little narrower (0.965), soft both ways (blurred 4, 3.4 wide),
+   black at 0.073 light and 0.2 dark; cut off above its lower half, so that the band along the
+   lens's top does not show it. So it is deepest 5pt below the lens and lighter just under its edge
+   (a ring fitted to the native's shadow round and under the lens, measured: scripts/native-ab). */
+.meniscus-glass-toggle-shade {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  border-radius: var(--r-capsule);
+  opacity: 0;
+  pointer-events: none;
+}
+.meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-shade {
+  translate: 0 6px;
+  scale: 0.965 1;
+  clip-path: inset(45% -12px -12px -12px);
+  box-shadow:
+    0 0 4px 3.4px rgb(0 0 0 / var(--toggle-shadow)),
+    inset 0 0 4px 3.4px rgb(0 0 0 / var(--toggle-shadow));
 }
 /*
  * iOS's segmented control (iOS 27, measured: scripts/native-ab): a 32pt capsule of the system's
