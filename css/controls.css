@@ -627,8 +627,20 @@
    along the top is the shape moved down by it, grown a pixel and moved a pixel further, so that
    none shows down a side. */
 .meniscus-glass-button[data-variant='primary'] {
-  --prominent: oklch(from var(--accent) calc(l - 0.001) calc(c * 0.95) calc(h - 1.3));
-  --prominent-lit: oklch(from var(--accent) calc(l + 0.082) calc(c * 0.812) calc(h - 11.2));
+  --prominent-face: oklch(from var(--accent) calc(l - 0.001) calc(c * 0.95) calc(h - 1.3));
+  --prominent-face-held: oklch(from var(--accent) calc(l - 0.06) calc(c * 0.971) calc(h + 1.6));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.082) calc(c * 0.812) calc(h - 11.2));
+  --prominent-rim-held: oklch(from var(--accent) calc(l + 0.04) calc(c * 0.902) calc(h - 4.7));
+  --prominent: color-mix(
+    in srgb,
+    var(--prominent-face),
+    var(--prominent-face-held, var(--prominent-face)) calc(var(--hp, 0) * 100%)
+  );
+  --prominent-lit: color-mix(
+    in srgb,
+    var(--prominent-rim),
+    var(--prominent-rim-held, var(--prominent-rim)) calc(var(--hp, 0) * 100%)
+  );
   --prominent-line: oklch(from var(--accent) calc(l - 0.092) calc(c * 0.858) calc(h + 0.3));
   --prominent-side: oklch(from var(--accent) calc(l - 0.116) calc(c * 0.855) calc(h + 1.3));
   --prominent-label: rgb(from var(--prominent) calc(r + 229) calc(g + 229) calc(b + 229));
@@ -640,8 +652,10 @@
     1px 0 0 var(--prominent-side);
 }
 [data-theme='dark'] .meniscus-glass-button[data-variant='primary'] {
-  --prominent: oklch(from var(--accent) calc(l + 0.017) calc(c * 0.957) calc(h - 2.3));
-  --prominent-lit: oklch(from var(--accent) calc(l + 0.089) calc(c * 0.809) calc(h - 14.8));
+  --prominent-face: oklch(from var(--accent) calc(l + 0.017) calc(c * 0.957) calc(h - 2.3));
+  --prominent-face-held: oklch(from var(--accent) calc(l + 0.062) calc(c * 0.858) calc(h - 9.5));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.089) calc(c * 0.809) calc(h - 14.8));
+  --prominent-rim-held: oklch(from var(--accent) calc(l + 0.135) calc(c * 0.748) calc(h - 25.2));
   --prominent-label: rgb(from var(--prominent) calc(r + 242) calc(g + 242) calc(b + 242));
   --prominent-edge:
     inset 0 2px 0 -1px var(--prominent-lit), inset 0 -2px 0 -1px var(--prominent-lit),
@@ -649,8 +663,10 @@
     inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent);
 }
 .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
-  --prominent: oklch(from var(--accent) calc(l - 0.003) calc(c * 0.888) calc(h - 3));
-  --prominent-lit: oklch(from var(--accent) calc(l + 0.105) calc(c * 0.766) calc(h - 14.9));
+  --prominent-face: oklch(from var(--accent) calc(l - 0.003) calc(c * 0.888) calc(h - 3));
+  --prominent-face-held: initial;
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.105) calc(c * 0.766) calc(h - 14.9));
+  --prominent-rim-held: initial;
   --prominent-line: oklch(from var(--accent) calc(l - 0.094) calc(c * 0.777) calc(h - 2.2));
   --prominent-side: oklch(from var(--accent) calc(l - 0.139) calc(c * 0.723) calc(h - 1.6));
   --prominent-label: var(--accent-on);
@@ -673,8 +689,8 @@
     calc(2px / 3) 0 0 color-mix(in srgb, var(--prominent-side) 72%, transparent);
 }
 [data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
-  --prominent: oklch(from var(--accent) calc(l + 0.034) calc(c * 0.882) calc(h - 4.9));
-  --prominent-lit: oklch(from var(--accent) calc(l + 0.144) calc(c * 0.726) calc(h - 26.1));
+  --prominent-face: oklch(from var(--accent) calc(l + 0.034) calc(c * 0.882) calc(h - 4.9));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.144) calc(c * 0.726) calc(h - 26.1));
   --lit-2: color-mix(in srgb, var(--prominent-lit) 72%, var(--prominent));
   --lit-3: color-mix(in srgb, var(--prominent-lit) 47%, var(--prominent));
   --lit-4: color-mix(in srgb, var(--prominent-lit) 19%, var(--prominent));
@@ -728,8 +744,14 @@
 /* Held (usePress's glow, laid over the label too), a glass one as the platform's are (one with no
    glass keeps the package's glow; measured: scripts/native-ab): the Mac's evenly darker in the
    light (0.1 black: its glass 196 → 177) and lighter in the dark (0.17 white: 137 → 157); iOS's lit
-   white from where it is held, 0.51 there to 0.4 at its ends in the light (192 → 223, the label
-   0 → 98) and 0.45 to 0.33 in the dark. */
+   white from where it is held, 0.51 there to 0.4 at its ends in the light (192 → 223) and 0.45 to
+   0.33 in the dark, its label above the light and greyed as far as the light's middle (0 → 98).
+   The prominent glass: the Mac's with no light laid over it, its face and lit edge darker in the
+   light (above: (0, 118, 240) → (0, 96, 222) over grey and (0, 109, 240) over the picture, the edge
+   (0, 155, 255) → (0, 136, 255)) and lighter in the dark ((0, 141, 255) → (0, 162, 255), the edge
+   (0, 176, 255) → (0, 194, 255)), no grey in either, the line outside and the label as they were;
+   iOS's lit a pale cyan, the accent's hue turned toward it ((84, 176, 255) light,
+   (91, 197, 255) dark). Either's label above the light, as it was. */
 .meniscus-glass-button[data-platform='macos'] {
   --held-veil: rgb(0 0 0 / 0.1);
 }
@@ -749,6 +771,50 @@
     rgb(255 255 255 / 0.45),
     rgb(255 255 255 / 0.33)
   );
+}
+/* The Mac's prominent glass catches no pointer light at its rim either (held, its edge stays
+   (0, 136, 255)). */
+.meniscus-glass-button[data-platform='macos'][data-variant='primary'] {
+  --held-veil: none;
+  --rim-light: none;
+}
+.meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    oklch(from var(--accent) 0.942 calc(c * 0.271) calc(h - 52) / 0.51),
+    oklch(from var(--accent) 0.942 calc(c * 0.271) calc(h - 52) / 0.4)
+  );
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    oklch(from var(--accent) 0.971 calc(c * 0.213) calc(h - 57.6) / 0.45),
+    oklch(from var(--accent) 0.971 calc(c * 0.213) calc(h - 57.6) / 0.33)
+  );
+}
+.meniscus-glass-button:is(
+    [data-variant='primary'],
+    [data-platform='ios'][data-variant='secondary'],
+    [data-platform='ios'][data-variant='destructive']
+  )
+  > .meniscus-glass-content {
+  position: relative;
+  z-index: 1;
+}
+.meniscus-glass-button[data-platform='ios']:is(
+    [data-variant='secondary'],
+    [data-variant='destructive']
+  ):not(:disabled)
+  > .meniscus-glass-content {
+  opacity: calc(1 - 0.44 * var(--hp, 0));
+}
+[data-theme='dark']
+  .meniscus-glass-button[data-platform='ios']:is(
+    [data-variant='secondary'],
+    [data-variant='destructive']
+  ):not(:disabled)
+  > .meniscus-glass-content {
+  opacity: 1;
 }
 .meniscus-glass-button:is(
     [data-variant='secondary'],
