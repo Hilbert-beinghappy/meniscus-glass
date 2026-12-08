@@ -161,10 +161,11 @@ export function Toggle({
 /*
  * A selection that moves between items (a segmented control's, a tab bar's): at rest it lies
  * under the selected item, `inset` in from its edges; pressed it rises into the `thumb` role's
- * glass, swelling about its middle by `held` (across, down), and dragged from the selected item it
- * follows the pointer between the items and past the ends with some give, landing on the nearest.
- * The keys move it as the pointer does. `item` gives each item's button what it needs; the thumb
- * is `glass`.
+ * glass, swelling about its middle by `held` (across, down) in its own box, so that its glass
+ * draws its edge and what it lays outside at their size, and dragged from the selected item it
+ * follows the pointer between the items and past the ends with some give (stretched along a fast
+ * drag), landing on the nearest. The keys move it as the pointer does. `item` gives each item's
+ * button what it needs; the thumb is `glass`.
  */
 function useSegments<T extends string>({
   items,
@@ -189,7 +190,8 @@ function useSegments<T extends string>({
     glass = useGlass<HTMLSpanElement>({ role: role!, material, dynamic: true })
   const latest = useRef({ value, onChange }),
     active = useRef(false),
-    initialized = useRef(false)
+    initialized = useRef(false),
+    height = useRef(0)
   const cancel = useRef<(() => void) | undefined>(undefined)
   useLayoutEffect(() => {
     latest.current = { value, onChange }
@@ -201,13 +203,17 @@ function useSegments<T extends string>({
     const pressure = clamp(s.press.value, 0, 1),
       p = reduced ? 0 : pressure,
       velocity = reduced ? 0 : Math.min(0.05, Math.abs(s.x.velocity) / 4000)
-    thumb.style.width = `${s.width.value}px`
-    thumb.style.transform = `translateX(${s.x.value}px) scale(${1 + (held[0] - 1) * p + velocity},${1 + (held[1] - 1) * p - velocity * 0.4})`
+    const width = s.width.value * (1 + (held[0] - 1) * p),
+      tall = height.current * (1 + (held[1] - 1) * p)
+    thumb.style.width = `${width}px`
+    thumb.style.height = `${tall}px`
+    thumb.style.transform = `translate(${s.x.value - (width - s.width.value) / 2}px, ${(height.current - tall) / 2}px) scale(${1 + velocity},${1 - velocity * 0.4})`
     glass.setStrength(pressure)
   })
   const target = (snap = false) => {
     const selected = buttons().find((button) => button.dataset.value === latest.current.value)
     if (!selected) return
+    height.current = selected.offsetHeight - 2 * inset
     if (snap || !initialized.current) {
       values.x.snap(selected.offsetLeft + inset)
       values.width.snap(selected.offsetWidth - 2 * inset)
@@ -333,12 +339,14 @@ function useSegments<T extends string>({
 /*
  * A segmented control (css/controls.css): its selection at rest the Mac's accent, the whole
  * segment; iOS's chip, 2pt in from its segment. Held, the `thumb` role's glass: iOS's swells
- * about its middle from the 51 by 28 chip into a 75 by 44.5 lens; the Mac's keeps its size, as
- * AppKit's controls do (measured: scripts/native-ab).
+ * about its middle from the 51 by 28 chip into a 75 by 44 lens (45⅓ between the dark lines
+ * outside it as read; grown by whole points, so that its edges stay on whole pixels); the Mac's
+ * stays as it is, as AppKit's does (the role names no glass there), the segment held shaded
+ * (measured: scripts/native-ab).
  */
 const selections = {
   macos: { inset: 0, held: [1, 1] },
-  ios: { inset: 2, held: [75 / 51, 44.5 / 28] },
+  ios: { inset: 2, held: [75 / 51, 44 / 28] },
 } as const
 
 export function Segmented<T extends string>({

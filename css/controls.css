@@ -148,19 +148,27 @@
 .meniscus-glass-segment:has(> button:disabled) > * {
   opacity: 0.4;
 }
-/* The selection: the Mac's the accent, held or not (no glass there); iOS's (below) a chip that
-   clears into the lens (glass.ts) while held. */
+/* The selection (react/controls.tsx gives its size): the Mac's the accent, held or not (no glass
+   there); iOS's (below) a chip that clears into the lens (glass.ts) while held. */
 .meniscus-glass-segment-thumb {
   position: absolute;
   top: 0;
   left: 0;
-  height: 100%;
   border-radius: inherit;
   pointer-events: none;
   background: var(--accent);
 }
 .meniscus-glass-segment-thumb[data-refracting] {
   backdrop-filter: var(--glass-lens);
+}
+/* Held, the Mac's segment darkens under the press (light: the track, 120 over grey 128, to 102)
+   or lightens (dark: 139 to 159), the selection beside it as it was (measured:
+   scripts/native-ab). */
+.meniscus-glass-segment[data-platform='macos'] button:active {
+  background: rgb(0 0 0 / 0.15);
+}
+[data-theme='dark'] .meniscus-glass-segment[data-platform='macos'] button:active {
+  background: rgb(255 255 255 / 0.17);
 }
 /* The Mac's switch, 54 by 24 (measured: scripts/native-ab), the accent when on; its thumb
    (react/controls.tsx gives its size and travel) 2pt in. */
@@ -279,8 +287,9 @@
  * faint fill, its segments one width side by side, the widest label 10pt in from each end (55 for
  * "Three"); the selection a chip 2pt in from its segment (react/controls.tsx), white in the light,
  * and in the dark a veil, [237, 237, 247] at 0.29 over the track; the selected label semibold in
- * the text's colour. Held, the chip clears into the `thumb` glass and swells into a 75 by 44.5
- * lens, its shadow 6 levels deep about 6pt below it (in the thumb's own size, before it swells).
+ * the text's colour. Held, the chip clears into the `thumb` glass and swells into a 75 by 44
+ * lens, the dark line its glass draws outside it (`--glass-outside`) and its shadow, 6 levels deep
+ * 7pt below it, as strong as the press.
  */
 .meniscus-glass-segment[data-platform='ios'] {
   --seg-chip: #ffffff;
@@ -305,14 +314,15 @@
 }
 .meniscus-glass-segment[data-platform='ios'] > .meniscus-glass-segment-thumb {
   top: 2px;
-  height: 28px;
   background: color-mix(
     in srgb,
     var(--seg-chip) calc(100% - var(--glass-pressure, 0) * 100%),
     transparent
   );
-  box-shadow: 0 calc(var(--glass-pressure, 0) * 6.6px) calc(var(--glass-pressure, 0) * 3.1px)
-    rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.047));
+  box-shadow:
+    var(--glass-outside, 0 0 #0000),
+    0 calc(var(--glass-pressure, 0) * 10.5px) calc(var(--glass-pressure, 0) * 4.9px)
+      rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.047));
 }
 /*
  * The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. The track
@@ -1305,7 +1315,6 @@
 .meniscus-glass-tabbar-thumb {
   position: absolute;
   top: 4px;
-  bottom: 4px;
   left: 0;
   border-radius: var(--r-capsule);
   pointer-events: none;
