@@ -6,12 +6,15 @@
  *     step&low&high (a vertical edge through the glass's middle) | bars | picture |
  *     track&height&low&high (a band `height` pt tall at `high`, centred on the glass, across the
  *     page, over `low`).
+ * The canvas covers `page` (pt): 1100 × 720 unless the page is another size (the iOS A/B's phone).
  */
-function paint(level: (px: number, py: number) => [number, number, number]) {
+type Page = { width: number; height: number }
+
+function paint(page: Page, level: (px: number, py: number) => [number, number, number]) {
   const canvas = document.createElement('canvas'),
     scale = devicePixelRatio
-  canvas.width = 1100 * scale
-  canvas.height = 720 * scale
+  canvas.width = page.width * scale
+  canvas.height = page.height * scale
   const context = canvas.getContext('2d')!,
     image = context.createImageData(canvas.width, canvas.height)
   for (let j = 0; j < canvas.height; j++)
@@ -27,6 +30,7 @@ function paint(level: (px: number, py: number) => [number, number, number]) {
 export function paintBackdrop(
   query: URLSearchParams,
   { x, y, w, h }: { x: number; y: number; w: number; h: number },
+  page: Page = { width: 1100, height: 720 },
 ) {
   const number = (name: string, fallback: number) => Number(query.get(name) ?? fallback)
   const backdrop = query.get('backdrop') ?? 'flat'
@@ -39,7 +43,7 @@ export function paintBackdrop(
     const base = number('base', 30),
       slope = number('slope', 3),
       across = query.get('axis') === 'x'
-    paint((px, py) => {
+    paint(page, (px, py) => {
       const level = Math.round(
         Math.min(255, Math.max(0, base + slope * Math.max(0, across ? px - x : py - y))),
       )
@@ -48,7 +52,7 @@ export function paintBackdrop(
   } else if (backdrop === 'step') {
     const low = number('low', 60),
       high = number('high', 180)
-    paint((px) => {
+    paint(page, (px) => {
       const level = px < x + w / 2 ? low : high
       return [level, level, level]
     })
@@ -56,7 +60,7 @@ export function paintBackdrop(
     const low = number('low', 40),
       high = number('high', 200),
       half = number('height', 32) / 2
-    paint((_, py) => {
+    paint(page, (_, py) => {
       const level = Math.abs(py - (y + h / 2)) < half ? high : low
       return [level, level, level]
     })
@@ -69,9 +73,9 @@ export function paintBackdrop(
       [50, 90, 240],
       [250, 220, 40],
     ]
-    paint((px) => bars[Math.floor(px / 8) % bars.length]!)
+    paint(page, (px) => bars[Math.floor(px / 8) % bars.length]!)
   } else {
-    paint((px, py) => {
+    paint(page, (px, py) => {
       const stripe = (px + py) % 18 < 2 ? 0.88 : 1,
         warm = Math.exp(-(((px - 300) / 260) ** 2) - ((py - 420) / 200) ** 2),
         cool = Math.exp(-(((px - 860) / 220) ** 2) - ((py - 260) / 180) ** 2),

@@ -3,6 +3,7 @@
   "width": 1100,
   "height": 720
  },
+ "statusBar": 0,
  "scenes": [
   {
    "id": "buttons",

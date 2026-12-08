@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 
 /*
- * The Mac's own controls, laid out as native/layout.json lays them, over the same backdrop PNG the
- * web page paints, and captured window by window (screencapture -l): the native half of the A/B
- * (scripts/native-ab/run.sh).
+ * The Mac's own controls, laid out as native/macos/layout.json lays them, over the same backdrop
+ * PNG the web page paints, and captured window by window (screencapture -l): the native half of the
+ * A/B (scripts/native-ab/run.sh).
  *
  *   native-ab <layout.json> <backdrop dir> <out dir>
  *
@@ -516,6 +516,7 @@ func detached(_ work: @escaping @Sendable () -> [Placed]) async -> [Placed] {
       Int(($0 * 255).rounded())
     },
     "os": ProcessInfo.processInfo.operatingSystemVersionString,
+    "platform": "macOS",
     "scale": NSScreen.main!.backingScaleFactor,
     "shots": try! JSONSerialization.jsonObject(with: JSONEncoder().encode(shots)),
   ]

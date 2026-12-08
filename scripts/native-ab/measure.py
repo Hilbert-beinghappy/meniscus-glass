@@ -3,14 +3,15 @@
 # dependencies = ["numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"]
 # ///
 """
-Measures each slot of native/layout.json in the Mac's capture and in the web's, both over the same
-backdrop, and writes what differs (native − web), most severe first.
+Measures each slot of native/<platform>/layout.json in the platform's capture and in the web's,
+both over the same backdrop, and writes what differs (native − web), most severe first.
 
     uv run scripts/native-ab/measure.py <run dir> <layout.json> <crops dir> <results stem>
 
-<run dir> holds backdrops/, native/ (manifest.json and its PNGs, tagged with the display's
-profile and converted here to sRGB) and web/ (sRGB). Writes <results stem>.json and .md, and a
-left/right crop per slot (left native, right web) into <crops dir>.
+<run dir> holds backdrops/, native/ (manifest*.json, one per run of the native side, and its PNGs,
+tagged with the display's profile and converted here to sRGB) and web/ (sRGB). Writes
+<results stem>.json and .md, and a left/right crop per slot (left native, right web) into
+<crops dir>. Lengths are in pixels of the captures; their tolerances are a point's worth.
 
 What is measured, per slot, theme and backdrop, on each side alone:
   box       the control: pixels more than 5 levels off the backdrop (for a sheet, an alert or a
@@ -46,7 +47,12 @@ from scipy import ndimage
 
 run, layout_path, crops, stem = (Path(arg) for arg in sys.argv[1:5])
 layout = json.loads(layout_path.read_text())
-manifest = json.loads((run / "native" / "manifest.json").read_text())
+manifests = [json.loads(p.read_text()) for p in sorted((run / "native").glob("manifest*.json"))]
+manifest = {**manifests[0], "shots": [shot for m in manifests for shot in m["shots"]]}
+# The system accent each run drew in: the Mac's one run, or iOS's per appearance.
+ACCENTS = {
+    "/".join(sorted({shot["theme"] for shot in m["shots"]})): m["accent"] for m in manifests
+}
 crops.mkdir(parents=True, exist_ok=True)
 SRGB = ImageCms.createProfile("sRGB")
 
@@ -269,8 +275,10 @@ for shot in manifest["shots"]:
         slots = [scaled(slot) for slot in scene["slots"]]
         native_ref = web_ref = backdrop
         if scene["window"] == "plain":
-            # How far the native capture is from the backdrop where no slot lies: the noise floor.
+            # How far the native capture is from the backdrop where no slot lies, below the band
+            # the system draws over (iOS's status bar): the noise floor.
             free = np.ones(backdrop.shape[:2], bool)
+            free[: int(layout["statusBar"] * SCALE)] = False
             for slot in slots:
                 free[slot["y"] : slot["y"] + slot["h"], slot["x"] : slot["x"] + slot["w"]] = False
             fidelity.append(
@@ -371,7 +379,10 @@ for row in rows:
         if mine and theirs and theirs["strength"]:
             mine["opacity"] = round(mine["strength"] / theirs["strength"], 3)
 
-# Native − web, each over its tolerance: the severity.
+# Native − web, each over its tolerance: the severity. Lengths are given in points and taken in
+# pixels.
+LENGTHS = {"width", "height", "radius", "ink.height", "ink.width", "ink.left", "ink.baseline",
+           "ink.stroke", "shadow.reach"}
 TOLERANCE = {
     "width": 1, "height": 1, "radius": 1,
     "ink.height": 0.5, "ink.width": 2, "ink.left": 1, "ink.baseline": 0.5, "ink.stroke": 0.15,
@@ -379,6 +390,7 @@ TOLERANCE = {
     "edge.top.outline": 6, "edge.top.rim": 4, "edge.bottom.outline": 6, "edge.bottom.rim": 4,
     "shadow.depth": 2, "shadow.reach": 2, "opacity": 0.05, "scrim": 3,
 }
+TOLERANCE = {k: v * SCALE if k in LENGTHS else v for k, v in TOLERANCE.items()}
 
 
 # Which measures mean something for which slots (by id prefix, the longest that matches): a label's
@@ -398,9 +410,15 @@ APPLIES = {
     "disclosure": {"box", "ink"}, "label": {"ink"},
     "glass.": {"box", "radius", "ink", "body", "edge", "shadow"},
     "form.grouped": {"box", "body"}, "sidebar": {"box", "body"}, "toolbar.group": {"box", "body"},
+    # iOS's bars: a navigation bar's round button and capsule, its search field, the tab bar.
+    "toolbar.leading": {"box", "radius", "body", "edge", "shadow"},
+    "toolbar.trailing": {"box", "radius", "body", "edge", "shadow"},
+    "searchbar": {"box", "radius", "body"},
+    "tabbar": {"box", "radius", "body", "edge", "shadow"},
     # A sheet's shadow fills the corners of its window's frame: its radius is not read.
     "sheet": {"box", "body", "shadow", "scrim"},
     "alert": {"box", "body", "shadow", "scrim"},
+    "dialog": {"box", "body", "shadow", "scrim"},
     # A menu's shadow lies outside its window, which is all the screen capture reads of it.
     "menu": {"box", "radius", "body", "scrim"},
 }
@@ -476,7 +494,7 @@ Path(f"{stem}.json").write_text(
     json.dumps(
         {
             "os": manifest["os"],
-            "accent": manifest["accent"],
+            "accent": ACCENTS,
             "fidelity": fidelity,
             "tolerance": TOLERANCE,
             "ranked": ranked,
@@ -497,10 +515,12 @@ def fmt(value):
 
 
 lines = [
-    "# macOS native A/B",
+    f"# {manifest['platform']} native A/B",
     "",
-    f"{manifest['os']}, scale {SCALE:g} (lengths in pixels); system accent sRGB"
-    f" {tuple(manifest['accent'])}. Native − web; severity is"
+    f"{manifest['os']}, scale {SCALE:g} (lengths in pixels, tolerances a point's worth);"
+    " system accent sRGB"
+    f" {', '.join(f'{theme} {tuple(accent)}' for theme, accent in ACCENTS.items())}."
+    " Native − web; severity is"
     " |delta| over the tolerance below. Colour (body ΔE2000) is read over the flat backdrop only.",
     "",
     "Noise floor: native capture vs backdrop where no control lies, after converting from the"
@@ -508,7 +528,7 @@ lines = [
     + f"{max(f['native_max'] for f in fidelity):g}, p99 {max(f['native_p99'] for f in fidelity):g}"
     + f" levels; web max {max(f['web_max'] for f in fidelity):g}.",
     "",
-    "Tolerances: " + ", ".join(f"{k} {v}" for k, v in TOLERANCE.items()) + ".",
+    "Tolerances: " + ", ".join(f"{k} {v:g}" for k, v in TOLERANCE.items()) + ".",
     "",
     "## Ranked (worst theme and backdrop per slot and metric)",
     "",

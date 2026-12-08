@@ -1,9 +1,9 @@
 /*
- * The web half of the native A/B: exports the backdrops the native window lays under its controls,
- * then captures demo/native-ab.html for every scene, theme, backdrop and state of
- * native/layout.json at the display's scale, and records the fonts Chromium actually drew each
- * kind of text in.
- *   node scripts/native-ab/capture-web.ts <out dir> <origin> <device scale factor>
+ * The web half of the native A/B: exports the backdrops the native window (or the iOS app) lays
+ * under its controls, then captures demo/native-ab.html for every scene, theme, backdrop and state
+ * of native/<platform>/layout.json at the native side's scale, and records the fonts Chromium
+ * actually drew each kind of text in.
+ *   node scripts/native-ab/capture-web.ts <out dir> <origin> <device scale factor> <macos|ios>
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -17,9 +17,9 @@ type Layout = {
     states?: { state: string; press?: number[]; drag?: number[] }[]
   }[]
 }
-const [out, origin, scale] = process.argv.slice(2) as [string, string, string]
+const [out, origin, scale, platform] = process.argv.slice(2) as [string, string, string, string]
 const layout = JSON.parse(
-  readFileSync(new URL('../../native/layout.json', import.meta.url), 'utf8'),
+  readFileSync(new URL(`../../native/${platform}/layout.json`, import.meta.url), 'utf8'),
 ) as Layout
 const backdrops = ['flat', 'picture']
 mkdirSync(join(out, 'backdrops'), { recursive: true })
@@ -31,7 +31,7 @@ const page = await browser.newPage({
   deviceScaleFactor: Number(scale),
 })
 const open = async (parameters: Record<string, string>) => {
-  await page.goto(`${origin}/native-ab.html?${new URLSearchParams(parameters)}`)
+  await page.goto(`${origin}/native-ab.html?${new URLSearchParams({ platform, ...parameters })}`)
   await page.waitForFunction(() => (window as { ready?: boolean }).ready === true)
 }
 const clip = { x: 0, y: 0, ...layout.size }

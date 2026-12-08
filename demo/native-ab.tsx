@@ -25,26 +25,30 @@ import {
   SidebarItem,
   Slider,
   Stepper,
+  TabBar,
   TextField,
   Toggle,
   Toolbar,
 } from '../src/react/index.js'
 import '../css/glass.css'
 import '../css/controls.css'
-import layout from '../native/layout.json' with { type: 'json' }
+import ios from '../native/ios/layout.json' with { type: 'json' }
+import macos from '../native/macos/layout.json' with { type: 'json' }
 import { paintBackdrop } from './backdrops.js'
 import { Icon } from './icons.js'
 
 /*
- * The web half of the native A/B (scripts/native-ab/run.sh): each slot of native/layout.json
- * drawn with this package's component at the place the Mac's own control lies
- * (native/macos/NativeAB.swift), over the same backdrop, under GlassPlatform macos.
- *   scene=<id> (none: the backdrop alone, exported for the native window); theme=light|dark;
- *   backdrop=picture|flat (backdrops.ts: its picture, or flat grey 128);
- *   state=base|sheet|alert|menu (the chrome scene's).
+ * The web half of the native A/B (scripts/native-ab/run.sh): each slot of
+ * native/<platform>/layout.json drawn with this package's component at the place the platform's
+ * own control lies (native/macos/NativeAB.swift, native/ios/NativeAB), over the same backdrop,
+ * under GlassPlatform <platform>.
+ *   platform=macos|ios; scene=<id> (none: the backdrop alone, exported for the native side);
+ *   theme=light|dark; backdrop=picture|flat (backdrops.ts: its picture, or flat grey 128);
+ *   state=base|sheet|alert|dialog|menu (the chrome scene's).
  * `window.ready` turns true once the fonts are in and the glass has bent.
  */
-type Slot = (typeof layout.scenes)[number]['slots'][number]
+type Slot = { id: string; x: number; y: number; w: number; h: number; web: Web | null }
+type Scene = { id: string; slots: Slot[] }
 type Web = {
   component: string
   props?: Record<string, unknown>
@@ -62,18 +66,28 @@ type Web = {
 }
 
 const query = new URLSearchParams(location.search)
+const platform = query.get('platform') === 'ios' ? 'ios' : 'macos'
+const layout = (platform === 'ios' ? ios : macos) as {
+  size: { width: number; height: number }
+  scenes: Scene[]
+}
 const theme = query.get('theme') === 'dark' ? 'dark' : 'light'
 const sceneId = query.get('scene') ?? 'none'
 const state = query.get('state') ?? 'base'
 setGlassEnvironment({ theme })
 installGlassFilters()
 
-document.body.style.cssText = `margin:0;width:${layout.size.width}px;height:${layout.size.height}px;overflow:hidden;font:13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;color:${theme === 'dark' ? '#fff' : '#000'}`
-if (query.get('backdrop') === 'flat')
-  paintBackdrop(new URLSearchParams('backdrop=flat&grey=128'), { x: 0, y: 0, w: 0, h: 0 })
-else paintBackdrop(new URLSearchParams('backdrop=picture'), { x: 0, y: 0, w: 0, h: 0 })
+document.body.style.cssText = `margin:0;width:${layout.size.width}px;height:${layout.size.height}px;overflow:hidden;font:${platform === 'ios' ? 17 : 13}px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;color:${theme === 'dark' ? '#fff' : '#000'}`
+paintBackdrop(
+  new URLSearchParams(
+    query.get('backdrop') === 'flat' ? 'backdrop=flat&grey=128' : 'backdrop=picture',
+  ),
+  { x: 0, y: 0, w: 0, h: 0 },
+  layout.size,
+)
 const canvas = document.querySelector('canvas')
-if (canvas) canvas.style.cssText = 'position:absolute;left:0;top:0;width:1100px;height:720px'
+if (canvas)
+  canvas.style.cssText = `position:absolute;left:0;top:0;width:${layout.size.width}px;height:${layout.size.height}px`
 
 const none = () => {}
 
@@ -144,7 +158,7 @@ function Control({ web }: { web: Web }) {
       return (
         <GlassGroup
           spacing={web.spacing!}
-          material={web.material as 'macos.control'}
+          material={web.material as Parameters<typeof GlassGroup>[0]['material']}
           style={{ display: 'flex', gap: web.gap }}
         >
           {[0, 1].map((key) => (
@@ -182,6 +196,49 @@ function Control({ web }: { web: Web }) {
             </SidebarItem>
           ))}
         </Sidebar>
+      )
+    // iOS's navigation bar and tab bar, each where the app's lies (native/ios/layout.json).
+    case 'NavLeading':
+      return (
+        <Button kind="round" aria-label="Folders">
+          <Icon name="grid" size={20} />
+        </Button>
+      )
+    case 'NavTrailing':
+      return (
+        <ButtonGroup label="Actions">
+          <Button kind="toolbar" aria-label="Compose">
+            <Icon name="doc" size={20} />
+          </Button>
+          <Button kind="toolbar" aria-label="More">
+            <Icon name="plus" size={20} />
+          </Button>
+        </ButtonGroup>
+      )
+    case 'SearchBar':
+      return (
+        <SearchField
+          role="search"
+          placeholder="Search"
+          aria-label="Search"
+          style={{ width: 370 }}
+        />
+      )
+    case 'TabBar':
+      return (
+        <div style={{ width: 360 }}>
+          <TabBar
+            label="Sections"
+            items={[
+              { value: 'inbox', label: 'Inbox', icon: <Icon name="mail" size={22} /> },
+              { value: 'drafts', label: 'Drafts', icon: <Icon name="doc" size={22} /> },
+              { value: 'sent', label: 'Sent', icon: <Icon name="plane" size={22} /> },
+              { value: 'search', label: 'Search', icon: <Icon name="search" size={22} /> },
+            ]}
+            value="inbox"
+            onChange={none}
+          />
+        </div>
       )
     case 'Toolbar':
       // The Mac merges the toolbar's items into one capsule, the search field beside it.
@@ -230,8 +287,88 @@ function Place({ slot, children }: { slot: Slot; children: ReactNode }) {
   )
 }
 
+// The chrome scene's states on iOS, each at the frame the app's lies at: a sheet at its medium
+// detent with its bar's close and confirm buttons, an alert, a confirmation dialog (on iOS 27 a
+// popover in the middle) and the bar's menu.
+const at = (x: number, y: number, width: number, height?: number): CSSProperties => ({
+  position: 'fixed',
+  inset: 'auto',
+  left: x,
+  top: y,
+  width,
+  height,
+  margin: 0,
+})
+
+function OpenedIOS() {
+  if (state === 'sheet')
+    return (
+      <Sheet onClose={none} style={at(8, 415, 386, 451)}>
+        <SheetHeader
+          heading="Sheet title"
+          start={
+            <Button kind="round" aria-label="Cancel">
+              <Icon name="close" size={18} />
+            </Button>
+          }
+          end={
+            <Button kind="round" variant="primary" aria-label="Done">
+              <Icon name="plus" size={18} />
+            </Button>
+          }
+        />
+        <SheetBody>A sheet over the page, its buttons in its bar.</SheetBody>
+      </Sheet>
+    )
+  if (state === 'alert' || state === 'dialog')
+    return (
+      <Sheet onClose={none} style={state === 'alert' ? at(41, 375, 320) : at(81, 346, 240)}>
+        <SheetHeader
+          heading={state === 'alert' ? 'Alert title' : 'Dialog title'}
+          description={state === 'alert' ? "An alert's message." : "A dialog's message."}
+        />
+        <SheetFooter>
+          {state === 'alert' ? (
+            <>
+              <Button>Cancel</Button>
+              <Button>OK</Button>
+            </>
+          ) : (
+            <>
+              <Button variant="destructive">Delete</Button>
+              <Button>Archive</Button>
+            </>
+          )}
+        </SheetFooter>
+      </Sheet>
+    )
+  if (state === 'menu')
+    return (
+      <Menu label="Actions" onClose={none} style={{ left: 136, top: 62, margin: 0 }}>
+        <MenuItem onSelect={none} icon={<Icon name="doc" />}>
+          New Message
+        </MenuItem>
+        <MenuItem onSelect={none} icon={<Icon name="back" />}>
+          Reply
+        </MenuItem>
+        <MenuItem onSelect={none} icon={<Icon name="forward" />}>
+          Forward
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem onSelect={none} icon={<Icon name="star" />}>
+          Flag
+        </MenuItem>
+        <MenuItem onSelect={none} icon={<Icon name="close" />}>
+          Delete
+        </MenuItem>
+      </Menu>
+    )
+  return null
+}
+
 // The chrome scene's states: what the native window opens over itself.
 function Opened() {
+  if (platform === 'ios') return <OpenedIOS />
   if (state === 'sheet' || state === 'alert')
     return (
       <Sheet onClose={none} style={{ width: state === 'sheet' ? 360 : 260 }}>
@@ -269,12 +406,12 @@ function Page() {
   const [shown, setShown] = useState(false)
   useEffect(() => setShown(true), [])
   return (
-    <GlassPlatform value="macos">
+    <GlassPlatform value={platform}>
       {scene?.slots.map(
         (slot) =>
           slot.web && (
             <Place key={slot.id} slot={slot}>
-              <Control web={slot.web as Web} />
+              <Control web={slot.web} />
             </Place>
           ),
       )}
