@@ -14,7 +14,7 @@ export function capturePointer(
     window.removeEventListener('pointerup', up)
     window.removeEventListener('pointercancel', cancel)
     window.removeEventListener('blur', blur)
-    element.removeEventListener('lostpointercapture', blur)
+    document.removeEventListener('lostpointercapture', lost, true)
     if (element.hasPointerCapture(id)) element.releasePointerCapture(id)
     delete document.documentElement.dataset.controlDrag
     end(reason)
@@ -32,13 +32,17 @@ export function capturePointer(
     if (e.pointerId === id) finish('cancel')
   }
   const blur = () => finish('cancel')
+  // Its capture is lost at the element, or, once the element is removed, at the document.
+  const lost = (e: PointerEvent) => {
+    if (e.pointerId === id && (e.target === element || e.target === document)) finish('cancel')
+  }
   element.setPointerCapture(id)
   document.documentElement.dataset.controlDrag = ''
   window.addEventListener('pointermove', moving)
   window.addEventListener('pointerup', up)
   window.addEventListener('pointercancel', cancel)
   window.addEventListener('blur', blur)
-  element.addEventListener('lostpointercapture', blur)
+  document.addEventListener('lostpointercapture', lost, true)
   return blur
 }
 
