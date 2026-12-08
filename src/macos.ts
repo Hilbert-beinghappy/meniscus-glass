@@ -56,11 +56,15 @@ const control = {
 /*
  * Menus (a context menu, the Apple menu) and Spotlight: blurred 12pt, a mild bend near straight in
  * d (D = 17.1·(1 − d/10.8)^1.29, fitted to the light menu's profile; the dark one's tone hides
- * it), the colour raised 1.86 times. Dark, the tone compresses and turns over: 33.3 + 0.992·X −
- * 0.00233·X², brightest (139) at X ≈ 210, so a white backdrop reads darker than a light grey one;
- * light, 145.4 + 0.486·X − 0.000213·X². A near-black hairline lies just outside (0.13·X dark, 0.83·X
- * light) and a shadow below (3 % above the top, 11–14 % below the bottom within 6pt); Spotlight's
- * shadow is deeper (half the backdrop at 128 dark, 28 % light).
+ * it). Dark, the tone compresses and turns over: 33.3 + 0.992·X − 0.00233·X², brightest (139) at
+ * X ≈ 210, so a white backdrop reads darker than a light grey one, the colour raised 1.86 times.
+ * Light, 145.4 + 0.486·X − 0.000213·X², the colour 0.6 of the backdrop's: lifted toward white and
+ * flattened with the grey, raised no further (fitted over the muted checker and the colour
+ * wallpaper under Spotlight and the context menu, 0.58–0.64; it had the dark 1.86, never measured
+ * in light, and over a red or green wallpaper was far more vivid than the Mac). A near-black
+ * hairline lies just outside (0.13·X dark, 0.83·X light) and a shadow below (3 % above the top,
+ * 11–14 % below the bottom within 6pt); Spotlight's shadow is deeper (half the backdrop at 128
+ * dark, 28 % light).
  */
 type Shadow = NonNullable<Outside['shadow']>
 const menuOutside = (shadow: { light: Shadow; dark: Shadow }) => ({
@@ -71,7 +75,7 @@ const menu = {
   blur: 12,
   bend: { profile: { law: 'power', amplitude: 17.1, width: 10.8, power: 1.29 }, turn: 1.4 },
   tone: {
-    light: { curve: [145.4, 0.486, -0.000213], gain: 1.86 },
+    light: { curve: [145.4, 0.486, -0.000213], gain: 0.6 },
     dark: { curve: [33.3, 0.992, -0.00233], gain: 1.86 },
   },
   rim: rim({
