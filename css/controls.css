@@ -1828,6 +1828,7 @@
   flex: none;
   width: 12px;
   height: 12px;
+  transform-origin: 3.75px 6.5px;
   transition: rotate 0.15s;
 }
 .meniscus-glass-disclosure[open] > summary > svg {
@@ -1835,6 +1836,22 @@
 }
 .meniscus-glass-disclosure[open] > summary {
   margin-bottom: 6px;
+}
+/* The Mac's (measured: scripts/native-ab): its label in the text's weight 12 after the chevron's
+   start (a 5 by 8 chevron); open, 4 more above it, what it holds 33 in, its first line 20 below
+   the label's. */
+.meniscus-glass-disclosure[data-platform='macos'] > summary {
+  gap: 0;
+  font-weight: inherit;
+}
+.meniscus-glass-disclosure[data-platform='macos'][open] {
+  padding-top: 4px;
+}
+.meniscus-glass-disclosure[data-platform='macos'][open] > summary {
+  margin-bottom: 3px;
+}
+.meniscus-glass-disclosure[data-platform='macos']::details-content {
+  padding-left: 33px;
 }
 .meniscus-glass-disclosure[data-platform='ios'] > summary {
   font-size: 17px;

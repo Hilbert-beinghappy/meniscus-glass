@@ -123,6 +123,11 @@ ASSERTIONS = [
      FLAT, "iOS text field: size"),
     ("ios", r"searchbar", "base", ["width", "height"], 1, BOTH, ALL, "iOS search bar: size"),
     ("ios", r"searchbar", "base", ["body.deltaE"], 3, BOTH, ALL, "iOS search bar: fill"),
+    # The Mac's disclosure: a small chevron, what it holds indented under its label (33 in), its
+    # line 20 below. Over the flat grey alone: white text over the picture's light parts is all
+    # but unseen on both sides, and what is read of it there is fragments.
+    ("macos", r"disclosure\.(open|closed)", "base", ["width", "height"], 1, BOTH, FLAT,
+     "Mac disclosure: chevron and indent"),
     # A label starts where the platform's does (a text field beside it does not reach into it).
     ("macos ios", r"label\.cjk", "base", ["ink.left"], 1, BOTH, ALL, "label: where it starts"),
     # A group of settings: the Mac's a faint wash with no edge, its rows read where its header and

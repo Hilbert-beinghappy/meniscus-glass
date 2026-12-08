@@ -207,7 +207,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Pill`、`PageDots`、`Tooltip` | `pill` | 胶囊、页码点（当前页更亮）、悬停或聚焦时出现的提示（长文字换行，最宽 280pt） |
 | `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
 | `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；没勾时是不透明的输入框底色加描边，勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
-| `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头；`open`、`onToggle` 等原生属性和 `ref` 透传 |
+| `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头，Mac 上内容缩进到标题下；`open`、`onToggle` 等原生属性和 `ref` 透传 |
 | `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
 | `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
 | `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
@@ -243,7 +243,7 @@ function Screen() {
 - 玻璃里面的玻璃看不到页面：带 `backdrop-filter`、`filter`、小于 1 的 `opacity`、`mask` 或 `clip-path` 的元素会挡住它背后的东西。叠在玻璃上的玻璃要做成兄弟元素。
 - `Folder` 的面板和 scrim 盖住最近的定位祖先（屏幕），所以放文件夹的格子本身不要定位。
 - 按住的拇指（`ios.lens`）挂在元素前面的一块板上，拇指必须是定位元素；组件的样式已经是。
-- 文本框、搜索框、弹出式按钮、Mac 的步进器、复选框、展开、设置组、横幅和空状态不是玻璃：文本框、搜索框、弹出式按钮和步进器照平台自己的样子画（2026-12 原生对照实测），macOS 的系统设置和 iOS 的分组列表是不透明的填色。整条是玻璃的输入栏（composer）给 `role="field"`。
+- 文本框、搜索框、弹出式按钮、Mac 的步进器、复选框、展开、设置组、横幅和空状态不是玻璃：文本框、搜索框、弹出式按钮、步进器和展开照平台自己的样子画（2026-12 原生对照实测），macOS 的系统设置和 iOS 的分组列表是不透明的填色。整条是玻璃的输入栏（composer）给 `role="field"`。
 
 ### 动效
 
