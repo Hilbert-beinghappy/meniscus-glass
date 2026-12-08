@@ -42,6 +42,8 @@ export function useGlass<T extends HTMLElement>(
     strength = useRef(attach?.dynamic ? 0 : 1),
     light = useRef<number | undefined>(undefined),
     filling = useRef<Themed<Tone> | undefined>(undefined),
+    // Glass whose face is ever filled has a filter of its own from the start (Glass.fill).
+    fills = useRef(false),
     attachment = useRef<{ element: T; key: string; glass: Glass } | undefined>(undefined)
   const setStrength = (value: number) => {
     strength.current = Math.max(0, value)
@@ -54,6 +56,7 @@ export function useGlass<T extends HTMLElement>(
   }
   const fill = (tone?: Themed<Tone>) => {
     filling.current = tone
+    fills.current = true
     attachment.current?.glass.fill(tone)
   }
   const look = !attach
@@ -72,7 +75,7 @@ export function useGlass<T extends HTMLElement>(
     if (!element) return
     const glass = attachGlass(element, { ...attach!, strength: strength.current })
     if (light.current !== undefined) glass.setLight(light.current)
-    if (filling.current) glass.fill(filling.current)
+    if (fills.current) glass.fill(filling.current)
     attachment.current = { element, key, glass }
   })
   useLayoutEffect(
