@@ -583,24 +583,57 @@
    (SwiftUI's draws it in the label's colour on glass, red only in alerts and menus: kept red, so
    it reads as what it is). Plain and borderless: the label alone, in the text's colour, never
    glass. Bordered (`.bordered`): no glass, a faint fill under the label: on the Mac 0.06 black
-   (light) or 0.09 white (dark) in a rounded rectangle at small size, on iOS all but unseen under
-   a label in the accent. */
-.meniscus-glass-button[data-variant='primary']:not(:disabled) {
+   (light) or 0.09 white (dark) in a rounded rectangle at small size, on iOS the secondary fill
+   (120 120 128 at 0.16, 0.32 dark) under a label in the accent. Bordered prominent
+   (`.borderedProminent`): no glass, the accent to its edge under a white label, no line round it
+   and no shadow; disabled, the bordered fill. */
+.meniscus-glass-button:is([data-variant='primary'], [data-variant='borderedProminent']):not(
+    :disabled
+  ) {
   background: var(--accent);
   color: var(--accent-on);
 }
 .meniscus-glass-button[data-variant='destructive'] {
   color: var(--destructive);
 }
-.meniscus-glass-button[data-variant='bordered'] {
+.meniscus-glass-button[data-variant='bordered'],
+.meniscus-glass-button[data-variant='borderedProminent']:disabled {
   background: var(--fill-bordered);
 }
-.meniscus-glass-button[data-platform='macos'][data-variant='bordered'][data-size='small'] {
+.meniscus-glass-button[data-platform='macos']:is(
+    [data-variant='bordered'],
+    [data-variant='borderedProminent']
+  )[data-size='small'] {
   border-radius: 6px;
 }
 .meniscus-glass-button[data-platform='ios'][data-variant='bordered'] {
-  background: color-mix(in srgb, var(--accent) 3%, transparent);
+  background: rgb(120 120 128 / 0.16);
   color: var(--accent);
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='bordered'] {
+  background: rgb(120 120 128 / 0.32);
+}
+/* The Mac's labels with no glass under them: in the label colour, the text's at 0.85 (AppKit's
+   labelColor: 20 over grey 128, 17 over the bordered fill), each a pixel lower than Chromium
+   centres a 13pt line (AppKit's baseline 5 below the middle, not 4); on the accent a little
+   heavier, in both appearances (AppKit's white on blue). */
+.meniscus-glass-button[data-platform='macos']:is(
+    [data-variant='plain'],
+    [data-variant='borderless'],
+    [data-variant='bordered']
+  ) {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule']:is(
+    [data-variant='plain'],
+    [data-variant='borderless'],
+    [data-variant='bordered'],
+    [data-variant='borderedProminent']
+  ) {
+  padding-block: 4px 2px;
+}
+.meniscus-glass-button[data-platform='macos'][data-variant='borderedProminent'] {
+  font-weight: 480;
 }
 /* Held (usePress's glow, laid over the label too), a glass one as the platform's are (one with no
    glass keeps the package's glow; measured: scripts/native-ab): the Mac's evenly darker in the

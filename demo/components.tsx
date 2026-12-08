@@ -314,6 +314,7 @@ function Variants() {
         <Button variant="secondary">Cancel</Button>
         <Button variant="plain">Learn more</Button>
         <Button variant="destructive">Delete</Button>
+        <Button variant="borderedProminent">Confirm</Button>
       </div>
       <div className="row">
         <Button size="small">Small</Button>

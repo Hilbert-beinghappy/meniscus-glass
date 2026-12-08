@@ -7,8 +7,9 @@ import { open } from './helpers.js'
  * over the picture), against macOS and what Yuki Desktop drew before it took the package (v0.1.1).
  * Failure cases, written before the code:
  *   1. a plain button is more than its label (SwiftUI's `.plain`, measured: scripts/native-ab):
- *      it is glass, has a backdrop filter or a fill, or its label is not the text's colour; drawn
- *      on another glass (a composer's attach button) it gets a fill or a filter of its own;
+ *      it is glass, has a backdrop filter or a fill, or its label is not the label colour (the
+ *      text's at 0.85, AppKit's labelColor); drawn on another glass (a composer's attach button)
+ *      it gets a fill or a filter of its own;
  *   2. an unchecked checkbox is see-through: its box is not opaque (white light, dark grey dark)
  *      or has no visible edge; disabled, the box is not still opaque under the label's 0.4;
  *   3. a button's size is not the platform's (measured: scripts/native-ab): small, regular and
@@ -120,7 +121,8 @@ for (const theme of themes)
     await open(page, 'look', { platform: 'macos', theme })
     await page.waitForTimeout(800)
     const read: Record<string, unknown> = {}
-    const text = await page.evaluate(() => getComputedStyle(document.body).color)
+    const text = await page.evaluate(() => getComputedStyle(document.body).color),
+      label = await rgba(page, `color-mix(in srgb, ${text} 85%, transparent)`)
     for (const name of ['Learn more', 'Learn off', 'Add']) {
       const plain = button(page, name),
         look = await style(plain)
@@ -128,7 +130,7 @@ for (const theme of themes)
       await expect(plain, name).not.toHaveAttribute('data-glass')
       expect(look.backdrop, name).toBe('none')
       expect((await rgba(page, look.background))[3], `${name}: no fill`).toBe(0)
-      expect(await rgba(page, look.colour), name).toEqual(await rgba(page, text))
+      expect(await rgba(page, look.colour), name).toEqual(label)
     }
     // On a composer's glass, its label alone.
     const attach = field(page, 'Prompt').getByRole('button', { name: 'Attach' }),

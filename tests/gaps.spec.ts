@@ -11,8 +11,9 @@ import { expectRole, open, pixel } from './helpers.js'
  *      a className given replaces the package's, or `data-*` is dropped;
  *   2. a variant is not drawn as the platform draws it (scripts/native-ab): primary is not the
  *      accent under a white label; destructive is not the `control` glass untinted under a label in
- *      the danger colour; plain is glass or has a fill, or its label is not the text's colour;
- *      secondary is not the `control` glass;
+ *      the danger colour; plain is glass or has a fill, or its label is not the label colour (on
+ *      the Mac the text's at 0.85, AppKit's labelColor); bordered prominent is glass, or not the
+ *      accent under a white label; secondary is not the `control` glass;
  *   3. a size is not the platform's: small, regular and large are not 24, 28 and 36 tall on the
  *      Mac, 34, 44 and 50 on iOS;
  *   4. loading does not hold it: the button is not disabled and `aria-busy`, it shows no spinner,
@@ -127,8 +128,12 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
     'rgba(0, 0, 0, 0)',
   )
   expect(await colour('Learn more')).toBe(
-    await page.evaluate(() => getComputedStyle(document.body).color),
+    await colourOf(page, 'color-mix(in srgb, currentColor 85%, transparent)'),
   )
+  const confirm = page.getByRole('button', { name: 'Confirm' })
+  await expect(confirm).not.toHaveAttribute('data-glass')
+  expect(await background('Confirm')).toBe(read.primary)
+  expect(await colour('Confirm')).toBe(await colourOf(page, await token(page, '--accent-on')))
 
   // 3.
   for (const platform of platforms) {

@@ -325,7 +325,7 @@
      "web": {
       "component": "Button",
       "props": {
-       "variant": "primary",
+       "variant": "borderedProminent",
        "size": "small"
       },
       "text": "Button"
@@ -346,7 +346,7 @@
      "web": {
       "component": "Button",
       "props": {
-       "variant": "primary",
+       "variant": "borderedProminent",
        "size": "regular"
       },
       "text": "Button"
@@ -367,7 +367,7 @@
      "web": {
       "component": "Button",
       "props": {
-       "variant": "primary",
+       "variant": "borderedProminent",
        "size": "large"
       },
       "text": "Button"

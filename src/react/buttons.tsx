@@ -20,10 +20,17 @@ export type ButtonKind = 'round' | 'capsule' | 'toolbar'
  * (`.glass`); primary, the accent with a white label (`.glassProminent`), disabled the glass alone;
  * destructive, the glass with its label in the danger colour; plain and borderless, never glass,
  * the label alone in the text's colour (`.plain`, AppKit's borderless: a message's actions on a
- * frost that comes and goes); bordered, never glass, a faint fill under the label (`.bordered`).
+ * frost that comes and goes); bordered, never glass, a faint fill under the label (`.bordered`);
+ * borderedProminent, never glass, the accent under a white label (`.borderedProminent`).
  */
 export type ButtonVariant =
-  'primary' | 'secondary' | 'plain' | 'destructive' | 'borderless' | 'bordered'
+  | 'primary'
+  | 'secondary'
+  | 'plain'
+  | 'destructive'
+  | 'borderless'
+  | 'bordered'
+  | 'borderedProminent'
 /** The Mac's 24, 28 and 36; iOS's 34, 44 and 50. */
 export type ButtonSize = 'small' | 'regular' | 'large'
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role'> &
@@ -59,7 +66,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
-  const glassy = variant !== 'borderless' && variant !== 'plain' && variant !== 'bordered'
+  const glassy = variant === 'primary' || variant === 'secondary' || variant === 'destructive'
   const glass = useGlass<HTMLButtonElement>({ role, material, drawnOnGlass: true }, glassy),
     press = usePress<HTMLButtonElement>(kind === 'round' ? 'compact' : 'command')
   return (
