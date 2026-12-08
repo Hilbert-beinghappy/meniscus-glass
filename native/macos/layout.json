@@ -1394,7 +1394,7 @@
       "size": 64,
       "gap": 6,
       "spacing": 20,
-      "material": "macos.control"
+      "material": "macos.button"
      }
     },
     {

@@ -17,7 +17,7 @@
   --fill-bordered: rgb(0 0 0 / 0.06);
   --toggle-off: rgba(20, 34, 64, 0.16);
   --fill-selected: rgb(20 34 64 / 0.08);
-  --tab-chip: rgb(20 34 64 / 0.07);
+  --tab-chip: rgb(0 0 0 / 0.1);
   /* What is not glass but a control's own surface (a text field, a checkbox): opaque, under an
      edge (the Mac's; Yuki Desktop's before it took the package). */
   --field: #ffffff;
@@ -62,7 +62,7 @@
   --fill-bordered: rgb(255 255 255 / 0.09);
   --toggle-off: rgba(255, 255, 255, 0.18);
   --fill-selected: rgb(255 255 255 / 0.12);
-  --tab-chip: rgb(255 255 255 / 0.12);
+  --tab-chip: rgb(0 0 0 / 0.24);
   --field: #26282e;
   --field-edge: rgb(255 255 255 / 0.18);
   --fill-grouped: rgb(255 255 255 / 0.03);
@@ -1248,12 +1248,15 @@
   translate: none;
 }
 /*
- * A tab bar (react/controls.tsx), iOS 26's floating capsule: 62 tall, its tabs an icon over a word
- * (inferred). Its glass lies under the thumb; the selected tab's chip is a fill until held.
+ * A tab bar (react/controls.tsx), iOS 27's floating capsule: 62 tall (measured: scripts/native-ab),
+ * its tabs an icon over a word. Its glass lies under the thumb; the selected tab's chip is a fill
+ * until held, inset 4, darker than the bar in either appearance (over grey 128 the bar 195 and the
+ * chip 169 light, 134 and 99 dark; over a light picture 248 and 228, 183 and 141).
  */
 .meniscus-glass-tabbar {
   position: relative;
   display: flex;
+  box-sizing: border-box;
   height: 62px;
   padding: 4px;
   border-radius: var(--r-capsule);
@@ -2266,11 +2269,16 @@
   margin-bottom: 6px;
 }
 /* The Mac's (measured: scripts/native-ab): its label in the text's weight 12 after the chevron's
-   start (a 5 by 8 chevron); open, 4 more above it, what it holds 33 in, its first line 20 below
-   the label's. */
+   start (a 5 by 8 chevron), both in the label colour (the text's at 0.85: 23 over grey 128); open,
+   4 more above it, what it holds 33 in, its first line 20 below the label's. Dark, lighter, as
+   Chromium draws light text on a dark ground heavier than AppKit (a stroke of 1.86 closed). */
 .meniscus-glass-disclosure[data-platform='macos'] > summary {
   gap: 0;
   font-weight: inherit;
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+[data-theme='dark'] .meniscus-glass-disclosure[data-platform='macos'] > summary {
+  font-weight: 300;
 }
 .meniscus-glass-disclosure[data-platform='macos'][open] {
   padding-top: 4px;

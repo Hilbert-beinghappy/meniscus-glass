@@ -1248,7 +1248,7 @@
       "size": 64,
       "gap": 6,
       "spacing": 20,
-      "material": "ios.app.control"
+      "material": "ios.app.button"
      }
     },
     {

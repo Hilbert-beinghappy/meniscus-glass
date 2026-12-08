@@ -97,11 +97,13 @@ const menu = {
  * `.glassEffect()` on macOS 27, read off the native A/B (scripts/native-ab) at 1x. Its tone fitted
  * over grey 128 and the picture at once: light 139.7 + 0.44·Y, the colour 0.87 of the backdrop's
  * (196 over 128); dark 76.9 + 0.473·Y (137 over 128, darker than a light backdrop). Light, a dark
- * line just outside its top and bottom (0.85·X), lit +21 and +3 inside it; dark, lit +30, +7, +4
- * and +1 on top and bottom. In either a dark line just outside each side (0.5·X), and a faint
- * shadow below: 1% black out to 8pt (−1 level over grey 128, −2.5 over the light picture), a
- * shape shrunk inside its own so none shows above or beside it. The Dock's bend; the stylesheet's
- * 2pt blur.
+ * line just outside its top and bottom (0.85·X); dark, none. Lit on top and bottom, the less the
+ * lighter the glass there: its edge pixel mixed 0.177 toward black and 55.7 levels added light
+ * (+21 over grey 128, +12 over the light picture's 240), 0.131 and 47.9 dark (+29, +22 over
+ * 184), then +3 light and +7, +4 and +1 dark inward. In either a dark line just outside each side
+ * (0.5·X), and a faint shadow below: 1% black out to 8pt (−1 level over grey 128, −2.5 over the
+ * light picture), a shape shrunk inside its own so none shows above or beside it. The Dock's bend;
+ * the stylesheet's 2pt blur.
  */
 const below = { y: 10, blur: 4, spread: -2, opacity: 0.01 }
 const button = {
@@ -111,9 +113,9 @@ const button = {
     dark: { curve: [76.9, 0.473], gain: 1 },
   },
   rim: rim({
-    light: vertical([0, 21], [0, 0], [[0, 3]]),
+    light: vertical([0.177, 55.7], [0, 0], [[0, 3]]),
     dark: vertical(
-      [0, 30],
+      [0.131, 47.9],
       [0, 0],
       [
         [0, 7],
@@ -131,15 +133,22 @@ const button = {
 
 /*
  * A toolbar's glass, its groups' and its search field's (macOS 27's window toolbar, read off the
- * native A/B): a button's bend, rim and outlines, its tone fitted over the band the toolbar lies
- * on (css/controls.css): light 118.6 + 0.524·X (235 → 241.7, 252 → 250.6), dark 44.1 + 0.805·X
- * (58 → 90.8, 80 → 108.5), a button's colour gain.
+ * native A/B): a button's bend, rim and shadow, its tone fitted over the band the toolbar lies on
+ * (css/controls.css): light 118.6 + 0.524·X (235 → 241.7, 252 → 250.6), dark 44.1 + 0.805·X
+ * (58 → 90.8, 80 → 108.5), a button's colour gain. The lines just outside it lighter than a
+ * button's: AppKit takes as many levels off the band as off grey 128 (light 19 above and below,
+ * 58 beside: 216 and 177 over 235), which a line laid over the band takes as 0.08 and 0.25 of it;
+ * dark 0.64 beside (21 over 58).
  */
 const toolbar = {
   ...button,
   tone: {
     light: { curve: [118.6, 0.524], gain: 0.9 },
     dark: { curve: [44.1, 0.805], gain: 1 },
+  },
+  outside: {
+    light: { lines: lines(1, 0.08, 0.25), shadow: below },
+    dark: { lines: lines(1, 0, 0.64), shadow: below },
   },
 } satisfies Material
 
