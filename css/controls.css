@@ -42,8 +42,9 @@
   /* iOS's secondary label: lighter than the Mac's, which is `--text-secondary` over a group. */
   --text-secondary-ios: rgb(60 60 67 / 0.6);
   /* A pane opened over the page (a sheet, a palette, a sidebar floating over the content), laid
-     over its thick glass; and the faces of what is glass once transparency is off (Yuki Desktop's
-     before: its sheets' glass, its elevated and sidebar backgrounds). */
+     over its thick glass, neutral as the Mac's menus and Spotlight are (white, 30 grey dark); and
+     the faces of what is glass once transparency is off (Yuki Desktop's before: its elevated and
+     sidebar backgrounds). */
   --fill-sheet: rgb(255 255 255 / 0.5);
   --fill-opaque: #ffffff;
   --fill-sidebar: #e6eaf0;
@@ -84,7 +85,7 @@
   --separator-grouped: rgb(255 255 255 / 0.05);
   --fill-grouped-opaque: #1c1c1e;
   --text-secondary-ios: rgb(235 235 245 / 0.6);
-  --fill-sheet: rgb(30 32 50 / 0.74);
+  --fill-sheet: rgb(30 30 30 / 0.74);
   --fill-opaque: #26282e;
   --fill-sidebar: #202227;
   --fill-toolbar: rgb(40 40 40 / 0.8);
