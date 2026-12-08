@@ -22,8 +22,10 @@ import { open } from './helpers.js'
  *      or TextArea on its own (or in a settings row) has a backdrop filter, or its fill and edge
  *      are not the platform's (the Mac's white at 0.86, black at 0.69 dark, under a hairline just
  *      outside it; iOS's white, black dark, under a line inside its edge; iOS's search field the
- *      tertiary fill, no edge); a text field is not 24 tall with a 6.5 corner on the Mac (34 and 5
- *      on iOS), a search field not a capsule as tall; disabled, it does not fade whole to 0.4; a
+ *      tertiary fill, no edge); a text field is not 24 tall with a 6.25 corner on the Mac (the
+ *      platform's continuous one: 6.5 by its area, a circle of 6 by its pixels; 34 and 5 on iOS),
+ *      a search field not a capsule as tall; on the Mac its text is not the label colour (the
+ *      text's at 0.85, as AppKit's is); disabled, it does not fade whole to 0.4; a
  *      field given the `field` role (a composer) is not that glass, draws a focus ring, or its
  *      text area is filled; a large text area is not a composer's 46 tall, 14pt on 22pt lines,
  *      its corner 26 and 7 in from its edge;
@@ -226,7 +228,15 @@ for (const theme of themes)
       }
       const address = read.Address as Awaited<ReturnType<typeof style>>,
         find = read.Find as Awaited<ReturnType<typeof style>>
-      expect([address.height, address.radius]).toEqual(mac ? [24, 6.5] : [34, 5])
+      expect([address.height, address.radius]).toEqual(mac ? [24, 6.25] : [34, 5])
+      // Its text: on the Mac the field's colour at 0.85, on iOS the field's.
+      const typed = await style(page.getByLabel('Address', { exact: true }))
+      expect(await rgba(page, typed.colour)).toEqual(
+        await rgba(
+          page,
+          mac ? `color-mix(in srgb, ${address.colour} 85%, transparent)` : address.colour,
+        ),
+      )
       expect(find.height).toBe(mac ? 24 : 44)
       expect(find.radius).toBeGreaterThanOrEqual(find.height / 2)
       expect(await shown(field(page, 'Locked'))).toBeCloseTo(0.4, 3)
