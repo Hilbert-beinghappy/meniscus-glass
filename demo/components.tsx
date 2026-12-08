@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as meniscus from '../src/index.js'
 import {
@@ -58,6 +58,7 @@ import {
   Toggle,
   Toolbar,
   Tooltip,
+  type PaletteResult,
 } from '../src/react/index.js'
 import '../css/glass.css'
 import '../css/controls.css'
@@ -491,6 +492,248 @@ function Commands() {
   )
 }
 
+/*
+ * A page of a window as Yuki Desktop draws one (tests/desktop.spec.ts): red and green, rows of text
+ * and white cards, for what opens over it to hide.
+ */
+function Busy() {
+  return (
+    <div className="busy" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, k) => (
+        <p key={k} className={k % 7 === 3 ? 'busy-card' : undefined}>
+          Which details should I use? Desktop reference work {k + 1}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+/** A switcher's menu of characters: an avatar, a name and its state on each (case rolemenu). */
+function RoleMenu() {
+  const [open, setOpen] = useState(false)
+  const [character, setCharacter] = useState('first')
+  const many = Number(query.get('many') ?? 0)
+  return (
+    <div className="column">
+      <Button className="switcher" onClick={() => setOpen(!open)}>
+        Characters
+      </Button>
+      {open && (
+        <Menu label="Characters" data-testid="roles" onClose={() => setOpen(false)}>
+          {[
+            ['first', '初始角色', '3 項工作等你回覆'],
+            ['alma', 'Alma', 'Away'],
+          ].map(([id, name, state]) => (
+            <MenuItem
+              key={id}
+              type="radio"
+              checked={character === id}
+              icon={
+                <span className="avatar" style={{ width: 32, height: 32 }}>
+                  {name![0]}
+                </span>
+              }
+              detail={state}
+              onSelect={() => {
+                setCharacter(id!)
+                say(`character:${id}`)
+              }}
+            >
+              {name}
+            </MenuItem>
+          ))}
+          <MenuSeparator />
+          <MenuItem onSelect={() => say('add')}>Connect another Yuki</MenuItem>
+          {Array.from({ length: many }, (_, k) => (
+            <MenuItem key={k} onSelect={() => say(`item:${k + 1}`)}>
+              Item {k + 1}
+            </MenuItem>
+          ))}
+        </Menu>
+      )}
+    </div>
+  )
+}
+
+/** A sheet asking to cancel, over a page of text (case cancel; closed=1 starts it closed). */
+function Cancel() {
+  const [open, setOpen] = useState(!query.has('closed'))
+  return (
+    <>
+      <Busy />
+      <Button onClick={() => setOpen(true)}>Cancel work</Button>
+      {open && (
+        <Sheet className="cancel" data-testid="sheet" onClose={() => setOpen(false)}>
+          <SheetHeader heading="Cancel this work?" description="Desktop reference work" />
+          <SheetBody>
+            <p>This stops the work; the steps already done are not undone.</p>
+          </SheetBody>
+          <SheetFooter>
+            <Button onClick={() => setOpen(false)}>Keep running</Button>
+            <Button variant="destructive" onClick={() => setOpen(false)}>
+              Cancel anyway
+            </Button>
+          </SheetFooter>
+        </Sheet>
+      )}
+    </>
+  )
+}
+
+const found: PaletteResult[] = [
+  ...['Which details should I use?', 'Desktop reference reply', 'Fixture artifact'].map(
+    (label, k) => ({ id: `message-${k}`, label, detail: 'Desktop chat', group: 'Messages' }),
+  ),
+  ...[1, 2, 3].map((k) => ({
+    id: `work-${k}`,
+    label: `Desktop reference work ${k}`,
+    detail: 'Desktop chat',
+    group: 'Work',
+  })),
+  { id: 'file', label: 'desktop-reference.txt', group: 'Files' },
+  ...['Open chat', 'Open work', 'Open files'].map((label) => ({
+    id: label,
+    label,
+    group: 'Commands',
+  })),
+]
+// many=<n>: as many results more.
+const more: PaletteResult[] = Array.from({ length: Number(query.get('many') ?? 0) }, (_, k) => ({
+  id: `more-${k}`,
+  label: `More ${k + 1}`,
+  group: 'More',
+}))
+/*
+ * A command palette over a page of text and cards (case search; closed=1 starts it closed, its
+ * button opening it): Escape removes it; `prepend()` brings a result in above the others, as
+ * results arriving late do.
+ */
+function Search() {
+  const [open, setOpen] = useState(!query.has('closed'))
+  const [text, setText] = useState('')
+  const [late, setLate] = useState<PaletteResult[]>([])
+  useLayoutEffect(() => {
+    Object.assign(window, {
+      prepend: () =>
+        setLate((all) => [
+          { id: `late-${all.length}`, label: `Arrived ${all.length + 1}`, group: 'Messages' },
+          ...all,
+        ]),
+    })
+  }, [])
+  return (
+    <>
+      <Busy />
+      <Button onClick={() => setOpen(true)}>Search</Button>
+      {open && (
+        <Palette
+          modal
+          label="Search"
+          placeholder="Search chats, work and files"
+          query={text}
+          onQuery={setText}
+          results={[...late, ...found, ...more].filter((result) =>
+            String(result.label).toLowerCase().includes(text.toLowerCase()),
+          )}
+          onSelect={(id) => say(`run:${id}`)}
+          onClose={() => {
+            setOpen(false)
+            say('closed')
+          }}
+          className="palette search"
+        />
+      )}
+    </>
+  )
+}
+
+/*
+ * Buttons with no glass of their own (case borderless): a message's actions shown on hover over a
+ * frost, alone on the page and on a card; and a toolbar's lone button in its own capsule.
+ */
+function Borderless() {
+  return (
+    <div className="column">
+      {[1, 2].map((k) => (
+        <article key={k} className="message" data-testid={`message-${k}`}>
+          <p>A message with actions {k}</p>
+          <div className="actions" data-testid={`actions-${k}`}>
+            <Button kind="toolbar" variant="borderless" aria-label={`Copy ${k}`}>
+              <Icon name="doc" />
+            </Button>
+            <Button kind="toolbar" variant="borderless" aria-label={`Reply ${k}`}>
+              <Icon name="back" />
+            </Button>
+          </div>
+        </article>
+      ))}
+      <Button kind="round" variant="borderless" aria-label="Alone">
+        <Icon name="plus" />
+      </Button>
+      <Card>
+        <Button kind="round" variant="borderless" aria-label="On a card">
+          <Icon name="star" />
+        </Button>
+      </Card>
+      <ButtonGroup label="Lone" className="lone">
+        <Button kind="toolbar" variant="plain" aria-label="Sidebar">
+          <Icon name="grid" />
+        </Button>
+      </ButtonGroup>
+    </div>
+  )
+}
+
+/** Fields whose frames take what a label takes (case frame), and a group of settings in danger. */
+function Frames() {
+  return (
+    <div className="column">
+      <TextArea
+        aria-label="Draft"
+        frame={{
+          'data-testid': 'area-frame',
+          ref: (node) => node?.setAttribute('data-ref', 'area-frame'),
+        }}
+      />
+      <TextField
+        aria-label="Name"
+        frame={{
+          'data-testid': 'field-frame',
+          ref: (node) => node?.setAttribute('data-ref', 'field-frame'),
+        }}
+      />
+      <SettingsGroup heading="Account" data-testid="calm">
+        <SettingsRow label="Name">
+          <TextField aria-label="Account name" />
+        </SettingsRow>
+      </SettingsGroup>
+      <Button aria-busy="true">Busy by its host</Button>
+      <SettingsGroup heading="Log out" danger data-testid="danger">
+        <SettingsRow label="Log out of this device">
+          <Button variant="destructive">Log out</Button>
+        </SettingsRow>
+      </SettingsGroup>
+    </div>
+  )
+}
+
+/** Plain round buttons of one size, as many as `count` (case plains): `setCount(n)` changes it. */
+function Plains() {
+  const [count, setCount] = useState(Number(query.get('count') ?? 12))
+  useLayoutEffect(() => {
+    Object.assign(window, { setCount })
+  }, [])
+  return (
+    <div className="look-row">
+      {Array.from({ length: count }, (_, k) => (
+        <Button key={k} kind="round" variant="plain" aria-label={`Copy ${k + 1}`}>
+          <Icon name="doc" />
+        </Button>
+      ))}
+    </div>
+  )
+}
+
 function Utilities() {
   const [open, setOpen] = useState(false)
   return (
@@ -718,8 +961,12 @@ function Shell() {
   const overlay = query.has('overlay')
   const [place, setPlace] = useState('home')
   const id = useId()
+  useLayoutEffect(() => {
+    Object.assign(window, { closeSidebar: () => setOpen(false) })
+  }, [])
   return (
     <div className="shell">
+      {query.has('busy') && <Busy />}
       <Sidebar
         id={id}
         label="Places"
@@ -735,7 +982,14 @@ function Shell() {
         ref={(node) => node?.setAttribute('data-ref', 'sidebar')}
       >
         {['home', 'documents', 'photos'].map((name) => (
-          <SidebarItem key={name} selected={place === name} onClick={() => setPlace(name)}>
+          <SidebarItem
+            key={name}
+            selected={place === name}
+            onClick={() => {
+              setPlace(name)
+              say(`place:${name}`)
+            }}
+          >
             {name[0]!.toUpperCase() + name.slice(1)}
           </SidebarItem>
         ))}
@@ -1126,6 +1380,12 @@ const cases: Record<string, () => ReactNode> = {
   regions: () => <Regions />,
   shell: () => <Shell />,
   forms: () => <Forms />,
+  rolemenu: () => <RoleMenu />,
+  cancel: () => <Cancel />,
+  search: () => <Search />,
+  borderless: () => <Borderless />,
+  frame: () => <Frames />,
+  plains: () => <Plains />,
   dock: () => (
     <Dock label="Dock" className="dock">
       {(['mail', 'music', 'calendar', 'photo'] as const).map((name) => (

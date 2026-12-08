@@ -222,3 +222,76 @@ output {
 .look-row > .meniscus-glass-slider {
   flex: 0 1 240px;
 }
+/*
+ * A window's page as Yuki Desktop draws one (Busy, tests/desktop.spec.ts): red on green, rows of
+ * text and white cards, under what opens over it.
+ */
+.busy {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 4px 24px;
+  padding: 24px;
+  background:
+    radial-gradient(14% 18% at 30% 30%, rgb(220 40 40), transparent 70%),
+    radial-gradient(16% 20% at 70% 60%, rgb(220 40 40), transparent 70%),
+    radial-gradient(12% 16% at 45% 80%, rgb(220 40 40), transparent 70%), rgb(70 150 60);
+  pointer-events: none;
+}
+.busy p {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+.busy .busy-card {
+  border-radius: 14px;
+  padding: 18px 12px;
+  background: white;
+  color: #15161a;
+}
+.switcher {
+  width: 240px;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.cancel {
+  width: min(480px, calc(100vw - 32px));
+}
+.search {
+  position: fixed;
+  inset: 80px 0 auto;
+  margin: 0 auto;
+  width: min(640px, calc(100vw - 64px));
+  max-height: calc(100dvh - 120px);
+}
+/* A message's actions, frost only while shown (Yuki Desktop's). */
+.message {
+  position: relative;
+  padding: 12px;
+}
+.message .actions {
+  position: absolute;
+  top: -4px;
+  right: 8px;
+  display: flex;
+  border-radius: 18px;
+  opacity: 0;
+}
+.message:hover .actions {
+  opacity: 1;
+  backdrop-filter: blur(12px);
+}
+.lone {
+  justify-self: start;
+}
