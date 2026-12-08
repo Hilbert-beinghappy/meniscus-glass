@@ -816,7 +816,13 @@
 .meniscus-glass-field:not([data-glass]) > :is(input, textarea)::placeholder {
   color: var(--field-placeholder);
 }
-/* A pop-up button: the select fills the glass, its chevrons at the end. */
+/*
+ * A pop-up button: the select fills its frame, its chevrons at the end. Glass where given a role.
+ * Not glass, the platform's (measured: scripts/native-ab): the Mac's a bordered button, 24 tall
+ * with a 6pt corner on the bordered fill, its label 13 in and its chevrons (7 by 11) 10 from its
+ * end, 19 past the label (100 by 24 for "Option A"); iOS's its label and chevrons (8.7 by 12.7,
+ * 6.3 past the label) alone, in the accent.
+ */
 .meniscus-glass-select {
   display: inline-flex;
   padding: 0;
@@ -830,12 +836,49 @@
   outline: none;
   cursor: inherit;
 }
+/* The browser's own fade of a disabled select (0.7) is not the platform's: its field fades. */
+.meniscus-glass-select > select:disabled {
+  opacity: 1;
+}
 .meniscus-glass-select > .meniscus-glass-chevrons {
   position: absolute;
   right: 10px;
-  width: 9px;
-  height: 12px;
+  width: 7px;
+  height: 11px;
   pointer-events: none;
+}
+.meniscus-glass-select:not([data-glass]) {
+  padding: 0;
+  background: var(--fill-bordered);
+  box-shadow: none;
+}
+.meniscus-glass-select:not([data-glass]) > select {
+  padding: 0 34.5px 0 12.5px;
+}
+.meniscus-glass-select[data-platform='ios']:not([data-glass]) {
+  height: 44px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+}
+.meniscus-glass-select[data-platform='ios']:not([data-glass]) > select {
+  padding: 0 14px 0 0;
+}
+.meniscus-glass-select[data-platform='ios']:not([data-glass]) > .meniscus-glass-chevrons {
+  right: 0;
+  width: 8.7px;
+  height: 12.7px;
+}
+/* iOS's, disabled: not faded, its label and chevrons in the tertiary label's grey (measured:
+   108 over grey 128, 160 dark). */
+.meniscus-glass-select[data-platform='ios']:not([data-glass]):has(> select:disabled) {
+  opacity: 1;
+  color: rgb(60 60 67 / 0.3);
+}
+[data-theme='dark']
+  .meniscus-glass-select[data-platform='ios']:not([data-glass]):has(> select:disabled) {
+  color: rgb(235 235 245 / 0.3);
 }
 .meniscus-glass-field > :is(input, textarea)::placeholder,
 .meniscus-glass-palette input::placeholder {
@@ -845,7 +888,7 @@
 .meniscus-glass-select:has(> select:focus-visible) {
   outline: 3px solid var(--focus-ring);
 }
-.meniscus-glass-field:not([data-glass]):has(> :is(input, textarea):disabled) {
+.meniscus-glass-field:not([data-glass]):has(> :is(input, textarea, select):disabled) {
   opacity: 0.4;
 }
 .meniscus-glass-field[data-glass]:has(> :is(input, textarea, select):disabled) > * {

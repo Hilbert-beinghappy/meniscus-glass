@@ -405,6 +405,9 @@ function Choices() {
       <Select aria-label="Locked" className="locked" disabled defaultValue="a">
         <option value="a">Alpha</option>
       </Select>
+      <Select aria-label="On glass" className="glassy" role="control" disabled defaultValue="a">
+        <option value="a">Alpha</option>
+      </Select>
     </div>
   )
 }

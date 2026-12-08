@@ -29,9 +29,11 @@ import { expectRole, open, pixel } from './helpers.js'
  *      and scroll; what lies at its start and end is not there, or a press on the field's glass
  *      beside the text presses a button there instead of focusing the text;
  *   8. a Select is not a native pop-up: not a combobox named by its `aria-label` with its options,
- *      choosing an option does not reach onChange, its wrapper is not the `control` glass on
- *      either platform, no chevron is drawn (hidden from assistive technology), disabled it is
- *      not disabled or its content not at 0.4, or its glass changes;
+ *      choosing an option does not reach onChange, no chevron is drawn (hidden from assistive
+ *      technology); it is not the platform's (scripts/native-ab): it is glass, the Mac's is not on
+ *      the bordered fill 24 tall, iOS's has a fill or its label is not the accent; disabled it is
+ *      not disabled, the Mac's not whole at 0.4, iOS's faded instead of grey; given a role it is
+ *      not that glass, or disabled its content is not at 0.4;
  *   9. a Sheet is not a modal dialog: not a <dialog> shown modal in the top layer; the page
  *      behind takes a press; the focus is not within it; Escape does not close it and call
  *      onClose, or the focus does not go back to what opened it; it is not its role's glass; its
@@ -224,19 +226,43 @@ test('6–7. text fields pass on what an input takes; a text area grows', async 
 })
 
 for (const platform of platforms)
-  test(`8. a select is a native pop-up of the control glass (${platform})`, async ({ page }) => {
+  test(`8. a select is a native pop-up, the platform's (${platform})`, async ({ page }) => {
     await open(page, 'select', { platform })
     const model = page.getByRole('combobox', { name: 'Model' })
     await expect(model.locator('option')).toHaveText(['Fast', 'Deep', 'Mini'])
     await model.selectOption('deep')
     await expect(log(page)).toHaveText('model:deep')
-    const wrapper = page.locator('.mine')
-    await expectRole(wrapper, 'control', platform)
+    const wrapper = page.locator('.mine'),
+      locked = page.locator('.locked')
     await expect(wrapper.locator('svg[aria-hidden="true"]')).toHaveCount(1)
-    const locked = page.getByRole('combobox', { name: 'Locked' })
-    await expect(locked).toBeDisabled()
-    expect(await opacity(locked)).toBeCloseTo(0.4, 5)
-    await expectRole(page.locator('.locked'), 'control', platform)
+    const look = (locator: Locator) =>
+      locator.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return {
+          glass: element.hasAttribute('data-glass'),
+          backdrop: style.backdropFilter,
+          fill: style.backgroundColor,
+          colour: style.color,
+          height: element.getBoundingClientRect().height,
+          opacity: Number(style.opacity),
+        }
+      })
+    const read = { mine: await look(wrapper), locked: await look(locked) }
+    evidence[`select/${platform}`] = read
+    expect(read.mine).toMatchObject({ glass: false, backdrop: 'none', opacity: 1 })
+    await expect(page.getByRole('combobox', { name: 'Locked' })).toBeDisabled()
+    if (platform === 'macos') {
+      expect(read.mine.fill).toBe(await colourOf(page, await token(page, '--fill-bordered')))
+      expect(read.mine.height).toBe(24)
+      expect(read.locked.opacity).toBeCloseTo(0.4, 5)
+    } else {
+      expect(read.mine.fill).toBe('rgba(0, 0, 0, 0)')
+      expect(read.mine.colour).toBe(await colourOf(page, await token(page, '--accent')))
+      expect(read.locked).toMatchObject({ opacity: 1, colour: 'rgba(60, 60, 67, 0.3)' })
+    }
+    // Given a role, that glass, its content at 0.4 disabled.
+    await expectRole(page.locator('.glassy'), 'control', platform)
+    expect(await opacity(page.getByRole('combobox', { name: 'On glass' }))).toBeCloseTo(0.4, 5)
   })
 
 test('9. a sheet is a modal dialog in the top layer, its glass showing the page', async ({

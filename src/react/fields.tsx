@@ -29,9 +29,9 @@ export const Magnifier = () => (
  * What a field's frame takes: its role or material, its class and style, what lies on it before
  * and after the text (an icon, a button drawn on it), and anything else a <label> takes in
  * `frame` (`data-*`, handlers, its ref). Everything else goes to the control itself, its ref
- * included. A text field, a search field and a text area are the platform's own (not glass)
- * unless given a role (or a material): then they are that glass, and their text is drawn on it
- * (a composer's, `role="field"`).
+ * included. A text field, a search field, a text area and a pop-up button are the platform's own
+ * (not glass) unless given a role (or a material): then they are that glass, and their text is
+ * drawn on it (a composer's, `role="field"`).
  */
 type Frame = Surface & {
   start?: ReactNode
@@ -156,25 +156,33 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
 
 /** Up and down chevrons: a pop-up button's. */
 const Chevrons = () => (
-  <svg className="meniscus-glass-chevrons" viewBox="0 0 12 16" aria-hidden="true">
+  <svg
+    className="meniscus-glass-chevrons"
+    viewBox="0 0 7 11"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
     <path
-      d="M3 6l3-3 3 3M3 10l3 3 3-3"
+      d="M0.9 4.1 3.5 1.2l2.6 2.9M0.9 6.9l2.6 2.9 2.6-2.9"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
+      vectorEffect="non-scaling-stroke"
     />
   </svg>
 )
 
 /**
- * A pop-up button (the Mac's) or a menu button (iOS's) of the `control` glass: a native <select>,
- * its list, keys and what assistive technology reads all the system's, with up and down chevrons
- * at its end. Disabled, its content is at 0.4 and the glass unchanged.
+ * A pop-up button (the Mac's) or a menu button (iOS's): a native <select>, its list, keys and what
+ * assistive technology reads all the system's, with up and down chevrons at its end. The
+ * platform's (a bordered button on the Mac, its label and chevrons in the accent on iOS), whole
+ * at 0.4 disabled; or the glass of the role given, its content at 0.4 disabled, the glass
+ * unchanged.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { role = 'control', material, start, end = <Chevrons />, className, style, frame, ...select },
+  { role, material, start, end = <Chevrons />, className, style, frame, ...select },
   ref,
 ) {
   const id = useId()
