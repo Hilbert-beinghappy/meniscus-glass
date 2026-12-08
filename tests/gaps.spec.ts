@@ -9,7 +9,8 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  * cases variants, inputs, select, panels, pills, richmenu, commands, sidebar, roles). Failure
  * cases, written before the code:
  *   1. a Button does not pass on what a button takes: `aria-label` does not name it,
- *      `aria-pressed` does not select it (its content the accent), its ref is not the <button>,
+ *      `aria-pressed` does not select it (on the Mac its face the accent, its content the text's
+ *      colour), its ref is not the <button>,
  *      a className given replaces the package's, or `data-*` is dropped;
  *   2. a variant is not drawn as the platform draws it (scripts/native-ab): primary is not the
  *      accent as the prominent glass shows it (within 8 levels of it) under a white label (the
@@ -111,12 +112,15 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
   await expect(bold).toHaveClass(/\bmeniscus-glass-button\b/)
   const selected = page.getByRole('button', { name: 'Pinned' })
   await expect(selected).toHaveAttribute('aria-pressed', 'true')
+  expect(await selected.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+    await colourOf(page, await token(page, '--accent')),
+  )
   expect(
     await selected
       .locator('> *')
       .first()
       .evaluate((element) => getComputedStyle(element).color),
-  ).toBe(await colourOf(page, await token(page, '--accent')))
+  ).toBe(await colourOf(page, await token(page, '--text-primary')))
 
   // 2.
   await expectRole(page.getByRole('button', { name: 'Cancel' }), 'control', 'macos')

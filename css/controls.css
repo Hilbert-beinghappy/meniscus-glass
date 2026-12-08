@@ -644,6 +644,16 @@
 .meniscus-glass-button[data-kind='capsule'][aria-pressed='true'] > .meniscus-glass-content {
   color: var(--accent);
 }
+/* The Mac's glass button selected is the accent to its edge, the glass's face hidden, its label in
+   the text's colour, black light and white dark (macOS 27's `.glass` toggle when on, measured once
+   beside the A/B: docs/controls.md). */
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-variant='secondary'][aria-pressed='true'] {
+  background: var(--accent);
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-variant='secondary'][aria-pressed='true']
+  > .meniscus-glass-content {
+  color: var(--text-primary);
+}
 .meniscus-glass-button[data-kind='toolbar'][aria-pressed='true'] > .meniscus-glass-content {
   background: var(--accent);
   color: var(--accent-on);

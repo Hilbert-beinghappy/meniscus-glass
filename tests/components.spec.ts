@@ -14,8 +14,9 @@ import { carried, expectRole, open } from './helpers.js'
  *      rises where it is held (`--hp`), or let go it does not return to its size;
  *   3. disabled changes the glass, or not the content: a disabled button stops refracting or
  *      carries another material, its content is not at 0.4 opacity, or a press bulges it;
- *   4. selected is not shown: a selected capsule's content is not the accent, a selected toolbar
- *      button has no accent under its content, or either is not `aria-pressed`;
+ *   4. selected is not shown: a selected capsule's content is not the accent on iOS, or on the Mac
+ *      its face is not the accent under the text's colour (macOS 27's `.glass` toggle when on), a
+ *      selected toolbar button has no accent under its content, or either is not `aria-pressed`;
  *   5. a group is not one capsule: a ButtonGroup is not the `bar` glass, or a button in it has a
  *      filter of its own instead of being drawn on the group's (`data-on-glass`);
  *   6. a toolbar is glass, or arrow keys do not move along it: ArrowRight from a button does not
@@ -133,6 +134,10 @@ for (const platform of platforms)
         .locator('> *')
         .first()
         .evaluate((element) => getComputedStyle(element).color),
+      face: await selected.evaluate((element) => getComputedStyle(element).backgroundColor),
+      text: await selected.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('--text-primary').trim(),
+      ),
       toolbar: await share
         .locator('> *')
         .first()
@@ -148,7 +153,19 @@ for (const platform of platforms)
       element.remove()
       return colour
     }, accent)
-    expect(colours.capsule).toBe(probe)
+    if (platform === 'macos') {
+      expect(colours.face).toBe(probe)
+      expect(colours.capsule).toBe(
+        await page.evaluate((text) => {
+          const element = document.createElement('i')
+          element.style.color = text
+          document.body.append(element)
+          const colour = getComputedStyle(element).color
+          element.remove()
+          return colour
+        }, colours.text),
+      )
+    } else expect(colours.capsule).toBe(probe)
     expect(colours.toolbar).toBe(probe)
 
     // 5. A group: one bar of glass, its buttons drawn on it.
