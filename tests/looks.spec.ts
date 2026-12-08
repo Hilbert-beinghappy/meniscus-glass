@@ -473,7 +473,7 @@ test('12. a palette whose chosen result is gone has none active', async ({ page 
   await expect(active).toHaveCount(0)
   await field.fill('desktop')
   await expect(active).toHaveAttribute('data-id', 'work-1')
-  evidence.palette = read
+  evidence['palette/gone'] = read
 })
 
 for (const theme of themes)
