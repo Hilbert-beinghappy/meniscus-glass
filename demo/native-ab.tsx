@@ -254,27 +254,30 @@ function Control({ web }: { web: Web }) {
         </div>
       )
     case 'Toolbar':
-      // The Mac merges the toolbar's items into one capsule, the search field beside it.
+      // The Mac merges the toolbar's items into one capsule, the search field beside it, and lays
+      // the band they lie on from just before them to the window's end: here the slot's.
       return (
-        <Toolbar label="Actions">
-          <ButtonGroup label="Edit">
-            <Button kind="toolbar" aria-label="Compose">
-              <Icon name="doc" />
-            </Button>
-            <Button kind="toolbar" aria-label="Share">
-              <Icon name="share" />
-            </Button>
-            <Button kind="toolbar" aria-label="Delete">
-              <Icon name="close" />
-            </Button>
-          </ButtonGroup>
-          <SearchField
-            role="search"
-            placeholder="Search"
-            aria-label="Search"
-            style={{ width: 326 }}
-          />
-        </Toolbar>
+        <div style={{ width: '100%' }}>
+          <Toolbar label="Actions">
+            <ButtonGroup label="Edit">
+              <Button kind="toolbar" aria-label="Compose">
+                <Icon name="doc" />
+              </Button>
+              <Button kind="toolbar" aria-label="Share">
+                <Icon name="share" />
+              </Button>
+              <Button kind="toolbar" aria-label="Delete">
+                <Icon name="close" />
+              </Button>
+            </ButtonGroup>
+            <SearchField
+              role="search"
+              placeholder="Search"
+              aria-label="Search"
+              style={{ width: 326 }}
+            />
+          </Toolbar>
+        </div>
       )
   }
   return null

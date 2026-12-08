@@ -121,6 +121,7 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `macos.spotlight` | Spotlight | 12 | 同上 | 同上 | 同上，阴影更深 |
 | `macos.banner` | 通知横幅 | 10 | A 20，λ 7，w 15 | 深色 `36.2 + 0.971·X − 0.00197·X²`，g 0.93；浅色 `145.4 + 0.383·X + 0.000124·X²`，g 0.77 | 表格，竖直；浅色外面一道描边，深色下方淡阴影 |
 | `macos.sidebar` | 窗口的侧栏 | 20 | — | 浅色 `153.5 + 0.348·Y`，g 0.9；深色 `25.4 + 0.442·Y`，g 0.68 | — |
+| `macos.toolbar` | 工具栏的按钮组和搜索框 | 样式表的 2 | 同 Dock | 按它下面工具栏的底拟合：浅色 `118.6 + 0.524·X`，g 0.9；深色 `44.1 + 0.805·X`，g 1 | 同按钮的玻璃：表格，竖直，浅色上下 +21、深色 +30；外面一道暗线 |
 | `ios.platter` | 锁屏的通知、实时活动、卡片 | 3 | 归一化，λ 2.7 | `19 + Y` | lift 0.48，`cos²(θ − 45°)` |
 | `ios.button` | 锁屏的手电筒、相机按钮 | 3 | 归一化，λ 2.9 | `19 + Y` | lift 0.5，同上 |
 | `ios.platter.flat` | 分组标题下的平台 | 3 | A 2.25，λ 2.39，w 6.91 | `19 + Y` | lift 0.19，同上 |
@@ -185,7 +186,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 |---|---|---|
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
 | `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（强调色底、白字，`.glassProminent`；停用时退成玻璃）/ `destructive`（玻璃，字是危险色）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形，iOS 上几乎看不出底、字是强调色）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按下鼓起（`usePress`）；放在别的玻璃里时画在那块玻璃上 |
-| `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点 |
+| `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
 | `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |

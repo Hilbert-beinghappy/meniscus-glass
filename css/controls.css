@@ -36,6 +36,7 @@
   --fill-sheet: rgb(255 255 255 / 0.5);
   --fill-opaque: #ffffff;
   --fill-sidebar: #e6eaf0;
+  --fill-toolbar: rgb(255 255 255 / 0.843);
   --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
   --shadow-floating: 0 0 0 0.5px rgb(20 30 50 / 0.12), 0 24px 60px rgb(16 24 40 / 0.22);
   --r-capsule: 999px;
@@ -66,6 +67,7 @@
   --fill-sheet: rgb(30 32 50 / 0.74);
   --fill-opaque: #26282e;
   --fill-sidebar: #202227;
+  --fill-toolbar: rgb(40 40 40 / 0.8);
   --shadow-floating: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 24px 60px rgb(0 0 0 / 0.58);
 }
 /* Increased contrast: a pane opened over the page is all but opaque. */
@@ -390,11 +392,11 @@
 }
 /*
  * Buttons (react/buttons.tsx). iOS's capsule is 44 tall (measured: a 92 by 44 capsule), its round
- * and toolbar buttons 44 (inferred); the Mac's 28, a toolbar's 32 (inferred). Small and large are
- * the Mac's 24 and 36 (AppKit's regular and extra large) and iOS's 34 and 50 (measured), their
- * text 13 on the Mac and 17 on iOS at every size (below). A capsule's label starts where its round
- * end ends (half its height in) unless its platform says otherwise, and a capsule is at least
- * twice as wide as it is tall, so a
+ * and toolbar buttons 44 (inferred); the Mac's 28, a toolbar's 36 (measured: scripts/native-ab).
+ * Small and large are the Mac's 24 and 36 (AppKit's regular and extra large) and iOS's 34 and 50
+ * (measured), their text 13 on the Mac and 17 on iOS at every size (below). A capsule's label
+ * starts where its round end ends (half its height in) unless its platform says otherwise, and a
+ * capsule is at least twice as wide as it is tall, so a
  * one-character label still reads as a button, not a dot (Yuki Desktop's 64 at 24 before). Its
  * label wraps, balanced, the capsule as tall as it needs, never wider than where it sits.
  */
@@ -424,7 +426,7 @@
   text-wrap: balance;
 }
 .meniscus-glass-button[data-platform='macos'][data-kind='toolbar'] {
-  --button-height: 32px;
+  --button-height: 36px;
 }
 .meniscus-glass-button[data-platform='ios'] {
   --button-height: 44px;
@@ -485,7 +487,7 @@
   gap: 6px;
 }
 /* A toolbar button's content sits 3pt in, on its chip when selected; an icon of 18 or less leaves
-   the button square, 32 by 32 (a lone one's capsule 36 across, Yuki Desktop's before). */
+   the button square, 36 by 36 on the Mac (a lone one's capsule 38 across). */
 .meniscus-glass-button[data-kind='toolbar'] > .meniscus-glass-content {
   align-self: stretch;
   flex: 1;
@@ -571,20 +573,49 @@
     opacity: 0;
   }
 }
+/* A group of buttons: one capsule, on the Mac 36 tall and 1 in from its buttons (a toolbar's
+   group, measured: 110 across for three of 36), on iOS 44 and 2 in. */
 .meniscus-glass-group {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 2px;
+  height: 36px;
+  padding: 0 1px;
   border-radius: var(--r-capsule);
 }
 .meniscus-glass-group[data-platform='ios'] {
   height: 44px;
+  padding: 0 2px;
 }
 .meniscus-glass-toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/*
+ * The Mac's toolbar (macOS 27's window toolbar, measured: scripts/native-ab): 52 tall, over a band
+ * of its own that its items lie on, the page beneath blurred and all but hidden (`--fill-toolbar`:
+ * over grey 128 light 235, dark 58; over a light picture 252 and 80); its groups and its search
+ * field 36 tall, 5 in from its start and 12 apart. The band lies under the items as their sibling
+ * (::before), so that their glass sees it, and every item over it.
+ */
+.meniscus-glass-toolbar[data-platform='macos'] {
+  position: relative;
+  min-height: 52px;
+  gap: 12px;
+  padding-inline: 5px;
+}
+.meniscus-glass-toolbar[data-platform='macos']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--fill-toolbar);
+  backdrop-filter: blur(20px);
+}
+.meniscus-glass-toolbar[data-platform='macos'] > * {
+  position: relative;
+}
+.meniscus-glass-toolbar[data-platform='macos'] .meniscus-glass-field {
+  height: 36px;
 }
 /* A stepper: 94 by 32 on iOS (inferred: UIStepper's size), 73 by 28 on the Mac (inferred: a
    regular control's height, so that it lines up with the buttons, fields and pop-ups beside it). */

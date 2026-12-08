@@ -34,8 +34,9 @@ import { open } from './helpers.js'
  *      not the thick tier: the page's text shows more than 16 levels through, or the white cards
  *      beneath show brighter than through Yuki Desktop's old palette (a 32pt blur under white at
  *      0.5, a dark blue at 0.74 dark);
- *   9. a lone toolbar button is not square (32 by 32), its capsule not 36 across, or the capsule's
- *      map is cut into slices rather than drawn whole at the display's pixels;
+ *   9. a lone toolbar button is not the Mac's (measured: scripts/native-ab): not square (36 by
+ *      36), its capsule not 38 across, or the capsule's map is cut into slices rather than drawn
+ *      whole at the display's pixels;
  *  10. the first sheet opened paints its maps for more than 30ms, or the second for more than 2;
  *  11. a borderless button is glass: on the page, on a card, or in a message's actions that turn
  *      to frost on hover, it has a backdrop filter or `data-glass`, before or after the hover, or
@@ -485,9 +486,9 @@ test.describe('at 2x', () => {
     })
     const own = await box(button)
     evidence.lone = { ...read, button: own }
-    expect(own.width).toBeCloseTo(32, 0)
-    expect(own.height).toBeCloseTo(32, 0)
-    expect(read.width).toBeCloseTo(36, 0)
+    expect(own.width).toBeCloseTo(36, 0)
+    expect(own.height).toBeCloseTo(36, 0)
+    expect(read.width).toBeCloseTo(38, 0)
     expect(read.mapWidth).toBeGreaterThanOrEqual(read.expected - 1)
   })
 

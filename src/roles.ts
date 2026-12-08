@@ -24,10 +24,10 @@ export const roles = {
   /** A round button over a wallpaper: the lock screen's flashlight and camera, a close button. */
   'control.round': { ios: 'ios.button', macos: 'macos.button' },
   /**
-   * A search capsule floating over the content (iOS's in an app). A SearchField on its own is not
-   * glass but an opaque field; given this role, it is this glass.
+   * A search capsule floating over the content (iOS's in an app), or in a toolbar (the Mac's). A
+   * SearchField on its own is not glass but an opaque field; given this role, it is this glass.
    */
-  search: { ios: 'ios.app.search', macos: 'macos.control' },
+  search: { ios: 'ios.app.search', macos: 'macos.toolbar' },
   /**
    * An input bar that is glass from end to end, its text and buttons drawn on it: a composer. A
    * text field or text area on its own is not glass but an opaque field, as the Mac's are
@@ -35,7 +35,7 @@ export const roles = {
    */
   field: { ios: 'ios.app.control', macos: 'macos.pane' },
   /** A bar holding controls: a tab bar, a toolbar's group. */
-  bar: { ios: 'ios.app.button', macos: 'macos.button' },
+  bar: { ios: 'ios.app.button', macos: 'macos.toolbar' },
   /**
    * A sidebar, beside the content or floating over it (a narrow window's). Floating on the Mac it
    * takes the thick tier (css/controls.css); on win32 and Linux it is not glass.

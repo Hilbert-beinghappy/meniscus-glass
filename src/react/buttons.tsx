@@ -1,5 +1,12 @@
-import { forwardRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  forwardRef,
+  useContext,
+  type ButtonHTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { setRef, usePress } from './hooks.js'
+import { GlassPlatform } from './platform.js'
 import { classes, Glass, type Surface } from './surfaces.js'
 import { useGlass } from './use-glass.js'
 
@@ -123,8 +130,9 @@ export function rove(event: KeyboardEvent<HTMLElement>) {
 }
 
 /**
- * A toolbar or a navigation bar: not glass itself (what scrolls under it shows), its buttons and
- * groups each their own glass; arrow keys move along them.
+ * A toolbar or a navigation bar: not glass itself, its buttons and groups each their own glass;
+ * arrow keys move along them. On iOS what scrolls under it shows; on the Mac its items lie on a
+ * band of its own, the page beneath all but hidden, as a window's toolbar is.
  */
 export function Toolbar({
   label,
@@ -140,6 +148,7 @@ export function Toolbar({
       role="toolbar"
       aria-label={label}
       className={classes('meniscus-glass-toolbar', className)}
+      data-platform={useContext(GlassPlatform)}
       onKeyDown={rove}
     >
       {children}

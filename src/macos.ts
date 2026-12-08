@@ -121,9 +121,24 @@ const button = {
   pointerLight: true,
 } satisfies Material
 
+/*
+ * A toolbar's glass, its groups' and its search field's (macOS 27's window toolbar, read off the
+ * native A/B): a button's bend, rim and outlines, its tone fitted over the band the toolbar lies
+ * on (css/controls.css): light 118.6 + 0.524·X (235 → 241.7, 252 → 250.6), dark 44.1 + 0.805·X
+ * (58 → 90.8, 80 → 108.5), a button's colour gain.
+ */
+const toolbar = {
+  ...button,
+  tone: {
+    light: { curve: [118.6, 0.524], gain: 0.9 },
+    dark: { curve: [44.1, 0.805], gain: 1 },
+  },
+} satisfies Material
+
 /** The macOS materials (`macos.*`) besides the Dock's and a pane's. */
 export const macos = {
   'macos.button': button,
+  'macos.toolbar': toolbar,
   /*
    * A window's sidebar: SwiftUI's NavigationSplitView on macOS 27, read off the native A/B
    * (scripts/native-ab). All but opaque: over grey 128 light 198, dark 82; fitted over the picture

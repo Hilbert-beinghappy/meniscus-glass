@@ -128,6 +128,11 @@ ASSERTIONS = [
     # and more). One accent serves every control, and the Mac's sidebar draws its own up to ΔE 5
     # from it ((0, 113, 245) against #007aff light, (0, 122, 255) against #0088ff dark): held to 6.
     ("macos", r"sidebar", "base", ["ink.colour"], 6, BOTH, FLAT, "Mac sidebar: selected row"),
+    # The Mac's toolbar: 52 tall over a band of its own (235 light, 58 dark over grey 128), its
+    # items merged into one capsule of glass on it beside the search field's (242 and 91 there).
+    ("macos", r"toolbar\.group", "base", ["width", "height"], 1, BOTH, FLAT, "Mac toolbar: band"),
+    ("macos", r"toolbar\.group", "base", ["body.deltaE"], 4, BOTH, FLAT,
+     "Mac toolbar: band and glass"),
     # Text as thin as the platform's.
     ("macos ios", r"button\.glass\.(regular|large|cjk)|textfield\.roundedBorder|label\.cjk",
      "base", ["ink.stroke"], 0.15, BOTH, FLAT, "text: stroke"),
