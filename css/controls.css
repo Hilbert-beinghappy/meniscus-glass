@@ -479,6 +479,11 @@
   font-size: 13px;
   font-weight: 460;
 }
+/* Dark, Chromium draws light text on a dark ground heavier than AppKit does (0.09 for SF, 0.29 for
+   PingFang, which has no 460 and takes its Medium): regular there. */
+[data-theme='dark'] .meniscus-glass-button[data-platform='macos'] {
+  font-weight: 400;
+}
 .meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='small'] {
   border-radius: 5px;
   padding-inline: 12px;
