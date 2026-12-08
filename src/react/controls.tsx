@@ -144,10 +144,11 @@ export function Toggle({
 
 /*
  * A selection that moves between items (a segmented control's, a tab bar's): at rest it lies
- * under the selected item; pressed it rises into the `thumb` role's glass, a little larger, and
- * dragged from the selected item it follows the pointer between the items and past the ends with
- * some give, landing on the nearest. The keys move it as the pointer does. `item` gives each
- * item's button what it needs; the thumb is `glass`.
+ * under the selected item, `inset` in from its edges; pressed it rises into the `thumb` role's
+ * glass, swelling about its middle by `held` (across, down), and dragged from the selected item it
+ * follows the pointer between the items and past the ends with some give, landing on the nearest.
+ * The keys move it as the pointer does. `item` gives each item's button what it needs; the thumb
+ * is `glass`.
  */
 function useSegments<T extends string>({
   items,
@@ -155,6 +156,8 @@ function useSegments<T extends string>({
   onChange,
   disabled,
   kind,
+  inset,
+  held,
   role,
   material,
 }: {
@@ -163,6 +166,8 @@ function useSegments<T extends string>({
   onChange: (value: T) => void
   disabled: boolean
   kind: 'tabs' | 'radio'
+  inset: number
+  held: readonly [number, number]
 } & Surface) {
   const root = useRef<HTMLDivElement>(null),
     glass = useGlass<HTMLSpanElement>({ role: role!, material, dynamic: true })
@@ -181,19 +186,19 @@ function useSegments<T extends string>({
       p = reduced ? 0 : pressure,
       velocity = reduced ? 0 : Math.min(0.05, Math.abs(s.x.velocity) / 4000)
     thumb.style.width = `${s.width.value}px`
-    thumb.style.transform = `translateX(${s.x.value}px) scale(${1 + 0.04 * p + velocity},${1 + 0.08 * p - velocity * 0.4})`
+    thumb.style.transform = `translateX(${s.x.value}px) scale(${1 + (held[0] - 1) * p + velocity},${1 + (held[1] - 1) * p - velocity * 0.4})`
     glass.setStrength(pressure)
   })
   const target = (snap = false) => {
     const selected = buttons().find((button) => button.dataset.value === latest.current.value)
     if (!selected) return
     if (snap || !initialized.current) {
-      values.x.snap(selected.offsetLeft)
-      values.width.snap(selected.offsetWidth)
+      values.x.snap(selected.offsetLeft + inset)
+      values.width.snap(selected.offsetWidth - 2 * inset)
       initialized.current = true
     } else {
-      values.x.aim(selected.offsetLeft, springs.select)
-      values.width.aim(selected.offsetWidth, springs.select)
+      values.x.aim(selected.offsetLeft + inset, springs.select)
+      values.width.aim(selected.offsetWidth - 2 * inset, springs.select)
     }
     wake()
   }
@@ -266,8 +271,8 @@ function useSegments<T extends string>({
           if (!moved && Math.abs(dx) < 4) return
           moved = true
           const all = buttons(),
-            first = all[0]!.offsetLeft,
-            last = all.at(-1)!.offsetLeft,
+            first = all[0]!.offsetLeft + inset,
+            last = all.at(-1)!.offsetLeft + inset,
             raw = initial + dx
           const x = reducedMotion()
             ? clamp(raw, first, last)
@@ -278,9 +283,9 @@ function useSegments<T extends string>({
                 : raw
           values.x.snap(x)
           const nearest = all.reduce((a, b) =>
-            Math.abs(a.offsetLeft - x) < Math.abs(b.offsetLeft - x) ? a : b,
+            Math.abs(a.offsetLeft + inset - x) < Math.abs(b.offsetLeft + inset - x) ? a : b,
           )
-          values.width.aim(nearest.offsetWidth, springs.select)
+          values.width.aim(nearest.offsetWidth - 2 * inset, springs.select)
           wake()
         },
         (reason) => {
@@ -290,17 +295,16 @@ function useSegments<T extends string>({
           if (moved) swallowDragClick()
           if (moved && reason === 'up') {
             swallowDragClick()
-            const nearest = buttons().reduce((a, b) =>
-              Math.abs(a.offsetLeft - values.x.value) < Math.abs(b.offsetLeft - values.x.value)
-                ? a
-                : b,
-            )
+            const x = values.x.value - inset,
+              nearest = buttons().reduce((a, b) =>
+                Math.abs(a.offsetLeft - x) < Math.abs(b.offsetLeft - x) ? a : b,
+              )
             if (nearest.dataset.value !== latest.current.value) {
               nearest.click()
               nearest.focus({ preventScroll: true })
             }
-            values.x.aim(nearest.offsetLeft, springs.select)
-            values.width.aim(nearest.offsetWidth, springs.select)
+            values.x.aim(nearest.offsetLeft + inset, springs.select)
+            values.width.aim(nearest.offsetWidth - 2 * inset, springs.select)
           } else target()
           wake()
         },
@@ -311,9 +315,16 @@ function useSegments<T extends string>({
 }
 
 /*
- * A segmented control: its selection at rest a raised pill of the Dock's glass on the Mac, the
- * opaque chip on iOS (css/controls.css); held, the `thumb` role's glass.
+ * A segmented control (css/controls.css): its selection at rest the Mac's accent, the whole
+ * segment; iOS's chip, 2pt in from its segment. Held, the `thumb` role's glass: iOS's swells
+ * about its middle from the 51 by 28 chip into a 75 by 44.5 lens; the Mac's keeps its size, as
+ * AppKit's controls do (measured: scripts/native-ab).
  */
+const selections = {
+  macos: { inset: 0, held: [1, 1] },
+  ios: { inset: 2, held: [75 / 51, 44.5 / 28] },
+} as const
+
 export function Segmented<T extends string>({
   label,
   items,
@@ -337,6 +348,7 @@ export function Segmented<T extends string>({
     onChange,
     disabled,
     kind,
+    ...selections[useContext(GlassPlatform)],
     role,
     material,
   })
@@ -392,6 +404,8 @@ export function TabBar<T extends string>({
       onChange,
       disabled,
       kind: 'tabs',
+      inset: 0,
+      held: [1.04, 1.08],
       role: 'thumb',
     }),
     bar = useGlass<HTMLSpanElement>({ role, material })

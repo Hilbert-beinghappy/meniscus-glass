@@ -187,7 +187,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
 | `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（强调色底、白字，`.glassProminent`；停用时退成玻璃）/ `destructive`（玻璃，字是危险色）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形，iOS 上几乎看不出底、字是强调色）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按住照平台（`usePress`，原生对照实测）：iOS 连字放大到 1.17 倍、从按住的地方亮起，Mac 不放大、浅色变暗深色变亮，圆按钮 1.08 倍；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
-| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；开关 Mac 54×24、开时强调色，iOS 63×28、开时系统绿，按住时 iOS 的拇指鼓成 59×39 的透镜、Mac 的不变大（原生对照实测）；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
+| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜，iOS 上鼓得比控件还大（开关 59×39、分段控件 75×44.5），Mac 上不变大；开关 Mac 54×24、开时强调色，iOS 63×28、开时系统绿；分段控件各项等宽，Mac 选中的一段是强调色、白字，iOS 选中块是内缩 2 的白色胶囊（以上原生对照实测）；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | `control`（iOS） | iOS 是一条胶囊，中间一条分隔；Mac 是 AppKit 的步进器：上下两个箭头叠在 20×24 的淡底方块里，给 `role` 才是玻璃；到头的一半禁用 |
 | `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认照平台画，不是玻璃：Mac 是 24 高的半透明浅底、外面一圈细边（搜索框是同样的胶囊），iOS 是 34 高的白底（搜索框是 44 高的 tertiary 填色胶囊）；给的宽是整个框的宽；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
@@ -343,7 +343,7 @@ glass.dispose()
 - `attachGlassTrack(track, { material, spacing, thumb })`：滑块按住时从轨道里鼓出来接住拇指的玻璃（上面玻璃组一节）。
 - `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 
-控件的样式变量（`--accent`、`--toggle-off`、`--seg-thumb` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。
+控件的样式变量（`--accent`、`--toggle-off`、`--tab-chip` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。
 
 ## 设计
 

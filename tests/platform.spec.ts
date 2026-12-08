@@ -24,9 +24,9 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *   7. a switch is not its platform's size (measured: scripts/native-ab): on iOS other than 63×28
  *      with a 37×24 thumb, on macOS other than 54×24 with a 32×20 one; or, on, its thumb does not
  *      travel to 2pt from the track's end;
- *   8. iOS's segmented selection at rest is not the opaque chip: its middle is not
- *      [235, 234, 239] dark (measured) or white light (inferred) over any backdrop, or it is glass
- *      (`data-refracting`) at rest.
+ *   8. iOS's segmented selection at rest is not its chip (measured): light, its middle is not
+ *      white over any backdrop; dark, not 0.29 of [237, 237, 247] over the track's 0.24 of
+ *      [118, 118, 128] over the backdrop; or it is glass (`data-refracting`) at rest.
  * Each role's material and the numbers read are written as the test's output (platform.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -186,7 +186,7 @@ for (const platform of ['ios', 'macos'] as const)
   })
 
 for (const theme of ['light', 'dark'] as const)
-  test(`8. iOS's segmented selection at rest is the opaque chip (${theme})`, async ({ page }) => {
+  test(`8. iOS's segmented selection at rest is its chip (${theme})`, async ({ page }) => {
     const read: Record<string, number[]> = {}
     for (const backdrop of ['grey=30', 'rgb=200,60,40']) {
       await open(page, 'controls', { platform: 'ios', theme, extra: backdrop })
@@ -194,12 +194,21 @@ for (const theme of ['light', 'dark'] as const)
       await page.waitForTimeout(600)
       await expect(chip).not.toHaveAttribute('data-refracting')
       const box = (await chip.boundingBox())!
-      // Beside the label, inside the bright edge.
+      // Beside the label.
       read[backdrop] = await pixel(page, box.x + 5, box.y + box.height / 2)
     }
     evidence[`chip/${theme}`] = read
-    const meant = theme === 'dark' ? [235, 234, 239] : [255, 255, 255]
-    for (const shown of Object.values(read))
-      for (const [k, level] of shown.entries())
-        expect(Math.abs(level - meant[k]!)).toBeLessThanOrEqual(2)
+    const over = (top: number[], alpha: number, under: number[]) =>
+      top.map((level, k) => level * alpha + under[k]! * (1 - alpha))
+    for (const [backdrop, under] of [
+      ['grey=30', [30, 30, 30]],
+      ['rgb=200,60,40', [200, 60, 40]],
+    ] as const) {
+      const meant =
+        theme === 'dark'
+          ? over([237, 237, 247], 0.29, over([118, 118, 128], 0.24, [...under]))
+          : [255, 255, 255]
+      for (const [k, level] of read[backdrop]!.entries())
+        expect(Math.abs(level - meant[k]!), `${backdrop} ${k}`).toBeLessThanOrEqual(2)
+    }
   })

@@ -16,7 +16,6 @@
   --fill-control: rgba(20, 34, 64, 0.065);
   --fill-bordered: rgb(0 0 0 / 0.06);
   --toggle-off: rgba(20, 34, 64, 0.16);
-  --seg-thumb: rgb(255 255 255 / 0.24);
   --fill-selected: rgb(20 34 64 / 0.08);
   --tab-chip: rgb(20 34 64 / 0.07);
   /* What is not glass but a control's own surface (a text field, a checkbox): opaque, under an
@@ -40,9 +39,6 @@
   --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
   --shadow-floating: 0 0 0 0.5px rgb(20 30 50 / 0.12), 0 24px 60px rgb(16 24 40 / 0.22);
   --r-capsule: 999px;
-  --h-regular: 24px;
-  --space-1: 2px;
-  --space-5: 12px;
 }
 :where(:root[data-theme='dark']) {
   --accent: #0088ff;
@@ -55,7 +51,6 @@
   --fill-control: rgba(255, 255, 255, 0.09);
   --fill-bordered: rgb(255 255 255 / 0.09);
   --toggle-off: rgba(255, 255, 255, 0.18);
-  --seg-thumb: rgb(255 255 255 / 0.12);
   --fill-selected: rgb(255 255 255 / 0.12);
   --tab-chip: rgb(255 255 255 / 0.12);
   --field: #26282e;
@@ -88,19 +83,24 @@
   font: inherit;
   color: inherit;
 }
-/* AppKit's regular segmented control: 24pt, a 6pt corner, its segments concentric within. */
+/*
+ * The Mac's segmented control (macOS 27, measured: scripts/native-ab): 24pt, a 6pt corner, its
+ * segments one width side by side, the widest label 12⅓ in from each end (60 for "Three"); the
+ * track a faint fill, the selected segment the accent under a white label, the others' labels in
+ * the text's colour.
+ */
 .meniscus-glass-segment {
   /* Over a picture of one's own its track is a piece of content's frost (materials.css). */
-  --frost-radius: var(--r-capsule);
+  --frost-radius: 6px;
   --frost-fill: var(--fill-control);
   position: relative;
-  display: inline-flex;
-  gap: var(--space-1);
-  height: var(--h-regular);
-  padding: var(--space-1);
-  border-radius: var(--r-capsule);
+  /* Stretched across a column, the segments share the width, one width each. */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: 24px;
+  border-radius: 6px;
   background: var(--fill-code);
-  box-shadow: inset 0 0 0 var(--line) var(--separator);
   flex-shrink: 0;
   user-select: none;
   /* One control: in a title bar, the gaps between its buttons press it rather than drag the window. */
@@ -109,20 +109,17 @@
 .meniscus-glass-segment button {
   position: relative;
   z-index: 1;
-  /* Stretched across a column, the buttons share the width instead of leaving it at the end. */
-  flex: 1 0 auto;
-  border-radius: var(--r-capsule);
-  min-width: 64px;
-  padding: 0 var(--space-5);
-  font-size: 12px;
+  border-radius: inherit;
+  padding: 0 12.33px;
+  font-size: 13px;
   line-height: 16px;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 460;
+  color: var(--text-primary);
   touch-action: none;
 }
 .meniscus-glass-segment button[aria-selected='true'],
 .meniscus-glass-segment button[aria-checked='true'] {
-  color: var(--text-primary);
+  color: var(--accent-on);
   background: none;
 }
 /* Disabled, its items and its selection at 0.4; the track, a fill, stays (as a glass control's
@@ -130,21 +127,19 @@
 .meniscus-glass-segment:has(> button:disabled) > * {
   opacity: 0.4;
 }
+/* The selection: not glass at rest; held, the clear lens (glass.ts) over what is left of it. */
 .meniscus-glass-segment-thumb {
   position: absolute;
-  top: var(--space-1);
+  top: 0;
   left: 0;
-  height: calc(var(--h-regular) - 2 * var(--space-1));
-  border-radius: var(--r-capsule);
+  height: 100%;
+  border-radius: inherit;
   pointer-events: none;
   background: color-mix(
     in srgb,
-    var(--seg-thumb) calc(100% - var(--glass-pressure, 0) * 60%),
+    var(--accent) calc(100% - var(--glass-pressure, 0) * 60%),
     transparent
   );
-  box-shadow: 0 1px 3px #0002;
-  /* At rest a raised pill of the Dock's glass; held, the clear lens (glass.ts). */
-  backdrop-filter: blur(var(--glass-blur)) var(--glass-native) var(--seal,);
 }
 .meniscus-glass-segment-thumb[data-refracting] {
   backdrop-filter: var(--glass-lens);
@@ -215,47 +210,44 @@
   --toggle-shadow: 0.195;
 }
 /*
- * iOS 26's segmented control (measured in an app, dark): a 32pt track filled +23 over what lies
- * behind it, its selection at rest an opaque chip [235, 234, 239] as tall as the track, with a +16
- * edge all round. Light, a white chip on a grey fill (inferred). Held, the chip clears into the
- * `thumb` glass.
+ * iOS's segmented control (iOS 27, measured: scripts/native-ab): a 32pt capsule of the system's
+ * faint fill, its segments one width side by side, the widest label 10pt in from each end (55 for
+ * "Three"); the selection a chip 2pt in from its segment (react/controls.tsx), white in the light,
+ * and in the dark a veil, [237, 237, 247] at 0.29 over the track; the selected label semibold in
+ * the text's colour. Held, the chip clears into the `thumb` glass and swells into a 75 by 44.5
+ * lens, its shadow 6 levels deep about 6pt below it (in the thumb's own size, before it swells).
  */
 .meniscus-glass-segment[data-platform='ios'] {
   --seg-chip: #ffffff;
   --seg-track: rgb(118 118 128 / 0.12);
+  --frost-radius: var(--r-capsule);
   height: 32px;
-  padding: 0;
-  gap: 0;
+  border-radius: var(--r-capsule);
   background: var(--seg-track);
-  box-shadow: none;
 }
 [data-theme='dark'] .meniscus-glass-segment[data-platform='ios'] {
-  --seg-chip: rgb(235 234 239);
-  --seg-track: rgb(255 255 255 / 0.1);
+  --seg-chip: rgb(237 237 247 / 0.29);
+  --seg-track: rgb(118 118 128 / 0.24);
 }
 .meniscus-glass-segment[data-platform='ios'] button {
-  min-width: 0;
-  font-size: 13px;
-  color: var(--text-primary);
+  padding: 0 10px;
+  font-weight: 400;
 }
 .meniscus-glass-segment[data-platform='ios']
   button:is([aria-selected='true'], [aria-checked='true']) {
-  color: #000000;
+  color: var(--text-primary);
   font-weight: 600;
 }
 .meniscus-glass-segment[data-platform='ios'] > .meniscus-glass-segment-thumb {
-  top: 0;
-  height: 32px;
+  top: 2px;
+  height: 28px;
   background: color-mix(
     in srgb,
     var(--seg-chip) calc(100% - var(--glass-pressure, 0) * 100%),
     transparent
   );
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / calc(0.8 - var(--glass-pressure, 0) * 0.8));
-}
-.meniscus-glass-segment[data-platform='ios']
-  > .meniscus-glass-segment-thumb:not([data-refracting]) {
-  backdrop-filter: none;
+  box-shadow: 0 calc(var(--glass-pressure, 0) * 6.6px) calc(var(--glass-pressure, 0) * 3.1px)
+    rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.047));
 }
 /*
  * The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. The track
@@ -357,10 +349,6 @@
   .meniscus-glass-slider-track
   > span {
   background: color-mix(in srgb, currentColor 5%, transparent);
-}
-[data-opaque='true']
-  :is(.meniscus-glass-segment-thumb, .meniscus-glass-slider-thumb, .meniscus-glass-toggle-thumb) {
-  background: var(--control);
 }
 [data-contrast='true'] .meniscus-glass-segment-thumb {
   background: var(--accent);
