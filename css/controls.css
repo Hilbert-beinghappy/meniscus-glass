@@ -739,23 +739,36 @@
   height: 36px;
 }
 /*
- * A stepper. iOS's: a 94 by 32 capsule, − and + halved by a line (inferred: UIStepper's size).
- * The Mac's (AppKit's, measured: scripts/native-ab): its arrows (11 by 6) stacked in a 20 by 24
- * box of the bordered fill with a 6pt corner, up over down, a line of the label's colour at 0.27
- * between them, 3 in from each side.
+ * A stepper, not glass unless given a role (measured: scripts/native-ab). iOS's (UIStepper's): a
+ * 93 by 32 capsule of a faint fill (60 60 67 at 0.09, 235 235 245 at 0.08 dark: 122 over grey
+ * 128, 136 dark), − and + (13 across, strokes 1.75) in the label's colour, halved by a line 1 wide
+ * and 24 tall of the same grey at 0.29 (104 there, 165 dark). The Mac's (AppKit's): its arrows (11 by 6) stacked in a
+ * 20 by 24 box of the bordered fill with a 6pt corner, up over down, in the label colour (the
+ * text's at 0.85, as a bordered button's), a line of the text's colour at 0.27 between them, 3 in
+ * from each side.
  */
 .meniscus-glass-stepper {
   display: inline-flex;
   align-items: stretch;
   height: 32px;
   border-radius: var(--r-capsule);
-  font-size: 20px;
+}
+.meniscus-glass-stepper[data-platform='ios']:not([data-glass]) {
+  background: rgb(60 60 67 / 0.09);
+}
+[data-theme='dark'] .meniscus-glass-stepper[data-platform='ios']:not([data-glass]) {
+  background: rgb(235 235 245 / 0.08);
 }
 .meniscus-glass-stepper > button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 47px;
+  width: 46px;
+}
+.meniscus-glass-stepper-sign {
+  display: block;
+  width: 13px;
+  height: 13px;
 }
 .meniscus-glass-stepper > button:first-child {
   border-radius: var(--r-capsule) 0 0 var(--r-capsule);
@@ -771,6 +784,7 @@
 }
 .meniscus-glass-stepper[data-platform='macos']:not([data-glass]) {
   background: var(--fill-bordered);
+  color: color-mix(in srgb, currentColor 85%, transparent);
 }
 .meniscus-glass-stepper[data-platform='macos'] > button {
   width: auto;
@@ -785,6 +799,7 @@
   display: block;
   width: 12px;
   height: 7px;
+  overflow: visible;
 }
 .meniscus-glass-stepper > button:active:not(:disabled) {
   background: var(--hl);
@@ -794,14 +809,17 @@
 }
 .meniscus-glass-stepper-line {
   width: 1px;
-  margin: 6px 0;
-  background: var(--separator);
+  margin: 4px 0;
+  background: rgb(60 60 67 / 0.29);
+}
+[data-theme='dark'] .meniscus-glass-stepper-line {
+  background: rgb(235 235 245 / 0.29);
 }
 .meniscus-glass-stepper[data-platform='macos'] > .meniscus-glass-stepper-line {
   width: auto;
   height: 1px;
   margin: 0 3px;
-  background: color-mix(in srgb, currentColor 27%, transparent);
+  background: color-mix(in srgb, currentColor 32%, transparent);
 }
 /*
  * Fields (react/fields.tsx), the width given the whole field's. Given a role (a composer, iOS's

@@ -164,25 +164,39 @@ export function Toolbar({
   )
 }
 
-/** An arrow of the Mac's stepper: up, or down. */
-const Arrow = ({ down = false }: { down?: boolean }) => (
-  <svg className="meniscus-glass-stepper-arrow" viewBox="0 0 12 7" aria-hidden="true">
-    <path
-      d={down ? 'M1.25 1 6 5.75 10.75 1' : 'M1.25 6 6 1.25 10.75 6'}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-)
+/**
+ * A stepper's sign: the Mac's up or down arrow, 11 across with its apex on a pixel's middle (in a
+ * box of 12, laid out on whole pixels); iOS's − or +, 13 across, its strokes 1.75 with round ends.
+ */
+const Sign = ({ mac, more }: { mac: boolean; more: boolean }) =>
+  mac ? (
+    <svg className="meniscus-glass-stepper-arrow" viewBox="0 0 12 7" aria-hidden="true">
+      <path
+        d={more ? 'M0.75 6.25 5.5 0.9 10.25 6.25' : 'M0.75 0.75 5.5 6 10.25 0.75'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ) : (
+    <svg className="meniscus-glass-stepper-sign" viewBox="0 0 13 13" aria-hidden="true">
+      <path
+        d={more ? 'M0.875 6.5h11.25M6.5 0.875v11.25' : 'M0.875 6.5h11.25'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
 
 /**
  * A stepper, a group of two buttons; a half pressed lights, and at its end a half is disabled, its
- * content at 0.4. iOS's: one capsule of the `control` glass (or the role given), − and + halved by
- * a line. The Mac's (AppKit's): its up and down arrows stacked in a box of the bordered fill, up
- * over down, not glass unless given a role or a material.
+ * content at 0.4. Not glass unless given a role or a material, as the platforms draw it: iOS's a
+ * capsule of a faint fill, − and + halved by a line; the Mac's (AppKit's) its up and down arrows
+ * stacked in a box of the bordered fill, up over down.
  */
 export function Stepper({
   label,
@@ -206,7 +220,7 @@ export function Stepper({
   className?: string
 }) {
   const mac = useContext(GlassPlatform) === 'macos',
-    glassy = !mac || role !== undefined || material !== undefined,
+    glassy = role !== undefined || material !== undefined,
     glass = useGlass<HTMLDivElement>({ role: role ?? 'control', material }, glassy)
   const less = (
       <button
@@ -215,7 +229,9 @@ export function Stepper({
         disabled={disabled || value - step < min}
         onClick={() => onChange(value - step)}
       >
-        <span className="meniscus-glass-content">{mac ? <Arrow down /> : '−'}</span>
+        <span className="meniscus-glass-content">
+          <Sign mac={mac} more={false} />
+        </span>
       </button>
     ),
     more = (
@@ -225,7 +241,9 @@ export function Stepper({
         disabled={disabled || value + step > max}
         onClick={() => onChange(value + step)}
       >
-        <span className="meniscus-glass-content">{mac ? <Arrow /> : '+'}</span>
+        <span className="meniscus-glass-content">
+          <Sign mac={mac} more />
+        </span>
       </button>
     ),
     line = <span className="meniscus-glass-stepper-line" aria-hidden="true" />
