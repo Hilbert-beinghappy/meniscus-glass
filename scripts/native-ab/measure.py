@@ -247,7 +247,7 @@ def sides(crop: np.ndarray, ref: np.ndarray, box, row: int | None = None) -> dic
                 "sum": round(float(np.clip(dark, None, 0).sum()) / SCALE, 1),
             }
         record["_profile"] = {"offsets": offsets.tolist(), "rgb": np.round(rgb, 1).tolist(),
-                              "backdrop": np.round(base, 1).tolist()}
+                              "under": np.round(base, 1).tolist()}
         out[name] = record
     return out
 
