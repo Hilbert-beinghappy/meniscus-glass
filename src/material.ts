@@ -289,6 +289,19 @@ export interface Material {
   pointerLight?: boolean
 }
 
+/**
+ * The material passing none of its backdrop's colour: each appearance's tone with its gain 0, so
+ * the glass is the grey its backdrop's luminance gives (none given: that luminance itself).
+ */
+export function colourless(material: Material): Material {
+  const grey = (tone: Tone): Tone => ({ ...tone, gain: 0 }),
+    tone = material.tone ?? { curve: [0, 1], gain: 1 }
+  return {
+    ...material,
+    tone: 'dark' in tone ? { light: grey(tone.light), dark: grey(tone.dark) } : grey(tone),
+  }
+}
+
 /** The blur σ (pt) for glass of this short side, or none to leave the stylesheet's. */
 export function blurOf(material: Material, short: number) {
   const blur = material.blur

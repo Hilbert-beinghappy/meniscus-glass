@@ -6,6 +6,7 @@ import {
   materials,
   roles,
   setGlassEnvironment,
+  type Material,
   type MaterialId,
   type Platform,
   type Role,
@@ -103,7 +104,7 @@ const inspect = {
       outside: element.style.getPropertyValue('--glass-outside'),
     }
   },
-  async probe(like: HTMLElement, material: MaterialId, images = true, light?: number) {
+  async probe(like: HTMLElement, material: MaterialId | Material, images = true, light?: number) {
     const box = like.getBoundingClientRect(),
       element = document.createElement('div'),
       root = document.documentElement,
