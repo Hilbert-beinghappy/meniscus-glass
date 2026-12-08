@@ -62,6 +62,12 @@
 :where(:root[data-contrast='true']) {
   --fill-sheet: color-mix(in srgb, var(--fill-opaque) 97%, transparent);
 }
+/* iOS's text drawn as iOS draws it, its strokes not thickened (Chromium's font smoothing on macOS
+   widens a 17pt stroke about 0.25pt over iOS's own; the Mac's own text is smoothed as Chromium's
+   is: scripts/native-ab), at no specificity. */
+:where([data-platform='ios']) {
+  -webkit-font-smoothing: antialiased;
+}
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */
 :where(.meniscus-glass-segment button, .meniscus-glass-toggle) {
@@ -375,9 +381,10 @@
 /*
  * Buttons (react/buttons.tsx). iOS's capsule is 44 tall (measured: a 92 by 44 capsule), its round
  * and toolbar buttons 44 (inferred); the Mac's 28, a toolbar's 32 (inferred). Small and large are
- * the Mac's 24 and 36 (AppKit's regular and extra large) and iOS's 34 and 52 (inferred), their
- * text 12, 13 and 14 on the Mac, 15, 17 and 17 on iOS. A capsule's label starts where its round
- * end ends (half its height in), and a capsule is at least twice as wide as it is tall, so a
+ * the Mac's 24 and 36 (AppKit's regular and extra large) and iOS's 34 and 50 (measured), their
+ * text 13 on the Mac and 17 on iOS at every size (below). A capsule's label starts where its round
+ * end ends (half its height in) unless its platform says otherwise, and a capsule is at least
+ * twice as wide as it is tall, so a
  * one-character label still reads as a button, not a dot (Yuki Desktop's 64 at 24 before). Its
  * label wraps, balanced, the capsule as tall as it needs, never wider than where it sits.
  */
@@ -421,12 +428,38 @@
   --button-height: 36px;
   font-size: 14px;
 }
+/* The Mac's (macOS 27, measured: scripts/native-ab): 13pt text at every size, a little heavier than
+   regular (460: at 1x Chromium draws a lighter stroke than AppKit), a small (AppKit's regular)
+   button a rounded rectangle with a 5pt corner 12pt in from its label, a regular one a capsule
+   14pt in, a large one 18pt in. */
+.meniscus-glass-button[data-platform='macos'] {
+  font-size: 13px;
+  font-weight: 460;
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='small'] {
+  border-radius: 5px;
+  padding-inline: 12px;
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='regular'] {
+  padding-inline: 14px;
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='large'] {
+  padding-inline: 18px;
+}
+/* iOS's (iOS 27, measured): 17pt regular text at every size, a capsule (h − 9) / 2 in from its
+   label, 34 and 50 tall small and large, and so narrower than twice its height (75 and 91 for
+   "Button"): at least 1.75 times. */
+.meniscus-glass-button[data-platform='ios'][data-kind='capsule'] {
+  min-width: calc(1.75 * var(--button-height));
+  padding-inline: calc((var(--button-height) - 9px) / 2);
+  font-weight: 400;
+}
 .meniscus-glass-button[data-platform='ios'][data-size='small'] {
   --button-height: 34px;
-  font-size: 15px;
+  font-size: 17px;
 }
 .meniscus-glass-button[data-platform='ios'][data-size='large'] {
-  --button-height: 52px;
+  --button-height: 50px;
   font-size: 17px;
 }
 .meniscus-glass-button:is([data-kind='round'], [data-kind='toolbar']) {

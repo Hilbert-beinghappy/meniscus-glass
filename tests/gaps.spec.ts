@@ -14,7 +14,7 @@ import { expectRole, open, pixel } from './helpers.js'
  *      accent; secondary is not
  *      the `control` glass;
  *   3. a size is not the platform's: small, regular and large are not 24, 28 and 36 tall on the
- *      Mac, 34, 44 and 52 on iOS;
+ *      Mac, 34, 44 and 50 on iOS;
  *   4. loading does not hold it: the button is not disabled and `aria-busy`, it shows no spinner,
  *      or a click reaches onClick;
  *   5. a long label is cut: in a column narrower than it, a capsule's label does not wrap (the
@@ -129,7 +129,7 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
     for (const name of ['Small', 'Regular', 'Large'])
       heights.push((await page.getByRole('button', { name }).boundingBox())!.height)
     read[`sizes/${platform}`] = heights
-    expect(heights).toEqual(platform === 'macos' ? [24, 28, 36] : [34, 44, 52])
+    expect(heights).toEqual(platform === 'macos' ? [24, 28, 36] : [34, 44, 50])
   }
 
   // 4.

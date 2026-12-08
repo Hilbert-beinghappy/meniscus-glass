@@ -77,7 +77,7 @@ const state = query.get('state') ?? 'base'
 setGlassEnvironment({ theme })
 installGlassFilters()
 
-document.body.style.cssText = `margin:0;width:${layout.size.width}px;height:${layout.size.height}px;overflow:hidden;font:${platform === 'ios' ? 17 : 13}px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;color:${theme === 'dark' ? '#fff' : '#000'}`
+document.body.style.cssText = `margin:0;width:${layout.size.width}px;height:${layout.size.height}px;overflow:hidden;font:${platform === 'ios' ? 17 : 13}px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;color:${theme === 'dark' ? '#fff' : '#000'}${platform === 'ios' ? ';-webkit-font-smoothing:antialiased' : ''}`
 paintBackdrop(
   new URLSearchParams(
     query.get('backdrop') === 'flat' ? 'backdrop=flat&grey=128' : 'backdrop=picture',

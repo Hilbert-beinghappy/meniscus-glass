@@ -16,7 +16,7 @@ export type ButtonKind = 'round' | 'capsule' | 'toolbar'
  * a frost that comes and goes, which no glass can be drawn on).
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'plain' | 'destructive' | 'borderless'
-/** The Mac's 24, 28 and 36; iOS's 34, 44 and 52. */
+/** The Mac's 24, 28 and 36; iOS's 34, 44 and 50. */
 export type ButtonSize = 'small' | 'regular' | 'large'
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role'> &
   Surface & {

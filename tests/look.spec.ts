@@ -12,10 +12,11 @@ import { open } from './helpers.js'
  *      of its own instead of its label alone;
  *   2. an unchecked checkbox is see-through: its box is not opaque (white light, dark grey dark)
  *      or has no visible edge; disabled, the box is not still opaque under the label's 0.4;
- *   3. a button's size is out of proportion: small, regular and large are not 24, 28 and 36 tall
- *      on the Mac (34, 44 and 52 on iOS), its padding at either side is less than half its
- *      height, a one-character label makes it narrower than 1.6 times its height, or a smaller
- *      size has a larger font;
+ *   3. a button's size is not the platform's (measured: scripts/native-ab): small, regular and
+ *      large are not 24, 28 and 36 tall on the Mac (34, 44 and 50 on iOS); the Mac's small is not
+ *      a rounded rectangle with a 5pt corner, or a larger one not a capsule; its label is not 12,
+ *      14 and 18 in from its ends on the Mac ((h − 9) / 2 on iOS), or not one size (13 on the Mac,
+ *      17 on iOS); a one-character label makes it narrower than 1.6 times its height;
  *   4. a text field is glass: a TextField, SearchField or TextArea on its own (or in a settings
  *      row) has a backdrop filter or a see-through fill, or no visible edge, instead of an opaque
  *      field (white light, dark grey dark); disabled, it does not fade whole to 0.4; a field given
@@ -150,23 +151,24 @@ for (const theme of themes)
   })
 
 for (const platform of platforms)
-  test(`3. button sizes keep a capsule's proportions (${platform})`, async ({ page }) => {
+  test(`3. button sizes are the platform's (${platform})`, async ({ page }) => {
     await open(page, 'look', { platform })
     const read: Record<string, unknown> = {}
-    const heights = platform === 'macos' ? [24, 28, 36] : [34, 44, 52]
-    const sizes = []
+    const mac = platform === 'macos'
+    const heights = mac ? [24, 28, 36] : [34, 44, 50]
     for (const [index, name] of ['小', '一般', '大'].entries()) {
-      const look = await style(button(page, name))
-      sizes.push(look)
+      const look = await style(button(page, name)),
+        height = heights[index]!
       read[name] = look
-      expect(look.height, name).toBe(heights[index])
-      expect(look.paddingLeft, `${name}: padding`).toBeGreaterThanOrEqual(look.height / 2)
-      expect(look.paddingRight, `${name}: padding`).toBeGreaterThanOrEqual(look.height / 2)
-      expect(look.width, `${name}: width`).toBeGreaterThanOrEqual(look.height * 1.6)
-      expect(look.radius, `${name}: capsule`).toBeGreaterThanOrEqual(look.height / 2)
+      expect(look.height, name).toBe(height)
+      const inset = mac ? [12, 14, 18][index]! : (height - 9) / 2
+      expect(look.paddingLeft, `${name}: padding`).toBe(inset)
+      expect(look.paddingRight, `${name}: padding`).toBe(inset)
+      expect(look.width, `${name}: width`).toBeGreaterThanOrEqual(height * 1.6)
+      if (mac && index === 0) expect(look.radius, `${name}: rounded rectangle`).toBe(5)
+      else expect(look.radius, `${name}: capsule`).toBeGreaterThanOrEqual(height / 2)
+      expect(look.fontSize, `${name}: text`).toBe(mac ? 13 : 17)
     }
-    expect(sizes[0]!.fontSize).toBeLessThanOrEqual(sizes[1]!.fontSize)
-    expect(sizes[1]!.fontSize).toBeLessThanOrEqual(sizes[2]!.fontSize)
     for (const [name, height] of [
       ['Small', heights[0]],
       ['Large', heights[2]],
