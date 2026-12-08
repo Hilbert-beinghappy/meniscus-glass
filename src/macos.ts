@@ -229,10 +229,15 @@ export const macos = {
    * light, 123 and 141 dark), light +20 and +12, dark +30 and +27; then light +4, +2, +1, dark +6,
    * +3, +2, +1; nothing down its sides. Its shadow is the menu's, measured live: the A/B's capture
    * shows none below it, nor below a sheet or an alert, so it is taken to leave out what a window
-   * casts.
+   * casts. Its blur read over a 32pt bar of the accent laid under it (NSMenu and SwiftUI's
+   * `Menu` alike, measured once beside the A/B: docs/controls.md): σ 12 to 14.4 by channel and
+   * appearance, the bar's middle showing 0.27 to 0.65 of the bar through it, where σ 12 showed
+   * 11 to 42 % more; at 14, 3 and 4 % more dark, 9 and 29 % more light over grey and white (there
+   * the native's bar reads lighter still, as if it were blurred in linear light).
    */
   'macos.menu.app': {
     ...menu,
+    blur: 14,
     rim: rim({
       light: vertical(
         [0.233, 66.8],
