@@ -40,10 +40,12 @@ import { open } from './helpers.js'
  *      (its thumb 32 by 20, 2 in); its pop-up button keeps the bordered fill, or has no 20pt
  *      circle of that fill 3 in from its end behind its chevrons, or is not 24 tall; on iOS its
  *      switch is not the regular 63 by 28, or its pop-up button draws a circle;
- *   7. a disabled control does not fade as the rest do: what it shows (a button's, a select's or
- *      a stepper half's content, a segmented control's items and selection, a switch, a checkbox,
- *      a field) is not at 0.4 in all; the Mac's disabled slider fades, or its fill stays the
- *      accent (AppKit's keeps its track and thumb and greys its fill: scripts/native-ab);
+ *   7. a disabled control does not fade as the rest do: what it shows (a button's or a stepper
+ *      half's content, a segmented control's items and selection, a switch, a checkbox, a field)
+ *      is not at 0.4 in all; the Mac's disabled slider fades, or its fill stays the accent
+ *      (AppKit's keeps its track and thumb and greys its fill: scripts/native-ab); its disabled
+ *      pop-up button fades, or its label is not the tertiary label (the text's at 0.26, AppKit's:
+ *      scripts/native-ab);
  *   8. a row of regular controls is not the platform's (measured: scripts/native-ab): side by
  *      side on the Mac, a button is not 28 tall, a pop-up button, a text field and a stepper not
  *      24 (AppKit's regular size), the stepper not 20 wide, or the pop-up button's label and the
@@ -377,7 +379,6 @@ test('7. every disabled control fades to 0.4', async ({ page }) => {
     'button content': content(button(page, 'Cancel off')),
     'plain content': content(button(page, 'Learn off')),
     'toolbar content': content(button(page, 'Forward')),
-    'select content': page.getByLabel('Locked mode', { exact: true }),
     'stepper half': content(button(page, 'Increase')),
     'segment items': page.getByRole('tablist', { name: 'Locked range' }).getByRole('tab').first(),
     'segment selection': page
@@ -401,6 +402,9 @@ test('7. every disabled control fades to 0.4', async ({ page }) => {
   expect(read).toEqual(Object.fromEntries(Object.keys(faded).map((name) => [name, 0.4])))
   expect(await shown(slider)).toBe(1)
   expect(fill.background).not.toBe(accent.background)
+  const locked = page.getByLabel('Locked mode', { exact: true })
+  expect(await shown(locked)).toBe(1)
+  expect((await rgba(page, (await style(locked)).colour))[3]).toBe(0.26)
 })
 
 test("8. a row of regular controls is each the platform's size", async ({ page }) => {

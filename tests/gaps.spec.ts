@@ -32,9 +32,11 @@ import { expectRole, open, pixel } from './helpers.js'
  *   8. a Select is not a native pop-up: not a combobox named by its `aria-label` with its options,
  *      choosing an option does not reach onChange, no chevron is drawn (hidden from assistive
  *      technology); it is not the platform's (scripts/native-ab): it is glass, the Mac's is not on
- *      the bordered fill 24 tall, iOS's has a fill or its label is not the accent; disabled it is
- *      not disabled, the Mac's not whole at 0.4, iOS's faded instead of grey; given a role it is
- *      not that glass, or disabled its content is not at 0.4;
+ *      the bordered fill 24 tall or its label is not the label colour (the text's at 0.85), iOS's
+ *      has a fill or its label is not the accent; disabled it is not disabled, or it fades whole:
+ *      the Mac's fill is not lighter (black at 0.04) under the tertiary label (the text's at 0.26),
+ *      iOS's label is not grey; given a role it is not that glass, or disabled its content is not
+ *      at 0.4;
  *   9. a Sheet is not a modal dialog: not a <dialog> shown modal in the top layer; the page
  *      behind takes a press; the focus is not within it; Escape does not close it and call
  *      onClose, or the focus does not go back to what opened it; it is not its role's (on the Mac
@@ -262,7 +264,14 @@ for (const platform of platforms)
     if (platform === 'macos') {
       expect(read.mine.fill).toBe(await colourOf(page, await token(page, '--fill-bordered')))
       expect(read.mine.height).toBe(24)
-      expect(read.locked.opacity).toBeCloseTo(0.4, 5)
+      expect(read.mine.colour).toBe(
+        await colourOf(page, 'color-mix(in srgb, currentColor 85%, transparent)'),
+      )
+      expect(read.locked).toMatchObject({
+        opacity: 1,
+        fill: 'rgba(0, 0, 0, 0.04)',
+        colour: await colourOf(page, 'color-mix(in srgb, currentColor 26%, transparent)'),
+      })
     } else {
       expect(read.mine.fill).toBe('rgba(0, 0, 0, 0)')
       expect(read.mine.colour).toBe(await colourOf(page, await token(page, '--accent')))

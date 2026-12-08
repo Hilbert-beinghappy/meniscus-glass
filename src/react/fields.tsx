@@ -154,7 +154,8 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
   )
 })
 
-/** Up and down chevrons: a pop-up button's. */
+/** Up and down chevrons: a pop-up button's, the lower half a pixel further off the upper than
+ *  their box's middle on the Mac (measured: scripts/native-ab). */
 const Chevrons = () => (
   <svg
     className="meniscus-glass-chevrons"
@@ -163,7 +164,7 @@ const Chevrons = () => (
     aria-hidden="true"
   >
     <path
-      d="M0.9 4.1 3.5 1.2l2.6 2.9M0.9 6.9l2.6 2.9 2.6-2.9"
+      d="M0.9 4.1 3.5 1.2l2.6 2.9M0.9 7.45l2.6 2.9 2.6-2.9"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
