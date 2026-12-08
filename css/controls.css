@@ -36,9 +36,10 @@
   --fill-opaque: #ffffff;
   --fill-sidebar: #e6eaf0;
   --fill-toolbar: rgb(255 255 255 / 0.843);
-  /* A sheet on the Mac: the window's opaque face, a line a pixel deep along its top; what lies
-     under a sheet or an alert: the Mac veils the window, iOS dims the page; an iOS alert's
-     buttons and its description (macOS 27 and iOS 27, measured: scripts/native-ab). */
+  /* A sheet on the Mac: the window's opaque face, a line a pixel deep along its top (a window's
+     edge, below a toolbar's band too); what lies under a sheet or an alert: the Mac veils the
+     window, iOS dims the page; an iOS alert's buttons and its description (macOS 27 and iOS 27,
+     measured: scripts/native-ab). */
   --fill-window: #ffffff;
   --edge-window: rgb(0 0 0 / 0.09);
   --scrim-sheet-macos: rgb(180 180 180 / 0.6);
@@ -657,7 +658,8 @@
   }
 }
 /* A group of buttons: one capsule, on the Mac 36 tall and 1 in from its buttons (a toolbar's
-   group, measured: 110 across for three of 36), on iOS 44 and 2 in. */
+   group, measured: 110 across for three of 36), on iOS 44, 2 in and its buttons 10.67 apart (a
+   navigation bar's, measured: 102.67 across for two of 44, 308 px at 3x). */
 .meniscus-glass-group {
   display: inline-flex;
   align-items: center;
@@ -668,6 +670,7 @@
 .meniscus-glass-group[data-platform='ios'] {
   height: 44px;
   padding: 0 2px;
+  gap: 10.67px;
 }
 .meniscus-glass-toolbar {
   display: flex;
@@ -677,9 +680,10 @@
 /*
  * The Mac's toolbar (macOS 27's window toolbar, measured: scripts/native-ab): 52 tall, over a band
  * of its own that its items lie on, the page beneath blurred and all but hidden (`--fill-toolbar`:
- * over grey 128 light 235, dark 58; over a light picture 252 and 80); its groups and its search
- * field 36 tall, 5 in from its start and 12 apart. The band lies under the items as their sibling
- * (::before), so that their glass sees it, and every item over it.
+ * over grey 128 light 235, dark 58; over a light picture 252 and 80), a window's edge just below
+ * it (over grey 128 light 115, dark 138); its groups and its search field 36 tall, 5 in from its
+ * start and 12 apart. The band lies under the items as their sibling (::before), so that their
+ * glass sees it, and every item over it.
  */
 .meniscus-glass-toolbar[data-platform='macos'] {
   position: relative;
@@ -693,6 +697,7 @@
   inset: 0;
   background: var(--fill-toolbar);
   backdrop-filter: blur(20px);
+  box-shadow: 0 var(--line) var(--edge-window);
 }
 .meniscus-glass-toolbar[data-platform='macos'] > * {
   position: relative;
@@ -1112,9 +1117,13 @@
   height: 32px;
   font-weight: 460;
 }
-/* Its icon: what lies before its label. */
+/* Its icon: what lies before its label. Its label 1pt lower than Chromium centres it, as AppKit
+   sets it (measured: scripts/native-ab). */
 .meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item > :not(:last-child) {
   color: var(--accent);
+}
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item > :last-child {
+  translate: 0 1px;
 }
 .meniscus-glass-sidebar-item[aria-current='page'] {
   background: var(--fill-selected);
