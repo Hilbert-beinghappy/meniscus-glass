@@ -6,8 +6,12 @@
 #   scripts/native-ab/run.sh [--platform macos|ios] [out dir]
 #
 # Writes captures to <out>/run, left/right crops (left native, right web) to <out>/<platform>, and
-# the numbers to docs/native-ab/<platform>.{json,md}. Apple's pixels stay in <out>: never commit
-# them.
+# the numbers to docs/native-ab/<platform>.{json,md}, then checks them (check.py) and fails on any
+# assertion not met. Apple's pixels stay in <out>: never commit them.
+#
+# NATIVE=<dir> takes the native captures from <dir> (an earlier run's <out>/run/native, another <out>) instead
+# of capturing them again: after a change to the web side alone, a run then takes as long as the
+# web's captures.
 #
 # macos: needs the Command Line Tools (swiftc), uv, and Screen Recording for the terminal. While
 # the native app (native/macos) runs, its window lies behind every other window and holds the
@@ -36,7 +40,11 @@ server=$!
 trap 'kill $server 2>/dev/null' EXIT INT TERM
 until curl -sf "http://127.0.0.1:$port/native-ab.html" >/dev/null; do sleep 0.2; done
 
-if [ "$platform" = macos ]; then
+if [ -n "${NATIVE:-}" ]; then
+  node scripts/native-ab/capture-web.ts "$out/run" "http://127.0.0.1:$port" \
+    "$(jq .scale "$NATIVE"/manifest*.json | head -1)" "$platform"
+  cp -R "$NATIVE"/. "$out/run/native"
+elif [ "$platform" = macos ]; then
   mkdir -p "$out/build"
   swiftc -O -swift-version 5 -o "$out/build/native-ab" "$root/native/macos/NativeAB.swift"
   scale=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSScreen.mainScreen.backingScaleFactor')
@@ -86,3 +94,4 @@ fi
 mkdir -p docs/native-ab
 uv run -q scripts/native-ab/measure.py "$out/run" "native/$platform/layout.json" "$out/$platform" \
   "docs/native-ab/$platform"
+uv run -q scripts/native-ab/check.py "$platform" "docs/native-ab/$platform.json"

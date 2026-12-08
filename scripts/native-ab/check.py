@@ -1,0 +1,135 @@
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""
+What the components must match of the platform's own controls: assertions on the native A/B's
+measurements (measure.py), each a bound on native − web for the slots it names, in both themes
+over the flat backdrop unless it says otherwise. Fails (exit 1) on any assertion not met.
+
+    uv run scripts/native-ab/check.py <macos|ios> <results.json>
+
+Lengths are in points (1 px on the Mac's capture, 3 on iOS's), colours ΔE2000, edges and shadows
+in levels of luminance, scrims in levels of the page's mean change. The bounds sit above the
+captures' noise floor (2 levels at most on the Mac, none on iOS): ΔE 3 is the least two captures of
+one flat colour differ by after the Mac's colour conversion, so a body of glass, which also carries
+its bend and the antialiased label's fringe, is held to 4 and an opaque one to 3.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+platform, results = sys.argv[1], json.loads(open(sys.argv[2]).read())
+layout = json.loads((Path(__file__).parents[2] / "native" / platform / "layout.json").read_text())
+# Slots the web side draws nothing for (the Mac's mini and small buttons).
+WEBLESS = {s["id"] for scene in layout["scenes"] for s in scene["slots"] if s["web"] is None}
+SCALE = 3 if platform == "ios" else 1
+LENGTHS = {"width", "height", "radius", "ink.height", "ink.width", "ink.left", "ink.baseline",
+           "ink.stroke", "shadow.reach"}
+
+# (platforms, slot pattern, state, metrics, bound, themes, backdrops, what it holds)
+BOTH, LIGHT, DARK, FLAT, ALL = ("light", "dark"), ("light",), ("dark",), ("flat",), ("flat", "picture")
+GLASS = r"button\.glass\.(regular|large|extraLarge|cjk|disabled\.\w+)|glass\.regular\.capsule"
+ASSERTIONS = [
+    # A control's glass (a button's, a capsule's): as bright as the platform's, and edged as it is:
+    # light, a dark line about 0.7pt wide with a bright one inside it; dark, a bright rim alone.
+    ("macos ios", GLASS, "base", ["body.deltaE"], 4, BOTH, FLAT, "control glass: body"),
+    ("macos ios", GLASS, "base", ["edge.top.outline", "edge.bottom.outline"], 20, BOTH, FLAT,
+     "control glass: the outermost row (the dark line)"),
+    ("macos ios", GLASS, "base", ["edge.top.rim", "edge.bottom.rim"], 12, BOTH, FLAT,
+     "control glass: the rim inside it"),
+    # Prominent: the accent, its label white; disabled, the plain glass's grey.
+    ("macos ios", r"button\.(glass|bordered)Prominent\.(regular|large|extraLarge)", "base",
+     ["ink.colour", "body.deltaE"], 5, BOTH, FLAT, "prominent: accent body, white label"),
+    ("macos ios", r"button\.glassProminent\.disabled\.\w+", "base", ["body.deltaE"], 4, BOTH,
+     FLAT, "prominent, disabled: grey glass"),
+    # Destructive: the plain glass, its label red (the label's colour is the one deviation: see
+    # docs/controls.md).
+    ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["body.deltaE"], 4, BOTH, FLAT,
+     "destructive: neutral glass"),
+    # Plain: the label alone; bordered: a faint fill (the Mac's), or none that shows (iOS's); a
+    # pop-up button: its label and chevrons, on the Mac on the bordered fill.
+    ("macos ios", r"button\.plain\.\w+", "base", ["width", "height"], 1, BOTH, FLAT,
+     "plain: label only"),
+    ("macos ios", r"button\.bordered\.\w+", "base", ["width", "height"], 1, BOTH, FLAT,
+     "bordered: size"),
+    ("macos", r"button\.bordered\.\w+", "base", ["body.deltaE"], 3, BOTH, FLAT,
+     "bordered: faint fill"),
+    ("macos ios", r"picker\.menu", "base", ["width", "height"], 1, BOTH, FLAT, "menu picker: size"),
+    ("macos", r"picker\.menu", "base", ["body.deltaE"], 3, BOTH, FLAT, "menu picker: fill"),
+    # The Mac's buttons: a rounded rectangle at regular size (about 5.4 light, 8 dark: the dark
+    # line rounds it), a capsule from large up; and the sizes.
+    ("macos", r"button\.(glass|glassProminent)\.(regular|large|extraLarge)", "base",
+     ["width", "height", "radius"], 1, BOTH, FLAT, "Mac button: size and corner"),
+    ("ios", r"button\.(glass|glassProminent)\.(regular|large)", "base", ["width", "height"], 1,
+     BOTH, FLAT, "iOS button: size"),
+    # Held on iOS: a button grows and brightens; a switch's thumb turns into a 73 by 48 lens; a
+    # segmented control's into one 52 tall.
+    ("ios", r"press\.button\.glass", "press.button.glass", ["width", "height"], 1, BOTH, FLAT,
+     "iOS held button: grows"),
+    ("ios", r"press\.button\.glass", "press.button.glass", ["body.deltaE"], 5, BOTH, FLAT,
+     "iOS held button: brightens"),
+    ("ios", r"press\.toggle\.switch", "press.toggle.switch", ["width", "height"], 1, BOTH, FLAT,
+     "iOS held switch: lens"),
+    ("ios", r"press\.segmented", "press.segmented", ["height"], 1, BOTH, FLAT,
+     "iOS held segmented control: lens"),
+    ("ios", r"toggle\.switch\.on", "base", ["ink.colour"], 5, BOTH, FLAT, "iOS switch: green"),
+    # A sheet and an alert. The Mac's: opaque, the window behind lightened (light) or darkened
+    # (dark). iOS's: 386 wide with a 43 corner, the page dimmed, a shadow.
+    ("macos", r"sheet|alert", None, ["body.deltaE"], 3, BOTH, FLAT, "Mac sheet: opaque"),
+    ("macos ios", r"sheet|alert", None, ["scrim"], 10, BOTH, ALL, "sheet: what lies behind"),
+    ("ios", r"sheet|alert", None, ["width", "height"], 1, BOTH, FLAT, "iOS sheet: size"),
+    ("ios", r"sheet|alert", None, ["body.deltaE"], 5, BOTH, FLAT, "iOS sheet: body"),
+    ("ios", r"sheet|alert", None, ["shadow.depth"], 8, BOTH, FLAT, "iOS sheet: shadow"),
+    # Menus: the Mac's 173 wide with an 18 corner, no dark hairline; iOS's 250 wide.
+    ("macos ios", r"menu", "menu", ["width"], 1, BOTH, FLAT, "menu: width"),
+    ("macos", r"menu", "menu", ["radius"], 1, BOTH, FLAT, "Mac menu: corner"),
+    # A slider's track is seen end to end.
+    ("macos ios", r"slider(\.disabled)?|press\.slider", "base", ["width"], 1, BOTH, FLAT,
+     "slider: whole track"),
+    # The Mac's stepper: its two arrows, up over down.
+    ("macos", r"stepper", "base", ["width", "height"], 1, BOTH, FLAT, "Mac stepper: arrows"),
+    # Text fields: the Mac's a 5pt corner on a light grey; iOS's 34 tall with a 4.4 corner.
+    ("macos", r"textfield\.(roundedBorder|automatic)", "base", ["radius"], 1, BOTH, FLAT,
+     "Mac text field: corner"),
+    ("macos", r"textfield\.(roundedBorder|automatic)", "base", ["body.deltaE"], 3, BOTH, FLAT,
+     "Mac text field: fill"),
+    ("ios", r"textfield\.roundedBorder", "base", ["height", "radius"], 1, BOTH, FLAT,
+     "iOS text field: size"),
+    # A group of settings: the Mac's a translucent grey; iOS's inset grouped.
+    ("macos ios", r"form\.grouped", "base", ["width", "height"], 1, BOTH, FLAT, "form: size"),
+    ("macos ios", r"form\.grouped", "base", ["body.deltaE"], 4, BOTH, FLAT, "form: fill"),
+    # The Mac's sidebar: all but opaque in the light.
+    ("macos", r"sidebar", "base", ["body.deltaE"], 4, BOTH, FLAT, "Mac sidebar: fill"),
+    # Text as thin as the platform's.
+    ("macos ios", r"button\.glass\.(regular|large|cjk)|textfield\.roundedBorder|label\.cjk",
+     "base", ["ink.stroke"], 0.15, BOTH, FLAT, "text: stroke"),
+]
+
+failed = 0
+for platforms, pattern, state, metrics, bound, themes, backdrops, what in ASSERTIONS:
+    if platform not in platforms.split():
+        continue
+    slot = re.compile(f"^({pattern})$")
+    for metric in metrics:
+        limit = bound * SCALE if metric in LENGTHS else bound
+        rows = [
+            r for r in results["slots"]
+            if slot.match(r["slot"]) and r["slot"] not in WEBLESS and (state is None or r["state"] == state)
+            and r["theme"] in themes and r["backdrop"] in backdrops
+        ]
+        measured = [(r, r.get("delta", {}).get(metric)) for r in rows]
+        missing = [r for r, value in measured if value is None]
+        worst = max(((r, v) for r, v in measured if v is not None), key=lambda m: abs(m[1]),
+                    default=None)
+        ok = bool(rows) and not missing and worst is not None and abs(worst[1]) <= limit
+        failed += not ok
+        where = (f"{worst[0]['slot']} {worst[0]['theme']}/{worst[0]['backdrop']}: {worst[1]:g}"
+                 if worst else "no measurement")
+        if missing:
+            where += f"; unmeasured {len(missing)} ({missing[0]['slot']} {missing[0]['theme']})"
+        print(f"{'PASS' if ok else 'FAIL'}  {what} · {metric} |native − web| ≤ {limit:g}"
+              f"  worst {where}")
+print(f"{failed} failed")
+sys.exit(1 if failed else 0)
