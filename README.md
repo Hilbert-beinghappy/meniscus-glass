@@ -189,7 +189,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
 | `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜；iOS 的分段控件静止时选中块是不透明白块；滑块按住时轨道也变成同一种玻璃，拇指从轨道里鼓出来 |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
-| `Stepper` | `control` | 一条胶囊，中间一条分隔，到头的一半禁用 |
+| `Stepper` | `control`（iOS） | iOS 是一条胶囊，中间一条分隔；Mac 是 AppKit 的步进器：上下两个箭头叠在 20×24 的淡底方块里，给 `role` 才是玻璃；到头的一半禁用 |
 | `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认照平台画，不是玻璃：Mac 是 24 高的半透明浅底、外面一圈细边（搜索框是同样的胶囊），iOS 是 34 高的白底（搜索框是 44 高的 tertiary 填色胶囊）；给的宽是整个框的宽；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
 | `Select` | —（不是玻璃） | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；默认照平台画：Mac 是 bordered 按钮（淡底、6pt 圆角、24 高），iOS 只有强调色的字和箭头；给 `role` 时是那个角色的玻璃；属性和 `ref` 透传 |
 | `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页（Mac 上是强调色的底、白字，各行的图标是强调色）；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
@@ -243,7 +243,7 @@ function Screen() {
 - 玻璃里面的玻璃看不到页面：带 `backdrop-filter`、`filter`、小于 1 的 `opacity`、`mask` 或 `clip-path` 的元素会挡住它背后的东西。叠在玻璃上的玻璃要做成兄弟元素。
 - `Folder` 的面板和 scrim 盖住最近的定位祖先（屏幕），所以放文件夹的格子本身不要定位。
 - 按住的拇指（`ios.lens`）挂在元素前面的一块板上，拇指必须是定位元素；组件的样式已经是。
-- 文本框、搜索框、弹出式按钮、复选框、展开、设置组、横幅和空状态不是玻璃：文本框、搜索框和弹出式按钮照平台自己的样子画（2026-12 原生对照实测），macOS 的系统设置和 iOS 的分组列表是不透明的填色。整条是玻璃的输入栏（composer）给 `role="field"`。
+- 文本框、搜索框、弹出式按钮、Mac 的步进器、复选框、展开、设置组、横幅和空状态不是玻璃：文本框、搜索框、弹出式按钮和步进器照平台自己的样子画（2026-12 原生对照实测），macOS 的系统设置和 iOS 的分组列表是不透明的填色。整条是玻璃的输入栏（composer）给 `role="field"`。
 
 ### 动效
 

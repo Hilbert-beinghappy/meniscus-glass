@@ -156,9 +156,25 @@ export function Toolbar({
   )
 }
 
+/** An arrow of the Mac's stepper: up, or down. */
+const Arrow = ({ down = false }: { down?: boolean }) => (
+  <svg className="meniscus-glass-stepper-arrow" viewBox="0 0 12 7" aria-hidden="true">
+    <path
+      d={down ? 'M1.25 1 6 5.75 10.75 1' : 'M1.25 6 6 1.25 10.75 6'}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 /**
- * A stepper: one capsule of the `control` glass, halved by a line; a half pressed lights, and at
- * its end a half is disabled, its content at 0.4.
+ * A stepper, a group of two buttons; a half pressed lights, and at its end a half is disabled, its
+ * content at 0.4. iOS's: one capsule of the `control` glass (or the role given), − and + halved by
+ * a line. The Mac's (AppKit's): its up and down arrows stacked in a box of the bordered fill, up
+ * over down, not glass unless given a role or a material.
  */
 export function Stepper({
   label,
@@ -168,7 +184,7 @@ export function Stepper({
   step = 1,
   disabled = false,
   onChange,
-  role = 'control',
+  role,
   material,
   className,
 }: Surface & {
@@ -181,32 +197,54 @@ export function Stepper({
   onChange(value: number): void
   className?: string
 }) {
-  return (
-    <Glass
-      role={role}
-      material={material}
-      ariaRole="group"
-      aria-label={label}
-      className={classes('meniscus-glass-stepper', className)}
-    >
+  const mac = useContext(GlassPlatform) === 'macos',
+    glassy = !mac || role !== undefined || material !== undefined,
+    glass = useGlass<HTMLDivElement>({ role: role ?? 'control', material }, glassy)
+  const less = (
       <button
         type="button"
         aria-label="Decrease"
         disabled={disabled || value - step < min}
         onClick={() => onChange(value - step)}
       >
-        <span className="meniscus-glass-content">−</span>
+        <span className="meniscus-glass-content">{mac ? <Arrow down /> : '−'}</span>
       </button>
-      <span className="meniscus-glass-stepper-line" aria-hidden="true" />
+    ),
+    more = (
       <button
         type="button"
         aria-label="Increase"
         disabled={disabled || value + step > max}
         onClick={() => onChange(value + step)}
       >
-        <span className="meniscus-glass-content">+</span>
+        <span className="meniscus-glass-content">{mac ? <Arrow /> : '+'}</span>
       </button>
-    </Glass>
+    ),
+    line = <span className="meniscus-glass-stepper-line" aria-hidden="true" />
+  return (
+    <div
+      ref={glass.ref}
+      role="group"
+      aria-label={label}
+      className={classes('meniscus-glass-surface meniscus-glass-stepper', className)}
+      data-glass={glassy && glass.glass ? (role ?? 'control') : undefined}
+      data-role={glassy ? (role ?? 'control') : undefined}
+      data-platform={glass.platform}
+    >
+      {mac ? (
+        <>
+          {more}
+          {line}
+          {less}
+        </>
+      ) : (
+        <>
+          {less}
+          {line}
+          {more}
+        </>
+      )}
+    </div>
   )
 }
 

@@ -630,26 +630,23 @@
 .meniscus-glass-toolbar[data-platform='macos'] .meniscus-glass-field {
   height: 36px;
 }
-/* A stepper: 94 by 32 on iOS (inferred: UIStepper's size), 73 by 28 on the Mac (inferred: a
-   regular control's height, so that it lines up with the buttons, fields and pop-ups beside it). */
+/*
+ * A stepper. iOS's: a 94 by 32 capsule, − and + halved by a line (inferred: UIStepper's size).
+ * The Mac's (AppKit's, measured: scripts/native-ab): its arrows (11 by 6) stacked in a 20 by 24
+ * box of the bordered fill with a 6pt corner, up over down, a line of the label's colour at 0.27
+ * between them, 3 in from each side.
+ */
 .meniscus-glass-stepper {
   display: inline-flex;
   align-items: stretch;
-  height: 28px;
-  border-radius: var(--r-capsule);
-  font-size: 15px;
-}
-.meniscus-glass-stepper[data-platform='ios'] {
   height: 32px;
+  border-radius: var(--r-capsule);
   font-size: 20px;
 }
 .meniscus-glass-stepper > button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-}
-.meniscus-glass-stepper[data-platform='ios'] > button {
   width: 47px;
 }
 .meniscus-glass-stepper > button:first-child {
@@ -657,6 +654,29 @@
 }
 .meniscus-glass-stepper > button:last-child {
   border-radius: 0 var(--r-capsule) var(--r-capsule) 0;
+}
+.meniscus-glass-stepper[data-platform='macos'] {
+  flex-direction: column;
+  width: 20px;
+  height: 24px;
+  border-radius: 6px;
+}
+.meniscus-glass-stepper[data-platform='macos']:not([data-glass]) {
+  background: var(--fill-bordered);
+}
+.meniscus-glass-stepper[data-platform='macos'] > button {
+  width: auto;
+  height: 12px;
+  border-radius: 6px 6px 0 0;
+}
+.meniscus-glass-stepper[data-platform='macos'] > button:last-child {
+  height: 11px;
+  border-radius: 0 0 6px 6px;
+}
+.meniscus-glass-stepper-arrow {
+  display: block;
+  width: 12px;
+  height: 7px;
 }
 .meniscus-glass-stepper > button:active:not(:disabled) {
   background: var(--hl);
@@ -668,6 +688,12 @@
   width: 1px;
   margin: 6px 0;
   background: var(--separator);
+}
+.meniscus-glass-stepper[data-platform='macos'] > .meniscus-glass-stepper-line {
+  width: auto;
+  height: 1px;
+  margin: 0 3px;
+  background: color-mix(in srgb, currentColor 27%, transparent);
 }
 /*
  * Fields (react/fields.tsx), the width given the whole field's. Given a role (a composer, iOS's

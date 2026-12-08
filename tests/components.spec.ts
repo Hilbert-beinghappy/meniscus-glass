@@ -19,9 +19,11 @@ import { carried, expectRole, open } from './helpers.js'
  *   6. a toolbar is glass, or arrow keys do not move along it: ArrowRight from a button does not
  *      focus the next enabled one (a disabled one is passed over), ArrowLeft the one before, Home
  *      and End the ends;
- *   7. a stepper is not one `control` glass; + or − does not move the value by its step; at the
- *      top + (at the bottom −) is not disabled with its content at 0.4 opacity; a half pressed
- *      does not light (its background while held is the same as at rest);
+ *   7. a stepper is not the platform's: iOS's is not one `control` glass; the Mac's (AppKit's,
+ *      measured: scripts/native-ab) is glass, is not 20 by 24, or its up arrow is not above its
+ *      down one; + or − does not move the value by its step; at the top + (at the bottom −) is
+ *      not disabled with its content at 0.4 opacity; a half pressed does not light (its
+ *      background while held is the same as at rest);
  *   8. a field is glass: a TextField or a SearchField on its own carries a material instead of
  *      being the platform's field, or a SearchField is not a search landmark; typing does not
  *      reach onChange; disabled, the input is not disabled or the field not at 0.4 opacity;
@@ -178,9 +180,22 @@ for (const platform of platforms)
   test(`7. a stepper (${platform})`, async ({ page }) => {
     await open(page, 'stepper', { platform })
     const stepper = page.getByRole('group', { name: 'Copies' })
-    await expectRole(stepper, 'control', platform)
     const more = stepper.getByRole('button', { name: 'Increase' }),
       less = stepper.getByRole('button', { name: 'Decrease' })
+    if (platform === 'ios') await expectRole(stepper, 'control', platform)
+    else {
+      const look = await stepper.evaluate((element) => ({
+        glass: element.hasAttribute('data-glass'),
+        backdrop: getComputedStyle(element).backdropFilter,
+        width: element.getBoundingClientRect().width,
+        height: element.getBoundingClientRect().height,
+      }))
+      evidence['stepper/macos/look'] = look
+      expect(look).toEqual({ glass: false, backdrop: 'none', width: 20, height: 24 })
+      const up = (await more.boundingBox())!,
+        down = (await less.boundingBox())!
+      expect(up.y + up.height).toBeLessThanOrEqual(down.y)
+    }
     await more.click()
     await expect(log(page)).toHaveText('3')
     await expect(more).toBeDisabled()

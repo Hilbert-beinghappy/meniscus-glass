@@ -36,9 +36,9 @@ import { open } from './helpers.js'
  *      a field) is not at 0.4 in all; the Mac's disabled slider fades, or its fill stays the
  *      accent (AppKit's keeps its track and thumb and greys its fill: scripts/native-ab);
  *   8. a row of regular controls is not the platform's (measured: scripts/native-ab): side by
- *      side on the Mac, a button and a stepper are not 28 tall, a pop-up button and a text field
- *      not 24 (AppKit's regular size), or the pop-up button's label and the field's text not
- *      12.5 and 6 in from their start;
+ *      side on the Mac, a button is not 28 tall, a pop-up button, a text field and a stepper not
+ *      24 (AppKit's regular size), the stepper not 20 wide, or the pop-up button's label and the
+ *      field's text not 12.5 and 6 in from their start;
  *   9. a focus ring differs from control to control: focused from the keyboard, a button, a
  *      switch, a segment, a checkbox, a select, a text field and a slider do not all draw the same
  *      3pt ring of the accent at 55%.
@@ -332,7 +332,8 @@ test("8. a row of regular controls is each the platform's size", async ({ page }
     stepper: await style(row.getByRole('group', { name: 'Copies' })),
   }
   evidence.line = read
-  expect(Object.values(read).map((look) => look.height)).toEqual([28, 24, 24, 28])
+  expect(Object.values(read).map((look) => look.height)).toEqual([28, 24, 24, 24])
+  expect(read.stepper.width).toBe(20)
   expect([read.select.paddingLeft, read.field.paddingLeft]).toEqual([12.5, 6])
 })
 
