@@ -11,10 +11,11 @@ import { open } from './helpers.js'
  *      past its own 32pt, the check is not in the leading gutter before it, centred on the row,
  *      the text does not start 8pt after the avatar, or its detail does not start where its title
  *      does;
- *   2. a menu opened by a click fills an item with the accent (the checked one, given the focus);
- *      the keys or the pointer moving to an item do not fill it with the accent;
- *   3. a menu's rows are cramped: a one-line row is not 22pt tall, a row with a detail and a 32pt
- *      avatar not 40, or the menu's padding is not 6pt;
+ *   2. a menu opened by a click fills an item with the accent (its first, given the focus); the
+ *      keys or the pointer moving to an item do not fill it with the accent;
+ *   3. a menu's rows are not the Mac's: a one-line row is not 24pt tall or the menu's padding not
+ *      5pt (macOS 27's, measured by the native A/B, scripts/native-ab; Yuki Desktop's before were
+ *      22 and 6), or a row with a detail and a 32pt avatar is not 40;
  *   4. a menu taller than the window runs past it: its bottom is below the window's, it does not
  *      scroll, or End does not bring its last item into view;
  *   5. a sheet on the Mac is not the window's opaque face, as macOS 27's is (measured by the
@@ -222,9 +223,9 @@ test('1–3. a menu of characters: avatars, a check in its gutter, rows as roomy
     line: (await box(add)).height,
   }
   evidence.menuRows = rows
-  expect(rows.padding).toBe('6px')
+  expect(rows.padding).toBe('5px')
   expect(rows.avatar).toBeCloseTo(40, 0)
-  expect(rows.line).toBeCloseTo(22, 0)
+  expect(rows.line).toBeCloseTo(24, 0)
   await page.screenshot({ path: test.info().outputPath('menu.png') })
 })
 

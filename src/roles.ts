@@ -55,8 +55,11 @@ export const roles = {
   sheet: { ios: 'ios.sheet', macos: undefined },
   /** An alert: a sheet of this glass, its buttons across it. */
   alert: { ios: 'ios.sheet', macos: 'macos.alert' },
-  /** A popover, a menu, a context menu. */
-  menu: { ios: 'ios.panel', macos: 'macos.menu' },
+  /**
+   * A popover, a menu, a context menu; iOS's confirmation dialog. On the Mac a menu's glass with no
+   * hairline (an app's, as macOS 27's are); on iOS a sheet's frosted glass.
+   */
+  menu: { ios: 'ios.sheet', macos: 'macos.menu.app' },
   /**
    * A command palette: Spotlight (σ12 measured on its 52pt bar). In a window it takes the thick
    * tier, as a sheet does.

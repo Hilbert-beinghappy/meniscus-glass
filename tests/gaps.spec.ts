@@ -47,9 +47,10 @@ import { expectRole, open, pixel } from './helpers.js'
  *  11. a Tooltip is one line: long text does not wrap within a bounded width;
  *  12. a Menu cannot hold Desktop's rows: a group is not a group named by its heading; an item's
  *      icon, secondary text or shortcut is missing; a checked item is not a `menuitemradio`
- *      with `aria-checked`, or opening the menu does not focus it; arrow keys stop on a heading,
- *      a separator or a disabled item; Enter on an item does not choose it and close the menu;
- *      className and `data-*` are not passed on;
+ *      with `aria-checked`; opening the menu does not focus its first item (as the Mac's, which
+ *      fills its first when the keys open it; Yuki Desktop's before focused the checked one);
+ *      arrow keys stop on a heading, a separator or a disabled item; Enter on an item does not
+ *      choose it and close the menu; className and `data-*` are not passed on;
  *  13. a Palette cannot hold Desktop's results: results are not in groups named by their
  *      headings; an option lacks its icon, detail or shortcut; ArrowDown does not move the active
  *      option across groups and wrap; the active option is not scrolled into view; Enter while

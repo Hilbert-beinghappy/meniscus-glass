@@ -32,10 +32,10 @@ const items = (menu: HTMLElement) => [
  * layer, so no clipping or glass around its button hides the page from it, anchored to what
  * opened it (the popover's source: `position-anchor: auto`): below it, at least as wide, flipped
  * above near the window's bottom, following it as it moves; a host's own placement (`left`, `top`)
- * wins. Opened, its checked item has the focus, or else its first enabled one; arrow keys move
- * along the enabled items (past headings, lines and disabled items) and wrap, Home and End go to
- * the ends, Escape closes it, Tab closes it and goes on from its button. What else a <div> takes
- * is passed on.
+ * wins. Opened, its first enabled item has the focus, as the Mac's (filled only where the keys
+ * opened it); arrow keys move along the enabled items (past headings, lines and disabled items)
+ * and wrap, Home and End go to the ends, Escape closes it, Tab closes it and goes on from its
+ * button. What else a <div> takes is passed on.
  */
 export function Menu({
   label,
@@ -56,7 +56,7 @@ export function Menu({
       ;(menu as { showPopover(options?: { source?: HTMLElement }): void }).showPopover(
         opener ? { source: opener } : undefined,
       )
-      ;(menu.querySelector<HTMLElement>('[aria-checked="true"]') ?? items(menu)[0])?.focus()
+      items(menu)[0]?.focus()
     },
     hide: (menu) => menu.hidePopover(),
   })

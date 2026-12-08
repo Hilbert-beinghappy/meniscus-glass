@@ -117,7 +117,8 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `macos.slider` | 按住的滑块拇指（原来的 `{ lens: 'slider' }`） | 样式表的 0.4 | 圆角带 `0.1·r`，取 6 倍深处 | — | — |
 | `macos.cc` | 控制中心的模块和圆开关 | 4 | A 67，λ 4.8，w 12.5 | `35.6 + 0.61·X`，g 1.1，两种主题相同 | 表格，竖直：上下最外一像素 +74，往里 +19、+11、+8、+5、+3；两侧最外一像素 `0.65·X` |
 | `macos.cc.small` | 控制中心的小胶囊 | 3.25 | A 47，λ 2.15，w 4.6 | 同上 | 同上 |
-| `macos.menu` | 菜单、右键菜单、tooltip | 12 | `17.1·(1 − d/10.8)^1.29` | 深色 `33.3 + 0.992·X − 0.00233·X²`，浅色 `145.4 + 0.486·X − 0.000213·X²`；g 深色 0.88、浅色 0.6 | 表格，竖直；外面一像素近黑描边，向下的阴影 |
+| `macos.menu` | tooltip、Dock 里打开的文件夹 | 12 | `17.1·(1 − d/10.8)^1.29` | 深色 `33.3 + 0.992·X − 0.00233·X²`，浅色 `145.4 + 0.486·X − 0.000213·X²`；g 深色 0.88、浅色 0.6 | 表格，竖直；外面一像素近黑描边，向下的阴影 |
+| `macos.menu.app` | App 的菜单、右键菜单、popover | 同上 | 同上 | 同上 | 同上，外面没有描边，只有阴影 |
 | `macos.spotlight` | Spotlight | 12 | 同上 | 同上 | 同上，阴影更深 |
 | `macos.alert` | alert | 20（隔着罩层量不出，取面板的） | — | 浅色 `148.6 + 0.422·Y`，g 0.94；深色 `46.9 + 0.629·Y`，g 1.04 | 表格，竖直：浅色上下 +19、+5、+2，深色 +32、+5、+1 |
 | `macos.banner` | 通知横幅 | 10 | A 20，λ 7，w 15 | 深色 `36.2 + 0.971·X − 0.00197·X²`，g 0.93；浅色 `145.4 + 0.383·X + 0.000124·X²`，g 0.77 | 表格，竖直；浅色外面一道描边，深色下方淡阴影 |
@@ -132,7 +133,7 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `ios.cc.button` | 控制中心的开关 | 0 | A 49.5，λ 2.8，w 7.3 | `49 + 0.9·Y`，g 1.6 | add +110，两瓣（随倾角转） |
 | `ios.cc.module` | 控制中心的模块 | 0 | A 48，λ 6，w 16.5 | 同上 | add +82.5，同上 |
 | `ios.panel` | 打开的文件夹面板、命令面板 | 0 | A 51，λ 7.4，w 15.5 | `13 + 1.09·Y` | lift 1，上方最亮 |
-| `ios.sheet` | sheet、alert、确认对话框 | 20 | — | 浅色 `133.4 + 0.576·Y − 0.000419·Y²`，g 0.91；深色 `29.2 + 1.003·Y − 0.002526·Y²`，g 0.87 | 表格，一圈：浅色 +30、+22、+14、+5，深色 +40、+28、+18、+6（每格一像素）；下方阴影 |
+| `ios.sheet` | sheet、alert、确认对话框、菜单、popover | 20 | — | 浅色 `133.4 + 0.576·Y − 0.000419·Y²`，g 0.91；深色 `29.2 + 1.003·Y − 0.002526·Y²`，g 0.87 | 表格，一圈：浅色 +30、+22、+14、+5，深色 +40、+28、+18、+6（每格一像素）；下方阴影 |
 | `ios.app.control` | App 里的导航按钮 | 3 | 归一化，λ 2.7 | `9 + Y` | add +12，一圈 |
 | `ios.app.search` | App 的搜索框 | 3 | 归一化，λ 2.7 | `10 + Y` | add +45，45° 和 225° 最亮 |
 | `ios.lens` | 按住或拖动的控件 | 0 | 面缩小到 0.81 倍（看得到盒子外面），边带 `W = 0.19·r` | `Y − 2.5` | add +145，内侧一道 −5 的暗线；色散 |
@@ -199,7 +200,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
 | `Sheet`、`Popover` | `sheet`、`alert`、`menu` | `Sheet` 是原生 `<dialog>`，`role="alert"` 时是 alert；Mac 的 sheet 不是玻璃而是窗口不透明的面（圆角 16），alert 是 `macos.alert` 的玻璃（圆角 28），iOS 的两者都是 `ios.sheet` 的磨砂玻璃；`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素；sheet 和 alert 的 `::backdrop` 在 Mac 上给窗口罩一层、在 iOS 上压暗页面，照原生（网页够不着系统画的标题栏，罩不到它）；都从打开它的按钮里长出来（`emerge`），关闭时缩回（宿主直接移除时也缩回）；Escape 关闭，`Popover` 在外面按下也关闭（在打开它的按钮上按下归按钮） |
 | `SheetHeader`、`SheetBody`、`SheetFooter` | —（画在 sheet 上） | sheet 的标题区、中间和按钮区：标题区和按钮区不动，只有中间滚动；没给 `label` 时 sheet 以标题命名、以说明描述；Mac 上标题靠起始边、按钮一行靠末端（主按钮放最后，在最右），iOS 上标题居中、`start`、`end` 放两端的按钮，按钮竖排铺满、主按钮在最上；原生属性和 `ref` 透传 |
-| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | top layer 里的 popover，按钮所在的玻璃和裁切挡不住它；锚在打开它的按钮下面（popover 的 source，`position-anchor: auto`），至少一样宽，下面放不下就放到高的一边，最高到窗口减 8，再多就滚动，按钮移动时跟着走；宿主自己的 `left`、`top` 优先（右键菜单另设 `margin: 0`）。打开时焦点在勾选的项，否则第一个可用项；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭并把焦点还给按钮，Tab 关闭并从按钮往后走；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`（勾在起始边的槽里，图标在勾后，文字靠左；一行文字 22 高，带 `detail` 的项两行）；`MenuGroup` 是带标题的一组 |
+| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | top layer 里的 popover，按钮所在的玻璃和裁切挡不住它；锚在打开它的按钮下面（popover 的 source，`position-anchor: auto`），至少一样宽，下面放不下就放到高的一边，最高到窗口减 8，再多就滚动，按钮移动时跟着走；宿主自己的 `left`、`top` 优先（右键菜单另设 `margin: 0`）。打开时焦点在第一个可用项（单击打开时不填色，用键打开时填色，同 Mac）；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭并把焦点还给按钮，Tab 关闭并从按钮往后走；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`（分栏排，同 NSMenu：图标、文字、快捷键各成一栏，每项对齐；Mac 上勾的槽总留着，勾在里面，图标在勾后，文字靠左；Mac 一行文字 24 高、iOS 42 高，带 `detail` 的项两行；iOS 的菜单宽 250）；`MenuGroup` 是带标题的一组 |
 | `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；结果按 `group` 分组，带 `icon`、`detail`、`shortcut`；方向键移动选中的结果（`aria-activedescendant`，滚进视野，按 id 记住，结果变了也不跳），选中的结果末端显示 `hint`（默认 ↩，结果自己的快捷键相同时不重复），Enter 选择并 `preventDefault`（输入法组字时不选：`isComposing` 或 keyCode 229），`onSelect` 拿到事件可读修饰键；没有结果时显示 `empty`；`modal` 时是原生模态 `<dialog>`，在外面按下关闭，关上后焦点回到打开它的元素；出现时长出来、关闭时缩走；`input` 给输入框（`readOnly`、描述、`ref`、先于面板的 `onKeyDown`，它 `preventDefault` 的键面板不处理），其余原生属性和 `ref` 给根元素；几百个结果一次打开：每 16 个一批，远离视野的批不排版（`content-visibility: auto`），图标和快捷键接近视野时才画，每个结果一直是带 id 的 option |
 | `Dock` | `dock` | 工具栏，方向键移动焦点 |
 | `Folder` | `folder`，打开后 `folder.open` 盖在 `scrim.folder` 上 | 主屏的文件夹，面板从图块里长出来 |

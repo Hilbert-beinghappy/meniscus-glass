@@ -166,6 +166,20 @@ export const macos = {
       dark: { y: 2, blur: 6, opacity: 0.2 },
     }),
   },
+  /*
+   * A menu an app opens in its window (SwiftUI's `Menu` on macOS 27, read off the native A/B:
+   * scripts/native-ab): the menu's glass with no hairline outside it, the window's grey running
+   * straight into its lit rim, in either appearance. Its shadow is the menu's, measured live: the
+   * A/B's capture shows none below it, nor below a sheet or an alert, so it is taken to leave out
+   * what a window casts.
+   */
+  'macos.menu.app': {
+    ...menu,
+    outside: {
+      light: { shadow: { y: 2, blur: 6, opacity: 0.18 } },
+      dark: { shadow: { y: 2, blur: 6, opacity: 0.2 } },
+    },
+  },
   'macos.spotlight': {
     ...menu,
     outside: menuOutside({
