@@ -4,7 +4,7 @@
  * primitive produces as sRGB and converts it to the display before the next one reads it. For a
  * displacement map that changes where each pixel samples (a grey 0.5 reads as 0.456 on a
  * gamma-1.96 display, moving the glass's whole content 2pt), so the map's values are made such
- * that, converted, they are the ones meant (glass.ts).
+ * that, converted, they are the ones meant (lens.ts, chain.ts).
  */
 type Matrix = [number, number, number][]
 

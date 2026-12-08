@@ -1,0 +1,1802 @@
+{
+ "size": {
+  "width": 1100,
+  "height": 720
+ },
+ "statusBar": 0,
+ "scenes": [
+  {
+   "id": "buttons",
+   "window": "plain",
+   "slots": [
+    {
+     "id": "button.glass.mini",
+     "x": 10,
+     "y": 8,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "mini",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.glass.small",
+     "x": 226,
+     "y": 8,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "small",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.glass.regular",
+     "x": 442,
+     "y": 8,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "regular",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "small"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.large",
+     "x": 658,
+     "y": 8,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "large",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.extraLarge",
+     "x": 874,
+     "y": 8,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "extraLarge",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "large"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glassProminent.mini",
+     "x": 10,
+     "y": 96,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "mini",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.glassProminent.small",
+     "x": 226,
+     "y": 96,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "small",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.glassProminent.regular",
+     "x": 442,
+     "y": 96,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "regular",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "primary",
+       "size": "small"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glassProminent.large",
+     "x": 658,
+     "y": 96,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "large",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "primary",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glassProminent.extraLarge",
+     "x": 874,
+     "y": 96,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "extraLarge",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "primary",
+       "size": "large"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.bordered.mini",
+     "x": 10,
+     "y": 184,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "bordered",
+      "size": "mini",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.bordered.small",
+     "x": 226,
+     "y": 184,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "bordered",
+      "size": "small",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.bordered.regular",
+     "x": 442,
+     "y": 184,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "bordered",
+      "size": "regular",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "bordered",
+       "size": "small"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.bordered.large",
+     "x": 658,
+     "y": 184,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "bordered",
+      "size": "large",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "bordered",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.bordered.extraLarge",
+     "x": 874,
+     "y": 184,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "bordered",
+      "size": "extraLarge",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "bordered",
+       "size": "large"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.borderedProminent.mini",
+     "x": 10,
+     "y": 272,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "borderedProminent",
+      "size": "mini",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.borderedProminent.small",
+     "x": 226,
+     "y": 272,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "borderedProminent",
+      "size": "small",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.borderedProminent.regular",
+     "x": 442,
+     "y": 272,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "borderedProminent",
+      "size": "regular",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "borderedProminent",
+       "size": "small"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.borderedProminent.large",
+     "x": 658,
+     "y": 272,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "borderedProminent",
+      "size": "large",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "borderedProminent",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.borderedProminent.extraLarge",
+     "x": 874,
+     "y": 272,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "borderedProminent",
+      "size": "extraLarge",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "borderedProminent",
+       "size": "large"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.plain.mini",
+     "x": 10,
+     "y": 360,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "plain",
+      "size": "mini",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.plain.small",
+     "x": 226,
+     "y": 360,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "plain",
+      "size": "small",
+      "label": "Button"
+     },
+     "web": null
+    },
+    {
+     "id": "button.plain.regular",
+     "x": 442,
+     "y": 360,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "plain",
+      "size": "regular",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "plain",
+       "size": "small"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.plain.large",
+     "x": 658,
+     "y": 360,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "plain",
+      "size": "large",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "plain",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.plain.extraLarge",
+     "x": 874,
+     "y": 360,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "plain",
+      "size": "extraLarge",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "plain",
+       "size": "large"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.destructive.mini",
+     "x": 10,
+     "y": 448,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "mini",
+      "label": "Button",
+      "role": "destructive"
+     },
+     "web": null
+    },
+    {
+     "id": "button.glass.destructive.small",
+     "x": 226,
+     "y": 448,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "small",
+      "label": "Button",
+      "role": "destructive"
+     },
+     "web": null
+    },
+    {
+     "id": "button.glass.destructive.regular",
+     "x": 442,
+     "y": 448,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "regular",
+      "label": "Button",
+      "role": "destructive"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "destructive",
+       "size": "small"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.destructive.large",
+     "x": 658,
+     "y": 448,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "large",
+      "label": "Button",
+      "role": "destructive"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "destructive",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.destructive.extraLarge",
+     "x": 874,
+     "y": 448,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "extraLarge",
+      "label": "Button",
+      "role": "destructive"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "destructive",
+       "size": "large"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.disabled.mini",
+     "x": 10,
+     "y": 536,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "mini",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": null
+    },
+    {
+     "id": "button.glass.disabled.small",
+     "x": 226,
+     "y": 536,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "small",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": null
+    },
+    {
+     "id": "button.glass.disabled.regular",
+     "x": 442,
+     "y": 536,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "regular",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "small",
+       "disabled": true
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.disabled.large",
+     "x": 658,
+     "y": 536,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "large",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "regular",
+       "disabled": true
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glass.disabled.extraLarge",
+     "x": 874,
+     "y": 536,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "extraLarge",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "large",
+       "disabled": true
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glassProminent.disabled.mini",
+     "x": 10,
+     "y": 624,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "mini",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": null
+    },
+    {
+     "id": "button.glassProminent.disabled.small",
+     "x": 226,
+     "y": 624,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "small",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": null
+    },
+    {
+     "id": "button.glassProminent.disabled.regular",
+     "x": 442,
+     "y": 624,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "regular",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "primary",
+       "size": "small",
+       "disabled": true
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glassProminent.disabled.large",
+     "x": 658,
+     "y": 624,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "large",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "primary",
+       "size": "regular",
+       "disabled": true
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "button.glassProminent.disabled.extraLarge",
+     "x": 874,
+     "y": 624,
+     "w": 208,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "extraLarge",
+      "label": "Button",
+      "disabled": true
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "primary",
+       "size": "large",
+       "disabled": true
+      },
+      "text": "Button"
+     }
+    }
+   ]
+  },
+  {
+   "id": "controls",
+   "window": "plain",
+   "slots": [
+    {
+     "id": "toggle.switch.off",
+     "x": 10,
+     "y": 10,
+     "w": 120,
+     "h": 70,
+     "native": {
+      "control": "toggle",
+      "style": "switch",
+      "on": false
+     },
+     "web": {
+      "component": "Toggle",
+      "props": {
+       "label": "Switch",
+       "checked": false
+      }
+     }
+    },
+    {
+     "id": "toggle.switch.on",
+     "x": 140,
+     "y": 10,
+     "w": 120,
+     "h": 70,
+     "native": {
+      "control": "toggle",
+      "style": "switch",
+      "on": true
+     },
+     "web": {
+      "component": "Toggle",
+      "props": {
+       "label": "Switch",
+       "checked": true
+      }
+     }
+    },
+    {
+     "id": "toggle.switch.disabled",
+     "x": 270,
+     "y": 10,
+     "w": 120,
+     "h": 70,
+     "native": {
+      "control": "toggle",
+      "style": "switch",
+      "on": true,
+      "disabled": true
+     },
+     "web": {
+      "component": "Toggle",
+      "props": {
+       "label": "Switch",
+       "checked": true,
+       "disabled": true
+      }
+     }
+    },
+    {
+     "id": "toggle.checkbox.off",
+     "x": 400,
+     "y": 10,
+     "w": 130,
+     "h": 70,
+     "native": {
+      "control": "toggle",
+      "style": "checkbox",
+      "on": false,
+      "label": "Check"
+     },
+     "web": {
+      "component": "Checkbox",
+      "props": {
+       "checked": false
+      },
+      "text": "Check"
+     }
+    },
+    {
+     "id": "toggle.checkbox.on",
+     "x": 540,
+     "y": 10,
+     "w": 130,
+     "h": 70,
+     "native": {
+      "control": "toggle",
+      "style": "checkbox",
+      "on": true,
+      "label": "Check"
+     },
+     "web": {
+      "component": "Checkbox",
+      "props": {
+       "checked": true
+      },
+      "text": "Check"
+     }
+    },
+    {
+     "id": "toggle.checkbox.disabled",
+     "x": 680,
+     "y": 10,
+     "w": 130,
+     "h": 70,
+     "native": {
+      "control": "toggle",
+      "style": "checkbox",
+      "on": true,
+      "label": "Check",
+      "disabled": true
+     },
+     "web": {
+      "component": "Checkbox",
+      "props": {
+       "checked": true,
+       "disabled": true
+      },
+      "text": "Check"
+     }
+    },
+    {
+     "id": "stepper",
+     "x": 820,
+     "y": 10,
+     "w": 130,
+     "h": 70,
+     "native": {
+      "control": "stepper",
+      "value": 2
+     },
+     "web": {
+      "component": "Stepper",
+      "props": {
+       "label": "Copies",
+       "value": 2,
+       "min": 0,
+       "max": 5
+      }
+     }
+    },
+    {
+     "id": "stepper.labelled",
+     "x": 960,
+     "y": 10,
+     "w": 130,
+     "h": 70,
+     "native": {
+      "control": "stepper",
+      "value": 2,
+      "label": "Copies 2"
+     },
+     "web": null
+    },
+    {
+     "id": "slider",
+     "x": 10,
+     "y": 90,
+     "w": 260,
+     "h": 70,
+     "native": {
+      "control": "slider",
+      "value": 0.3,
+      "width": 220
+     },
+     "web": {
+      "component": "Slider",
+      "props": {
+       "label": "Level",
+       "value": 30,
+       "min": 0,
+       "max": 100
+      },
+      "width": 220
+     }
+    },
+    {
+     "id": "slider.disabled",
+     "x": 280,
+     "y": 90,
+     "w": 260,
+     "h": 70,
+     "native": {
+      "control": "slider",
+      "value": 0.3,
+      "width": 220,
+      "disabled": true
+     },
+     "web": {
+      "component": "Slider",
+      "props": {
+       "label": "Level",
+       "value": 30,
+       "min": 0,
+       "max": 100,
+       "disabled": true
+      },
+      "width": 220
+     }
+    },
+    {
+     "id": "picker.segmented",
+     "x": 550,
+     "y": 90,
+     "w": 260,
+     "h": 70,
+     "native": {
+      "control": "segmented",
+      "items": [
+       "One",
+       "Two",
+       "Three"
+      ],
+      "selected": 1
+     },
+     "web": {
+      "component": "Segmented",
+      "props": {
+       "label": "View",
+       "items": [
+        {
+         "value": "One",
+         "label": "One"
+        },
+        {
+         "value": "Two",
+         "label": "Two"
+        },
+        {
+         "value": "Three",
+         "label": "Three"
+        }
+       ],
+       "value": "Two"
+      }
+     }
+    },
+    {
+     "id": "picker.segmented.disabled",
+     "x": 820,
+     "y": 90,
+     "w": 270,
+     "h": 70,
+     "native": {
+      "control": "segmented",
+      "items": [
+       "One",
+       "Two",
+       "Three"
+      ],
+      "selected": 1,
+      "disabled": true
+     },
+     "web": {
+      "component": "Segmented",
+      "props": {
+       "label": "View",
+       "items": [
+        {
+         "value": "One",
+         "label": "One"
+        },
+        {
+         "value": "Two",
+         "label": "Two"
+        },
+        {
+         "value": "Three",
+         "label": "Three"
+        }
+       ],
+       "value": "Two",
+       "disabled": true
+      }
+     }
+    },
+    {
+     "id": "picker.menu",
+     "x": 10,
+     "y": 170,
+     "w": 200,
+     "h": 70,
+     "native": {
+      "control": "popup",
+      "items": [
+       "Option A",
+       "Option B"
+      ],
+      "selected": 0
+     },
+     "web": {
+      "component": "Select",
+      "props": {},
+      "options": [
+       "Option A",
+       "Option B"
+      ]
+     }
+    },
+    {
+     "id": "picker.menu.disabled",
+     "x": 220,
+     "y": 170,
+     "w": 200,
+     "h": 70,
+     "native": {
+      "control": "popup",
+      "items": [
+       "Option A",
+       "Option B"
+      ],
+      "selected": 0,
+      "disabled": true
+     },
+     "web": {
+      "component": "Select",
+      "props": {
+       "disabled": true
+      },
+      "options": [
+       "Option A",
+       "Option B"
+      ]
+     }
+    },
+    {
+     "id": "textfield.roundedBorder",
+     "x": 430,
+     "y": 170,
+     "w": 240,
+     "h": 70,
+     "native": {
+      "control": "textfield",
+      "style": "roundedBorder",
+      "text": "Text",
+      "width": 200
+     },
+     "web": {
+      "component": "TextField",
+      "props": {
+       "defaultValue": "Text",
+       "aria-label": "Text"
+      },
+      "width": 200
+     }
+    },
+    {
+     "id": "textfield.roundedBorder.placeholder",
+     "x": 680,
+     "y": 170,
+     "w": 240,
+     "h": 70,
+     "native": {
+      "control": "textfield",
+      "style": "roundedBorder",
+      "text": "",
+      "placeholder": "Placeholder",
+      "width": 200
+     },
+     "web": {
+      "component": "TextField",
+      "props": {
+       "placeholder": "Placeholder",
+       "aria-label": "Text"
+      },
+      "width": 200
+     }
+    },
+    {
+     "id": "textfield.automatic",
+     "x": 10,
+     "y": 250,
+     "w": 240,
+     "h": 70,
+     "native": {
+      "control": "textfield",
+      "style": "automatic",
+      "text": "Text",
+      "width": 200
+     },
+     "web": {
+      "component": "TextField",
+      "props": {
+       "defaultValue": "Text",
+       "aria-label": "Text"
+      },
+      "width": 200
+     }
+    },
+    {
+     "id": "searchfield",
+     "x": 260,
+     "y": 250,
+     "w": 240,
+     "h": 70,
+     "native": {
+      "control": "searchfield",
+      "placeholder": "Search",
+      "width": 200
+     },
+     "web": {
+      "component": "SearchField",
+      "props": {
+       "placeholder": "Search",
+       "aria-label": "Search"
+      },
+      "width": 200
+     }
+    },
+    {
+     "id": "disclosure.closed",
+     "x": 510,
+     "y": 250,
+     "w": 200,
+     "h": 70,
+     "native": {
+      "control": "disclosure",
+      "label": "Details",
+      "open": false
+     },
+     "web": {
+      "component": "Disclosure",
+      "props": {
+       "summary": "Details"
+      }
+     }
+    },
+    {
+     "id": "disclosure.open",
+     "x": 720,
+     "y": 250,
+     "w": 200,
+     "h": 110,
+     "native": {
+      "control": "disclosure",
+      "label": "Details",
+      "open": true,
+      "content": "Hidden content"
+     },
+     "web": {
+      "component": "Disclosure",
+      "props": {
+       "summary": "Details",
+       "open": true
+      },
+      "text": "Hidden content"
+     }
+    },
+    {
+     "id": "button.glass.cjk",
+     "x": 10,
+     "y": 370,
+     "w": 200,
+     "h": 70,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "large",
+      "label": "中文按钮"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "regular"
+      },
+      "text": "中文按钮"
+     }
+    },
+    {
+     "id": "textfield.cjk",
+     "x": 220,
+     "y": 370,
+     "w": 240,
+     "h": 70,
+     "native": {
+      "control": "textfield",
+      "style": "roundedBorder",
+      "text": "你好，世界",
+      "width": 200
+     },
+     "web": {
+      "component": "TextField",
+      "props": {
+       "defaultValue": "你好，世界",
+       "aria-label": "Text"
+      },
+      "width": 200
+     }
+    },
+    {
+     "id": "label.cjk",
+     "x": 470,
+     "y": 370,
+     "w": 240,
+     "h": 70,
+     "native": {
+      "control": "text",
+      "text": "设置 Settings 字体"
+     },
+     "web": {
+      "component": "Text",
+      "text": "设置 Settings 字体"
+     }
+    }
+   ]
+  },
+  {
+   "id": "surfaces",
+   "window": "plain",
+   "slots": [
+    {
+     "id": "glass.regular.rect",
+     "x": 10,
+     "y": 10,
+     "w": 280,
+     "h": 140,
+     "native": {
+      "control": "glass",
+      "variant": "regular",
+      "shape": "rect",
+      "radius": 16,
+      "width": 240,
+      "height": 100,
+      "label": "Regular"
+     },
+     "web": {
+      "component": "Glass",
+      "props": {
+       "role": "card"
+      },
+      "width": 240,
+      "height": 100,
+      "radius": 16,
+      "text": "Regular"
+     }
+    },
+    {
+     "id": "glass.clear.rect",
+     "x": 300,
+     "y": 10,
+     "w": 280,
+     "h": 140,
+     "native": {
+      "control": "glass",
+      "variant": "clear",
+      "shape": "rect",
+      "radius": 16,
+      "width": 240,
+      "height": 100,
+      "label": "Clear"
+     },
+     "web": {
+      "component": "Glass",
+      "props": {
+       "role": "card"
+      },
+      "width": 240,
+      "height": 100,
+      "radius": 16,
+      "text": "Clear"
+     }
+    },
+    {
+     "id": "glass.regular.capsule",
+     "x": 590,
+     "y": 10,
+     "w": 240,
+     "h": 140,
+     "native": {
+      "control": "glass",
+      "variant": "regular",
+      "shape": "capsule",
+      "width": 160,
+      "height": 44,
+      "label": "Capsule"
+     },
+     "web": {
+      "component": "Glass",
+      "props": {
+       "role": "control"
+      },
+      "width": 160,
+      "height": 44,
+      "radius": 22,
+      "text": "Capsule"
+     }
+    },
+    {
+     "id": "glass.clear.capsule",
+     "x": 840,
+     "y": 10,
+     "w": 240,
+     "h": 140,
+     "native": {
+      "control": "glass",
+      "variant": "clear",
+      "shape": "capsule",
+      "width": 160,
+      "height": 44,
+      "label": "Capsule"
+     },
+     "web": {
+      "component": "Glass",
+      "props": {
+       "role": "control"
+      },
+      "width": 160,
+      "height": 44,
+      "radius": 22,
+      "text": "Capsule"
+     }
+    },
+    {
+     "id": "glass.container.fusion",
+     "x": 10,
+     "y": 160,
+     "w": 280,
+     "h": 140,
+     "native": {
+      "control": "fusion",
+      "size": 64,
+      "gap": 6,
+      "spacing": 20
+     },
+     "web": {
+      "component": "GlassGroup",
+      "size": 64,
+      "gap": 6,
+      "spacing": 20,
+      "material": "macos.button"
+     }
+    },
+    {
+     "id": "glass.regular.circle",
+     "x": 300,
+     "y": 160,
+     "w": 160,
+     "h": 140,
+     "native": {
+      "control": "glass",
+      "variant": "regular",
+      "shape": "circle",
+      "width": 64,
+      "height": 64,
+      "label": ""
+     },
+     "web": {
+      "component": "Glass",
+      "props": {
+       "role": "control"
+      },
+      "width": 64,
+      "height": 64,
+      "radius": 32,
+      "text": ""
+     }
+    },
+    {
+     "id": "form.grouped",
+     "x": 470,
+     "y": 160,
+     "w": 420,
+     "h": 240,
+     "native": {
+      "control": "form",
+      "width": 380
+     },
+     "web": {
+      "component": "Settings",
+      "width": 380
+     }
+    }
+   ]
+  },
+  {
+   "id": "chrome",
+   "window": "titled",
+   "slots": [
+    {
+     "id": "sidebar",
+     "x": 0,
+     "y": 0,
+     "w": 220,
+     "h": 720,
+     "native": {
+      "control": "chrome"
+     },
+     "web": {
+      "component": "Sidebar",
+      "items": [
+       "Inbox",
+       "Drafts",
+       "Sent",
+       "Archive",
+       "Trash"
+      ],
+      "selected": 0
+     }
+    },
+    {
+     "id": "toolbar.group",
+     "x": 640,
+     "y": 0,
+     "w": 460,
+     "h": 52,
+     "native": {
+      "control": "chrome"
+     },
+     "web": {
+      "component": "Toolbar"
+     }
+    }
+   ],
+   "states": [
+    {
+     "state": "sheet",
+     "slot": {
+      "id": "sheet",
+      "x": 330,
+      "y": 270,
+      "w": 440,
+      "h": 180
+     }
+    },
+    {
+     "state": "alert",
+     "slot": {
+      "id": "alert",
+      "x": 380,
+      "y": 270,
+      "w": 340,
+      "h": 180
+     }
+    },
+    {
+     "state": "menu",
+     "slot": {
+      "id": "menu",
+      "x": 400,
+      "y": 180,
+      "w": 220,
+      "h": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "press",
+   "window": "plain",
+   "slots": [
+    {
+     "id": "press.button.glass",
+     "x": 10,
+     "y": 10,
+     "w": 200,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glass",
+      "size": "large",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "secondary",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "press.button.glassProminent",
+     "x": 220,
+     "y": 10,
+     "w": 200,
+     "h": 80,
+     "native": {
+      "control": "button",
+      "style": "glassProminent",
+      "size": "large",
+      "label": "Button"
+     },
+     "web": {
+      "component": "Button",
+      "props": {
+       "variant": "primary",
+       "size": "regular"
+      },
+      "text": "Button"
+     }
+    },
+    {
+     "id": "press.toggle.switch",
+     "x": 430,
+     "y": 10,
+     "w": 120,
+     "h": 80,
+     "native": {
+      "control": "toggle",
+      "style": "switch",
+      "on": true
+     },
+     "web": {
+      "component": "Toggle",
+      "props": {
+       "label": "Switch",
+       "checked": true
+      }
+     }
+    },
+    {
+     "id": "press.slider",
+     "x": 560,
+     "y": 10,
+     "w": 260,
+     "h": 80,
+     "native": {
+      "control": "slider",
+      "value": 0.3,
+      "width": 220
+     },
+     "web": {
+      "component": "Slider",
+      "props": {
+       "label": "Level",
+       "value": 30,
+       "min": 0,
+       "max": 100
+      },
+      "width": 220
+     }
+    },
+    {
+     "id": "press.segmented",
+     "x": 830,
+     "y": 10,
+     "w": 260,
+     "h": 80,
+     "native": {
+      "control": "segmented",
+      "items": [
+       "One",
+       "Two",
+       "Three"
+      ],
+      "selected": 1
+     },
+     "web": {
+      "component": "Segmented",
+      "props": {
+       "label": "View",
+       "items": [
+        {
+         "value": "One",
+         "label": "One"
+        },
+        {
+         "value": "Two",
+         "label": "Two"
+        },
+        {
+         "value": "Three",
+         "label": "Three"
+        }
+       ],
+       "value": "Two"
+      }
+     }
+    }
+   ],
+   "states": [
+    {
+     "state": "press.button.glass",
+     "press": [
+      110,
+      50
+     ],
+     "slot": {
+      "id": "press.button.glass",
+      "x": 10,
+      "y": 10,
+      "w": 200,
+      "h": 80,
+      "native": {
+       "control": "button",
+       "style": "glass",
+       "size": "large",
+       "label": "Button"
+      },
+      "web": {
+       "component": "Button",
+       "props": {
+        "variant": "secondary",
+        "size": "regular"
+       },
+       "text": "Button"
+      }
+     }
+    },
+    {
+     "state": "press.button.glassProminent",
+     "press": [
+      320,
+      50
+     ],
+     "slot": {
+      "id": "press.button.glassProminent",
+      "x": 220,
+      "y": 10,
+      "w": 200,
+      "h": 80,
+      "native": {
+       "control": "button",
+       "style": "glassProminent",
+       "size": "large",
+       "label": "Button"
+      },
+      "web": {
+       "component": "Button",
+       "props": {
+        "variant": "primary",
+        "size": "regular"
+       },
+       "text": "Button"
+      }
+     }
+    },
+    {
+     "state": "press.toggle.switch",
+     "press": [
+      500,
+      50
+     ],
+     "slot": {
+      "id": "press.toggle.switch",
+      "x": 430,
+      "y": 10,
+      "w": 120,
+      "h": 80,
+      "native": {
+       "control": "toggle",
+       "style": "switch",
+       "on": true
+      },
+      "web": {
+       "component": "Toggle",
+       "props": {
+        "label": "Switch",
+        "checked": true
+       }
+      }
+     }
+    },
+    {
+     "state": "drag.slider",
+     "press": [
+      646,
+      50
+     ],
+     "drag": [
+      686,
+      50
+     ],
+     "slot": {
+      "id": "press.slider",
+      "x": 560,
+      "y": 10,
+      "w": 260,
+      "h": 80,
+      "native": {
+       "control": "slider",
+       "value": 0.3,
+       "width": 220
+      },
+      "web": {
+       "component": "Slider",
+       "props": {
+        "label": "Level",
+        "value": 30,
+        "min": 0,
+        "max": 100
+       },
+       "width": 220
+      }
+     }
+    },
+    {
+     "state": "press.segmented",
+     "press": [
+      1020,
+      50
+     ],
+     "slot": {
+      "id": "press.segmented",
+      "x": 830,
+      "y": 10,
+      "w": 260,
+      "h": 80,
+      "native": {
+       "control": "segmented",
+       "items": [
+        "One",
+        "Two",
+        "Three"
+       ],
+       "selected": 1
+      },
+      "web": {
+       "component": "Segmented",
+       "props": {
+        "label": "View",
+        "items": [
+         {
+          "value": "One",
+          "label": "One"
+         },
+         {
+          "value": "Two",
+          "label": "Two"
+         },
+         {
+          "value": "Three",
+          "label": "Three"
+         }
+        ],
+        "value": "Two"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

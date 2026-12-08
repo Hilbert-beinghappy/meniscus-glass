@@ -1,3 +1,5 @@
+import { luminance, tableRim, toneCurve, toneTable, type RimTable, type Tone } from './material.js'
+
 /*
  * The glass of the macOS Dock, as measured on this Mac (Apple's own glass filter fitted to the real
  * Dock, then the Dock's colour and edge measured, in both themes). What lies behind the glass is
@@ -16,47 +18,35 @@
  */
 export const dockLens = { amplitude: 25.5, decay: 4, width: 13 } as const
 
-const middle = 0.49
+/** The tone in each theme, as a material states it (material.ts). */
+export const dockTones = {
+  light: { curve: [48.4, 0.695], gain: 1.2 },
+  dark: { curve: [11, 0.919, -0.000992], gain: 1.08, tinted: [34, 0.32] },
+} as const satisfies { light: Tone; dark: Tone }
 
 /** The tone curve (levels to levels) and the colour's gain, for a theme and the slider's place. */
 export function dockTone(theme: 'light' | 'dark', tint: number) {
-  if (theme === 'light') return { tone: (y: number) => 48.4 + 0.695 * y, gain: 1.2 }
-  const toward = Math.min(1, Math.max(0, (tint - middle) / (1 - middle)))
-  return {
-    tone: (y: number) =>
-      (1 - toward) * (11 + 0.919 * y - 0.000992 * y * y) + toward * (34 + 0.32 * y),
-    gain: 1.08,
-  }
+  return { tone: toneCurve(dockTones[theme], tint), gain: dockTones[theme].gain }
 }
-
-// Luminance, as Apple's filter weighs the channels (Rec. 709, on the encoded values).
-const weights = [0.2126, 0.7152, 0.0722] as const
-/** tone(Y) − g·Y is held lifted by this much, so that it stays within 0–1 in a filter's table. */
-export const dockLift = 100
 
 /**
  * The glass's colour in a filter: Y (a colour matrix), then tone(Y) − g·Y + lift as a table on it,
  * then added to g·C (dropping the lift).
  */
 export function dockFilter(theme: 'light' | 'dark', tint: number) {
-  const { tone, gain } = dockTone(theme, tint)
-  return {
-    luma: [0, 1, 2]
-      .map(() => `${weights.join(' ')} 0 0`)
-      .concat('0 0 0 1 0')
-      .join(' '),
-    curve: Array.from({ length: 256 }, (_, i) =>
-      ((tone(i) - gain * i + dockLift) / 255).toFixed(4),
-    ).join(' '),
-    gain,
-  }
+  const { curve, gain } = toneTable(dockTones[theme], tint)
+  return { luma: lumaMatrix, curve, gain }
 }
+export const lumaMatrix = [0, 1, 2]
+  .map(() => `${luminance.join(' ')} 0 0`)
+  .concat('0 0 0 1 0')
+  .join(' ')
 
 /** The glass's colour for one sRGB colour (0–255), as the filter gives it. */
 export function dockColour(theme: 'light' | 'dark', tint: number) {
   const { tone, gain } = dockTone(theme, tint)
   return (r: number, g: number, b: number) => {
-    const y = weights[0] * r + weights[1] * g + weights[2] * b,
+    const y = luminance[0] * r + luminance[1] * g + luminance[2] * b,
       shade = tone(y)
     return [r, g, b].map((c) => shade + gain * (c - y))
   }
@@ -93,120 +83,111 @@ export function dockToneLayer(theme: 'light' | 'dark', tint: number) {
  * 28pt or less, where it is all but gone). The angle law and the outermost point's amounts stay the
  * Dock's. The send button keeps the Dock's own width (glass.ts).
  */
-type Rim = readonly (readonly [number, number])[][]
-const rims: Record<'light' | 'dark', Rim> = {
-  dark: [
-    [
-      [0.33, 76],
-      [0.08, 18],
-      [0.04, 9],
-      [0.02, 5],
+export const dockRims: { light: RimTable; dark: RimTable } = {
+  dark: {
+    depths: [1, 1.5, 2.5, 3.5],
+    fade: 4.5,
+    rows: [
+      [
+        [0.33, 76],
+        [0.08, 18],
+        [0.04, 9],
+        [0.02, 5],
+      ],
+      [
+        [0.18, 31],
+        [0.03, 7],
+        [0.01, 3.5],
+        [0, 1],
+      ],
+      [
+        [0.18, 24],
+        [0.02, 3],
+        [0, 0],
+        [0, 0],
+      ],
+      [
+        [0.19, 15],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+      ],
+      [
+        [0.29, 13],
+        [0, 2],
+        [0, 0],
+        [0, 0],
+      ],
+      [
+        [0.35, 5],
+        [-0.05, 3],
+        [0, 0],
+        [0, 0],
+      ],
+      [
+        [0.36, -3.5],
+        [0.07, 3.4],
+        [0, 0],
+        [0, 0],
+      ],
     ],
-    [
-      [0.18, 31],
-      [0.03, 7],
-      [0.01, 3.5],
-      [0, 1],
+  },
+  light: {
+    depths: [1, 1.5, 2.5, 3.5],
+    fade: 4.5,
+    rows: [
+      [
+        [0.04, 65],
+        [0, 15],
+        [0, 9],
+        [0.01, 6],
+      ],
+      [
+        [0.16, 37],
+        [0, 6],
+        [0, 4],
+        [0, 2],
+      ],
+      [
+        [0.16, 28],
+        [0.03, 6],
+        [0, 3],
+        [0, 3],
+      ],
+      [
+        [0.14, 12],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+      ],
+      [
+        [0.15, 3],
+        [0.03, 6],
+        [0, 0],
+        [0, 0],
+      ],
+      [
+        [0.21, -7],
+        [0.03, 8],
+        [0, 0],
+        [0, 0],
+      ],
+      [
+        [0.26, -13],
+        [0.06, 8],
+        [0, 0],
+        [0, 0],
+      ],
     ],
-    [
-      [0.18, 24],
-      [0.02, 3],
-      [0, 0],
-      [0, 0],
-    ],
-    [
-      [0.19, 15],
-      [0, 0],
-      [0, 0],
-      [0, 0],
-    ],
-    [
-      [0.29, 13],
-      [0, 2],
-      [0, 0],
-      [0, 0],
-    ],
-    [
-      [0.35, 5],
-      [-0.05, 3],
-      [0, 0],
-      [0, 0],
-    ],
-    [
-      [0.36, -3.5],
-      [0.07, 3.4],
-      [0, 0],
-      [0, 0],
-    ],
-  ],
-  light: [
-    [
-      [0.04, 65],
-      [0, 15],
-      [0, 9],
-      [0.01, 6],
-    ],
-    [
-      [0.16, 37],
-      [0, 6],
-      [0, 4],
-      [0, 2],
-    ],
-    [
-      [0.16, 28],
-      [0.03, 6],
-      [0, 3],
-      [0, 3],
-    ],
-    [
-      [0.14, 12],
-      [0, 0],
-      [0, 0],
-      [0, 0],
-    ],
-    [
-      [0.15, 3],
-      [0.03, 6],
-      [0, 0],
-      [0, 0],
-    ],
-    [
-      [0.21, -7],
-      [0.03, 8],
-      [0, 0],
-      [0, 0],
-    ],
-    [
-      [0.26, -13],
-      [0.06, 8],
-      [0, 0],
-      [0, 0],
-    ],
-  ],
+  },
 }
 /** The rim's mix toward black and its added levels, by the outward normal's angle from the
  * vertical (radians, 0 to π/2) and the depth (pt), for a band `band` pt wide and a tail pressed to
  * `tail` of the Dock's depth (1 and 1: the Dock's own). */
-export function dockRim(theme: 'light' | 'dark', angle: number, depth: number, band = 1, tail = 1) {
-  const table = rims[theme],
-    row = Math.min(6, Math.max(0, (angle * 180) / Math.PI / 15))
-  const at = (column: number) => {
-    const low = Math.floor(row),
-      high = Math.min(6, low + 1),
-      t = row - low
-    return [0, 1].map(
-      (k) => table[low]![column]![k]! * (1 - t) + table[high]![column]![k]! * t,
-    ) as [number, number]
-  }
-  // Depth to the tables' columns: the band is the outermost entry, then (on the Dock's own scale,
-  // past its first point) 1.5 to 3.5pt one column a point, fading to nothing by 4.5pt.
-  if (depth < band) return { mix: at(0)[0], add: at(0)[1] }
-  const d = 1 + (depth - band) / tail
-  if (d >= 4.5) return { mix: 0, add: 0 }
-  const column = d < 1.5 ? 2 * (d - 1) : d - 0.5
-  const low = Math.min(3, Math.floor(column)),
-    t = column - low
-  const start = at(low),
-    end = low < 3 ? at(low + 1) : ([0, 0] as [number, number])
-  return { mix: start[0] + (end[0] - start[0]) * t, add: start[1] + (end[1] - start[1]) * t }
-}
+export const dockRim = (
+  theme: 'light' | 'dark',
+  angle: number,
+  depth: number,
+  band = 1,
+  tail = 1,
+) => tableRim(dockRims[theme], angle, depth, band, tail)

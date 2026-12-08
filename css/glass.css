@@ -43,6 +43,19 @@
   --glass-lens: blur(0.4px) var(--refract,) var(--seal,);
 }
 /*
+ * What a material draws outside its shape (a hairline, a shadow below: material.ts `outside`),
+ * which its filter cannot, its picture ending at the element's box: written by attachGlass into
+ * `--glass-outside`, at no specificity, so a host's own shadow wins. It is the element's own: glass
+ * within it (a sheet's buttons, a group's) does not take it.
+ */
+@property --glass-outside {
+  syntax: '*';
+  inherits: false;
+}
+:where([data-glass]) {
+  box-shadow: var(--glass-outside, none);
+}
+/*
  * Light catches a rim where the pointer is near (rim-light.ts, which writes the pointer's place
  * only on the rims within its reach): white at 0.1 at the pointer, gone 100px from it, laid on the
  * rim's outermost pixel, so it lifts a few levels where it falls (over mid grey +5 on a light

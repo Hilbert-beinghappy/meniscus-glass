@@ -1,0 +1,353 @@
+/*
+ * A material is the glass as data: how much its backdrop is blurred, how its lens bends it, the
+ * tone it gives it, how its rim is lit, whether its colours part, and what is drawn outside its
+ * shape. The engine (lens.ts, fuse.ts, chain.ts) reads only this; a new kind of glass is a new
+ * entry (materials.ts), not new code. Lengths are in pt (CSS px), levels 8-bit sRGB, and angles
+ * on screen: θ is the outward normal's angle, 0° right, 90° down, 180° left, 270° up.
+ */
+
+/** A value that differs by theme, or one for both. */
+export type Themed<T> = T | { light: T; dark: T }
+export const themed = <T extends object>(value: Themed<T>, theme: 'light' | 'dark'): T =>
+  'dark' in value ? value[theme] : value
+
+/**
+ * How far a pixel at depth d samples further in, along the inward normal (pt):
+ *   exp:    D = amplitude·(e^(−d/decay) − e^(−width/decay)) for d < width;
+ *   power:  D = amplitude·(1 − d/width)^power for d < width;
+ *   corner: the same, its width a share of the corner's radius (no less than `least`) and its
+ *           amplitude `pull` times that width.
+ */
+export type Profile =
+  | { law: 'exp'; amplitude: number; decay: number; width: number }
+  | { law: 'power'; amplitude: number; width: number; power: number }
+  | { law: 'corner'; share: number; least: number; pull: number; power: number }
+
+/**
+ * The exponential lens every iOS glass measured shares in shape, its scale `decay` alone telling
+ * one from another: amplitude 7.92 and width 2.91 times the decay.
+ */
+export const normalized = (decay: number): Profile => exponential(7.92 * decay, decay, 2.91 * decay)
+/** The exponential lens: D = amplitude·(e^(−d/decay) − e^(−width/decay)) for d < width. */
+export const exponential = (amplitude: number, decay: number, width: number): Profile => ({
+  law: 'exp',
+  amplitude,
+  decay,
+  width,
+})
+
+/** D(d) for a corner `radius`, and how deep the profile reaches. */
+export function profile(law: Profile) {
+  if (law.law === 'exp')
+    return {
+      bend: (d: number) =>
+        d >= law.width
+          ? 0
+          : law.amplitude *
+            (Math.exp(-Math.max(0, d) / law.decay) - Math.exp(-law.width / law.decay)),
+      reach: () => law.width,
+    }
+  const width = (radius: number) =>
+    law.law === 'corner' ? Math.max(law.least, law.share * radius) : law.width
+  return {
+    bend: (d: number, radius: number) => {
+      const w = width(radius),
+        t = Math.max(0, d) / w
+      return t >= 1
+        ? 0
+        : (law.law === 'corner' ? law.pull * w : law.amplitude) * (1 - t) ** law.power
+    },
+    reach: width,
+  }
+}
+
+export interface Bend {
+  profile: Profile
+  /** Near a corner the bend follows the normal of a rounder shape, its corner this many times as large. */
+  turn: number
+  /**
+   * The face shows the backdrop scaled by this about its middle: below 1 smaller (a held lens,
+   * 0.81), above 1 larger. Smaller, it shows what lies beyond the element's own box, which the
+   * element's backdrop filter does not see: such a glass is laid on a plate larger than the
+   * element (glass.ts), and the element must be positioned.
+   */
+  magnification?: number
+}
+
+/**
+ * The tone: each channel C becomes T(Y) + g·(C − Y), Y the luminance (Rec. 709 weights on the
+ * encoded values), T a polynomial in Y (levels to levels): curve[0] + curve[1]·Y + curve[2]·Y² …
+ */
+export interface Tone {
+  curve: readonly number[]
+  gain: number
+  /**
+   * T where the system's Clear ↔ Tinted slider (macOS) is fully tinted: past its middle (0.49)
+   * the tone moves toward it.
+   */
+  tinted?: readonly number[]
+}
+// Summed term by term in the order written, so that a curve reads exactly as it would by hand.
+const polynomial = (curve: readonly number[], y: number) =>
+  curve.reduce((sum, c, power) => {
+    let term = c
+    for (let k = 0; k < power; k++) term *= y
+    return sum + term
+  }, 0)
+const middle = 0.49
+/** T(Y) for the slider's place. */
+export function toneCurve(tone: Tone, tint: number) {
+  const tinted = tone.tinted
+  if (!tinted) return (y: number) => polynomial(tone.curve, y)
+  const toward = Math.min(1, Math.max(0, (tint - middle) / (1 - middle)))
+  return (y: number) => (1 - toward) * polynomial(tone.curve, y) + toward * polynomial(tinted, y)
+}
+
+/** Points (x, value), read straight between them. */
+export type Points = readonly (readonly [number, number])[]
+/** A law of depth: the first value up to the first point, nothing past the last. */
+export function radial(points: Points, d: number) {
+  if (d <= points[0]![0]) return points[0]![1]
+  for (let k = 1; k < points.length; k++)
+    if (d <= points[k]![0]) {
+      const [d0, v0] = points[k - 1]!,
+        [d1, v1] = points[k]!
+      return v0 + ((v1 - v0) * (d - d0)) / (d1 - d0)
+    }
+  return 0
+}
+/** A law of angle (points in degrees, 0–360), around the circle. */
+export function angular(points: Points, theta: number) {
+  const t = ((theta % 360) + 360) % 360,
+    after = points.findIndex(([angle]) => angle > t),
+    [a0, v0] = points.at(after === -1 ? -1 : (after - 1 + points.length) % points.length)!,
+    [a1, v1] = points[after === -1 ? 0 : after]!
+  const span = (((a1 - a0) % 360) + 360) % 360 || 360
+  return v0 + ((v1 - v0) * ((((t - a0) % 360) + 360) % 360)) / span
+}
+/** A law of angle sampled from a function every `step` degrees. */
+export const sampled = (law: (theta: number) => number, step = 2.5): Points =>
+  Array.from({ length: 360 / step }, (_, k) => [k * step, law(k * step)] as const)
+
+/**
+ * A rim stated as a table (the macOS Dock's, dock.ts): what the tone gives is mixed toward black
+ * by a share and levels are added, out = (1 − mix)·toned + add, alike on red, green and blue.
+ * `rows` run evenly from the vertical (top and bottom) to 90° (a side), the same in all four
+ * quadrants; each holds [mix, add] at `depths` (pt): the first through the band at the edge,
+ * then straight between, fading to nothing at `fade`. A white mix of a is [a, 255·a].
+ */
+export interface RimTable {
+  rows: readonly (readonly (readonly [number, number])[])[]
+  depths: readonly number[]
+  fade: number
+}
+/**
+ * Lines `width` pt wide just outside a shape (`Outside`): along its top and bottom black at
+ * `crest`, down its sides at `sides`.
+ */
+export const lines = (width: number, crest: number, sides: number) => [
+  ...(crest ? [-1, 1].map((y) => ({ x: 0, y: y * width, opacity: crest })) : []),
+  ...[-1, 1].map((x) => ({ x: x * width, y: 0, opacity: sides })),
+]
+
+/**
+ * A table rim the same all round, read off an edge a device pixel at a time (`pixel` pt each, the
+ * outermost first, [mix, add] each): the outermost held through its pixel (drawn `width: 'pixel'`),
+ * each other at its pixel's centre, gone by the far edge of the last.
+ */
+export const ring = (entries: readonly (readonly [number, number])[], pixel: number): RimTable => {
+  const [first, ...rest] = entries
+  return {
+    depths: [pixel, ...rest.flatMap((_, k) => [...(k ? [] : [pixel]), (k + 1.5) * pixel])],
+    fade: entries.length * pixel,
+    rows: Array.from({ length: 7 }, () => [first!, ...rest.slice(0, 1), ...rest]),
+  }
+}
+type Entries = readonly (readonly [number, number])[]
+/**
+ * A rim one way along its top and bottom (`crest`) and another down its sides (`flank`), each read
+ * a device pixel (`pixel` pt) at a time as `ring` reads it: the one giving way to the other through
+ * a corner as cos⁴ and sin⁴ of the angle from the vertical, or, `shared`, as those two's shares of
+ * their sum (a line both draw keeps its depth through the corner).
+ */
+export const turning = (
+  crest: Entries,
+  flank: Entries,
+  pixel: number,
+  shared = false,
+): RimTable => {
+  const pad = (entries: Entries) =>
+    Array.from(
+      { length: Math.max(crest.length, flank.length) },
+      (_, k) => entries[k] ?? ([0, 0] as const),
+    )
+  const top = ring(pad(crest), pixel),
+    side = ring(pad(flank), pixel)
+  return {
+    ...top,
+    rows: top.rows.map((row, k) => {
+      const angle = (15 * k * Math.PI) / 180,
+        whole = shared ? Math.cos(angle) ** 4 + Math.sin(angle) ** 4 : 1,
+        c = Math.cos(angle) ** 4 / whole,
+        s = Math.sin(angle) ** 4 / whole
+      return row.map(
+        ([mix, add], n) =>
+          [c * mix + s * side.rows[k]![n]![0], c * add + s * side.rows[k]![n]![1]] as const,
+      )
+    }),
+  }
+}
+/** The table's mix and added levels at an angle from the vertical (radians) and a depth (pt), for a
+ * band `band` pt wide and the rest pressed to `tail` of its depth. */
+export function tableRim(table: RimTable, angle: number, depth: number, band = 1, tail = 1) {
+  const last = table.rows.length - 1,
+    row = Math.min(last, Math.max(0, (angle * 180) / Math.PI / (90 / last)))
+  const at = (column: number) => {
+    const low = Math.floor(row),
+      high = Math.min(last, low + 1),
+      t = row - low
+    return [0, 1].map(
+      (k) => table.rows[low]![column]![k]! * (1 - t) + table.rows[high]![column]![k]! * t,
+    ) as [number, number]
+  }
+  if (depth < band) return { mix: at(0)[0], add: at(0)[1] }
+  const d = table.depths[0]! + (depth - band) / tail
+  if (d >= table.fade) return { mix: 0, add: 0 }
+  let low = 0
+  while (low < table.depths.length - 1 && d >= table.depths[low + 1]!) low++
+  const next = low < table.depths.length - 1 ? table.depths[low + 1]! : table.fade,
+    t = (d - table.depths[low]!) / (next - table.depths[low]!)
+  const start = at(low),
+    end = low < table.depths.length - 1 ? at(low + 1) : ([0, 0] as [number, number])
+  return { mix: start[0] + (end[0] - start[0]) * t, add: start[1] + (end[1] - start[1]) * t }
+}
+
+/**
+ * The rim:
+ *   table: mixed and lifted by a table (above), its first entry held through a point ('dock', as
+ *     the Dock's was measured) or one device pixel ('pixel', as the Mac's other glass was), the
+ *     rest as stated; or one device pixel and the rest pressed by the glass's size ('thin',
+ *     lens.ts); drawn only on glass whose short side is `upTo` pt or less;
+ *   add: k·f(θ)·r(d) levels added, alike on red, green and blue;
+ *   lift: a·f(θ)·r(d)·(255 − Y) added alike on red, green and blue, Y the luminance of what the
+ *     tone gives: brighter where there is room, keeping the colour.
+ * For add and lift, `amount` is k or a, `angular` f (points in degrees) as written for the light
+ * at `light`° (Glass.setLight turns it), `radial` r (points in pt; a negative stretch draws a
+ * darker line, which only `add` can).
+ */
+export type Rim =
+  | {
+      mode: 'table'
+      table: Themed<RimTable>
+      width: 'dock' | 'pixel' | 'thin'
+      upTo?: number
+      /**
+       * The added levels weighed on red, green and blue (each 1 if not given): a line lit in a
+       * colour, its parts mixed toward black alike.
+       */
+      colour?: readonly [number, number, number]
+    }
+  | {
+      mode: 'add' | 'lift'
+      amount: number
+      light: number
+      angular: Points
+      radial: Points
+    }
+
+/**
+ * What is drawn outside the shape, where a backdrop filter cannot reach (its picture ends at the
+ * element's box): a hairline one device pixel wide (`--line`), black at this opacity; lines where
+ * copies of the shape moved `x` and `y` pt peek out, black at their opacity (moved up and down, a
+ * line along the top and the bottom that thins to nothing at the sides; moved left and right, one
+ * down the sides); and a shadow
+ * `y` pt below, grown by `spread` pt (shrunk where negative), as a box-shadow (css/glass.css
+ * `--glass-outside`).
+ */
+export interface Outside {
+  hairline?: number
+  lines?: readonly { x: number; y: number; opacity: number }[]
+  shadow?: { y: number; blur: number; spread?: number; opacity: number }
+}
+
+export interface Material {
+  /**
+   * The backdrop's blur σ (pt); or σ = min(most, share × the short side), to the half point; or
+   * none here, leaving the stylesheet's (`--glass-blur`, the Dock's 2pt).
+   */
+  blur?: number | { share: number; most: number }
+  bend?: Bend
+  tone?: Themed<Tone>
+  rim?: Rim
+  /**
+   * Blue and red sample this much further in than green (pt; negative, less far), apart from the
+   * bend: three displacement passes, paid for only here.
+   */
+  dispersion?: { red: Profile; blue: Profile }
+  outside?: Themed<Outside>
+  /** Light catches the rim where the pointer is near (rim-light.ts). */
+  pointerLight?: boolean
+}
+
+/** The blur σ (pt) for glass of this short side, or none to leave the stylesheet's. */
+export function blurOf(material: Material, short: number) {
+  const blur = material.blur
+  if (blur === undefined || typeof blur === 'number') return blur
+  return Math.round(2 * Math.min(blur.most, blur.share * short)) / 2
+}
+
+/** Whether the rim is drawn on glass this size. */
+export const rimDrawn = (material: Material, width: number, height: number) =>
+  !!material.rim &&
+  (material.rim.mode !== 'table' || Math.min(width, height) <= (material.rim.upTo ?? Infinity))
+
+/**
+ * The box-shadow for what is drawn outside the shape; on a control that turns to glass as it is
+ * pressed (`held`), as strong as its pressure (`--glass-pressure`).
+ */
+export function outsideShadow(outside: Outside, held = false) {
+  const black = (opacity: number) =>
+      `rgb(0 0 0 / ${held ? `calc(${opacity} * var(--glass-pressure, 0))` : opacity})`,
+    shadows = []
+  if (outside.hairline) shadows.push(`0 0 0 var(--line) ${black(outside.hairline)}`)
+  for (const { x, y, opacity } of outside.lines ?? [])
+    shadows.push(`${x}px ${y}px 0 ${black(opacity)}`)
+  if (outside.shadow) {
+    const { y, blur, spread, opacity } = outside.shadow
+    shadows.push(`0 ${y}px ${blur}px ${spread ? `${spread}px ` : ''}${black(opacity)}`)
+  }
+  return shadows.join(', ') || 'none'
+}
+
+/** Luminance, as Apple's filter weighs the channels (Rec. 709, on the encoded values). */
+export const luminance = [0.2126, 0.7152, 0.0722] as const
+
+/*
+ * The tone in a filter: Y (a colour matrix), then T(Y) − g·Y + lift as a table on it, then added to
+ * g·C (dropping the lift). A table holds 0–1: the curve at the slider's place is lifted by at least
+ * 100 levels, more where it falls further below, and read `scale` times as large where it then
+ * rises past 255.
+ */
+const leastLift = 100
+export function toneTable(tone: Tone | undefined, tint: number) {
+  if (!tone)
+    return { curve: `${leastLift / 255} ${leastLift / 255}`, gain: 1, lift: leastLift, scale: 1 }
+  const at = toneCurve(tone, tint)
+  let low = Infinity,
+    high = -Infinity
+  for (let y = 0; y < 256; y++) {
+    const value = at(y) - tone.gain * y
+    low = Math.min(low, value)
+    high = Math.max(high, value)
+  }
+  const lift = Math.max(leastLift, Math.ceil(-low)),
+    scale = Math.max(1, (high + lift) / 255)
+  return {
+    curve: Array.from({ length: 256 }, (_, i) =>
+      ((at(i) - tone.gain * i + lift) / (255 * scale)).toFixed(4),
+    ).join(' '),
+    gain: tone.gain,
+    lift,
+    scale,
+  }
+}

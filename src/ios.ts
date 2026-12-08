@@ -1,0 +1,432 @@
+import {
+  exponential,
+  lines,
+  normalized,
+  ring,
+  sampled,
+  turning,
+  type Material,
+  type Points,
+  type Rim,
+  type RimTable,
+  type Tone,
+} from './material.js'
+
+/*
+ * The iPhone's glass (iOS 26), measured on screenshots over known wallpapers and over flat and
+ * smooth ones: each element's backdrop registered or reconstructed, then fitted for blur, the bend
+ * D(d), the tone and the rim pixel by pixel (1 pt = 3 px there). Every piece of glass bends inward
+ * along the normal, a rounder shape's near a corner (1.35–1.4 times the radius); none casts a
+ * shadow; only a held control's lens and the lock screen's sheet part their colours.
+ */
+const rad = (degrees: number) => (degrees * Math.PI) / 180
+const tone = (offset: number, slope: number, gain = 1): Tone => ({ curve: [offset, slope], gain })
+
+/*
+ * The rims' laws by angle. The lock screen's platters and round buttons are lit top-left and
+ * bottom-right, cos²(θ − 45°): the sides at half, top-right and bottom-left dark. The home screen's
+ * folders, Dock and Search pill are lit top and bottom, |n_y| through the top-left and bottom-right
+ * quadrants, cut to nothing within 10° past the vertical into the others; the pill's within ±50°
+ * of the vertical. Control Center's are two narrow lobes, cos 2(θ − θ0) above nothing, their axis
+ * following the device's tilt (72°–89° measured). An app's search field and a held lens are
+ * brightest at 45° and 225°, a little less top and bottom (0.83–0.9), nothing at 135° and 315°:
+ * |sin(θ − 135°)|^0.54. An opened folder's panel is lit all round, most from above.
+ */
+const diagonal = sampled((t) => Math.cos(rad(t - 45)) ** 2)
+const home = (lobe: number) =>
+  sampled((t) => {
+    const ny = Math.abs(Math.sin(rad(t))),
+      fromVertical = Math.min(Math.abs(t - 90), Math.abs(t - 270))
+    if (t <= 90 || (t >= 180 && t <= 270)) return fromVertical <= lobe ? ny : 0
+    return ny * Math.max(0, 1 - (t < 180 ? t - 90 : t - 270) / 10)
+  }, 1)
+const lobes = sampled((t) => Math.max(0, Math.cos(rad(2 * (t - 80)))))
+const notched = sampled((t) => Math.abs(Math.sin(rad(t - 135))) ** 0.54)
+const upward = sampled((t) => 0.65 - 0.35 * Math.sin(rad(t)))
+const uniform: Points = [[0, 1]]
+
+/*
+ * The rims' profiles by depth (pt). The lock screen's: a bump peaking 0.5pt inside, 0.75pt wide
+ * at half its height, gone by 1.3pt. The home screen's: 1, 0.75, 0.47 and 0 at 1/3, 2/3, 1 and 4/3
+ * pt. Control Center's toggles: 1 at 0.15pt, 0.6 at 0.7pt, nothing by 1pt; its modules' a little
+ * wider (+84, +77, +53, +4 levels at the first four pixels).
+ */
+const platter: Points = [
+  [0, 0.35],
+  [0.125, 0.5],
+  [0.5, 1],
+  [0.875, 0.5],
+  [1.3, 0],
+]
+const homeEdge: Points = [
+  [0, 1],
+  [1 / 3, 1],
+  [2 / 3, 0.75],
+  [1, 0.47],
+  [4 / 3, 0],
+]
+const toggle: Points = [
+  [0, 1],
+  [0.15, 1],
+  [0.7, 0.6],
+  [1, 0],
+]
+const point: Points = [
+  [0, 1],
+  [0.5, 1],
+  [1, 0],
+]
+const lift = (amount: number, light: number, angular: Points, radial: Points): Rim => ({
+  mode: 'lift',
+  amount,
+  light,
+  angular,
+  radial,
+})
+const add = (amount: number, light: number, angular: Points, radial: Points): Rim => ({
+  mode: 'add',
+  amount,
+  light,
+  angular,
+  radial,
+})
+/** A table rim's rows (from the vertical to a side, 15° apart) each scaled by `law`. */
+const crest = (table: RimTable, law: readonly number[]): RimTable => ({
+  ...table,
+  rows: table.rows.map((row, k) =>
+    row.map(([mix, add]) => [mix * law[k]!, add * law[k]!] as const),
+  ),
+})
+
+/*
+ * The lock screen and Notification Center. A platter (a notification, a live activity, a card)
+ * is blurred 3pt, bends by the normalised law at λ 2.7pt (D(0) ≈ 20pt: the band shows the strip
+ * 16–20pt inside, mirrored and pressed together), is lifted a neutral +19 levels keeping its
+ * colour, and its rim lifts by 0.48 of the room left above it at its brightest. The round
+ * flashlight and camera buttons are the same glass, λ 2.9pt, their rim 0.5. The platter under a
+ * section's header barely bends (A 2.25pt) and is lit at 0.4 of the others.
+ */
+const platterGlass = (decay: number, rim: number): Material => ({
+  blur: 3,
+  bend: { profile: normalized(decay), turn: 1.4 },
+  tone: tone(19, 1),
+  rim: lift(rim, 45, diagonal, platter),
+})
+
+/*
+ * The home screen. Folders and the Dock share one bend, the same at any size (A 50.3, λ 6.35,
+ * w 18.5 pt: a folder's edge shows what lies past its middle); a folder brightens (1.21·Y − 2), the
+ * Dock darkens (9.7 + 0.805·Y, as the Mac's dark Dock), the page dots' and Search's pill presses
+ * toward 88 (27 + 0.69·Y). Their rims add neutral levels: +90 on a folder (less where it clips
+ * at white), +52 on the Dock, +64 on the pill. Blur 1.67, 4 and 2.67pt.
+ */
+const homeBend = (turn: number) => ({ profile: exponential(50.3, 6.35, 18.5), turn })
+
+/*
+ * An app's button: a ring's levels read a device pixel at a time (the outermost first) down its
+ * top, falling round a corner to nothing on a side (rows every 15° from the vertical); and the
+ * faint shadow below it, a shape shrunk well inside its own so nothing shows above or beside it.
+ */
+const vertical = (levels: readonly number[]): RimTable =>
+  crest(
+    ring(
+      levels.map((add) => [0, add] as const),
+      1 / 3,
+    ),
+    [1, 0.65, 0.43, 0.25, 0.15, 0.03, 0],
+  )
+const below = { y: 10, blur: 14, spread: -7, opacity: 0.022 }
+
+/*
+ * Control Center: no blur of their own over its scrim; strong lift with the colour raised 1.6
+ * times (49 + 0.90·Y); a toggle bends A 49.5, λ 2.8, w 7.3 pt (D(0) ≈ 46pt), a module twice as deep
+ * (A 48, λ 6, w 16.5); the rim +110 on a toggle, 0.75 of it on a module.
+ */
+const control = tone(49, 0.9, 1.6)
+
+/*
+ * A sheet, an alert, a confirmation dialog and a menu (iOS 27's, read off the native A/B:
+ * scripts/native-ab): frosted, blurred 20pt (what lies under them smeared; their tone fits as well
+ * from 8 to 30), one tone over what they see (a sheet's and an alert's page dimmed under them,
+ * css/controls.css; a menu's and a dialog's not), fitted to all four over flat grey and the picture
+ * at once: light 133.4 + 0.576·Y − 0.000419·Y², the colour 0.91 of the backdrop's (183 over the
+ * dimmed grey 128, 203 over it undimmed); dark 29.2 + 1.003·Y − 0.002526·Y², 0.87 (87 and 116),
+ * the Mac's dark menu's curve all but exactly. No bend shows through the blur.
+ *
+ * Lit on top and bottom, a pixel at a time from the edge, [mix, add] (an alert's outermost row
+ * lifted less over a lighter face: +34 over 200, +36 over 187, +46 over 115, +50 over 83; a sheet's
+ * +22 over 180 and +37 over 86, its rows inward as an alert's), then a glow fading over 4pt; less
+ * through a corner (0.55 of it 15° off the vertical, 0.4 at 45°, 0.17 at 75°) and none down a side.
+ * Outside, a dark line half a point wide down its sides (0.64 of what lies beyond, 0.71 dark) and,
+ * light, a faint one along its top and bottom (0.2); and a soft shadow, low and broad (8pt down, a
+ * 35pt blur at 0.125 light, 32 at 0.17 dark: −8 below it, −5 beside, −3 above, still −2 to −6
+ * 12pt out).
+ */
+const frosted = (outermost: readonly [number, number]): Material => ({
+  blur: 20,
+  tone: {
+    light: { curve: [133.4, 0.576, -0.000419], gain: 0.91 },
+    dark: { curve: [29.2, 1.003, -0.002526], gain: 0.87 },
+  },
+  rim: {
+    mode: 'table',
+    table: crest(
+      ring(
+        [
+          outermost,
+          [0.093, 42.7],
+          [0.0675, 29.6],
+          [0.03, 12.5],
+          ...[6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1].map((add) => [0, add] as const),
+        ],
+        1 / 3,
+      ),
+      [1, 0.55, 0.49, 0.4, 0.3, 0.17, 0],
+    ),
+    width: 'pixel',
+  },
+  outside: {
+    light: { lines: lines(0.5, 0.2, 0.64), shadow: { y: 8, blur: 35, opacity: 0.125 } },
+    dark: { lines: lines(0.5, 0, 0.71), shadow: { y: 8, blur: 32, opacity: 0.17 } },
+  },
+})
+
+/*
+ * A held slider's rim (ios.slider.lens), a device pixel at a time from its edge: along its top and
+ * bottom, down its ends, and in the dark the shade its face takes toward its ends.
+ */
+const sliderCrest = [
+  [0.33, 0],
+  [0.3, 0],
+  [0, 8],
+  [0, 30],
+  [0, 20],
+  [0, 9],
+  [0, 7],
+  [0, 5],
+  [0, 4],
+  [0, 2],
+] as const
+const sliderFlank = [
+  [0.27, 0],
+  [0.55, 0],
+  [0.43, 0],
+  [0.23, 0],
+] as const
+const sliderShade = [0.12, 0.1, 0.1, 0.1, 0.1, 0.08, 0.07, 0.05, 0.045, 0.03, 0.02, 0.01].map(
+  (mix) => [mix, 0] as const,
+)
+
+/** The iOS materials (`ios.*`), and the scrims laid under a modal. */
+export const ios = {
+  'ios.platter': platterGlass(2.7, 0.48),
+  'ios.button': platterGlass(2.9, 0.5),
+  'ios.platter.flat': {
+    blur: 3,
+    bend: { profile: exponential(2.25, 2.39, 6.91), turn: 1.4 },
+    tone: tone(19, 1),
+    rim: lift(0.48 * 0.4, 45, diagonal, platter),
+  },
+  'ios.pill': {
+    blur: 2.67,
+    bend: { profile: normalized(1.22), turn: 1.4 },
+    tone: tone(27, 0.69),
+    rim: add(64, 90, home(50), homeEdge),
+  },
+  'ios.folder': {
+    blur: 1.67,
+    bend: homeBend(1.37),
+    tone: tone(-2, 1.21),
+    rim: add(90, 90, home(90), homeEdge),
+  },
+  'ios.dock': {
+    blur: 4,
+    bend: homeBend(1.35),
+    tone: tone(9.7, 0.805),
+    rim: add(52, 90, home(90), homeEdge),
+  },
+  'ios.cc.button': {
+    blur: 0,
+    bend: { profile: exponential(49.5, 2.8, 7.3), turn: 1.4 },
+    tone: control,
+    rim: add(110, 80, lobes, toggle),
+  },
+  'ios.cc.module': {
+    blur: 0,
+    bend: { profile: exponential(48, 6, 16.5), turn: 1.4 },
+    tone: control,
+    rim: add(110 * 0.75, 80, lobes, [
+      [0, 1],
+      [1 / 6, 1],
+      [1 / 2, 0.92],
+      [5 / 6, 0.63],
+      [7 / 6, 0.05],
+      [4 / 3, 0],
+    ]),
+  },
+  /*
+   * An opened folder's panel (and a large sheet): no blur of its own over its scrim, a deep bend
+   * (A 51, λ 7.4, w 15.5 pt), +13 and a little gain (1.09·Y + 13), lit all round, most from above
+   * (0.65 + 0.35 of its upness: 1 on top, 0.3 below), up to all the room above it.
+   */
+  'ios.panel': {
+    blur: 0,
+    bend: { profile: exponential(51, 7.4, 15.5), turn: 1.4 },
+    tone: tone(13, 1.09),
+    rim: lift(1, 270, upward, point),
+  },
+  /*
+   * A sheet (the frosted glass with its top's outermost row dimmer: frosted() below) and an alert,
+   * a confirmation dialog and a menu.
+   */
+  'ios.sheet': frosted([0.16, 50.8]),
+  'ios.alert': frosted([0.14, 62]),
+  /*
+   * An app's own controls in the dark: navigation buttons +9 with a faint rim +12 all round; a
+   * search field +10 with the held lens's law at +45. Their bend and blur were not measurable (a
+   * flat backdrop): the platter's.
+   */
+  'ios.app.control': {
+    blur: 3,
+    bend: { profile: normalized(2.7), turn: 1.4 },
+    tone: tone(9, 1),
+    rim: add(12, 0, uniform, point),
+  },
+  /*
+   * An app's button and the glass of its controls (SwiftUI's `.glass` button, `.glassEffect()`,
+   * a tab bar), read off the native A/B (scripts/native-ab) at 3x. Its tone fitted over grey 128
+   * and the picture at once (σ 3): light 133.6 + 0.467·Y, the colour 0.87 of the backdrop's (193
+   * over 128, 240 over 230); dark 76.2 + 0.443·Y, 0.96 (133 and 178): darker than a light backdrop.
+   * Lit along its top and bottom alone, a pixel at a time inward light +35, +26, +17, +8 and then
+   * fading over 4pt, dark +43, +31, +21, +9 and the same; round a corner the light falls (0.65 of
+   * it 15° from the vertical, 0.43 at 30°, 0.25 at 45°, 0.15 at 60°, none on a side). A dark line
+   * two pixels (0.67pt) wide just outside its top and bottom in the light (0.89·X, then 0.81·X),
+   * and in either down each side (0.7·X, then 0.4·X); and a faint shadow below (−2 levels over
+   * 128 out to 2pt, −1 out to 9pt, none above or beside it). The bend of the app's other controls.
+   */
+  'ios.app.button': {
+    blur: 3,
+    bend: { profile: normalized(2.7), turn: 1.4 },
+    tone: {
+      light: { curve: [133.6, 0.467], gain: 0.87 },
+      dark: { curve: [76.2, 0.443], gain: 0.96 },
+    },
+    rim: {
+      mode: 'table',
+      table: {
+        light: vertical([35, 26, 17, 8, 6, 5, 5, 4, 4, 3, 3, 2, 1, 1, 1]),
+        dark: vertical([43, 31, 21, 9, 8, 5, 5, 4, 3, 3, 2, 2, 2, 2, 1, 1]),
+      },
+      width: 'pixel',
+    },
+    outside: {
+      light: { lines: [...lines(2 / 3, 0.11, 0.3), ...lines(1 / 3, 0.09, 0.43)], shadow: below },
+      dark: { lines: [...lines(2 / 3, 0, 0.3), ...lines(1 / 3, 0, 0.43)], shadow: below },
+    },
+  },
+  'ios.app.search': {
+    blur: 3,
+    bend: { profile: normalized(2.7), turn: 1.4 },
+    tone: tone(10, 1),
+    rim: add(45, 45, notched, point),
+  },
+  /*
+   * A control held or dragged (a switch's thumb, a segmented control's): clear, no blur, a little
+   * darker (−2.5), its face showing what lies beneath at 0.81 the size, past its own box too (a
+   * 32pt track under a 44pt lens appears 26pt tall); its band (a fifth of the radius less 0.81's
+   * share, W = 0.19·r) bends D = 2(W − d)/0.81, mirroring the strip its face reaches at the edge,
+   * as a rounded rim does. Read off the native A/B (scripts/native-ab) over grey 128, alike in
+   * either appearance: a dark line two pixels (0.67pt) wide just outside it (−30 to −42 on top and
+   * bottom, −56 to −68 down its ends: there the shape shifted up and down darkens it too, so the
+   * copies shifted across add only 0.2), running on inside it down its ends (its first pixels there
+   * 62, 88 and 115 over a face of 125 dark; 74, 98 and 129 over 139 light; the table keeps a
+   * quarter, a half and nine tenths of the face, fitted to the line and the highlight down the end
+   * as the A/B reads them rather than to these pixels one by one). Along its top and bottom, just
+   * inside, a pixel lit in blue and cyan (a segmented control's: +7 / +27 / +45 in red, green and
+   * blue) and two or three brighter than its face, +25 falling to +2 (a switch's neutral, a
+   * segmented control's still bluish: +7 / +24 / +28, then +10 / +15 / +15): no strong white rim.
+   * What it shows does not part: a switch's track seen in its band is green through and through
+   * (native's outermost pixel shows the track itself, pulled in further than this bend reaches).
+   */
+  'ios.lens': {
+    blur: 0,
+    bend: {
+      profile: { law: 'corner', share: 0.19, least: 3, pull: 2 / 0.81, power: 1 },
+      turn: 1,
+      magnification: 0.81,
+    },
+    tone: tone(-2.5, 1),
+    rim: {
+      mode: 'table',
+      table: turning(
+        [
+          [0.073, 41],
+          [-0.12, 20],
+          [-0.06, 8],
+          [-0.02, 0],
+        ],
+        [
+          [0.75, 0],
+          [0.45, 0],
+          [0.12, 0],
+        ],
+        1 / 3,
+      ),
+      width: 'pixel',
+      colour: [0.2, 0.7, 1],
+    },
+    outside: { lines: lines(2 / 3, 0.3, 0.2) },
+  },
+  /*
+   * A slider's thumb held (read off the native A/B, scripts/native-ab, over grey 128): clear, no
+   * blur, its face what lies beneath at its own size (the track seen through it as it is), a little
+   * lighter (+8: native's +4 to +10 toward its top, +14 toward its bottom). Along its top and bottom
+   * a dark line two pixels wide just inside its edge (native's 86 and 106 on top, 98 and 89 below;
+   * 91 and 95 here), then a neutral highlight (native's 161, 161, 150 on top, 127, 172, 163 below;
+   * +8, +30, +20 here) falling to nothing by 3pt; round its ends the line darker and wider, read
+   * across 0.78 of the way down (99, 67, 78, 105 light, 72, 56, 75, 103 dark), no highlight, the
+   * line holding its depth through the turn. In the dark the face darkens toward its ends, by 14
+   * levels 2pt in, gone 6pt in. Nothing parts. Its band bends as the switch's lens does, unminified.
+   */
+  'ios.slider.lens': {
+    blur: 0,
+    bend: { profile: { law: 'corner', share: 0.19, least: 3, pull: 2, power: 1 }, turn: 1 },
+    tone: tone(8, 1),
+    rim: {
+      mode: 'table',
+      table: {
+        light: turning(sliderCrest, [...sliderFlank, [0, 3], [0, 1]], 1 / 3, true),
+        dark: turning(sliderCrest, [...sliderFlank, ...sliderShade], 1 / 3, true),
+      },
+      width: 'pixel',
+    },
+  },
+  /*
+   * The lock screen pushed up to unlock: a full-width sheet, no blur, dimmed (×0.93), a wide bend
+   * (D = 24.6·(1 − d/31.3)^2.33 pt), a faint rim (0.07 of the room above), and the one glass at rest
+   * whose colours part: within its outer 5pt blue samples 9.7·e^(−d/1.43) pt deeper than green,
+   * red 4.8·e^(−d/1.8) pt less deep.
+   */
+  'ios.lockSheet': {
+    blur: 0,
+    bend: { profile: { law: 'power', amplitude: 24.6, width: 31.3, power: 2.33 }, turn: 1.4 },
+    tone: tone(0, 0.93, 0.93),
+    rim: lift(0.07, 0, uniform, [
+      [0, 1],
+      [1, 1],
+      [2, 0],
+    ]),
+    dispersion: { blue: exponential(9.7, 1.43, 6), red: exponential(-4.8, 1.8, 6) },
+  },
+  /*
+   * Scrims: a whole surface laid under a modal, neither bent nor lit. Notification Center dims the
+   * wallpaper ×0.448 and does not blur it; Control Center blurs 8pt and dims to 0.40·X + 10; an
+   * opened folder blurs 8.75pt and dims to 0.78·X + 9.5; the dark home screen's dimmed wallpaper
+   * is 0.69·X + 15. Glass laid over a scrim must be its sibling, not inside it: an element with a
+   * backdrop filter hides the page behind it from the glass within.
+   */
+  'ios.scrim.nc': { blur: 0, tone: tone(0, 0.448, 0.448) },
+  'ios.scrim.cc': { blur: 8, tone: tone(10, 0.4, 0.4) },
+  'ios.scrim.folder': { blur: 8.75, tone: tone(9.5, 0.78, 0.78) },
+  'ios.scrim.wallpaper': { blur: 0, tone: tone(15, 0.69, 0.69) },
+} satisfies Record<string, Material>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>meniscus-glass: golden</title>
+    <style>
+      body {
+        margin: 0;
+        width: 640px;
+        height: 420px;
+        overflow: hidden;
+        font: 13px/18px sans-serif;
+        color: rgb(20 22 30 / 0.8);
+        background:
+          linear-gradient(90deg, #e33 0 12%, #3c3 12% 24%, #36f 24% 36%, transparent 36%) 0 0 / 100%
+            40px no-repeat,
+          radial-gradient(40% 50% at 25% 60%, rgb(255 140 60 / 0.85), transparent 70%),
+          radial-gradient(35% 45% at 80% 40%, rgb(60 120 255 / 0.85), transparent 70%),
+          repeating-linear-gradient(45deg, rgb(0 0 0 / 0.1) 0 2px, transparent 2px 18px),
+          #f2efe9;
+      }
+      p {
+        margin: 0;
+        padding: 2px 8px;
+        border-bottom: 1px solid currentColor;
+      }
+      [data-glass] {
+        position: absolute;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="picture"></div>
+    <script type="module" src="./golden.ts"></script>
+  </body>
+</html>

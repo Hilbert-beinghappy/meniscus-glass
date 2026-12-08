@@ -1,4 +1,4 @@
-import { encodings } from './display.js'
+import { glassFilter, type GlassFilter } from './chain.js'
 import {
   appearanceAttributes,
   gpuCompositing,
@@ -6,21 +6,27 @@ import {
   reducedMotion,
   theme,
 } from './environment.js'
-import { holder, installGlassFilters, primitive, toneNodes } from './filters.js'
+import { installGlassFilters } from './filters.js'
+import { lens, place, type Lens } from './lens.js'
 import {
-  lens,
-  mixRest,
-  paneBlur,
-  place,
-  rimmed,
-  toned,
-  type GlassOptions,
-  type Lens,
-} from './lens.js'
+  blurOf,
+  outsideShadow,
+  rimDrawn,
+  themed,
+  type Material,
+  type Themed,
+  type Tone,
+} from './material.js'
+import { materialOf, materials, type GlassOptions, type MaterialId } from './materials.js'
+import { createPlate } from './plate.js'
 import { followPointer } from './rim-light.js'
 import { sampleSpring, springs } from './spring.js'
 
-export interface AttachOptions extends GlassOptions {
+/**
+ * A material by name (materials.ts) or as data (material.ts), or the original options; and how the
+ * glass behaves.
+ */
+export type AttachOptions = (GlassOptions | { material: MaterialId | Material }) & {
   /**
    * A control that turns to glass as it is pressed (`setStrength` above 0) and back to its quiet
    * self as it settles; its maps are made once, for the size it is first caught at (or `made`),
@@ -42,30 +48,79 @@ export interface AttachOptions extends GlassOptions {
 export interface Glass {
   /** How strongly it bends, 0–1 (a dynamic glass is quiet at 0); also `--glass-pressure`. */
   setStrength(value: number): void
+  /**
+   * Turns an `add` or `lift` rim's light to `degrees` (on screen: 0 right, 90 down), as a device's
+   * tilt or the pointer moves it; the law keeps its shape, and nothing is painted again.
+   */
+  setLight(degrees: number): void
+  /**
+   * Fills its face with `tone` in place of its material's, its rim not drawn (a Control Center
+   * button switched on); without one, as its material again. Its maps and its bend stay as they
+   * are: it does not bend in again. Glass once filled has a filter of its own; call this before it
+   * is first shown (with no tone, as it is) to have it from the start.
+   */
+  fill(tone?: Themed<Tone>): void
   dispose(): void
 }
 
-let sequence = 0
+/*
+ * Glass at rest of one material, size and look draws the same picture, so it shares one filter and
+ * the one set of maps in it (a list's buttons, each message's), held while any of it is shown.
+ * Glass with something of its own (a strength, a light turned, a face ever filled, a plate) has its
+ * own.
+ */
+const sharedFilters = new Map<string, { filter: GlassFilter; users: number }>()
+const identities = new WeakMap<Material, number>()
+let identified = 0
+const identityOf = (material: Material) => {
+  let identity = identities.get(material)
+  if (identity === undefined) identities.set(material, (identity = ++identified))
+  return identity
+}
+
+/** The material the options name. */
+export const materialOfOptions = (options: AttachOptions): Material =>
+  'material' in options
+    ? typeof options.material === 'string'
+      ? materials[options.material]
+      : options.material
+    : materialOf(options)
 
 /**
  * Makes `element` glass: its backdrop (blurred by its stylesheet, css/glass.css) bent by its lens,
- * given the Dock's colour and rim, through a filter of its own named in `--refract`. Samples only
- * the backdrop; the element's own content stays as it is.
+ * given its tone and rim, through a filter of its own named in `--refract`. Samples only the
+ * backdrop; the element's own content stays as it is.
  */
 export function attachGlass(element: HTMLElement, options: AttachOptions): Glass {
-  const dynamic = !!options.dynamic
+  const dynamic = !!options.dynamic,
+    material = materialOfOptions(options)
   let strength = options.strength ?? (dynamic ? 0 : 1),
-    bends: { bevel: SVGElement; span: number } | undefined,
-    sync = () => {}
-  const bend = (value: number) => bends?.bevel.setAttribute('scale', String(bends.span * value))
+    current: Lens | undefined,
+    filter: GlassFilter | undefined,
+    filled: Themed<Tone> | undefined,
+    light: number | undefined,
+    sync = () => {},
+    unshare = () => {}
+  const bend = (value: number) => filter?.bend(current, value)
   const glass: Glass = {
     setStrength(value) {
       const rising = !strength !== !value
+      if (value !== strength) unshare()
       strength = Math.max(0, value)
       bend(strength)
       element.style.setProperty('--glass-pressure', String(Math.min(1, strength)))
       // A control turns to glass as it is pressed and back to its quiet self as it settles.
       if (dynamic && rising) sync()
+    },
+    setLight(degrees) {
+      unshare()
+      light = degrees
+      filter?.setLight(degrees)
+    },
+    fill(tone) {
+      unshare()
+      filled = tone
+      sync()
     },
     dispose() {},
   }
@@ -82,138 +137,131 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   installGlassFilters()
   const root = document.documentElement
   // Without GPU compositing every frame of a bend is drawn on the CPU: the glass keeps its blur,
-  // its colour and its rim, and does not bend (the chain below without its displacement and the
+  // its colour and its rim, and does not bend (its chain without the displacement and the
   // smoothing after it).
-  const bending = gpuCompositing()
-  const id = `meniscus-glass-${++sequence}`
-  const filter = primitive('filter', {
-    id,
-    x: '0',
-    y: '0',
-    filterUnits: 'userSpaceOnUse',
-    primitiveUnits: 'userSpaceOnUse',
-    'color-interpolation-filters': 'sRGB',
-  })
-  // The bend and the rim, its pieces merged (they tile the glass; lens.ts). The blurred backdrop
-  // is bent by the one, given the Dock's colour (a pane's own: a held control stays clear), then
-  // mixed toward black and lifted by the rim (the map's blue and alpha). A displacement map moves
-  // whole pixels: a fine line bent across the bevel steps and breaks up, where Apple's stays a
-  // smooth curve. A pixel's smoothing after the bend joins it again.
-  const merge = primitive('feMerge', { result: 'bevel' })
-  const bevelBend = primitive('feDisplacementMap', {
-    in: 'SourceGraphic',
-    in2: 'bevel',
-    xChannelSelector: 'R',
-    yChannelSelector: 'G',
-    result: 'stepped',
-  })
-  // The half pixel of blur reaches past the glass's edge, where the filter has nothing: the
-  // outermost pixels made whole again keep the colour of what lies within.
-  const smooth = primitive('feGaussianBlur', {
-    in: 'stepped',
-    stdDeviation: '0.5',
-    result: 'soft',
-  })
-  const cover = primitive('feComponentTransfer', { in: 'SourceGraphic', result: 'cover' })
-  cover.append(primitive('feFuncA', { type: 'discrete', tableValues: '0 1 1 1 1 1 1 1' }))
-  const whole = primitive('feColorMatrix', {
-    in: bending ? 'soft' : 'SourceGraphic',
-    type: 'matrix',
-    values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1',
-    result: 'bent',
-  })
-  const docked = toned(options)
-  // The Dock's colour (a held control stays clear), worked out in sRGB (display.ts): the backdrop
-  // taken from the display's encoding into sRGB's before, and back after.
-  const encoding = (input: string, result: string) => {
-    const node = primitive('feComponentTransfer', { in: input, result })
-    for (const name of ['feFuncR', 'feFuncG', 'feFuncB'])
-      node.append(primitive(name, { type: 'identity' }))
-    return node
+  const bending = gpuCompositing() && !!material.bend
+  /*
+   * A glass whose face is scaled shows what lies past its own box, which its own backdrop filter
+   * does not see: it is laid on a plate just before it, larger on every side by as much as its face
+   * reaches (Lens.pad), its picture cut to the element's shape. The element's own backdrop filter is
+   * off while it is glass, so that its background, content and shadow are drawn over the glass as
+   * they were. The plate lies in the element's layer just before it (plate.ts): the element is
+   * positioned.
+   */
+  const plated = material.bend?.magnification !== undefined,
+    own = element.style.backdropFilter
+  let plate: ReturnType<typeof createPlate> | undefined,
+    made = { width: 0, height: 0 },
+    corner = 0
+  // The filter it shares (its key) or its own.
+  // Glass that made the filter it shares bends it; the rest show it as it is bent.
+  let sharing: string | undefined,
+    mine = true,
+    alone = dynamic || plated || !!options.made || strength !== 1
+  const release = () => {
+    const entry = sharing === undefined ? undefined : sharedFilters.get(sharing)
+    if (entry && --entry.users === 0) {
+      entry.filter.remove()
+      sharedFilters.delete(sharing!)
+    }
+    sharing = undefined
   }
-  const intoSRGB = encoding('bent', 'srgb'),
-    outOfSRGB = encoding('lit', 'shown')
-  const colour = toneNodes('srgb', '')
-  filter.append(
-    merge,
-    ...(bending ? [bevelBend, smooth] : []),
-    whole,
-    intoSRGB,
-    ...colour.nodes,
-    // The rim (dock.ts), out = (1 − mix)·toned + added, on red, green and blue alike: the map's
-    // blue as the share kept (halved, so that a little more than all is kept where the mix is
-    // less than none), and its alpha as a grey (128 the neutral).
-    primitive('feColorMatrix', {
-      in: 'bevel',
-      type: 'matrix',
-      values: [0, 1, 2]
-        .map(() => `0 0 -0.5 0 ${(1 + mixRest) / 2}`)
-        .concat('0 0 0 0 1')
-        .join(' '),
-      result: 'kept',
-    }),
-    primitive('feComposite', {
-      in: 'toned',
-      in2: 'kept',
-      operator: 'arithmetic',
-      k1: '2',
-      result: 'mixed',
-    }),
-    primitive('feColorMatrix', {
-      in: 'bevel',
-      type: 'matrix',
-      values: '0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1',
-      result: 'rimGrey',
-    }),
-    primitive('feComposite', {
-      in: 'rimGrey',
-      in2: 'mixed',
-      operator: 'arithmetic',
-      k2: '1',
-      k3: '1',
-      k4: String(-128 / 255),
-      result: 'added',
-    }),
-    // What nothing lies behind stays clear; what anything lies behind is whole (the backdrop's
-    // own edge is half covered where the glass's lies between device pixels).
-    cover,
-    primitive('feComposite', { in: 'added', in2: 'cover', operator: 'in', result: 'lit' }),
-    outOfSRGB,
-  )
-  const svg = holder(filter)
-  bends = { bevel: bevelBend, span: 0 }
+  // Takes the filter for glass of `key` (its material, size and look); whether it was made now.
+  const take = (key: string) => {
+    if (alone) {
+      if (filter) return false
+      filter = glassFilter(material, bending)
+      if (light !== undefined) filter.setLight(light)
+      return true
+    }
+    if (key === sharing) return false
+    release()
+    let entry = sharedFilters.get(key)
+    const made = !entry
+    if (!entry)
+      sharedFilters.set(key, (entry = { filter: glassFilter(material, bending), users: 0 }))
+    entry.users++
+    sharing = key
+    filter = entry.filter
+    mine = made
+    return made
+  }
+  unshare = () => {
+    if (alone) return
+    alone = true
+    mine = true
+    release()
+    filter = undefined
+    current = undefined
+    size = ''
+    sync()
+  }
   let size = '',
     unfollow: (() => void) | undefined,
     shown = false,
-    first = options.made,
-    current: Lens | undefined,
-    images: SVGElement[] = []
-  // Gives the filter the pieces of a new lens.
-  const assemble = (next: Lens) => {
-    for (const image of images) image.remove()
-    images = next.pieces.map((piece, index) =>
-      primitive('feImage', {
-        href: piece.href,
-        preserveAspectRatio: 'none',
-        result: `bevel-${index}`,
-      }),
-    )
-    merge.before(...images)
-    merge.replaceChildren(
-      ...images.map((_, index) => primitive('feMergeNode', { in: `bevel-${index}` })),
-    )
-  }
-  // Lays the current pieces over a glass `w` by `h`.
+    first = options.made
+  // Lays the current pieces over a glass `w` by `h`; a plate's whole map, made for `made`, with
+  // its shape's part on the shape and its margin around it.
   const layout = (w: number, h: number) => {
-    filter.setAttribute('width', String(w))
-    filter.setAttribute('height', String(h))
-    current!.pieces.forEach((piece, index) => {
-      const [x, width] = place(piece.x, w),
-        [y, height] = place(piece.y, h)
-      for (const [key, value] of Object.entries({ x, y, width, height }))
-        images[index]!.setAttribute(key, String(value))
+    const pad = current!.pad,
+      across = w / made.width,
+      down = h / made.height
+    filter!.layout(current!, w + 2 * pad, h + 2 * pad, (piece) => {
+      const [x, width] = plated
+          ? [pad * (1 - across), (made.width + 2 * pad) * across]
+          : place(piece.x, w),
+        [y, height] = plated
+          ? [pad * (1 - down), (made.height + 2 * pad) * down]
+          : place(piece.y, h)
+      return [x, y, width, height]
     })
   }
+  // The plate under the element wherever it is drawn, its transform included, and the maps laid
+  // over it, each written only as it changes. Read after the page is laid out, never from within a
+  // script that has just moved it.
+  let laid: { lens: Lens; box: string } | undefined
+  const underlay = () => {
+    if (!plate || !current) return
+    // Within the element, its own size: the element's transform carries the plate.
+    const box = plate.inside
+        ? { width: element.offsetWidth, height: element.offsetHeight }
+        : element.getBoundingClientRect(),
+      pad = current.pad,
+      round = `${corner * (box.width / element.offsetWidth)}px / ${corner * (box.height / element.offsetHeight)}px`
+    plate.place(-pad, -pad, box.width + 2 * pad, box.height + 2 * pad)
+    const next = `${box.width}/${box.height}/inset(${pad}px round ${round})`
+    if (laid?.lens === current && laid.box === next) return
+    laid = { lens: current, box: next }
+    plate.plate.style.clipPath = `inset(${pad}px round ${round})`
+    layout(box.width, box.height)
+  }
+  /*
+   * Inline styles and classes move a held control each frame; its pressure and what the glass
+   * writes on it (its custom properties, its backdrop filter, its anchor) do not. A change that can
+   * move it is read once this frame is laid out (a ResizeObserver reports a box as it begins to
+   * observe it), before it is painted.
+   */
+  const placing = () =>
+    [...element.style]
+      .filter(
+        (name) => !name.startsWith('--') && name !== 'backdrop-filter' && name !== 'anchor-name',
+      )
+      .map((name) => `${name}:${element.style.getPropertyValue(name)}`)
+      .concat(element.className)
+      .join(';')
+  let placed = placing()
+  // The element's own size is read first (resize, below, made before `after`): reports come in the
+  // order their observers were made, and what one writes, the next would have to lay out again.
+  const resize = new ResizeObserver(() => sync()),
+    after = new ResizeObserver(() => {
+      after.disconnect()
+      underlay()
+    }),
+    moves = new MutationObserver(() => {
+      if (placing() === placed) return
+      placed = placing()
+      after.observe(plate!.plate)
+    })
   // A pane appears by bending in, as Apple's glass materialises: its bend rises on the emerging
   // spring from nothing to its full strength, rather than being there at once.
   let rising = 0
@@ -237,6 +285,9 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     element.style.removeProperty('--refract')
     element.style.removeProperty('--glass-blur')
     delete element.dataset.refracting
+    if (!plate) return
+    plate.plate.style.backdropFilter = 'none'
+    element.style.backdropFilter = own
   }
   let live = true
   sync = () => {
@@ -258,73 +309,81 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     const style = getComputedStyle(element)
     const r = Math.min(parseFloat(String(landing ?? style.borderTopLeftRadius)) || 0, w / 2, h / 2)
     const next = `${w}/${h}/${r}`
-    const space = root.dataset.displayColorSpace
+    const space = root.dataset.displayColorSpace,
+      look = theme()
     // A held control stretches as it is pressed and dragged: the maps it was first given
     // stretch with it, and none are made while it moves. Made again for another theme, they
     // are made for that first size too, whatever size the control is caught at then.
     if (next !== size && !(dynamic && size)) {
-      if (!shown && !dynamic && bending) materialise()
+      // Glass sharing a filter that is already shown does not bend it in again.
+      const newly = take(`${identityOf(material)}/${bending}/${next}/${look}/${space}`)
+      if (!shown && !dynamic && bending && newly) materialise()
       shown = true
       if (dynamic) first ??= { width: w, height: h, radius: r }
-      const fresh = first
-        ? lens(first.width, first.height, first.radius, options, theme(), space)
-        : lens(w, h, r, options, theme(), space)
-      if (fresh !== current) {
-        current = fresh
-        assemble(fresh)
-        bends!.span = fresh.span
+      made = first ?? { width: w, height: h }
+      current = first
+        ? lens(first.width, first.height, first.radius, material, look, space)
+        : lens(w, h, r, material, look, space)
+      filter!.assemble(current)
+      if (plated && !plate) {
+        plate = createPlate(element, underlay)
+        moves.observe(element, { attributes: true, attributeFilter: ['style', 'class'] })
       }
     }
-    if (next !== size) layout(w, h)
+    corner = r
+    if (next !== size) {
+      // Laid here, once this frame is laid out: the plate's own report, if one is due, is not.
+      after.disconnect()
+      if (plate) underlay()
+      else layout(w, h)
+    }
     // Light catches a rim (one the glass has: not a huge pane's) where the pointer is near.
-    const rim = rimmed(options, w, h)
-    if (rim && !unfollow) unfollow = followPointer(element)
-    if (!rim && unfollow) {
+    const follow = !!material.pointerLight && rimDrawn(material, w, h)
+    if (follow && !unfollow) unfollow = followPointer(element)
+    if (!follow && unfollow) {
       unfollow()
       unfollow = undefined
     }
-    if (options.sized) element.style.setProperty('--glass-blur', `${paneBlur(Math.min(w, h))}px`)
+    const blur = blurOf(material, Math.min(w, h))
+    if (blur !== undefined)
+      for (const node of [element, plate?.plate])
+        node?.style.setProperty('--glass-blur', `${blur}px`)
+    // What is drawn outside the shape (css/glass.css); a held control's, as it is pressed.
+    if (material.outside)
+      element.style.setProperty(
+        '--glass-outside',
+        outsideShadow(themed(material.outside, look), dynamic),
+      )
     size = next
-    colour.set(docked)
-    // On an sRGB display the encodings are not in the chain at all.
-    const tables = encodings(space)
-    for (const [node, values] of [
-      [intoSRGB, tables?.toSRGB],
-      [outOfSRGB, tables?.fromSRGB],
-    ] as const) {
-      for (const func of node.children) {
-        func.setAttribute('type', 'table')
-        if (values) func.setAttribute('tableValues', values)
-      }
-      if (!values) node.remove()
-    }
-    if (tables) {
-      whole.after(intoSRGB)
-      filter.append(outOfSRGB)
-    }
-    colour.input(tables ? 'srgb' : 'bent')
+    const tone = filled ?? material.tone,
+      drawn = filter!
+    drawn.look(tone && themed(tone, look), space)
+    drawn.showRim(!filled)
     // Laid once its map has loaded (Lens.decoded); until then the glass keeps the colour alone.
     const laying = current!
     void laying.decoded.then(() => {
-      if (current !== laying || !live) return
+      if (current !== laying || filter !== drawn || !live) return
       if (opaque() || (dynamic && !strength)) return
-      element.style.setProperty('--refract', `url(#${id})`)
+      element.style.setProperty('--refract', `url(#${drawn.id})`)
       element.dataset.refracting = 'true'
+      if (plate) {
+        element.style.backdropFilter = 'none'
+        plate.plate.style.backdropFilter = `blur(var(--glass-blur)) url(#${drawn.id}) var(--seal,)`
+      }
       // While it bends in, the rising spring alone sets its strength.
-      if (!rising) bend(strength)
+      if (!rising && mine) bend(strength)
     })
   }
   // Transparency, the theme and the system's slider change the glass; a page writing the same
   // value again changes nothing.
   const appearanceOf = () => appearanceAttributes.map((name) => root.getAttribute(name)).join('/')
   let shownAs = appearanceOf()
-  const resize = new ResizeObserver(sync),
-    appearance = new MutationObserver(() => {
-      if (appearanceOf() === shownAs) return
-      shownAs = appearanceOf()
-      size = ''
-      sync()
-    })
+  const appearance = new MutationObserver(() => {
+    if (appearanceOf() === shownAs) return
+    shownAs = appearanceOf()
+    size = ''
+    sync()
+  })
   // The border box: a drop entering adds padding around the same content, and its map must follow.
   resize.observe(element, { box: 'border-box' })
   appearance.observe(root, { attributes: true, attributeFilter: appearanceAttributes })
@@ -332,12 +391,18 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
   glass.dispose = () => {
     live = false
     cancelAnimationFrame(rising)
+    // Glass still sharing its filter is left bent all the way.
+    if (sharing) bend(strength)
     unfollow?.()
     resize.disconnect()
     appearance.disconnect()
-    svg.remove()
-    bends = undefined
+    moves.disconnect()
+    after.disconnect()
+    if (sharing) release()
+    else filter?.remove()
     quiet()
+    plate?.remove()
+    element.style.removeProperty('--glass-outside')
   }
   return glass
 }

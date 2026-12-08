@@ -6,12 +6,13 @@ import { physics, sampleSpring, springs, type SpringConfig } from '../src/spring
  *   1. a spring is given as stiffness and damping, not duration and bounce;
  *   2. the conversion is not SwiftUI's: duration 0.5 is not k ≈ 157.9, bounce 0.15 not ζ 0.85;
  *   3. a transition overshoots more than `.snappy` (bounce 0.15), or what a hand lets go of
- *      (a press released, a thumb, a switch) more than 0.2; Apple's measured slider is kept;
+ *      (a press released, a thumb, a switch) more than 0.2; Apple's measured slider and scrim
+ *      (docs/controls.md §3) are kept;
  *   4. a spring is quicker than `interactiveSpring` (0.15s) or slower than SwiftUI's 0.5s;
  *   5. a spring without bounce overshoots at all, or one's overshoot does not grow with its bounce.
  */
 const handled = new Set(['pressUp', 'thumb', 'toggle'])
-const measured = new Set(['sliderPress', 'sliderRelease', 'sliderFrost', 'sliderStretch'])
+const measured = new Set(['sliderPress', 'sliderRelease', 'sliderFrost', 'sliderStretch', 'scrim'])
 const overshoot = (config: SpringConfig) =>
   Math.max(...sampleSpring(config).map((sample) => sample.value)) - 1
 

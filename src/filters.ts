@@ -1,5 +1,6 @@
-import { dockFilter, dockLift } from './dock.js'
-import { glassTint, theme } from './environment.js'
+import { dockTones, lumaMatrix } from './dock.js'
+import { glassTint } from './environment.js'
+import { toneTable, type Tone } from './material.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 
@@ -20,9 +21,9 @@ export function holder(filter: SVGElement) {
 }
 
 /*
- * The Dock's colour (dock.ts) as filter primitives reading `input`: its luminance, the tone curve
- * less the colour's gain on it (a table), added to the colour times its gain. `set` gives it a
- * theme's and the slider's; a held control's is none (the colour passes as it is).
+ * A tone (material.ts) as filter primitives reading `input`: its luminance, the tone curve less the
+ * colour's gain on it (a table, lifted to lie within 0–1), added to the colour times its gain.
+ * `set` gives it a tone for the slider's place; with none the colour passes as it is.
  */
 export function toneNodes(input: string, prefix: string) {
   const luma = primitive('feColorMatrix', { in: input, type: 'matrix', result: `${prefix}luma` }),
@@ -32,7 +33,7 @@ export function toneNodes(input: string, prefix: string) {
       in2: input,
       operator: 'arithmetic',
       k2: '1',
-      k4: String(-dockLift / 255),
+      k4: String(-toneTable(undefined, 0).lift / 255),
       result: `${prefix}toned`,
     })
   for (const name of ['feFuncR', 'feFuncG', 'feFuncB'])
@@ -43,15 +44,13 @@ export function toneNodes(input: string, prefix: string) {
       luma.setAttribute('in', name)
       combine.setAttribute('in2', name)
     },
-    set(docked: boolean, shown: 'light' | 'dark' = theme()) {
-      const look = dockFilter(shown, glassTint())
-      luma.setAttribute('values', look.luma)
-      for (const func of curve.children)
-        func.setAttribute(
-          'tableValues',
-          docked ? look.curve : `${dockLift / 255} ${dockLift / 255}`,
-        )
-      combine.setAttribute('k3', String(docked ? look.gain : 1))
+    set(tone: Tone | undefined) {
+      const table = toneTable(tone, glassTint())
+      luma.setAttribute('values', lumaMatrix)
+      for (const func of curve.children) func.setAttribute('tableValues', table.curve)
+      combine.setAttribute('k2', String(table.scale))
+      combine.setAttribute('k4', String(-table.lift / 255))
+      combine.setAttribute('k3', String(table.gain))
     },
   }
 }
@@ -93,7 +92,7 @@ export function installGlassFilters() {
       ...colour.nodes,
       primitive('feComposite', { in: 'toned', in2: 'SourceGraphic', operator: 'in' }),
     )
-    const update = () => colour.set(true, look)
+    const update = () => colour.set(dockTones[look])
     update()
     new MutationObserver(update).observe(document.documentElement, {
       attributes: true,

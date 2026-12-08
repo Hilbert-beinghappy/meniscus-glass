@@ -1,0 +1,297 @@
+/* The component tests' page (components.tsx): each case laid out over a known backdrop. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  font:
+    13px/18px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: #15161a;
+}
+:root[data-theme='dark'] body {
+  color: #f1f2f5;
+}
+/* Colour, lines and words: something worth bending. */
+body.picture {
+  background:
+    radial-gradient(40% 50% at 20% 25%, rgb(255 140 60 / 0.85), transparent 70%),
+    radial-gradient(35% 45% at 80% 30%, rgb(60 120 255 / 0.85), transparent 70%),
+    radial-gradient(45% 50% at 55% 85%, rgb(160 70 220 / 0.8), transparent 70%),
+    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.1) 0 2px, transparent 2px 22px), #f2efe9;
+}
+:root[data-theme='dark'] body.picture {
+  background:
+    radial-gradient(40% 50% at 20% 25%, rgb(255 120 40 / 0.6), transparent 70%),
+    radial-gradient(35% 45% at 80% 30%, rgb(50 100 255 / 0.6), transparent 70%),
+    radial-gradient(45% 50% at 55% 85%, rgb(150 60 210 / 0.6), transparent 70%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.08) 0 2px, transparent 2px 22px), #1b1d22;
+}
+#root {
+  padding: 24px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 160px);
+  gap: 12px 16px;
+}
+.grid figure {
+  margin: 0;
+}
+.grid figcaption {
+  font-size: 11px;
+}
+.tile {
+  width: 160px;
+  height: 72px;
+  border-radius: 18px;
+}
+.column {
+  display: grid;
+  gap: 20px;
+  width: 320px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.side {
+  width: 220px;
+  height: 260px;
+  padding: 10px;
+  border-radius: 18px;
+}
+.menu {
+  position: absolute;
+  left: 40px;
+  top: 90px;
+  width: 220px;
+}
+.palette {
+  width: 560px;
+}
+output {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+}
+.sheet {
+  position: fixed;
+  inset: 80px auto auto 360px;
+  margin: 0;
+  width: 420px;
+  padding: 24px;
+}
+.narrow {
+  width: 140px;
+}
+.composer {
+  width: 320px;
+}
+.commands {
+  max-height: 420px;
+}
+.popover {
+  position: absolute;
+  left: 360px;
+  top: 40px;
+  width: 220px;
+  padding: 12px 16px;
+}
+.dock {
+  padding: 8px;
+}
+.dock .app,
+.home .app {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #6ab0ff, #3a5bd6);
+  color: white;
+}
+.home {
+  display: grid;
+  grid-template-columns: repeat(4, 64px);
+  gap: 24px;
+}
+.home .app {
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+}
+.mini {
+  border-radius: 4px;
+  background: linear-gradient(160deg, #ffb36a, #e0604a);
+}
+.centre {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.module {
+  width: 156px;
+  height: 156px;
+  padding: 16px;
+}
+.lock {
+  inset: auto;
+  left: 24px;
+  top: 24px;
+  width: 390px;
+  height: 640px;
+  background:
+    radial-gradient(60% 50% at 30% 30%, #ff8a5c, transparent),
+    radial-gradient(60% 60% at 70% 70%, #5c7cff, transparent),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.2) 0 2px, transparent 2px 16px), #2a2240;
+}
+.clock {
+  position: relative;
+  margin: 80px 0 0;
+  text-align: center;
+  font-size: 80px;
+  font-weight: 600;
+  color: white;
+}
+.scrim {
+  position: static;
+}
+.pill {
+  justify-self: start;
+  padding: 8px 16px;
+}
+.nc {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 390px;
+  height: 640px;
+}
+/* A card of glass that clips, holding a menu's trigger (case anchored). */
+.clip {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 16px;
+  margin-top: 120px;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.anchored {
+  width: 200px;
+}
+.regions {
+  width: 440px;
+}
+/* A window: its sidebar, the handle that resizes it and the content (case shell). */
+.shell {
+  position: relative;
+  display: flex;
+  height: 420px;
+  width: 760px;
+}
+.shell > .side {
+  height: auto;
+}
+.content {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+}
+.wide {
+  width: 520px;
+}
+/* Every control together (case look). */
+.look {
+  display: grid;
+  gap: 16px;
+  width: 720px;
+}
+.look-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.look-row > .meniscus-glass-slider {
+  flex: 0 1 240px;
+}
+/*
+ * A window's page as Yuki Desktop draws one (Busy, tests/desktop.spec.ts): red on green, rows of
+ * text and white cards, under what opens over it.
+ */
+.busy {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 4px 24px;
+  padding: 24px;
+  background:
+    radial-gradient(14% 18% at 30% 30%, rgb(220 40 40), transparent 70%),
+    radial-gradient(16% 20% at 70% 60%, rgb(220 40 40), transparent 70%),
+    radial-gradient(12% 16% at 45% 80%, rgb(220 40 40), transparent 70%), rgb(70 150 60);
+  pointer-events: none;
+}
+.busy p {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+.busy .busy-card {
+  border-radius: 14px;
+  padding: 18px 12px;
+  background: white;
+  color: #15161a;
+}
+.switcher {
+  width: 240px;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.cancel {
+  width: min(480px, calc(100vw - 32px));
+}
+.search {
+  position: fixed;
+  inset: 80px 0 auto;
+  margin: 0 auto;
+  width: min(640px, calc(100vw - 64px));
+  max-height: calc(100dvh - 120px);
+}
+/* A message's actions, frost only while shown (Yuki Desktop's). */
+.message {
+  position: relative;
+  padding: 12px;
+}
+.message .actions {
+  position: absolute;
+  top: -4px;
+  right: 8px;
+  display: flex;
+  border-radius: 18px;
+  opacity: 0;
+}
+.message:hover .actions {
+  opacity: 1;
+  backdrop-filter: blur(12px);
+}
+.lone {
+  justify-self: start;
+}

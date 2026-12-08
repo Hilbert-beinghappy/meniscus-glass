@@ -1,35 +1,104 @@
 /*
- * The glass controls (react/controls.tsx): a switch, a segmented control and a slider whose thumbs
- * turn to glass while held. What the host does not give itself is given here, at no specificity,
- * so the host's own tokens always win.
+ * The glass components (react/): controls whose thumbs turn to glass while held, and surfaces of
+ * glass by role. What the host does not give itself is given here, at no specificity, so the
+ * host's own tokens always win. A component marks the platform it is drawn for
+ * (`data-platform`), and its sizes follow it.
  */
 :where(:root) {
-  --accent: #3a6bd6;
+  /* The system's blue (macOS 27 and iOS 27, measured: scripts/native-ab): the Mac's one in both
+     appearances, iOS's its own, lighter in the dark. iOS's components take `--accent-ios`. */
+  --accent: #007aff;
+  --accent-ios: #0088ff;
   --accent-on: #ffffff;
+  --destructive: #ff383c;
   --control: #ffffff;
   --text-primary: #1b1c20;
   --text-secondary: #3d3f45;
   --separator: rgba(20, 30, 50, 0.1);
   --fill-code: rgba(20, 34, 64, 0.055);
   --fill-control: rgba(20, 34, 64, 0.065);
-  --toggle-off: rgba(20, 34, 64, 0.16);
-  --seg-thumb: rgb(255 255 255 / 0.24);
+  --fill-bordered: rgb(0 0 0 / 0.06);
+  /* A switch's track when off (measured over grey 128: scripts/native-ab): the Mac's (117, 117,
+     117), iOS's (108, 108, 110). */
+  --toggle-off: rgb(0 0 0 / 0.086);
+  --toggle-off-ios: rgb(0 0 10 / 0.16);
+  --fill-selected: rgb(20 34 64 / 0.08);
+  --tab-chip: rgb(0 0 0 / 0.1);
+  /* What is not glass but a control's own surface (a text field, a checkbox): opaque, under an
+     edge (the Mac's; Yuki Desktop's before it took the package). */
+  --field: #ffffff;
+  --field-edge: rgb(20 30 50 / 0.17);
+  /* A group of settings (measured: scripts/native-ab): the Mac's a wash of black at 0.03 (white
+     dark) parted by lines at 0.04 (0.05), iOS's opaque, white (dark (28, 28, 30)). */
+  --fill-grouped: rgb(0 0 0 / 0.03);
+  --separator-grouped: rgb(0 0 0 / 0.04);
+  --fill-grouped-opaque: #ffffff;
+  /* iOS's secondary label: lighter than the Mac's, which is `--text-secondary` over a group. */
+  --text-secondary-ios: rgb(60 60 67 / 0.6);
+  /* A pane opened over the page (a sheet, a palette, a sidebar floating over the content), laid
+     over its thick glass; and the faces of what is glass once transparency is off (Yuki Desktop's
+     before: its sheets' glass, its elevated and sidebar backgrounds). */
+  --fill-sheet: rgb(255 255 255 / 0.5);
+  --fill-opaque: #ffffff;
+  --fill-sidebar: #e6eaf0;
+  --fill-toolbar: rgb(255 255 255 / 0.843);
+  /* A sheet on the Mac: the window's opaque face, a line a pixel deep along its top (a window's
+     edge, below a toolbar's band too); what lies under a sheet or an alert: the Mac veils the
+     window, iOS dims the page; an iOS alert's buttons and its description (macOS 27 and iOS 27,
+     measured: scripts/native-ab). */
+  --fill-window: #ffffff;
+  --edge-window: rgb(0 0 0 / 0.09);
+  --scrim-sheet-macos: rgb(180 180 180 / 0.6);
+  --scrim-sheet-ios: rgb(0 0 0 / 0.2);
+  --fill-alert-button: rgb(0 0 0 / 0.16);
+  --text-alert: rgb(0 0 0 / 0.55);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --shadow-floating: 0 0 0 0.5px rgb(20 30 50 / 0.12), 0 24px 60px rgb(16 24 40 / 0.22);
   --r-capsule: 999px;
-  --h-regular: 24px;
-  --space-1: 2px;
-  --space-5: 12px;
 }
 :where(:root[data-theme='dark']) {
-  --accent: #7fa4ff;
-  --accent-on: #0e1a33;
+  --accent-ios: #0091ff;
+  --destructive: #ff4245;
   --control: rgb(255 255 255 / 0.1);
   --text-primary: #f1f2f5;
   --text-secondary: #caccd2;
   --separator: rgba(255, 255, 255, 0.1);
   --fill-code: rgba(255, 255, 255, 0.07);
   --fill-control: rgba(255, 255, 255, 0.09);
-  --toggle-off: rgba(255, 255, 255, 0.18);
-  --seg-thumb: rgb(255 255 255 / 0.12);
+  --fill-bordered: rgb(255 255 255 / 0.09);
+  /* (140, 140, 140) and (160, 160, 163). */
+  --toggle-off: rgb(255 255 255 / 0.094);
+  --toggle-off-ios: rgb(240 240 255 / 0.28);
+  --fill-selected: rgb(255 255 255 / 0.12);
+  --tab-chip: rgb(0 0 0 / 0.24);
+  --field: #26282e;
+  --field-edge: rgb(255 255 255 / 0.18);
+  --fill-grouped: rgb(255 255 255 / 0.03);
+  --separator-grouped: rgb(255 255 255 / 0.05);
+  --fill-grouped-opaque: #1c1c1e;
+  --text-secondary-ios: rgb(235 235 245 / 0.6);
+  --fill-sheet: rgb(30 32 50 / 0.74);
+  --fill-opaque: #26282e;
+  --fill-sidebar: #202227;
+  --fill-toolbar: rgb(40 40 40 / 0.8);
+  --fill-window: #1f1d1d;
+  --edge-window: rgb(255 255 255 / 0.085);
+  --scrim-sheet-macos: rgb(16 16 16 / 0.56);
+  --scrim-sheet-ios: rgb(0 0 0 / 0.48);
+  --fill-alert-button: rgb(255 255 255 / 0.16);
+  --text-alert: rgb(255 255 255 / 0.45);
+  --shadow-floating: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 24px 60px rgb(0 0 0 / 0.58);
+}
+/* Increased contrast: a pane opened over the page is all but opaque. */
+:where(:root[data-contrast='true']) {
+  --fill-sheet: color-mix(in srgb, var(--fill-opaque) 97%, transparent);
+}
+/* iOS's text drawn as iOS draws it, its strokes not thickened (Chromium's font smoothing on macOS
+   widens a 17pt stroke about 0.25pt over iOS's own; the Mac's own text is smoothed as Chromium's
+   is: scripts/native-ab), and its accent iOS's own, at no specificity. */
+:where([data-platform='ios']) {
+  -webkit-font-smoothing: antialiased;
+  --accent: var(--accent-ios);
 }
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */
@@ -39,19 +108,24 @@
   font: inherit;
   color: inherit;
 }
-/* AppKit's regular segmented control: 24pt, a 6pt corner, its segments concentric within. */
+/*
+ * The Mac's segmented control (macOS 27, measured: scripts/native-ab): 24pt, a 6pt corner, its
+ * segments one width side by side, the widest label 12⅓ in from each end (60 for "Three"); the
+ * track a faint fill, the selected segment the accent under a white label, the others' labels in
+ * the text's colour.
+ */
 .meniscus-glass-segment {
   /* Over a picture of one's own its track is a piece of content's frost (materials.css). */
-  --frost-radius: var(--r-capsule);
+  --frost-radius: 6px;
   --frost-fill: var(--fill-control);
   position: relative;
-  display: inline-flex;
-  gap: var(--space-1);
-  height: var(--h-regular);
-  padding: var(--space-1);
-  border-radius: var(--r-capsule);
+  /* Stretched across a column, the segments share the width, one width each. */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: 24px;
+  border-radius: 6px;
   background: var(--fill-code);
-  box-shadow: inset 0 0 0 var(--line) var(--separator);
   flex-shrink: 0;
   user-select: none;
   /* One control: in a title bar, the gaps between its buttons press it rather than drag the window. */
@@ -60,82 +134,225 @@
 .meniscus-glass-segment button {
   position: relative;
   z-index: 1;
-  /* Stretched across a column, the buttons share the width instead of leaving it at the end. */
-  flex: 1 0 auto;
-  border-radius: var(--r-capsule);
-  min-width: 64px;
-  padding: 0 var(--space-5);
-  font-size: 12px;
+  border-radius: inherit;
+  padding: 0 12.33px;
+  font-size: 13px;
   line-height: 16px;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 460;
+  color: var(--text-primary);
   touch-action: none;
 }
 .meniscus-glass-segment button[aria-selected='true'],
 .meniscus-glass-segment button[aria-checked='true'] {
-  color: var(--text-primary);
+  color: var(--accent-on);
   background: none;
 }
+/* Disabled, its items and its selection at 0.4; the track, a fill, stays (as a glass control's
+   glass does), and no glass lies under a faded ancestor. */
+.meniscus-glass-segment:has(> button:disabled) > * {
+  opacity: 0.4;
+}
+/* The selection (react/controls.tsx gives its size): the Mac's the accent, held or not (no glass
+   there); iOS's (below) a chip that clears into the lens (glass.ts) while held. */
 .meniscus-glass-segment-thumb {
   position: absolute;
-  top: var(--space-1);
+  top: 0;
   left: 0;
-  height: calc(var(--h-regular) - 2 * var(--space-1));
-  border-radius: var(--r-capsule);
+  border-radius: inherit;
   pointer-events: none;
-  background: color-mix(
-    in srgb,
-    var(--seg-thumb) calc(100% - var(--glass-pressure, 0) * 60%),
-    transparent
-  );
-  box-shadow: 0 1px 3px #0002;
-  /* At rest a raised pill of the Dock's glass; held, the clear lens (glass.ts). */
-  backdrop-filter: blur(var(--glass-blur)) var(--glass-native) var(--seal,);
+  background: var(--accent);
 }
 .meniscus-glass-segment-thumb[data-refracting] {
   backdrop-filter: var(--glass-lens);
 }
+/* Held, the Mac's segment darkens under the press (light: the track, 120 over grey 128, to 102)
+   or lightens (dark: 139 to 159), the selection beside it as it was (measured:
+   scripts/native-ab). */
+.meniscus-glass-segment[data-platform='macos'] button:active {
+  background: rgb(0 0 0 / 0.15);
+}
+[data-theme='dark'] .meniscus-glass-segment[data-platform='macos'] button:active {
+  background: rgb(255 255 255 / 0.17);
+}
+/* The Mac's switch, 54 by 24 (measured: scripts/native-ab), the accent when on; its thumb
+   (react/controls.tsx gives its size and travel) 2pt in. */
 .meniscus-glass-toggle {
-  position: relative;
-  width: 40px;
-  height: 22px;
-  border-radius: var(--r-capsule);
-  padding: 0;
-  background: color-mix(
+  --toggle-on: var(--accent);
+  --toggle-track: color-mix(
     in srgb,
-    var(--accent) calc(var(--toggle-progress, 0) * 100%),
+    var(--toggle-on) calc(var(--toggle-progress, 0) * 100%),
     var(--toggle-off)
   );
+  position: relative;
+  width: 54px;
+  height: 24px;
+  border-radius: var(--r-capsule);
+  padding: 0;
+  background: var(--toggle-track);
   touch-action: none;
   flex-shrink: 0;
 }
 .meniscus-glass-toggle:hover,
 .meniscus-glass-toggle:active {
-  background: color-mix(
-    in srgb,
-    var(--accent) calc(var(--toggle-progress, 0) * 100%),
-    var(--toggle-off)
-  );
+  background: var(--toggle-track);
 }
+/* The Mac's thumb: white, under a shadow 3 or 4 levels deep just below the track with a faint halo
+   reaching 10pt or more round it (measured: scripts/native-ab); held, as it was (AppKit's does
+   not turn to glass). Given glass of the host's, it clears to half while it is glass. */
 .meniscus-glass-toggle-thumb {
+  --toggle-thumb: 1;
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 18px;
-  height: 18px;
   border-radius: var(--r-capsule);
-  background: rgb(255 255 255 / calc(1 - var(--glass-pressure, 0) * 0.5));
+  background: rgb(
+    255 255 255 / calc(var(--toggle-thumb) - var(--glass-pressure, 0) * var(--toggle-clear, 0))
+  );
   backdrop-filter: var(--glass-lens);
-  box-shadow: 0 1px 3px #0003;
+  box-shadow:
+    var(--glass-outside, 0 0 #0000),
+    0 0.5px 3px rgb(0 0 0 / 0.15),
+    0 2px 20px rgb(0 0 0 / 0.1);
   pointer-events: none;
 }
-/* The glass slider (slider-v2.md): a 6pt track, the accent up to the thumb's centre. */
+.meniscus-glass-toggle-thumb[data-refracting] {
+  --toggle-clear: 0.5;
+}
+/* The Mac's thumb in the dark: white at 0.86, the track showing through (238 over the grey track,
+   [226, 237, 255] over the accent). */
+[data-theme='dark'] .meniscus-glass-toggle[data-platform='macos'] > .meniscus-glass-toggle-thumb {
+  --toggle-thumb: 0.86;
+}
+/* In a group of settings the Mac's switch is its small one, as SwiftUI's grouped Form draws it
+   (measured: scripts/native-ab): 36 by 16, its thumb 21 by 14 and 1 in, under the regular one's
+   shadow: 7 levels deep just below it with a faint halo (1 or 2 levels) reaching 8 or more. */
+.meniscus-glass-toggle[data-size='small'] {
+  width: 36px;
+  height: 16px;
+}
+.meniscus-glass-toggle[data-size='small'] > .meniscus-glass-toggle-thumb {
+  top: 1px;
+  left: 1px;
+}
+/* Disabled (measured: scripts/native-ab): the Mac's track alone faded, its thumb as white as it
+   was (over grey 128 the accent reads (58, 119, 209): 0.54 of the way in red, 0.66 in blue, as
+   AppKit blends in the display's space; 0.7 here); iOS's whole switch at 0.5, its thumb with its
+   track. */
+.meniscus-glass-toggle:disabled {
+  background: color-mix(in srgb, var(--toggle-track) 70%, transparent);
+}
+/* iOS's switch, 63 by 28, green when on (the system's green, not the accent); its thumb casting no
+   shadow at rest; held, a clear lens (`thumb`'s glass, with the dark line it draws outside it), a
+   little lighter than what it shows (+11 over the grey: white at 0.1) (measured:
+   scripts/native-ab). */
+.meniscus-glass-toggle[data-platform='ios'] {
+  --toggle-on: #34c759;
+  --toggle-off: var(--toggle-off-ios);
+  width: 63px;
+  height: 28px;
+}
+.meniscus-glass-toggle[data-platform='ios']:disabled {
+  background: var(--toggle-track);
+  opacity: 0.5;
+}
+[data-theme='dark'] .meniscus-glass-toggle[data-platform='ios'] {
+  --toggle-on: #30d158;
+}
+.meniscus-glass-toggle[data-platform='ios'] > .meniscus-glass-toggle-thumb {
+  --toggle-clear: 0.9;
+  box-shadow: var(--glass-outside, 0 0 #0000);
+}
+/* What a held thumb's lens casts (react/controls.tsx lays it under the thumb at the thumb's size,
+   as strong as the press): light passes through the clear lens and its rim casts the shadow, a
+   ring round its shape dropped 6pt, a little narrower (0.965), soft both ways (blurred 4, 3.4
+   wide), black at 0.073 light and 0.2 dark; cut off above its lower half, so that the band along
+   the lens's top does not show it. So it is deepest 5pt below the lens and lighter just under its
+   edge (a ring fitted to the native's shadow round and under iOS's switch, measured:
+   scripts/native-ab). A slider's reads as deep, deepest nearer it: iOS's dropped 5pt, the Mac's
+   4pt and narrower (0.8), its shadow beside the thumb faint (5 levels light, 13 dark, gone by 3
+   or 4pt). The Mac's switch, which does not turn to glass, casts none. */
+.meniscus-glass-shade {
+  --shade: 0.073;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-theme='dark'] .meniscus-glass-shade {
+  --shade: 0.2;
+}
+.meniscus-glass-toggle > .meniscus-glass-shade {
+  top: 2px;
+  left: 2px;
+  border-radius: var(--r-capsule);
+  translate: 0 6px;
+}
+:is(.meniscus-glass-toggle[data-platform='ios'], .meniscus-glass-slider) > .meniscus-glass-shade {
+  scale: 0.965 1;
+  clip-path: inset(45% -12px -12px -12px);
+  box-shadow:
+    0 0 4px 3.4px rgb(0 0 0 / var(--shade)),
+    inset 0 0 4px 3.4px rgb(0 0 0 / var(--shade));
+}
+.meniscus-glass-slider > .meniscus-glass-shade {
+  translate: 0 5px;
+}
+.meniscus-glass-slider[data-platform='macos'] > .meniscus-glass-shade {
+  translate: 0 4px;
+  scale: 0.8 1;
+}
+/*
+ * iOS's segmented control (iOS 27, measured: scripts/native-ab): a 32pt capsule of the system's
+ * faint fill, its segments one width side by side, the widest label 10pt in from each end (55 for
+ * "Three"); the selection a chip 2pt in from its segment (react/controls.tsx), white in the light,
+ * and in the dark a veil, [237, 237, 247] at 0.29 over the track; the selected label semibold in
+ * the text's colour. Held, the chip clears into the `thumb` glass and swells into a 75 by 44
+ * lens, the dark line its glass draws outside it (`--glass-outside`) and its shadow, 6 levels deep
+ * 7pt below it, as strong as the press.
+ */
+.meniscus-glass-segment[data-platform='ios'] {
+  --seg-chip: #ffffff;
+  --seg-track: rgb(118 118 128 / 0.12);
+  --frost-radius: var(--r-capsule);
+  height: 32px;
+  border-radius: var(--r-capsule);
+  background: var(--seg-track);
+}
+[data-theme='dark'] .meniscus-glass-segment[data-platform='ios'] {
+  --seg-chip: rgb(237 237 247 / 0.29);
+  --seg-track: rgb(118 118 128 / 0.24);
+}
+.meniscus-glass-segment[data-platform='ios'] button {
+  padding: 0 10px;
+  font-weight: 400;
+}
+.meniscus-glass-segment[data-platform='ios']
+  button:is([aria-selected='true'], [aria-checked='true']) {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.meniscus-glass-segment[data-platform='ios'] > .meniscus-glass-segment-thumb {
+  top: 2px;
+  background: color-mix(
+    in srgb,
+    var(--seg-chip) calc(100% - var(--glass-pressure, 0) * 100%),
+    transparent
+  );
+  box-shadow:
+    var(--glass-outside, 0 0 #0000),
+    0 calc(var(--glass-pressure, 0) * 10.5px) calc(var(--glass-pressure, 0) * 4.9px)
+      rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.047));
+}
+/*
+ * A slider, the platform's (measured: scripts/native-ab): a 6pt track, the accent up to the thumb's
+ * centre. The track beyond it is seen as the platform's is: black at 0.09 (117 over grey 128 on
+ * the Mac, 115 on iOS), white at 0.1 dark (141, 140).
+ */
 .meniscus-glass-slider {
-  --slider-track: rgb(120 120 128 / 0.14);
-  /* The thumb at rest: white (light), 231 grey under a white hairline (dark). */
+  --slider-track: rgb(0 0 0 / 0.09);
+  /* The thumb at rest: white; the Mac's 237 grey in the dark. */
   --slider-knob: #ffffff;
-  /* What the held glass adds to what it shows: WWDC25 219 reads it 13 levels darker. */
-  --slider-glass: rgb(0 0 0 / 0.05);
   position: relative;
   height: 36px;
   min-width: 60px;
@@ -146,9 +363,10 @@
   cursor: default;
 }
 [data-theme='dark'] .meniscus-glass-slider {
-  --slider-track: rgb(255 255 255 / 0.19);
-  --slider-knob: #e7e7e9;
-  --slider-glass: rgb(255 255 255 / 0.04);
+  --slider-track: rgb(255 255 255 / 0.1);
+}
+[data-theme='dark'] .meniscus-glass-slider[data-platform='macos'] {
+  --slider-knob: rgb(237 237 237);
 }
 .meniscus-glass-slider-track {
   position: absolute;
@@ -167,59 +385,47 @@
   border-radius: inherit;
   background: var(--accent);
 }
+/*
+ * The thumb (react/controls.tsx gives its size): solid at rest under a soft shadow, deepest just
+ * below it (iOS's 9 levels 1pt below over grey 128, reaching 8 or 9pt; the Mac's 10, reaching 10
+ * to 12pt, its halo a little deeper in the dark; fitted as box-shadows to the native's, measured:
+ * scripts/native-ab); held, clear glass, its shadow then the one laid under it
+ * (`.meniscus-glass-shade`), frosting back over as it settles.
+ */
 .meniscus-glass-slider-thumb {
-  --held: 0;
+  --slider-rest: calc(1 - var(--glass-pressure, 0));
   position: absolute;
   left: 0;
-  top: 8px;
-  width: 24px;
-  height: 20px;
-  border-radius: var(--r-capsule);
   pointer-events: none;
-  /* Solid at rest; held, clear glass that shows the track and bends it at its rim, then frosts
-     back over as it settles. */
-  background:
-    radial-gradient(
-      closest-side,
-      transparent 72%,
-      rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.06))
-    ),
-    color-mix(
-      in srgb,
-      var(--slider-knob) calc((1 - var(--glass-pressure, 0)) * 100%),
-      var(--slider-glass)
-    );
-  backdrop-filter: var(--refract,) blur(calc((1 - var(--glass-pressure, 0)) * 4px)) var(--seal,);
-  /* A white hairline at rest; held, a bright rim, the edge's thickness faintly shaded within, and
-     WWDC25 219's soft shadow (about 0.12 of the height down, 6% dark). */
+  background: color-mix(in srgb, var(--slider-knob) calc(var(--slider-rest) * 100%), transparent);
+  backdrop-filter: var(--refract,) blur(calc(var(--slider-rest) * 4px)) var(--seal,);
   box-shadow:
-    inset 0 0 0 0.5px rgb(255 255 255 / calc(0.7 + var(--glass-pressure, 0) * 0.3)),
-    inset 0 0.75px 0 rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.9)),
-    inset 0 0 2px rgb(0 0 0 / calc(var(--glass-pressure, 0) * 0.1)),
-    0 0 0 0.5px rgb(0 0 0 / calc(0.04 - var(--glass-pressure, 0) * 0.02)),
-    0 calc(0.5px + var(--held) * 3.5px) calc(2px + var(--held) * 8px)
-      rgb(0 0 0 / calc(0.12 - var(--held) * 0.04)),
-    0 calc(2px + var(--held) * 2px) calc(8px + var(--held) * 8px) rgb(0 0 0 / 0.06);
+    0 0.5px 3px rgb(0 0 0 / calc(var(--slider-rest) * 0.1)),
+    0 3px 20px rgb(0 0 0 / calc(var(--slider-rest) * var(--slider-halo, 0.1)));
 }
 [data-theme='dark'] .meniscus-glass-slider-thumb {
-  box-shadow:
-    inset 0 0 0 0.5px rgb(255 255 255 / calc(0.8 + var(--glass-pressure, 0) * 0.2)),
-    inset 0 0.75px 0 rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.6)),
-    0 calc(0.5px + var(--held) * 3px) calc(2px + var(--held) * 10px)
-      rgb(0 0 0 / calc(0.3 + var(--held) * 0.1));
+  --slider-halo: 0.12;
+}
+.meniscus-glass-slider[data-platform='ios'] > .meniscus-glass-slider-thumb {
+  box-shadow: 0 1px 10px rgb(0 0 0 / calc(var(--slider-rest) * 0.15));
 }
 /* Keyboard focus only: a press focuses without it. The macOS ring: accent, around the thumb. */
 .meniscus-glass-slider:focus-visible .meniscus-glass-slider-thumb {
-  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 0.5px;
 }
-.meniscus-glass-slider[aria-disabled='true'] {
-  opacity: 0.4;
-  cursor: default;
+/*
+ * Disabled, as the platform's (measured: scripts/native-ab): iOS's whole at 0.5 (its track 122
+ * over grey 128, its thumb 192); the Mac's track and thumb unchanged, the accent turned to the
+ * track's grey, a little darker (111 over grey 128, 147 dark).
+ */
+.meniscus-glass-slider[data-platform='ios'][aria-disabled='true'] {
+  opacity: 0.5;
 }
-[data-opaque='true']
-  :is(.meniscus-glass-segment-thumb, .meniscus-glass-slider-thumb, .meniscus-glass-toggle-thumb) {
-  background: var(--control);
+.meniscus-glass-slider[data-platform='macos'][aria-disabled='true']
+  .meniscus-glass-slider-track
+  > span {
+  background: color-mix(in srgb, currentColor 5%, transparent);
 }
 [data-contrast='true'] .meniscus-glass-segment-thumb {
   background: var(--accent);
@@ -250,4 +456,2112 @@
     .meniscus-glass-segment-thumb
   )::after {
   opacity: calc(var(--glass-pressure, 0) * 0.5);
+}
+
+/* A surface of glass by role (react/surfaces.tsx): the regular tier, blurred as its material is. */
+:where(.meniscus-glass-surface) {
+  position: relative;
+}
+:where(.meniscus-glass-surface[data-glass]) {
+  backdrop-filter: var(--glass-regular);
+}
+:where(
+  .meniscus-glass-button,
+  .meniscus-glass-cc-button,
+  .meniscus-glass-stepper button,
+  .meniscus-glass-sidebar-item,
+  .meniscus-glass-tabbar button,
+  .meniscus-glass-field > :is(input, textarea, select),
+  .meniscus-glass-sidebar-heading,
+  .meniscus-glass-palette input
+) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+/*
+ * Buttons (react/buttons.tsx). iOS's capsule is 44 tall (measured: a 92 by 44 capsule), its round
+ * and toolbar buttons 44 (inferred); the Mac's 28, a toolbar's 36 (measured: scripts/native-ab).
+ * Small and large are the Mac's 24 and 36 (AppKit's regular and extra large) and iOS's 34 and 50
+ * (measured), their text 13 on the Mac and 17 on iOS at every size (below). A capsule's label
+ * starts where its round end ends (half its height in) unless its platform says otherwise, and a
+ * capsule is at least twice as wide as it is tall, so a
+ * one-character label still reads as a button, not a dot (Yuki Desktop's 64 at 24 before). Its
+ * label wraps, balanced, the capsule as tall as it needs, never wider than where it sits.
+ */
+.meniscus-glass-button {
+  --button-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--button-height);
+  min-width: var(--button-height);
+  padding: 0 calc(var(--button-height) / 2);
+  border-radius: var(--r-capsule);
+  font-size: 13px;
+  font-weight: 500;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+/* A capsule as wide as its label needs, rounded up to a whole device pixel as AppKit and UIKit lay
+   a control out (the Mac's 1x here, iOS's 3x below): so the line down its right side falls on a
+   pixel as its left one does (measured: a 68.97 wide button's right line half its left's). */
+.meniscus-glass-button[data-kind='capsule'] {
+  height: auto;
+  width: calc-size(auto, round(up, size, 1px));
+  min-height: var(--button-height);
+  min-width: calc(2 * var(--button-height));
+  max-width: 100%;
+  padding-block: 3px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='toolbar'] {
+  --button-height: 36px;
+}
+.meniscus-glass-button[data-platform='ios'] {
+  --button-height: 44px;
+  font-size: 17px;
+}
+.meniscus-glass-button[data-size='small'] {
+  --button-height: 24px;
+  font-size: 12px;
+}
+.meniscus-glass-button[data-size='large'] {
+  --button-height: 36px;
+  font-size: 14px;
+}
+/* The Mac's (macOS 27, measured: scripts/native-ab): 13pt text at every size, a little heavier than
+   regular (460: at 1x Chromium draws a lighter stroke than AppKit), a small (AppKit's regular)
+   button a rounded rectangle with a 5pt corner 12pt in from its label, a regular one a capsule
+   14pt in, a large one 18pt in, its corner 17 (AppKit's continuous corner reads 17.7 on its 36,
+   not a capsule's 18). */
+.meniscus-glass-button[data-platform='macos'] {
+  font-size: 13px;
+  font-weight: 460;
+}
+/* Dark, Chromium draws light text on a dark ground heavier than AppKit does (0.09 for SF, 0.29 for
+   PingFang, which has no 460 and takes its Medium): regular there. */
+[data-theme='dark'] .meniscus-glass-button[data-platform='macos'] {
+  font-weight: 400;
+}
+/* On the prominent glass's accent lighter still (AppKit's stroke 1.01 light, 1.24 dark; Chromium's
+   1.41 at 460 and 1.14 at 300 in the light). */
+.meniscus-glass-button[data-platform='macos'][data-variant='primary'] {
+  font-weight: 300;
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='small'] {
+  border-radius: 5px;
+  padding-inline: 12px;
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='regular'] {
+  padding-inline: 14px;
+}
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='large'] {
+  border-radius: 17px;
+  padding-inline: 18px;
+}
+/* Its label a pixel lower than Chromium centres a 13pt line: AppKit's baseline lies 5 below the
+   button's middle, not 4. */
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'] {
+  padding-block: 4px 2px;
+}
+/* iOS's (iOS 27, measured): 17pt regular text at every size, a capsule (h − 9) / 2 in from its
+   label, 34 and 50 tall small and large, and so narrower than twice its height (75 and 91 for
+   "Button"): at least 1.75 times. */
+.meniscus-glass-button[data-platform='ios'][data-kind='capsule'] {
+  width: calc-size(auto, round(up, size, calc(1px / 3)));
+  min-width: calc(1.75 * var(--button-height));
+  padding-inline: calc((var(--button-height) - 9px) / 2);
+  font-weight: 400;
+}
+.meniscus-glass-button[data-platform='ios'][data-size='small'] {
+  --button-height: 34px;
+  font-size: 17px;
+}
+.meniscus-glass-button[data-platform='ios'][data-size='large'] {
+  --button-height: 50px;
+  font-size: 17px;
+}
+.meniscus-glass-button:is([data-kind='round'], [data-kind='toolbar']) {
+  padding: 0;
+}
+.meniscus-glass-button[data-kind='round'] {
+  width: var(--button-height);
+}
+.meniscus-glass-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+/* A toolbar button's content sits 3pt in, on its chip when selected; an icon of 18 or less leaves
+   the button square, 36 by 36 on the Mac (a lone one's capsule 38 across). */
+.meniscus-glass-button[data-kind='toolbar'] > .meniscus-glass-content {
+  align-self: stretch;
+  flex: 1;
+  margin: 3px;
+  padding: 0 4px;
+  border-radius: inherit;
+}
+.meniscus-glass-button:disabled > .meniscus-glass-content {
+  opacity: 0.4;
+}
+/* Keyboard focus only, one ring for every control: the accent at 55 %, 3pt. */
+:is(
+  .meniscus-glass-button,
+  .meniscus-glass-toggle,
+  .meniscus-glass-segment button,
+  .meniscus-glass-stepper button,
+  .meniscus-glass-tabbar button
+):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 0;
+}
+.meniscus-glass-button[data-kind='capsule'][aria-pressed='true'] > .meniscus-glass-content {
+  color: var(--accent);
+}
+.meniscus-glass-button[data-kind='toolbar'][aria-pressed='true'] > .meniscus-glass-content {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+/* On another glass a button is drawn on it: no filter of its own, a quiet fill; in a group, none
+   (its label alone: a toolbar's icons, a composer's attach button). */
+.meniscus-glass-button[data-on-glass] {
+  backdrop-filter: none;
+  background: var(--fill-control);
+}
+.meniscus-glass-group > .meniscus-glass-button[data-on-glass] {
+  background: none;
+}
+/* The variants as SwiftUI's button styles draw them on macOS 27 and iOS 27 (measured:
+   scripts/native-ab). Prominent (`.glassProminent`): the accent as the glass shows it (below), its
+   label white; disabled, the plain glass with its label faded. Destructive: the plain glass, its
+   label in the danger colour (SwiftUI's draws it in the label's colour on glass, red only in
+   alerts and menus: kept red, so it reads as what it is). Plain and borderless: the label alone, in the text's colour, never
+   glass. Bordered (`.bordered`): no glass, a faint fill under the label: on the Mac 0.06 black
+   (light) or 0.09 white (dark) in a rounded rectangle at small size, on iOS the secondary fill
+   (120 120 128 at 0.16, 0.32 dark) under a label in the accent. Bordered prominent
+   (`.borderedProminent`): no glass, the accent to its edge under a white label, no line round it
+   and no shadow; disabled, the bordered fill. */
+.meniscus-glass-button[data-variant='borderedProminent']:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+.meniscus-glass-button[data-variant='primary']:not(:disabled) {
+  background: var(--prominent);
+  color: var(--prominent-label);
+}
+/* The prominent glass seen magnified (measured: scripts/native-ab), each colour the accent's as the
+   glass shows it (relative to the accent in OKLCH, so a host's accent keeps them). Its face: the
+   middle of what grey 128 and the picture give, the Mac's the accent itself in the light
+   ((0, 119, 240) and (0, 130, 255)), lighter in the dark ((0, 142, 255) and (0, 146, 255)); iOS's a
+   little less vivid in the light ((0, 121, 231) and (0, 131, 246)), lighter in the dark
+   ((19, 151, 251) and (27, 154, 250)). Lit along its top and bottom above the fill, thinning round
+   a corner to nothing on a side, the accent paler and toward cyan: the Mac's a pixel ((0, 155, 255)
+   over grey, (0, 165, 255) over the picture, light; (0, 176, 255) dark), iOS's four
+   ((16, 173, 255) falling to (3, 131, 239) light, (31, 199, 255) to (22, 161, 252) dark); each then
+   fading into the face over a few points. In the light a line just outside it in the accent
+   darkened, not grey: the Mac's a pixel ((0, 96, 206) along its top and bottom, (0, 87, 193) down
+   its sides, drawn (0, 88, 198) as the face is a little bluer), iOS's two ((0, 99, 195) within (46, 107, 164); (0, 86, 174) within (36, 93, 149));
+   dark, only the plain glass's grey line down its sides. The Mac's label the face with 229 levels
+   added (dark 242), as AppKit draws it: (229, 255, 255) on the accent. A layer `--lit-t` thick
+   along the top is the shape moved down by it, grown a pixel and moved a pixel further, so that
+   none shows down a side. */
+.meniscus-glass-button[data-variant='primary'] {
+  --prominent-face: oklch(from var(--accent) calc(l - 0.001) calc(c * 0.95) calc(h - 1.3));
+  --prominent-face-held: oklch(from var(--accent) calc(l - 0.06) calc(c * 0.971) calc(h + 1.6));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.082) calc(c * 0.812) calc(h - 11.2));
+  --prominent-rim-held: oklch(from var(--accent) calc(l + 0.04) calc(c * 0.902) calc(h - 4.7));
+  --prominent: color-mix(
+    in srgb,
+    var(--prominent-face),
+    var(--prominent-face-held, var(--prominent-face)) calc(var(--hp, 0) * 100%)
+  );
+  --prominent-lit: color-mix(
+    in srgb,
+    var(--prominent-rim),
+    var(--prominent-rim-held, var(--prominent-rim)) calc(var(--hp, 0) * 100%)
+  );
+  --prominent-line: oklch(from var(--accent) calc(l - 0.092) calc(c * 0.858) calc(h + 0.3));
+  --prominent-side: oklch(from var(--accent) calc(l - 0.116) calc(c * 0.855) calc(h + 1.3));
+  --prominent-label: rgb(from var(--prominent) calc(r + 229) calc(g + 229) calc(b + 229));
+  --prominent-edge:
+    inset 0 2px 0 -1px var(--prominent-lit), inset 0 -2px 0 -1px var(--prominent-lit),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent),
+    0 -1px 0 var(--prominent-line), 0 1px 0 var(--prominent-line), -1px 0 0 var(--prominent-side),
+    1px 0 0 var(--prominent-side);
+}
+[data-theme='dark'] .meniscus-glass-button[data-variant='primary'] {
+  --prominent-face: oklch(from var(--accent) calc(l + 0.046) calc(c * 0.887) calc(h - 5.6));
+  --prominent-face-held: oklch(from var(--accent) calc(l + 0.091) calc(c * 0.795) calc(h - 12.8));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.118) calc(c * 0.75) calc(h - 18.1));
+  --prominent-rim-held: oklch(from var(--accent) calc(l + 0.164) calc(c * 0.693) calc(h - 28.5));
+  --prominent-label: rgb(from var(--prominent) calc(r + 242) calc(g + 242) calc(b + 242));
+  --prominent-edge:
+    inset 0 2px 0 -1px var(--prominent-lit), inset 0 -2px 0 -1px var(--prominent-lit),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent);
+}
+.meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --prominent-face: oklch(from var(--accent) calc(l - 0.032) calc(c * 0.958) calc(h + 0.3));
+  --prominent-face-held: initial;
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.076) calc(c * 0.826) calc(h - 11.6));
+  --prominent-rim-held: initial;
+  --prominent-line: oklch(from var(--accent) calc(l - 0.123) calc(c * 0.838) calc(h + 1.1));
+  --prominent-side: oklch(from var(--accent) calc(l - 0.168) calc(c * 0.78) calc(h + 1.7));
+  --prominent-label: var(--accent-on);
+  --lit-2: color-mix(in srgb, var(--prominent-lit) 68%, var(--prominent));
+  --lit-3: color-mix(in srgb, var(--prominent-lit) 43%, var(--prominent));
+  --lit-4: color-mix(in srgb, var(--prominent-lit) 11%, var(--prominent));
+  --prominent-edge:
+    inset 0 calc(4px / 3) 0 -1px var(--prominent-lit),
+    inset 0 calc(-4px / 3) 0 -1px var(--prominent-lit), inset 0 calc(5px / 3) 0 -1px var(--lit-2),
+    inset 0 calc(-5px / 3) 0 -1px var(--lit-2), inset 0 2px 0 -1px var(--lit-3),
+    inset 0 -2px 0 -1px var(--lit-3), inset 0 calc(7px / 3) 0 -1px var(--lit-4),
+    inset 0 calc(-7px / 3) 0 -1px var(--lit-4),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent),
+    0 calc(-1px / 3) 0 var(--prominent-line), 0 calc(1px / 3) 0 var(--prominent-line),
+    calc(-1px / 3) 0 0 var(--prominent-side), calc(1px / 3) 0 0 var(--prominent-side),
+    0 calc(-2px / 3) 0 color-mix(in srgb, var(--prominent-line) 64%, transparent),
+    0 calc(2px / 3) 0 color-mix(in srgb, var(--prominent-line) 64%, transparent),
+    calc(-2px / 3) 0 0 color-mix(in srgb, var(--prominent-side) 72%, transparent),
+    calc(2px / 3) 0 0 color-mix(in srgb, var(--prominent-side) 72%, transparent);
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --prominent-face: oklch(from var(--accent) calc(l + 0.015) calc(c * 0.927) calc(h - 2.3));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.125) calc(c * 0.763) calc(h - 23.5));
+  --lit-2: color-mix(in srgb, var(--prominent-lit) 72%, var(--prominent));
+  --lit-3: color-mix(in srgb, var(--prominent-lit) 47%, var(--prominent));
+  --lit-4: color-mix(in srgb, var(--prominent-lit) 19%, var(--prominent));
+  --prominent-edge:
+    inset 0 calc(4px / 3) 0 -1px var(--prominent-lit),
+    inset 0 calc(-4px / 3) 0 -1px var(--prominent-lit), inset 0 calc(5px / 3) 0 -1px var(--lit-2),
+    inset 0 calc(-5px / 3) 0 -1px var(--lit-2), inset 0 2px 0 -1px var(--lit-3),
+    inset 0 -2px 0 -1px var(--lit-3), inset 0 calc(7px / 3) 0 -1px var(--lit-4),
+    inset 0 calc(-7px / 3) 0 -1px var(--lit-4),
+    inset 0 7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent),
+    inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 36%, transparent);
+}
+/* At no specificity, as the glass's own outside is (css/glass.css), so a host's shadow and the
+   increased contrast's edge win; over the glass's lines and shadow. */
+:where(.meniscus-glass-button[data-variant='primary']:not(:disabled)) {
+  box-shadow: var(--prominent-edge), var(--glass-outside, 0 0 #0000);
+}
+.meniscus-glass-button[data-variant='destructive'] {
+  color: var(--destructive);
+}
+.meniscus-glass-button[data-variant='bordered'],
+.meniscus-glass-button[data-variant='borderedProminent']:disabled {
+  background: var(--fill-bordered);
+}
+.meniscus-glass-button[data-platform='macos']:is(
+    [data-variant='bordered'],
+    [data-variant='borderedProminent']
+  )[data-size='small'] {
+  border-radius: 6px;
+}
+.meniscus-glass-button[data-platform='ios'][data-variant='bordered'] {
+  background: rgb(120 120 128 / 0.16);
+  color: var(--accent);
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='bordered'] {
+  background: rgb(120 120 128 / 0.32);
+}
+/* The Mac's labels with no glass under them: in the label colour, the text's at 0.85 (AppKit's
+   labelColor: 20 over grey 128, 17 over the bordered fill), a pixel lower as every Mac capsule's
+   (above); on the accent a little heavier, in both appearances (AppKit's white on blue). */
+.meniscus-glass-button[data-platform='macos']:is(
+    [data-variant='plain'],
+    [data-variant='borderless'],
+    [data-variant='bordered']
+  ) {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+.meniscus-glass-button[data-platform='macos'][data-variant='borderedProminent'] {
+  font-weight: 480;
+}
+/* Held (usePress's glow, laid over the label too), a glass one as the platform's are (one with no
+   glass keeps the package's glow; measured: scripts/native-ab): the Mac's evenly darker in the
+   light (0.1 black: its glass 196 → 177) and lighter in the dark (0.17 white: 137 → 157); iOS's lit
+   white from where it is held, 0.51 there to 0.4 at its ends in the light (192 → 223) and 0.45 to
+   0.33 in the dark, its label above the light and greyed as far as the light's middle (0 → 98).
+   The prominent glass: the Mac's with no light laid over it, its face and lit edge darker in the
+   light (above: (0, 118, 240) → (0, 96, 222) over grey and (0, 109, 240) over the picture, the edge
+   (0, 155, 255) → (0, 136, 255)) and lighter in the dark ((0, 141, 255) → (0, 162, 255), the edge
+   (0, 176, 255) → (0, 194, 255)), no grey in either, the line outside and the label as they were;
+   iOS's lit a pale cyan, the accent's hue turned toward it ((84, 176, 255) light,
+   (91, 197, 255) dark). Either's label above the light, as it was. */
+.meniscus-glass-button[data-platform='macos'] {
+  --held-veil: rgb(0 0 0 / 0.1);
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='macos'] {
+  --held-veil: rgb(255 255 255 / 0.17);
+}
+.meniscus-glass-button[data-platform='ios'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    rgb(255 255 255 / 0.51),
+    rgb(255 255 255 / 0.4)
+  );
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    rgb(255 255 255 / 0.45),
+    rgb(255 255 255 / 0.33)
+  );
+}
+/* The Mac's prominent glass catches no pointer light at its rim either (held, its edge stays
+   (0, 136, 255)). */
+.meniscus-glass-button[data-platform='macos'][data-variant='primary'] {
+  --held-veil: none;
+  --rim-light: none;
+}
+.meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    oklch(from var(--accent) 0.942 calc(c * 0.292) calc(h - 48.7) / 0.51),
+    oklch(from var(--accent) 0.942 calc(c * 0.292) calc(h - 48.7) / 0.4)
+  );
+}
+[data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
+  --held-veil: radial-gradient(
+    closest-side at var(--hx, 50%) var(--hy, 50%),
+    oklch(from var(--accent) 0.971 calc(c * 0.224) calc(h - 55) / 0.45),
+    oklch(from var(--accent) 0.971 calc(c * 0.224) calc(h - 55) / 0.33)
+  );
+}
+.meniscus-glass-button:is(
+    [data-variant='primary'],
+    [data-platform='ios'][data-variant='secondary'],
+    [data-platform='ios'][data-variant='destructive']
+  )
+  > .meniscus-glass-content {
+  position: relative;
+  z-index: 1;
+}
+.meniscus-glass-button[data-platform='ios']:is(
+    [data-variant='secondary'],
+    [data-variant='destructive']
+  ):not(:disabled)
+  > .meniscus-glass-content {
+  opacity: calc(1 - 0.44 * var(--hp, 0));
+}
+[data-theme='dark']
+  .meniscus-glass-button[data-platform='ios']:is(
+    [data-variant='secondary'],
+    [data-variant='destructive']
+  ):not(:disabled)
+  > .meniscus-glass-content {
+  opacity: 1;
+}
+.meniscus-glass-button:is(
+    [data-variant='secondary'],
+    [data-variant='primary'],
+    [data-variant='destructive']
+  )::after {
+  background: var(--held-veil);
+}
+/* Busy: a spinner beside the label, after 0.3 s, so that a quick action does not flash one. */
+.meniscus-glass-spinner {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation:
+    meniscus-glass-spin 0.8s linear infinite,
+    meniscus-glass-appear 0.15s 0.3s both;
+}
+@keyframes meniscus-glass-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes meniscus-glass-appear {
+  from {
+    opacity: 0;
+  }
+}
+/* A group of buttons: one capsule, on the Mac 36 tall and 1 in from its buttons (a toolbar's
+   group, measured: 110 across for three of 36), on iOS 44, 2 in and its buttons 10.67 apart (a
+   navigation bar's, measured: 102.67 across for two of 44, 308 px at 3x). */
+.meniscus-glass-group {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 1px;
+  border-radius: var(--r-capsule);
+}
+.meniscus-glass-group[data-platform='ios'] {
+  height: 44px;
+  padding: 0 2px;
+  gap: 10.67px;
+}
+.meniscus-glass-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/*
+ * The Mac's toolbar (macOS 27's window toolbar, measured: scripts/native-ab): 52 tall, over a band
+ * of its own that its items lie on, the page beneath blurred and all but hidden (`--fill-toolbar`:
+ * over grey 128 light 235, dark 58; over a light picture 252 and 80), a window's edge just below
+ * it (over grey 128 light 115, dark 138); its groups and its search field 36 tall, 5 in from its
+ * start and 12 apart. The band lies under the items as their sibling (::before), so that their
+ * glass sees it, and every item over it.
+ */
+.meniscus-glass-toolbar[data-platform='macos'] {
+  position: relative;
+  min-height: 52px;
+  gap: 12px;
+  padding-inline: 5px;
+}
+.meniscus-glass-toolbar[data-platform='macos']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--fill-toolbar);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 var(--line) var(--edge-window);
+}
+.meniscus-glass-toolbar[data-platform='macos'] > * {
+  position: relative;
+}
+.meniscus-glass-toolbar[data-platform='macos'] .meniscus-glass-field {
+  height: 36px;
+}
+/*
+ * A stepper, not glass unless given a role (measured: scripts/native-ab). iOS's (UIStepper's): a
+ * 93 by 32 capsule of a faint fill (60 60 67 at 0.09, 235 235 245 at 0.08 dark: 122 over grey
+ * 128, 136 dark), − and + (13 across, strokes 1.75) in the label's colour, halved by a line 1 wide
+ * and 24 tall of the same grey at 0.29 (104 there, 165 dark). The Mac's (AppKit's): its arrows (11 by 6) stacked in a
+ * 20 by 24 box of the bordered fill with a 6pt corner, up over down, in the label colour (the
+ * text's at 0.85, as a bordered button's), a line of the text's colour at 0.27 between them, 3 in
+ * from each side.
+ */
+.meniscus-glass-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  border-radius: var(--r-capsule);
+}
+.meniscus-glass-stepper[data-platform='ios']:not([data-glass]) {
+  background: rgb(60 60 67 / 0.09);
+}
+[data-theme='dark'] .meniscus-glass-stepper[data-platform='ios']:not([data-glass]) {
+  background: rgb(235 235 245 / 0.08);
+}
+.meniscus-glass-stepper > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+}
+.meniscus-glass-stepper-sign {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+.meniscus-glass-stepper > button:first-child {
+  border-radius: var(--r-capsule) 0 0 var(--r-capsule);
+}
+.meniscus-glass-stepper > button:last-child {
+  border-radius: 0 var(--r-capsule) var(--r-capsule) 0;
+}
+.meniscus-glass-stepper[data-platform='macos'] {
+  flex-direction: column;
+  width: 20px;
+  height: 24px;
+  border-radius: 6px;
+}
+.meniscus-glass-stepper[data-platform='macos']:not([data-glass]) {
+  background: var(--fill-bordered);
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+.meniscus-glass-stepper[data-platform='macos'] > button {
+  width: auto;
+  height: 12px;
+  border-radius: 6px 6px 0 0;
+}
+.meniscus-glass-stepper[data-platform='macos'] > button:last-child {
+  height: 11px;
+  border-radius: 0 0 6px 6px;
+}
+.meniscus-glass-stepper-arrow {
+  display: block;
+  width: 12px;
+  height: 7px;
+  overflow: visible;
+}
+.meniscus-glass-stepper > button:active:not(:disabled) {
+  background: var(--hl);
+}
+.meniscus-glass-stepper > button:disabled > * {
+  opacity: 0.4;
+}
+.meniscus-glass-stepper-line {
+  width: 1px;
+  margin: 4px 0;
+  background: rgb(60 60 67 / 0.29);
+}
+[data-theme='dark'] .meniscus-glass-stepper-line {
+  background: rgb(235 235 245 / 0.29);
+}
+.meniscus-glass-stepper[data-platform='macos'] > .meniscus-glass-stepper-line {
+  width: auto;
+  height: 1px;
+  margin: 0 3px;
+  background: color-mix(in srgb, currentColor 32%, transparent);
+}
+/*
+ * Fields (react/fields.tsx), the width given the whole field's. Given a role (a composer, iOS's
+ * floating search capsule) a field is that glass, its text drawn on it, its content at 0.4 when
+ * disabled and no ring around it while typed in: the Mac's 28 tall, iOS's 44 and its search
+ * capsule 48 (measured: a 346 by 48 capsule), its text half its height in, as a button's label
+ * is. A text area grows from one line to eight, its corner half of one line's height: a capsule
+ * on one line, a rounded box on more.
+ */
+.meniscus-glass-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: var(--r-capsule);
+  font-size: 13px;
+  cursor: text;
+}
+.meniscus-glass-field[data-platform='ios'] {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 17px;
+}
+.meniscus-glass-field[data-platform='ios'][role='search'] {
+  height: 48px;
+}
+.meniscus-glass-field > :is(input, textarea) {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  outline: none;
+}
+.meniscus-glass-field[data-multiline] {
+  --field-line: 18px;
+  height: auto;
+  align-items: flex-end;
+  border-radius: 14px;
+}
+.meniscus-glass-field[data-platform='ios'][data-multiline] {
+  --field-line: 22px;
+  border-radius: 22px;
+}
+.meniscus-glass-field > textarea {
+  --field-pad: 5px;
+  height: auto;
+  max-height: calc(8 * var(--field-line) + 2 * var(--field-pad));
+  padding-block: var(--field-pad);
+  line-height: var(--field-line);
+  field-sizing: content;
+  resize: none;
+}
+.meniscus-glass-field[data-platform='ios'] > textarea {
+  --field-pad: 11px;
+}
+/*
+ * A large text area, a composer's (Yuki Desktop's): 14pt text on 22pt lines, 7 in from a 26pt
+ * corner, 46 tall on one line; the buttons on it concentric with it (a 23pt end less 7: 32 round).
+ * iOS's: 17pt, 52 tall, its buttons 38.
+ */
+.meniscus-glass-field[data-size='large'] {
+  --field-line: 22px;
+  padding: 7px;
+  border-radius: 26px;
+  font-size: 14px;
+}
+.meniscus-glass-field[data-size='large'] > textarea {
+  --field-pad: 5px;
+  padding-inline: 5px;
+}
+.meniscus-glass-field[data-size='large'] .meniscus-glass-button {
+  --button-height: 32px;
+}
+.meniscus-glass-field[data-platform='ios'][data-size='large'] {
+  font-size: 17px;
+}
+.meniscus-glass-field[data-platform='ios'][data-size='large'] > textarea {
+  --field-pad: 8px;
+}
+.meniscus-glass-field[data-platform='ios'][data-size='large'] .meniscus-glass-button {
+  --button-height: 38px;
+}
+/*
+ * Not glass, the platform's own field (measured: scripts/native-ab; whole at 0.4 disabled). The
+ * Mac's (`roundedBorder`, a search field): 24 tall with a 6.25pt corner (the platform's is
+ * continuous: 6.5 by the area it leaves out, a circle of 6 closest to its pixels; a search field's
+ * a capsule), its text 6 in and in the label colour (the text's at 0.85), a translucent fill (white
+ * at 0.86, 237 over grey 128; black at 0.69 dark, 40) under a hairline just outside it (black at
+ * 0.07, white at 0.055 dark): 202 by 26 in all for a field 200 wide; its placeholder the secondary
+ * label's colour. iOS's (`roundedBorder`): 34 tall with a 5pt corner, its text 7 in, white (black
+ * dark) under a line of the text's colour at 0.2 one pixel wide inside its edge, its placeholder 60
+ * 60 67 at 0.3; its search field (a navigation bar's) a 44pt capsule of the tertiary fill, 118 118
+ * 128 at 0.12 (0.24 dark), its placeholder at 0.6. A text area takes their fill, edge and corner,
+ * and grows as a composer does.
+ */
+.meniscus-glass-field:not([data-glass]) {
+  --field-fill: rgb(255 255 255 / 0.86);
+  --field-ring: rgb(0 0 0 / 0.07);
+  --field-placeholder: rgb(0 0 0 / 0.5);
+  padding: 0 6px;
+  border-radius: 6.25px;
+  background: var(--field-fill);
+  box-shadow: 0 0 0 1px var(--field-ring);
+}
+[data-theme='dark'] .meniscus-glass-field:not([data-glass]) {
+  --field-fill: rgb(0 0 0 / 0.69);
+  --field-ring: rgb(255 255 255 / 0.055);
+  --field-placeholder: rgb(255 255 255 / 0.55);
+}
+.meniscus-glass-field:not([data-glass], [data-multiline]) {
+  height: 24px;
+}
+.meniscus-glass-field[role='search']:not([data-glass]) {
+  gap: 3px;
+  padding-left: 5px;
+  border-radius: var(--r-capsule);
+}
+.meniscus-glass-field[data-platform='ios']:not([data-glass]) {
+  --field-fill: #ffffff;
+  --field-ring: rgb(0 0 0 / 0.2);
+  --field-placeholder: rgb(60 60 67 / 0.3);
+  padding: 0 7px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 calc(1px / 3) var(--field-ring);
+}
+[data-theme='dark'] .meniscus-glass-field[data-platform='ios']:not([data-glass]) {
+  --field-fill: #000000;
+  --field-ring: rgb(255 255 255 / 0.2);
+  --field-placeholder: rgb(235 235 245 / 0.3);
+}
+.meniscus-glass-field[data-platform='ios']:not([data-glass], [data-multiline]) {
+  height: 34px;
+}
+.meniscus-glass-field[data-platform='ios'][role='search']:not([data-glass]) {
+  --field-fill: rgb(118 118 128 / 0.12);
+  --field-placeholder: rgb(60 60 67 / 0.6);
+  gap: 7px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: var(--r-capsule);
+  box-shadow: none;
+}
+[data-theme='dark'] .meniscus-glass-field[data-platform='ios'][role='search']:not([data-glass]) {
+  --field-fill: rgb(118 118 128 / 0.24);
+  --field-placeholder: rgb(235 235 245 / 0.6);
+}
+.meniscus-glass-field:not([data-glass]) > :is(input, textarea)::placeholder {
+  color: var(--field-placeholder);
+}
+.meniscus-glass-field[data-platform='macos']:not([data-glass]) > :is(input, textarea) {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+/*
+ * A pop-up button: the select fills its frame, its chevrons at the end. Glass where given a role.
+ * Not glass, the platform's (measured: scripts/native-ab): the Mac's a bordered button, 24 tall
+ * with a 6pt corner on the bordered fill, its label 13 in and its chevrons (7 by 11) 10 from its
+ * end, 19 past the label (100 by 24 for "Option A"), both in the label colour (the text's at 0.85:
+ * 17 over the fill, 239 dark); iOS's its label and chevrons alone, in the accent: the chevrons
+ * 8.7 by 12.7 as drawn (two of 5 with 2.7 between, a stroke of 1.375; a box of 9.8 by 13.6 for
+ * the path), 6.3 past the label and 1.9 in from its frame's end. Disabled, neither fades whole.
+ */
+.meniscus-glass-select {
+  display: inline-flex;
+  padding: 0;
+  cursor: default;
+}
+.meniscus-glass-select > select {
+  flex: 1;
+  height: 100%;
+  padding: 0 28px 0 14px;
+  appearance: none;
+  outline: none;
+  cursor: inherit;
+}
+/* The browser's own fade of a disabled select (0.7) is not the platform's. */
+.meniscus-glass-select > select:disabled {
+  opacity: 1;
+}
+.meniscus-glass-select > .meniscus-glass-chevrons {
+  position: absolute;
+  right: 10px;
+  width: 7px;
+  height: 11px;
+  overflow: visible;
+  pointer-events: none;
+}
+.meniscus-glass-select:not([data-glass]) {
+  padding: 0;
+  border-radius: 6px;
+  background: var(--fill-bordered);
+  box-shadow: none;
+}
+.meniscus-glass-select:not([data-glass]) > select {
+  padding: 0 34.5px 0 12.5px;
+}
+.meniscus-glass-select[data-platform='macos']:not([data-glass]) {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+/* The Mac's, disabled: its fill lighter (black at 0.04, white dark: 123 and 133 over grey 128),
+   its label and chevrons the tertiary label, the text's at 0.26 (93 there, 165 dark). */
+.meniscus-glass-select[data-platform='macos']:not([data-glass]):has(> select:disabled) {
+  --fill-bordered: rgb(0 0 0 / 0.04);
+  color: color-mix(in srgb, currentColor 26%, transparent);
+}
+[data-theme='dark']
+  .meniscus-glass-select[data-platform='macos']:not([data-glass]):has(> select:disabled) {
+  --fill-bordered: rgb(255 255 255 / 0.04);
+}
+.meniscus-glass-select[data-platform='ios']:not([data-glass]) {
+  height: 44px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+}
+.meniscus-glass-select[data-platform='ios']:not([data-glass]) > select {
+  padding: 0 16px 0 0;
+}
+.meniscus-glass-select[data-platform='ios']:not([data-glass]) > .meniscus-glass-chevrons {
+  right: 1.33px;
+  width: 9.8px;
+  height: 13.6px;
+}
+.meniscus-glass-select[data-platform='ios']:not([data-glass]) > .meniscus-glass-chevrons > path {
+  stroke-width: 1.375px;
+}
+/* iOS's, disabled: its label and chevrons in the tertiary label's grey (measured: 108 over grey
+   128, 160 dark). */
+.meniscus-glass-select[data-platform='ios']:not([data-glass]):has(> select:disabled) {
+  color: rgb(60 60 67 / 0.3);
+}
+[data-theme='dark']
+  .meniscus-glass-select[data-platform='ios']:not([data-glass]):has(> select:disabled) {
+  color: rgb(235 235 245 / 0.3);
+}
+.meniscus-glass-field > :is(input, textarea)::placeholder,
+.meniscus-glass-palette input::placeholder {
+  color: var(--text-secondary);
+}
+.meniscus-glass-field:not([data-glass]):has(> :is(input, textarea):focus-visible),
+.meniscus-glass-select:has(> select:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+}
+.meniscus-glass-field:not([data-glass]):has(> :is(input, textarea):disabled) {
+  opacity: 0.4;
+}
+.meniscus-glass-field[data-glass]:has(> :is(input, textarea, select):disabled) > * {
+  opacity: 0.4;
+}
+.meniscus-glass-magnifier {
+  flex-shrink: 0;
+  width: 1.1em;
+  height: 1.1em;
+  opacity: 0.7;
+}
+/* The platform's search field's (measured: scripts/native-ab): 12 by 13 on the Mac, in the
+   placeholder's grey, half a pixel below the field's middle; iOS's 16 by 16.5, in the text's
+   colour. */
+.meniscus-glass-field:not([data-glass]) > .meniscus-glass-magnifier {
+  width: 1.25em;
+  height: 1.25em;
+  opacity: 0.5;
+  translate: 0 0.5px;
+}
+.meniscus-glass-field[data-platform='ios']:not([data-glass]) > .meniscus-glass-magnifier {
+  width: 1.3em;
+  height: 1.3em;
+  opacity: 1;
+  translate: none;
+}
+/*
+ * A tab bar (react/controls.tsx), iOS 27's floating capsule: 62 tall (measured: scripts/native-ab),
+ * its tabs an icon over a word. Its glass lies under the thumb; the selected tab's chip is a fill
+ * until held, inset 4, darker than the bar in either appearance (over grey 128 the bar 195 and the
+ * chip 169 light, 134 and 99 dark; over a light picture 248 and 228, 183 and 141).
+ */
+.meniscus-glass-tabbar {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  height: 62px;
+  padding: 4px;
+  border-radius: var(--r-capsule);
+  user-select: none;
+}
+.meniscus-glass-tabbar-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.meniscus-glass-tabbar-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  border-radius: var(--r-capsule);
+  pointer-events: none;
+  background: color-mix(
+    in srgb,
+    var(--tab-chip) calc(100% - var(--glass-pressure, 0) * 100%),
+    transparent
+  );
+}
+.meniscus-glass-tabbar-thumb[data-refracting] {
+  backdrop-filter: var(--glass-lens);
+}
+.meniscus-glass-tabbar button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: var(--r-capsule);
+  font-size: 10px;
+  font-weight: 600;
+  touch-action: none;
+}
+.meniscus-glass-tabbar button[aria-selected='true'] {
+  color: var(--accent);
+}
+/*
+ * A sidebar's rows: on the Mac 32 tall one after another, an 8pt corner, their icons in the accent,
+ * their text a little heavier than regular (460, as a button's), the selected one the accent with
+ * its text semibold and it and its icon white (macOS 27's NavigationSplitView, measured:
+ * scripts/native-ab); on iOS 44 tall (inferred), the selected one on a fill. A group's heading
+ * 11pt, semibold, secondary (Finder's), its chevron turning as it collapses.
+ */
+.meniscus-glass-sidebar,
+.meniscus-glass-sidebar-group,
+.meniscus-glass-sidebar-rows:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.meniscus-glass-sidebar[data-platform='macos'],
+.meniscus-glass-sidebar[data-platform='macos']
+  :is(.meniscus-glass-sidebar-group, .meniscus-glass-sidebar-rows) {
+  gap: 0;
+}
+.meniscus-glass-sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: start;
+  color: var(--text-secondary);
+}
+.meniscus-glass-sidebar-heading > svg {
+  width: 10px;
+  height: 10px;
+}
+.meniscus-glass-sidebar-heading[aria-expanded='false'] > svg {
+  rotate: -90deg;
+}
+.meniscus-glass-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  text-align: start;
+  font-size: 13px;
+}
+.meniscus-glass-sidebar[data-platform='ios'] .meniscus-glass-sidebar-item {
+  height: 44px;
+  border-radius: 12px;
+  font-size: 17px;
+}
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item {
+  height: 32px;
+  font-weight: 460;
+}
+/* Its icon: what lies before its label. Its label 1pt lower than Chromium centres it, as AppKit
+   sets it (measured: scripts/native-ab). */
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item > :not(:last-child) {
+  color: var(--accent);
+}
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item > :last-child {
+  translate: 0 1px;
+}
+.meniscus-glass-sidebar-item[aria-current='page'] {
+  background: var(--fill-selected);
+}
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item[aria-current='page'] {
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+}
+.meniscus-glass-sidebar[data-platform='macos']
+  .meniscus-glass-sidebar-item[aria-current='page']
+  > :not(:last-child) {
+  color: inherit;
+}
+/* Closed, beside the content it is gone; floating over it (a narrow window's), it is hidden where
+   it lies, a shadow under it while shown (inferred: a sheet's). Its host animates either. */
+.meniscus-glass-sidebar[data-open='false']:not([data-overlay]) {
+  display: none;
+}
+:where(.meniscus-glass-sidebar[data-overlay]) {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 8px;
+  z-index: 3;
+  box-shadow: var(--shadow-floating);
+}
+:where(.meniscus-glass-sidebar[data-overlay][data-open='false']) {
+  visibility: hidden;
+}
+/* A splitter: 8pt to grab, taking no room between the panes; seen only while pointed at, held or
+   focused (the Mac shows nothing but the cursor; the tint is inferred). */
+.meniscus-glass-splitter {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  align-self: stretch;
+  width: 8px;
+  margin-inline: -4px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.meniscus-glass-splitter:is(:hover, :active) {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.meniscus-glass-splitter:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/*
+ * Menus (react/menus.tsx), as macOS 27's and iOS 27's are (measured: scripts/native-ab). Laid out
+ * in columns, as NSMenu is: what leads (an icon, an avatar), the text, the shortcut; each item's
+ * cells (a subgrid) line up with every other's, so the menu is as wide as its widest text and its
+ * widest shortcut together. The Mac's: 14 round (its corner a continuous curve, straight only from
+ * 18 in, cuts from its box what a circle of 12.8 does, as a 14 one under its shadow reads), 5 in,
+ * rows 24, the one the pointer or the keys are on filled with the accent, 7 round; the text 30 from
+ * the edge past the gutter a check takes, on every item whether or not it is checkable (a 173 by
+ * 141 menu of five items and a line: a shortcut 21 after the widest text, ending 18 from the edge;
+ * the line 11 tall, from the text's start to 15 from the end). A row with a detail under its text
+ * 40, as an image of 32 needs (inferred: NSMenuItem's subtitle). iOS's: 250 wide, 34 round, 10 in,
+ * rows 42, 17pt; an icon centred 40 from the edge, the text 16 after it (65); the line 21 tall, 24
+ * in from either side. Taller than where it lies, it scrolls.
+ */
+.meniscus-glass-menu {
+  display: grid;
+  grid-template-columns: [lead] auto [text] 1fr [key] auto;
+  align-content: start;
+  padding: 5px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 16px;
+  outline: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.meniscus-glass-menu[data-platform='ios'] {
+  box-sizing: border-box;
+  width: 250px;
+  padding: 10px 8px;
+  border-radius: 34px;
+  font-size: 17px;
+  line-height: 22px;
+}
+:is(.meniscus-glass-menu, .meniscus-glass-menu-group) > * {
+  grid-column: 1 / -1;
+}
+.meniscus-glass-menu-group {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+/* A popover in the top layer: none of the browser's own look; below what opened it (its source),
+   4pt apart, at least as wide, flipped above where there is no room below. Taller than the room
+   either way, it fills the side with more (below, while that is at least half the window) and
+   scrolls. At no specificity, so that a host's own placement wins; a host placing it itself
+   (a context menu) is moved only where it would not fit. */
+@position-try --meniscus-glass-menu-below {
+  position-area: block-end span-inline-end;
+  max-height: calc(100% - 8px);
+  min-height: calc(50dvh - 8px);
+}
+@position-try --meniscus-glass-menu-above {
+  position-area: block-start span-inline-end;
+  max-height: calc(100% - 8px);
+}
+:where(.meniscus-glass-menu[popover]) {
+  position: fixed;
+  position-anchor: auto;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks:
+    flip-block, flip-inline, --meniscus-glass-menu-below, --meniscus-glass-menu-above;
+  inset: auto;
+  min-width: anchor-size(width);
+  margin: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.meniscus-glass-menu[popover]:not(:popover-open) {
+  display: none;
+}
+.meniscus-glass-menu-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 13px 0 25px;
+  border-radius: 7px;
+  outline: none;
+  cursor: default;
+}
+.meniscus-glass-menu-item:has(> .meniscus-glass-menu-text > small) {
+  padding-block: 2px;
+}
+.meniscus-glass-menu[data-platform='ios'] .meniscus-glass-menu-item {
+  min-height: 42px;
+  padding: 0 16px 0 23px;
+  border-radius: 18px;
+}
+/* An item's icon (what is neither its text, its shortcut nor its check) at its own size, 8 before
+   its text (iOS's 16), the text with its detail under it at the same start; a checkable item's
+   check in the gutter before them, centred on the row. */
+.meniscus-glass-menu-item > :not(.meniscus-glass-menu-text, kbd, .meniscus-glass-check) {
+  margin-inline-end: 8px;
+}
+.meniscus-glass-menu[data-platform='ios']
+  .meniscus-glass-menu-item
+  > :not(.meniscus-glass-menu-text, kbd, .meniscus-glass-check) {
+  margin-inline-end: 16px;
+}
+.meniscus-glass-menu-item > .meniscus-glass-menu-text {
+  grid-column: text;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-block: 3px;
+}
+.meniscus-glass-menu-item small {
+  font-size: 11px;
+  line-height: 14px;
+  opacity: 0.7;
+}
+.meniscus-glass-check {
+  position: absolute;
+  left: 8px;
+  top: calc(50% - 5.5px);
+  width: 11px;
+  height: 11px;
+}
+.meniscus-glass-menu-heading {
+  padding: 4px 9px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+/* The focus follows the pointer and the keys; a menu opened by a click gives its first item the
+   focus unseen, as the Mac fills nothing until the pointer or a key moves (opened from the keys,
+   the first item is filled, as the Mac's is). */
+.meniscus-glass-menu-item:is(:focus-visible, :hover:focus) {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+.meniscus-glass-menu[data-platform='ios']
+  .meniscus-glass-menu-item:is(:focus-visible, :hover:focus) {
+  background: var(--fill-selected);
+  color: inherit;
+}
+.meniscus-glass-menu-item[aria-disabled='true'] {
+  opacity: 0.4;
+}
+.meniscus-glass-menu-item kbd {
+  grid-column: key;
+  margin-inline-start: 21px;
+  font: inherit;
+  opacity: 0.6;
+}
+.meniscus-glass-menu-line {
+  height: 1px;
+  margin: 5px 10px 5px 24px;
+  background: var(--separator);
+}
+.meniscus-glass-menu[data-platform='ios'] .meniscus-glass-menu-line {
+  margin: 10px 16px;
+}
+/* Spotlight (react/menus.tsx): a 52pt field over its results (inferred). */
+.meniscus-glass-palette {
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+}
+.meniscus-glass-palette-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  font-size: 22px;
+}
+.meniscus-glass-palette-search > input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.meniscus-glass-palette [role='listbox'] {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 8px 8px;
+  overflow-y: auto;
+  border-top: 1px solid var(--separator);
+}
+.meniscus-glass-palette [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: default;
+}
+.meniscus-glass-palette [role='option'] > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meniscus-glass-palette [role='option'] > :is(small, kbd) {
+  font: inherit;
+  font-size: 12px;
+  opacity: 0.6;
+}
+.meniscus-glass-palette [role='option'][aria-selected='true'] {
+  background: var(--fill-selected);
+}
+.meniscus-glass-palette-hint {
+  flex: none;
+}
+/* A batch of results far from the view is neither laid out nor painted (react/menus.tsx). */
+.meniscus-glass-palette-batch {
+  content-visibility: auto;
+}
+.meniscus-glass-palette-heading {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.meniscus-glass-palette-empty {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--separator);
+}
+/*
+ * Surfaces (react/surfaces.tsx, panels.tsx, control-center.tsx). Their corners and paddings are
+ * inferred unless marked measured.
+ */
+.meniscus-glass-card {
+  padding: 16px;
+  border-radius: 18px;
+}
+.meniscus-glass-card[data-platform='ios'] {
+  border-radius: 24px;
+}
+.meniscus-glass-notification {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.meniscus-glass-notification[data-platform='ios'] {
+  padding: 14px;
+  border-radius: 24px;
+  font-size: 15px;
+}
+.meniscus-glass-notification > div {
+  flex: 1;
+  min-width: 0;
+}
+.meniscus-glass-notification header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.meniscus-glass-notification time {
+  font-size: 0.87em;
+  color: var(--text-secondary);
+}
+.meniscus-glass-notification p {
+  margin: 2px 0 0;
+}
+.meniscus-glass-notification-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-on);
+}
+/*
+ * Notification Center (NotificationList): a header over a list that scrolls, its items each
+ * beneath the one above, scaled about their centres as they enter the stack at the bottom edge.
+ */
+.meniscus-glass-nc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.meniscus-glass-nc > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+.meniscus-glass-nc h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.meniscus-glass-nc-list {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.meniscus-glass-nc-item {
+  position: relative;
+  flex-shrink: 0;
+}
+.meniscus-glass-cross {
+  width: 18px;
+  height: 18px;
+}
+.meniscus-glass-panel {
+  border-radius: 16px;
+  outline: none;
+}
+.meniscus-glass-panel[data-platform='ios'] {
+  border-radius: 34px;
+}
+/*
+ * What opens over the page on the Mac besides a sheet (a palette, a sidebar floating over the
+ * content) is the thick tier (css/glass.css: a 32pt blur) under the theme's tint, so the page's
+ * text and cards beneath cannot be read through it (Yuki Desktop's before: its palette and the old
+ * palette's tint). Its tone and rim stay its material's.
+ */
+:is(
+    .meniscus-glass-palette,
+    .meniscus-glass-sidebar[data-overlay]
+  )[data-platform='macos'][data-glass] {
+  backdrop-filter: var(--glass-sheet);
+  background-color: var(--fill-sheet);
+}
+/*
+ * The Mac's sheets and alerts (macOS 27, measured: scripts/native-ab). A sheet is no glass but the
+ * window's opaque face (white, or 31, 29, 29 in the dark), 16 round, a line a pixel deep along its
+ * top; an alert is its glass (`macos.alert`), 28 round. Neither casts a shadow the capture reads.
+ */
+.meniscus-glass-sheet[data-platform='macos']:not([data-glass]) {
+  border-radius: 16px;
+  background: var(--fill-window);
+  box-shadow: inset 0 var(--line) var(--edge-window);
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] {
+  border-radius: 28px;
+}
+/*
+ * Transparency off: nothing is glass (css/glass.css), and what was is a face of the theme: a pane
+ * opaque, a sidebar its own grey, a button a control's fill under an edge (Yuki Desktop's before).
+ * A scrim is not a face, and what lies on other glass keeps its quiet fill.
+ */
+:root[data-opaque='true']
+  .meniscus-glass-surface[data-glass]:not(.meniscus-glass-button, .meniscus-glass-scrim) {
+  background-color: var(--fill-opaque);
+}
+:root[data-opaque='true'] .meniscus-glass-surface.meniscus-glass-sidebar[data-glass] {
+  background-color: var(--fill-sidebar);
+}
+:root[data-opaque='true']
+  .meniscus-glass-button[data-glass]:is([data-variant='secondary'], [data-variant='plain']):not(
+    [data-on-glass]
+  ) {
+  background: var(--control);
+  box-shadow: 0 0 0 var(--line) var(--field-edge);
+}
+/*
+ * Windows and Linux draw no glass sidebar: it lies flush with the window, parted from the content
+ * by a hairline, and floating it is an opaque pane (Yuki Desktop's before). The host names the
+ * system on the root as Electron does (`data-platform`: darwin, win32, linux).
+ */
+:root:is([data-platform='win32'], [data-platform='linux'])
+  .meniscus-glass-surface.meniscus-glass-sidebar[data-glass] {
+  backdrop-filter: none;
+  border-inline-end: var(--line) solid var(--separator);
+}
+:root:is([data-platform='win32'], [data-platform='linux'])
+  .meniscus-glass-sidebar[data-overlay][data-glass] {
+  border-inline-end: 0;
+  background-color: var(--fill-sidebar);
+}
+/* A sheet and a modal palette are dialogs: nothing of the browser's own drawn, at no specificity so
+   that the host's styles win; iOS's sheet 8 in from the screen's sides. */
+:where(.meniscus-glass-sheet, dialog.meniscus-glass-palette) {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+:where(.meniscus-glass-sheet[data-platform='ios']) {
+  max-width: calc(100vw - 16px);
+}
+:where(dialog.meniscus-glass-palette) {
+  overflow: hidden;
+}
+:where(.meniscus-glass-sheet, dialog.meniscus-glass-palette)::backdrop {
+  background: transparent;
+}
+/*
+ * What lies under a sheet or an alert (measured: scripts/native-ab). The Mac veils the window: a
+ * straight mix toward a light grey at 0.6 (grey 128 turns 159; over the picture, warm, its reds
+ * fall and its blues rise) or a near black at 0.56 (128 turns 65), with no blur. iOS dims the page:
+ * multiplied by 0.8, or 0.52 in the dark. A mix with no blur is a background, so the dialog's
+ * ::backdrop draws it, and the sheet's own glass sees the page through it. The ::backdrop covers
+ * the page only: what the system draws of the window (a native title bar, its traffic lights)
+ * stays as it is, which the web cannot reach. A sheet of another role (a popover's glass: iOS's
+ * confirmation dialog) leaves the page as it is.
+ */
+.meniscus-glass-sheet:is(
+    [data-role='sheet'],
+    [data-role='alert']
+  )[data-platform='macos']::backdrop {
+  background: var(--scrim-sheet-macos);
+}
+.meniscus-glass-sheet:is([data-role='sheet'], [data-role='alert'])[data-platform='ios']::backdrop {
+  background: var(--scrim-sheet-ios);
+}
+/*
+ * A sheet laid out in regions (react/panels.tsx): its header and footer stay, its body scrolls
+ * between them, 12 apart. On the Mac (macOS 27's, measured): the heading 13pt bold at the start, 20
+ * in; the buttons in a row at the end. An alert's heading and description centred, 13pt bold over
+ * 13pt in the text's colour, the buttons side by side across it, 16 in and 8 apart (a 260 by 122
+ * alert: the heading's baseline 33 down, the description's 26 under it, 28pt buttons 16 under
+ * that). On iOS, a navigation bar's heading, 17pt semibold, centred between its buttons; the
+ * buttons stacked across the sheet, the main one (last) on top. Its alert and confirmation dialog
+ * (iOS 27's, measured): the heading 17pt semibold and the description 15pt (black at 0.55, white
+ * at 0.45) at the start, 30 in; the buttons 48 tall, grey capsules 16 in, an alert's side by side,
+ * a dialog's stacked (a 320 by 152 alert: the heading's baseline 39 down, the description's 25
+ * under it, the buttons 88 down).
+ */
+.meniscus-glass-sheet[open]:has(> :is(.meniscus-glass-sheet-header, .meniscus-glass-sheet-footer)) {
+  display: flex;
+  flex-direction: column;
+}
+.meniscus-glass-sheet-header,
+.meniscus-glass-sheet-footer {
+  flex: none;
+}
+.meniscus-glass-sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 20px 8px;
+}
+.meniscus-glass-sheet-title {
+  flex: 1;
+  min-width: 0;
+}
+.meniscus-glass-sheet-title > h2 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.meniscus-glass-sheet-title > p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-secondary);
+}
+.meniscus-glass-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  /* Room for a focus ring at either end of what scrolls. */
+  padding: 4px 20px;
+}
+/* The Mac's 13pt text on its 16pt lines (a sheet 120 tall with a line of it). */
+.meniscus-glass-sheet[data-platform='macos'] .meniscus-glass-sheet-body {
+  line-height: 16px;
+}
+.meniscus-glass-sheet-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 20px 20px;
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] .meniscus-glass-sheet-header {
+  padding: 20px 16px 0;
+  text-align: center;
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] .meniscus-glass-sheet-title > p {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 16px;
+  color: inherit;
+}
+.meniscus-glass-sheet[data-platform='macos'][data-role='alert'] .meniscus-glass-sheet-footer {
+  flex-wrap: nowrap;
+  padding: 16px;
+}
+.meniscus-glass-sheet[data-role='alert'] .meniscus-glass-sheet-footer > * {
+  flex: 1;
+}
+.meniscus-glass-sheet[data-platform='ios'][data-role='sheet'] {
+  border-radius: 43px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding: 16px 16px 8px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-start {
+  grid-column: 1;
+  justify-self: start;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-title {
+  grid-column: 2;
+  text-align: center;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-end {
+  grid-column: 3;
+  justify-self: end;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-title > h2 {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-title > p {
+  font-size: 13px;
+  line-height: 18px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-body {
+  padding: 4px 16px;
+}
+.meniscus-glass-sheet[data-platform='ios'] .meniscus-glass-sheet-footer {
+  flex-direction: column-reverse;
+  padding: 16px;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet']) .meniscus-glass-sheet-header {
+  display: block;
+  padding: 22px 30px 0;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet']) .meniscus-glass-sheet-title {
+  text-align: start;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet'])
+  .meniscus-glass-sheet-title
+  > p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-alert);
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet']) .meniscus-glass-sheet-footer {
+  padding: 20px 16px 16px;
+}
+.meniscus-glass-sheet[data-platform='ios'][data-role='alert'] .meniscus-glass-sheet-footer {
+  flex-flow: row nowrap;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet'])
+  .meniscus-glass-sheet-footer
+  > .meniscus-glass-button {
+  --button-height: 48px;
+}
+.meniscus-glass-sheet[data-platform='ios']:not([data-role='sheet'])
+  .meniscus-glass-sheet-footer
+  > [data-on-glass] {
+  background: var(--fill-alert-button);
+}
+.meniscus-glass-dock {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 20px;
+}
+.meniscus-glass-dock[data-platform='ios'] {
+  gap: 20px;
+  padding: 14px;
+  border-radius: 36px;
+}
+/* A folder: its tile the size of an icon, 60 on iOS and 52 on the Mac, its apps three across. */
+.meniscus-glass-folder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.meniscus-glass-folder-tile {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 4px;
+  width: 52px;
+  height: 52px;
+  padding: 7px;
+  border: 0;
+  border-radius: 12px;
+}
+.meniscus-glass-folder-tile[data-platform='ios'] {
+  width: 60px;
+  height: 60px;
+  padding: 8px;
+  border-radius: 14px;
+}
+.meniscus-glass-folder-tile > * {
+  aspect-ratio: 1;
+}
+.meniscus-glass-folder-name {
+  font-size: 11px;
+}
+.meniscus-glass-folder > .meniscus-glass-scrim {
+  z-index: 10;
+}
+.meniscus-glass-folder-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  width: min(300px, 82%);
+  height: fit-content;
+  margin: auto;
+  padding: 20px;
+}
+.meniscus-glass-folder-panel h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.meniscus-glass-folder-apps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  justify-items: center;
+}
+/* A scrim covers the nearest positioned ancestor; closed, it takes no presses as it fades. */
+:where(.meniscus-glass-scrim) {
+  position: absolute;
+  inset: 0;
+}
+.meniscus-glass-scrim[data-open='false'] {
+  pointer-events: none;
+}
+/*
+ * Control Center: iOS's module 155.33 square with a 31.5pt corner, its round buttons 70 and its
+ * capsules 70 tall, its sliders 70 by 155.33 (measured); the Mac's round buttons 64 and small
+ * capsules 24 tall (measured), its modules' corner 18 (inferred).
+ */
+.meniscus-glass-module {
+  border-radius: 18px;
+}
+.meniscus-glass-module[data-platform='ios'] {
+  border-radius: 31.5px;
+}
+.meniscus-glass-cc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-capsule);
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+}
+.meniscus-glass-cc-button[data-platform='ios'] {
+  width: 70px;
+  height: 70px;
+  font-size: 15px;
+}
+.meniscus-glass-cc-button[data-kind='capsule'] {
+  width: auto;
+  height: 24px;
+  padding: 0 12px;
+}
+.meniscus-glass-cc-button[data-platform='ios'][data-kind='capsule'] {
+  height: 70px;
+  padding: 0 20px;
+}
+.meniscus-glass-cc-button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.meniscus-glass-cc-slider {
+  --level: 0;
+  width: 56px;
+  height: 140px;
+  border-radius: var(--r-capsule);
+  outline: none;
+  touch-action: none;
+  user-select: none;
+}
+.meniscus-glass-cc-slider[data-platform='ios'] {
+  width: 70px;
+  height: 155.33px;
+}
+.meniscus-glass-cc-slider[data-orientation='horizontal'] {
+  width: auto;
+  height: 24px;
+}
+.meniscus-glass-cc-slider:focus-visible {
+  outline: 3px solid var(--focus-ring);
+}
+/* The fill: opaque white (247–252 measured, about 3 % of what lies behind), up to the value. */
+.meniscus-glass-cc-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to top,
+    rgb(255 255 255 / 0.97) calc(var(--level) * 100%),
+    transparent 0
+  );
+  pointer-events: none;
+}
+[data-orientation='horizontal'] > .meniscus-glass-cc-fill {
+  background: linear-gradient(
+    to right,
+    rgb(255 255 255 / 0.97) calc(var(--level) * 100%),
+    transparent 0
+  );
+}
+.meniscus-glass-cc-slider > .meniscus-glass-content {
+  position: absolute;
+  inset: auto 0 14px;
+  color: rgb(110 110 115);
+}
+[data-orientation='horizontal'] > .meniscus-glass-content {
+  inset: 0 auto 0 8px;
+}
+/* The lock screen pushed up: its bottom corner 59 (measured); glass only while it is up. */
+.meniscus-glass-locksheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 59px;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+}
+.meniscus-glass-locksheet-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.meniscus-glass-locksheet-glass[data-refracting] {
+  backdrop-filter: var(--glass-regular);
+}
+/* Pills, page dots (the current one brighter) and tooltips. */
+.meniscus-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-capsule);
+  font-size: 13px;
+}
+.meniscus-glass-dots {
+  gap: 8px;
+  padding: 9px 11px;
+}
+.meniscus-glass-dots > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+.meniscus-glass-dots > span[aria-current] {
+  opacity: 1;
+}
+.meniscus-glass-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.meniscus-glass-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: 280px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  translate: -50% 0;
+  font-size: 12px;
+  pointer-events: none;
+}
+.meniscus-glass-tooltip[hidden] {
+  display: none;
+}
+/*
+ * Settings (react/forms.tsx), none of it glass. The Mac's checkbox is 14pt with a 4pt corner,
+ * iOS's a 22pt circle (a list's selection mark), unchecked an opaque field under its edge (the
+ * Mac's: white, dark grey dark), so it reads over any picture; a disclosure's chevron turns a
+ * quarter as it opens; a group's rows lie on one opaque box under the same edge (System
+ * Settings': white, a dark grey dark), 40pt or taller, a line between each two from where the
+ * text starts, under a 15pt bold heading (Yuki Desktop's before); a banner is tinted 12% with its
+ * tone. Sizes inferred.
+ */
+.meniscus-glass-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.meniscus-glass-checkbox > input {
+  flex: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: var(--line) solid var(--field-edge);
+  border-radius: 4px;
+  background: var(--field) center / 10px no-repeat;
+}
+.meniscus-glass-checkbox > input:checked {
+  border-color: transparent;
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.meniscus-glass-checkbox > input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 0;
+}
+.meniscus-glass-checkbox:has(> input:disabled) {
+  opacity: 0.4;
+}
+.meniscus-glass-checkbox[data-platform='ios'] {
+  gap: 10px;
+  font-size: 17px;
+}
+.meniscus-glass-checkbox[data-platform='ios'] > input {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-size: 14px;
+}
+.meniscus-glass-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  cursor: default;
+  font-weight: 500;
+}
+.meniscus-glass-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.meniscus-glass-disclosure > summary > svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  transform-origin: 3.75px 6.5px;
+  transition: rotate 0.15s;
+}
+.meniscus-glass-disclosure[open] > summary > svg {
+  rotate: 90deg;
+}
+.meniscus-glass-disclosure[open] > summary {
+  margin-bottom: 6px;
+}
+/* The Mac's (measured: scripts/native-ab): its label in the text's weight 12 after the chevron's
+   start (a 5 by 8 chevron), both in the label colour (the text's at 0.85: 23 over grey 128); open,
+   4 more above it, what it holds 33 in, its first line 20 below the label's. Dark, lighter, as
+   Chromium draws light text on a dark ground heavier than AppKit (a stroke of 1.86 closed). */
+.meniscus-glass-disclosure[data-platform='macos'] > summary {
+  gap: 0;
+  font-weight: inherit;
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+[data-theme='dark'] .meniscus-glass-disclosure[data-platform='macos'] > summary {
+  font-weight: 300;
+}
+.meniscus-glass-disclosure[data-platform='macos'][open] {
+  padding-top: 4px;
+}
+.meniscus-glass-disclosure[data-platform='macos'][open] > summary {
+  margin-bottom: 3px;
+}
+.meniscus-glass-disclosure[data-platform='macos']::details-content {
+  padding-left: 33px;
+}
+.meniscus-glass-disclosure[data-platform='ios'] > summary {
+  font-size: 17px;
+}
+/*
+ * A group of settings as SwiftUI's grouped Form draws a section on macOS 27, and iOS 27's inset
+ * grouped list (measured: scripts/native-ab). The Mac's: its header 13pt bold, 10 above the group
+ * and 10 in; the group a faint wash with a 12pt corner and no edge; a row at least 36 tall, 10 in
+ * and 7 above and below what it holds (a pop-up, AppKit's regular 24, makes it 38), a 1pt line
+ * between two rows, 10 in from either end, taking its row's first pixel. iOS's: its header 17pt
+ * semibold in the secondary colour, 20 in and 9 above the group; the group opaque with a 26pt
+ * corner; a row 52 tall, 20 in, the line between two rows 20 in from either end, in the row above's
+ * last point. A value given as text (LabeledContent's) is in the secondary colour on both. The
+ * Mac's header and labels in the label colour (the text's at 0.85: 17 over its group, 237 dark), a
+ * label 3 below the top of what its row holds, as if centred on 22 (beside a pop-up, AppKit's 24,
+ * a pixel above the pop-up's middle). iOS's value on the label's line (17 on 22), a switch 2 nearer
+ * the end than the rest (18 in from it).
+ */
+.meniscus-glass-settings > h3 {
+  margin: 0 0 10px;
+  padding-inline: 10px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+}
+.meniscus-glass-settings > p {
+  margin: 0 0 8px;
+  padding-inline: 10px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+.meniscus-glass-settings-rows {
+  border-radius: 12px;
+  background: var(--fill-grouped);
+}
+/* A group whose actions cannot be undone (logging out, deleting): an edge in the destructive
+   colour at 35 % (Yuki Desktop's before; the platforms draw no such group). */
+.meniscus-glass-settings[data-danger] > .meniscus-glass-settings-rows {
+  box-shadow: inset 0 0 0 var(--line) color-mix(in srgb, var(--destructive) 35%, transparent);
+}
+.meniscus-glass-settings-row {
+  --row-inset: 10px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  min-height: 22px;
+  padding: 7px var(--row-inset);
+}
+.meniscus-glass-settings-row + .meniscus-glass-settings-row {
+  padding-top: 8px;
+}
+.meniscus-glass-settings-row + .meniscus-glass-settings-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: var(--row-inset);
+  border-top: 1px solid var(--separator-grouped);
+}
+.meniscus-glass-settings[data-platform='macos'] > h3,
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-settings-label {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-settings-label {
+  align-self: flex-start;
+  justify-content: center;
+  min-height: 22px;
+}
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select {
+  height: 24px;
+}
+/* The Mac's pop-up button in a group of settings, as SwiftUI's grouped Form draws its menu picker
+   (measured: scripts/native-ab): laid out as the bordered one, with no box; behind its chevrons a
+   20pt circle of the bordered fill, 3 in from its end, the chevrons a pixel higher than the
+   bordered one's (in the circle's middle). iOS's: its value and chevrons the secondary label's
+   grey, not the accent. */
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass]) {
+  background: none;
+}
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass])::before {
+  content: '';
+  position: absolute;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fill-bordered);
+  pointer-events: none;
+}
+.meniscus-glass-settings[data-platform='macos']
+  .meniscus-glass-select:not([data-glass])
+  > .meniscus-glass-chevrons {
+  translate: 0 -1px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-select:not([data-glass]) {
+  color: var(--text-secondary-ios);
+}
+.meniscus-glass-settings-label {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: min(100%, 160px);
+  font-size: 13px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.meniscus-glass-settings-label > small {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-secondary);
+}
+.meniscus-glass-settings-control {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.meniscus-glass-settings-control:not(:has(> *)) {
+  color: var(--text-secondary);
+}
+.meniscus-glass-settings[data-platform='ios'] > :is(h3, p) {
+  padding-inline: 20px;
+}
+.meniscus-glass-settings[data-platform='ios'] > h3 {
+  margin-bottom: 9px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.meniscus-glass-settings[data-platform='ios'] > h3,
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-control:not(:has(> *)) {
+  color: var(--text-secondary-ios);
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-rows {
+  border-radius: 26px;
+  background: var(--fill-grouped-opaque);
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-row {
+  --row-inset: 20px;
+  min-height: 44px;
+  padding-block: 4px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-row::before {
+  top: -1px;
+  border-top-color: var(--separator);
+}
+.meniscus-glass-settings[data-platform='ios']
+  :is(.meniscus-glass-settings-label, .meniscus-glass-settings-control) {
+  font-size: 17px;
+  line-height: 22px;
+}
+.meniscus-glass-settings[data-platform='ios']
+  .meniscus-glass-settings-control
+  > .meniscus-glass-toggle {
+  margin-inline-end: -2px;
+}
+.meniscus-glass-settings[data-platform='ios'] .meniscus-glass-settings-label > small {
+  font-size: 13px;
+  line-height: 18px;
+}
+:where(.meniscus-glass-banner) {
+  --banner-tone: var(--accent);
+}
+.meniscus-glass-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--banner-tone);
+  background: color-mix(in srgb, var(--banner-tone) 12%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+}
+.meniscus-glass-banner > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.meniscus-glass-banner > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.meniscus-glass-banner[data-platform='ios'] {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.meniscus-glass-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 480px;
+  margin: auto;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.meniscus-glass-empty > h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.meniscus-glass-empty > p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+}
+.meniscus-glass-empty[data-platform='ios'] > h3 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+}
+.meniscus-glass-empty[data-platform='ios'] > p {
+  font-size: 15px;
+  line-height: 20px;
 }

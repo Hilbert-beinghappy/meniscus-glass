@@ -1,32 +1,82 @@
-import { useLayoutEffect, useRef } from 'react'
-import { attachGlass, type AttachOptions, type Glass } from '../glass.js'
+import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
+import { attachGlass, materialOfOptions, type AttachOptions, type Glass } from '../glass.js'
+import type { Material, Themed, Tone } from '../material.js'
+import type { MaterialId } from '../materials.js'
+import { materialFor, type Platform, type Role } from '../roles.js'
+import { followTilt } from '../tilt.js'
+import { GlassPlatform } from './platform.js'
+
+/**
+ * Glass by what it is for: the material its platform (GlassPlatform) gives the role, or the one
+ * given here instead; and how it behaves, as attachGlass takes it. With `tilt`, its rim's light
+ * turns with the device's tilt (tilt.ts), where the material's light can turn.
+ */
+export type RoleGlass = { role: Role; material?: MaterialId | Material; tilt?: boolean } & Pick<
+  AttachOptions,
+  'dynamic' | 'made' | 'drawnOnGlass'
+>
+
+// The options a role comes to on a platform; none where the platform has no such glass.
+const byRole = (
+  { role, material, dynamic, made, drawnOnGlass }: RoleGlass,
+  platform: Platform,
+): AttachOptions | undefined => {
+  const chosen = material ?? materialFor(role, platform)
+  return chosen && { dynamic, made, drawnOnGlass, material: chosen }
+}
 
 /**
  * Makes the element the returned ref is put on glass (attachGlass) while `enabled`, again if it is
- * swapped for another or its options change. `setStrength` sets how strongly it bends (0–1), and
- * `--glass-pressure` on it, whether or not it is glass.
+ * swapped for another or its options change: options as attachGlass takes them, or a role.
+ * `glass` is false where the role has no glass on the platform, and the element is left as it is.
+ * `setStrength` sets how strongly it bends (0–1), and `--glass-pressure` on it, whether or not it
+ * is glass; `setLight` turns its rim's light; `fill` fills its face with a tone of its own (Glass.fill).
  */
-export function useGlass<T extends HTMLElement>(options: AttachOptions, enabled = true) {
+export function useGlass<T extends HTMLElement>(
+  options: AttachOptions | RoleGlass,
+  enabled = true,
+) {
+  const platform = useContext(GlassPlatform),
+    attach = 'role' in options ? byRole(options, platform) : options
   const ref = useRef<T>(null),
-    strength = useRef(options.dynamic ? 0 : 1),
+    strength = useRef(attach?.dynamic ? 0 : 1),
+    light = useRef<number | undefined>(undefined),
+    filling = useRef<Themed<Tone> | undefined>(undefined),
+    // Glass whose face is ever filled has a filter of its own from the start (Glass.fill).
+    fills = useRef(false),
     attachment = useRef<{ element: T; key: string; glass: Glass } | undefined>(undefined)
   const setStrength = (value: number) => {
     strength.current = Math.max(0, value)
     if (attachment.current) attachment.current.glass.setStrength(value)
     else ref.current?.style.setProperty('--glass-pressure', String(Math.min(1, strength.current)))
   }
-  const key = `${options.lens}/${options.sized}/${options.dockRim}/${options.drawnOnGlass}/${options.dynamic}`
+  const setLight = (degrees: number) => {
+    light.current = degrees
+    attachment.current?.glass.setLight(degrees)
+  }
+  const fill = (tone?: Themed<Tone>) => {
+    filling.current = tone
+    fills.current = true
+    attachment.current?.glass.fill(tone)
+  }
+  const look = !attach
+    ? ''
+    : 'material' in attach
+      ? typeof attach.material === 'string'
+        ? attach.material
+        : JSON.stringify(attach.material)
+      : `${attach.lens}/${attach.sized}/${attach.dockRim}`
+  const key = `${look}/${attach?.drawnOnGlass}/${attach?.dynamic}`
   useLayoutEffect(() => {
-    const element = enabled ? ref.current : null
+    const element = enabled && attach ? ref.current : null
     if (attachment.current?.element === element && attachment.current?.key === key) return
     attachment.current?.glass.dispose()
     attachment.current = undefined
     if (!element) return
-    attachment.current = {
-      element,
-      key,
-      glass: attachGlass(element, { ...options, strength: strength.current }),
-    }
+    const glass = attachGlass(element, { ...attach!, strength: strength.current })
+    if (light.current !== undefined) glass.setLight(light.current)
+    if (fills.current) glass.fill(filling.current)
+    attachment.current = { element, key, glass }
   })
   useLayoutEffect(
     () => () => {
@@ -35,5 +85,9 @@ export function useGlass<T extends HTMLElement>(options: AttachOptions, enabled 
     },
     [],
   )
-  return { ref, setStrength }
+  const rim = attach && 'role' in options && options.tilt && materialOfOptions(attach).rim,
+    tilted = !!rim && 'light' in rim
+  // setLight reads only refs: the first one serves throughout.
+  useEffect(() => (tilted ? followTilt(setLight) : undefined), [tilted])
+  return { ref, setStrength, setLight, fill, glass: !!attach, platform }
 }

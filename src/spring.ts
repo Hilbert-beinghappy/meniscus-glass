@@ -23,6 +23,10 @@ export const springs = {
   sliderRelease: { duration: 0.49, bounce: 0.31 },
   sliderFrost: { duration: 0.4, bounce: 0.19 },
   sliderStretch: { duration: 0.31, bounce: 0 },
+  // A scrim coming and going, measured on iOS 26 (docs/controls.md §3): critically damped in time,
+  // p = 1 − (1 + t/τ)·e^(−t/τ) with τ 0.24 s, whatever the finger does; as SwiftUI states it, a
+  // duration of 2π·τ.
+  scrim: { duration: 2 * Math.PI * 0.24, bounce: 0 },
 } as const
 export type SpringConfig = { duration: number; bounce: number }
 /** Stiffness and damping ratio for unit mass: k = (2π / duration)², ζ = 1 − bounce. */
