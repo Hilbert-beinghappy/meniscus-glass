@@ -5,7 +5,10 @@
  * (`data-platform`), and its sizes follow it.
  */
 :where(:root) {
+  /* The system's blue (macOS 27 and iOS 27, measured: scripts/native-ab): the Mac's one in both
+     appearances, iOS's its own, lighter in the dark. iOS's components take `--accent-ios`. */
   --accent: #007aff;
+  --accent-ios: #0088ff;
   --accent-on: #ffffff;
   --destructive: #ff383c;
   --control: #ffffff;
@@ -54,7 +57,7 @@
   --r-capsule: 999px;
 }
 :where(:root[data-theme='dark']) {
-  --accent: #0088ff;
+  --accent-ios: #0091ff;
   --destructive: #ff4245;
   --control: rgb(255 255 255 / 0.1);
   --text-primary: #f1f2f5;
@@ -92,9 +95,10 @@
 }
 /* iOS's text drawn as iOS draws it, its strokes not thickened (Chromium's font smoothing on macOS
    widens a 17pt stroke about 0.25pt over iOS's own; the Mac's own text is smoothed as Chromium's
-   is: scripts/native-ab), at no specificity. */
+   is: scripts/native-ab), and its accent iOS's own, at no specificity. */
 :where([data-platform='ios']) {
   -webkit-font-smoothing: antialiased;
+  --accent: var(--accent-ios);
 }
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */
@@ -695,10 +699,10 @@
     1px 0 0 var(--prominent-side);
 }
 [data-theme='dark'] .meniscus-glass-button[data-variant='primary'] {
-  --prominent-face: oklch(from var(--accent) calc(l + 0.017) calc(c * 0.957) calc(h - 2.3));
-  --prominent-face-held: oklch(from var(--accent) calc(l + 0.062) calc(c * 0.858) calc(h - 9.5));
-  --prominent-rim: oklch(from var(--accent) calc(l + 0.089) calc(c * 0.809) calc(h - 14.8));
-  --prominent-rim-held: oklch(from var(--accent) calc(l + 0.135) calc(c * 0.748) calc(h - 25.2));
+  --prominent-face: oklch(from var(--accent) calc(l + 0.046) calc(c * 0.887) calc(h - 5.6));
+  --prominent-face-held: oklch(from var(--accent) calc(l + 0.091) calc(c * 0.795) calc(h - 12.8));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.118) calc(c * 0.75) calc(h - 18.1));
+  --prominent-rim-held: oklch(from var(--accent) calc(l + 0.164) calc(c * 0.693) calc(h - 28.5));
   --prominent-label: rgb(from var(--prominent) calc(r + 242) calc(g + 242) calc(b + 242));
   --prominent-edge:
     inset 0 2px 0 -1px var(--prominent-lit), inset 0 -2px 0 -1px var(--prominent-lit),
@@ -706,12 +710,12 @@
     inset 0 -7px 4px -6px color-mix(in srgb, var(--prominent-lit) 65%, transparent);
 }
 .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
-  --prominent-face: oklch(from var(--accent) calc(l - 0.003) calc(c * 0.888) calc(h - 3));
+  --prominent-face: oklch(from var(--accent) calc(l - 0.032) calc(c * 0.958) calc(h + 0.3));
   --prominent-face-held: initial;
-  --prominent-rim: oklch(from var(--accent) calc(l + 0.105) calc(c * 0.766) calc(h - 14.9));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.076) calc(c * 0.826) calc(h - 11.6));
   --prominent-rim-held: initial;
-  --prominent-line: oklch(from var(--accent) calc(l - 0.094) calc(c * 0.777) calc(h - 2.2));
-  --prominent-side: oklch(from var(--accent) calc(l - 0.139) calc(c * 0.723) calc(h - 1.6));
+  --prominent-line: oklch(from var(--accent) calc(l - 0.123) calc(c * 0.838) calc(h + 1.1));
+  --prominent-side: oklch(from var(--accent) calc(l - 0.168) calc(c * 0.78) calc(h + 1.7));
   --prominent-label: var(--accent-on);
   --lit-2: color-mix(in srgb, var(--prominent-lit) 68%, var(--prominent));
   --lit-3: color-mix(in srgb, var(--prominent-lit) 43%, var(--prominent));
@@ -732,8 +736,8 @@
     calc(2px / 3) 0 0 color-mix(in srgb, var(--prominent-side) 72%, transparent);
 }
 [data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
-  --prominent-face: oklch(from var(--accent) calc(l + 0.034) calc(c * 0.882) calc(h - 4.9));
-  --prominent-rim: oklch(from var(--accent) calc(l + 0.144) calc(c * 0.726) calc(h - 26.1));
+  --prominent-face: oklch(from var(--accent) calc(l + 0.015) calc(c * 0.927) calc(h - 2.3));
+  --prominent-rim: oklch(from var(--accent) calc(l + 0.125) calc(c * 0.763) calc(h - 23.5));
   --lit-2: color-mix(in srgb, var(--prominent-lit) 72%, var(--prominent));
   --lit-3: color-mix(in srgb, var(--prominent-lit) 47%, var(--prominent));
   --lit-4: color-mix(in srgb, var(--prominent-lit) 19%, var(--prominent));
@@ -824,15 +828,15 @@
 .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
   --held-veil: radial-gradient(
     closest-side at var(--hx, 50%) var(--hy, 50%),
-    oklch(from var(--accent) 0.942 calc(c * 0.271) calc(h - 52) / 0.51),
-    oklch(from var(--accent) 0.942 calc(c * 0.271) calc(h - 52) / 0.4)
+    oklch(from var(--accent) 0.942 calc(c * 0.292) calc(h - 48.7) / 0.51),
+    oklch(from var(--accent) 0.942 calc(c * 0.292) calc(h - 48.7) / 0.4)
   );
 }
 [data-theme='dark'] .meniscus-glass-button[data-platform='ios'][data-variant='primary'] {
   --held-veil: radial-gradient(
     closest-side at var(--hx, 50%) var(--hy, 50%),
-    oklch(from var(--accent) 0.971 calc(c * 0.213) calc(h - 57.6) / 0.45),
-    oklch(from var(--accent) 0.971 calc(c * 0.213) calc(h - 57.6) / 0.33)
+    oklch(from var(--accent) 0.971 calc(c * 0.224) calc(h - 55) / 0.45),
+    oklch(from var(--accent) 0.971 calc(c * 0.224) calc(h - 55) / 0.33)
   );
 }
 .meniscus-glass-button:is(

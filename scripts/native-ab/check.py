@@ -48,12 +48,14 @@ ASSERTIONS = [
     ("macos ios", GLASS_DARK, "base", ["edge.top.outline", "edge.bottom.outline", "edge.top.rim",
                                        "edge.bottom.rim"], 12, DARK, FLAT,
      "control glass, dark: the rim"),
-    # Prominent: the accent, its label white; disabled, the plain glass's grey. One accent serves
-    # both prominent styles, which the Mac draws ΔE 7 apart in the dark (its glass lifts the
-    # accent): held to 6. The Mac's glass draws the label vibrant, (229, 255, 255) over its
-    # accent: white is held only where the platform draws it white.
+    # Prominent: the accent, its label white; disabled, the plain glass's grey. The accent is the
+    # platform's own (the Mac's (0, 122, 255) light and dark, iOS's (0, 136, 255) light and
+    # (0, 145, 255) dark): bordered prominent draws it as it is, the prominent glass as its glass
+    # shows it (below), so both are held to an opaque colour's 3. The Mac's glass draws the label
+    # vibrant, (229, 255, 255) over its accent: white is held only where the platform draws it
+    # white.
     ("macos ios", r"button\.(glass|bordered)Prominent\.(regular|large|extraLarge)", "base",
-     ["body.deltaE"], 6, BOTH, FLAT, "prominent: accent body"),
+     ["body.deltaE"], 3, BOTH, FLAT, "prominent: accent body"),
     ("macos ios", r"button\.borderedProminent\.(regular|large|extraLarge)", "base",
      ["ink.colour"], 5, BOTH, FLAT, "prominent: white label"),
     ("ios", r"button\.glassProminent\.(regular|large)", "base", ["ink.colour"], 5, BOTH, FLAT,
@@ -111,10 +113,10 @@ ASSERTIONS = [
     ("macos", r"press\.segmented", "press.segmented", ["width", "height"], 1, BOTH, FLAT,
      "Mac held segmented control: keeps its size"),
     # A switch: the Mac's 54 by 24 (the box a row taller, its thumb's shadow), iOS's 63 by 28; on,
-    # the Mac's the accent (its dark blue, [18, 124, 250], ΔE 4.4 from the dark accent).
+    # the Mac's the accent ([18, 124, 250] dark, the platform's accent as its track shows it).
     ("macos ios", r"toggle\.switch\.(on|off|disabled)|press\.toggle\.switch", "base",
      ["width", "height"], 1, BOTH, FLAT, "switch: size"),
-    ("macos", r"toggle\.switch\.on", "base", ["ink.colour"], 5, BOTH, FLAT, "Mac switch: accent"),
+    ("macos", r"toggle\.switch\.on", "base", ["ink.colour"], 3, BOTH, FLAT, "Mac switch: accent"),
     # A segmented control at rest: the Mac's 180 by 24, three 60pt segments; iOS's track too faint
     # to read (2 or 3 levels off the grey), so its box is its labels' span (416 at 3x, three 55pt
     # segments) by its chip's 28.
@@ -182,9 +184,12 @@ ASSERTIONS = [
     # Its selected row: the accent, its label and icon white, the other rows' icons in the accent.
     # What the measure reads as a sidebar's ink (over 40 levels off its fill, away from its edges)
     # is mostly that row's fill: a faint fill reads as the labels' black or white instead (ΔE 40
-    # and more). One accent serves every control, and the Mac's sidebar draws its own up to ΔE 5
-    # from it ((0, 113, 245) against #007aff light, (0, 122, 255) against #0088ff dark): held to 6.
-    ("macos", r"sidebar", "base", ["ink.colour"], 6, BOTH, FLAT, "Mac sidebar: selected row"),
+    # and more). Dark, the platform's accent as it is (ΔE 0.4): held to 3. Light, the Mac's sidebar
+    # draws its selection a little darker than the accent ((0, 106, 230) as read, against
+    # (0, 118, 247)): held to 5.
+    ("macos", r"sidebar", "base", ["ink.colour"], 3, DARK, FLAT, "Mac sidebar: selected row"),
+    ("macos", r"sidebar", "base", ["ink.colour"], 5, LIGHT, FLAT,
+     "Mac sidebar, light: selected row"),
     # The Mac's toolbar: 52 tall over a band of its own (235 light, 58 dark over grey 128), its
     # items merged into one capsule of glass on it beside the search field's (242 and 91 there).
     ("macos", r"toolbar\.group", "base", ["width", "height"], 1, BOTH, FLAT, "Mac toolbar: band"),
@@ -518,13 +523,12 @@ ASSERTIONS = [
     # Bordered prominent is not glass: the accent to its edge, its colours not parting there
     # (chroma 0 to 11, the glass's grey line 255 and more), and no line round it: its sides read
     # the accent's own luminance over grey 128 (the Mac's −21 to −22, iOS's −12 light and −6 dark;
-    # the glass's −64). Where the platform's accent is not the package's, 10 of the bound is the
-    # accent's: the Mac's dark (0, 122, 255) against (0, 136, 255), iOS's (0, 136, 255) and
-    # (0, 145, 255) against (0, 122, 255) and (0, 136, 255). iOS's large one's top and bottom are
-    # not read: it is a continuous capsule, its top row only partly covered as near as 25pt to its
-    # middle (0.5 at 30, 0.8 at 20), where the measure reads chroma 25 to 35; CSS's corners draw no
-    # such curve, and a circle's is the nearest of them (rendered at 3x: summed coverage off the
-    # platform's 293 along its edges, an elliptical superellipse corner's 494 or more).
+    # the glass's −64; the web's, the accent being the platform's, within 4 of them). iOS's large
+    # one's top and bottom are not read: it is a continuous capsule, its top row only partly
+    # covered as near as 25pt to its middle (0.5 at 30, 0.8 at 20), where the measure reads chroma
+    # 25 to 35; CSS's corners draw no such curve, and a circle's is the nearest of them (rendered
+    # at 3x: summed coverage off the platform's 293 along its edges, an elliptical superellipse
+    # corner's 494 or more).
     ("macos ios", r"button\.borderedProminent\.(regular|large|extraLarge)", "base",
      ["left.chroma", "right.chroma"], 12, BOTH, ALL, "bordered prominent: the accent to its edge"),
     ("macos", r"button\.borderedProminent\.(regular|large|extraLarge)", "base",
@@ -532,15 +536,9 @@ ASSERTIONS = [
      "Mac bordered prominent: the accent to its top and bottom"),
     ("ios", r"button\.borderedProminent\.regular", "base", ["top.chroma", "bottom.chroma"], 12,
      BOTH, ALL, "iOS bordered prominent: the accent to its top and bottom"),
-    ("macos", r"button\.borderedProminent\.(regular|large|extraLarge)", "base",
-     ["top.line", "bottom.line", "left.line", "right.line"], 6, LIGHT, FLAT,
-     "Mac bordered prominent: no line round it"),
     ("macos ios", r"button\.borderedProminent\.(regular|large|extraLarge)", "base",
-     ["top.line", "bottom.line", "left.line", "right.line"], 12, DARK, FLAT,
-     "bordered prominent, dark: no line round it"),
-    ("ios", r"button\.borderedProminent\.(regular|large)", "base",
-     ["top.line", "bottom.line", "left.line", "right.line"], 12, LIGHT, FLAT,
-     "iOS bordered prominent: no line round it"),
+     ["top.line", "bottom.line", "left.line", "right.line"], 6, BOTH, FLAT,
+     "bordered prominent: no line round it"),
     # iOS's: 75 by 34⅓ (225 by 103 at 3x) and 91 by 50⅓, the glass's outline not round it.
     ("ios", r"button\.borderedProminent\.(regular|large)", "base", ["width", "height"], 1, BOTH,
      FLAT, "iOS bordered prominent: size"),

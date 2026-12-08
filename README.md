@@ -337,7 +337,7 @@ group.dispose()
 - `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）。
 - `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 
-控件的样式变量（`--accent`、`--toggle-off`、`--tab-chip` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。
+控件的样式变量（`--accent`、`--toggle-off`、`--tab-chip` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。强调色默认是系统蓝，照原生按平台和外观取（实测）：Mac 深浅色都是 `--accent` 的 #007aff；iOS 的组件取 `--accent-ios`，浅色 #0088ff、深色 #0091ff。宿主给 iOS 的组件换强调色时设 `--accent-ios`。
 
 ## 设计
 

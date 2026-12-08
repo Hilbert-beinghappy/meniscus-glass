@@ -124,8 +124,9 @@ for (const platform of platforms)
     const selected = page.getByRole('button', { name: 'Selected' })
     await expect(selected).toHaveAttribute('aria-pressed', 'true')
     await expect(share).toHaveAttribute('aria-pressed', 'true')
-    const accent = await page.evaluate(() =>
-      getComputedStyle(document.body).getPropertyValue('--accent').trim(),
+    // The accent as the button takes it (the platform's: iOS's its own).
+    const accent = await selected.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue('--accent').trim(),
     )
     const colours = {
       capsule: await selected

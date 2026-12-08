@@ -285,7 +285,11 @@ for (const platform of platforms)
       })
     } else {
       expect(read.mine.fill).toBe('rgba(0, 0, 0, 0)')
-      expect(read.mine.colour).toBe(await colourOf(page, await token(page, '--accent')))
+      // The accent as the pop-up takes it (iOS's own).
+      const accent = await wrapper.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('--accent').trim(),
+      )
+      expect(read.mine.colour).toBe(await colourOf(page, accent))
       expect(read.locked).toMatchObject({ opacity: 1, colour: 'rgba(60, 60, 67, 0.3)' })
     }
     // Given a role, that glass, its content at 0.4 disabled.
