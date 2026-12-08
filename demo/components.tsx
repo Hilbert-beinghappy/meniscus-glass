@@ -1112,8 +1112,9 @@ function Forms() {
 
 /*
  * The controls whose look a Mac app may take from iOS (tests/looks.spec.ts), and the buttons whose
- * glass a fix changed: a segmented control, a switch on its own and one in a group of settings,
- * a slider, a sidebar with a row chosen, a destructive and a secondary button.
+ * glass a fix changed: a segmented control, a switch on its own and one in a group of settings
+ * (with a slider and a pop-up whose choice is the shorter, route=long the longer), a slider, a
+ * sidebar with a row chosen, a destructive and a secondary button.
  */
 function Looks() {
   const [view, setView] = useState('week')
@@ -1142,6 +1143,12 @@ function Looks() {
         </SettingsRow>
         <SettingsRow label="Blur">
           <Slider label="Blur" value={blur} min={0} max={100} onChange={setBlur} />
+        </SettingsRow>
+        <SettingsRow label="Route">
+          <Select aria-label="Route" defaultValue={query.get('route') ?? 'short'}>
+            <option value="short">A</option>
+            <option value="long">A much longer option name</option>
+          </Select>
         </SettingsRow>
       </SettingsGroup>
       <Slider label="Level" value={level} min={0} max={100} onChange={setLevel} />

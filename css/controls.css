@@ -2453,10 +2453,15 @@
 /* The Mac's pop-up button in a group of settings, as SwiftUI's grouped Form draws its menu picker
    (measured: scripts/native-ab): laid out as the bordered one, with no box; behind its chevrons a
    20pt circle of the bordered fill, 3 in from its end, the chevrons a pixel higher than the
-   bordered one's (in the circle's middle). iOS's: its value and chevrons the secondary label's
-   grey, not the accent. */
+   bordered one's (in the circle's middle); as wide as its choice, not its longest option, so that
+   its value lies by its chevrons (measured once beside the A/B, docs/controls.md: the value's ink
+   ends 13 before the circle whatever is chosen). iOS's: its value and chevrons the secondary
+   label's grey, not the accent. */
 .meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass]) {
   background: none;
+}
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass]) > select {
+  field-sizing: content;
 }
 .meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select:not([data-glass])::before {
   content: '';

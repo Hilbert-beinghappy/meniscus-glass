@@ -49,7 +49,11 @@ import { carried, open, pixel } from './helpers.js'
  *      keys or the pointer) is gone, another is active, so that a second Enter opens it (Yuki
  *      Desktop: a result that failed to open and went must not hand Enter to the next); or with
  *      none active, ArrowDown does not reach the first and ArrowUp the last, or a new query does
- *      not make the first active.
+ *      not make the first active;
+ *  13. a Mac pop-up in a group of settings is not as wide as its choice (SwiftUI's grouped Form,
+ *      measured once beside the A/B: docs/controls.md): with a longer option not chosen, its
+ *      value's end lies more than 2 points off 11.5 before its chevrons' circle (the native's ink
+ *      13), or its width does not follow the choice.
  * What each case reads is written as the test's output (looks.json), with a screenshot of the
  * case in each look and appearance.
  */
@@ -471,3 +475,36 @@ test('12. a palette whose chosen result is gone has none active', async ({ page 
   await expect(active).toHaveAttribute('data-id', 'work-1')
   evidence.palette = read
 })
+
+for (const theme of themes)
+  test(`13. a Mac pop-up in a group of settings is as wide as its choice (${theme})`, async ({
+    page,
+  }) => {
+    const read: Record<string, { width: number; gap: number }> = {}
+    for (const route of ['short', 'long']) {
+      await open(page, 'looks', { platform: 'macos', theme, extra: `route=${route}` })
+      const select = page.getByRole('combobox', { name: 'Route' }),
+        frame = await box(select.locator('..')),
+        // Its value's end, as the text lies within the <select>: its width less its padding.
+        end = await select.evaluate((element) => {
+          const style = getComputedStyle(element),
+            range = document.createElement('span')
+          range.textContent = (element as HTMLSelectElement).selectedOptions[0]!.text
+          range.style.font = style.font
+          range.style.position = 'fixed'
+          document.body.append(range)
+          const width = range.getBoundingClientRect().width
+          range.remove()
+          const box = element.getBoundingClientRect()
+          return box.left + parseFloat(style.paddingLeft) + width
+        }),
+        circle = frame.x + frame.width - 3 - 20
+      read[route] = { width: frame.width, gap: +(circle - end).toFixed(2) }
+    }
+    evidence[`select/${theme}`] = read
+    const short = read.short!,
+      long = read.long!
+    expect(Math.abs(short.gap - 11.5), `short ${short.gap}`).toBeLessThanOrEqual(2)
+    expect(Math.abs(long.gap - 11.5), `long ${long.gap}`).toBeLessThanOrEqual(2)
+    expect(long.width - short.width, 'as wide as its choice').toBeGreaterThan(100)
+  })
