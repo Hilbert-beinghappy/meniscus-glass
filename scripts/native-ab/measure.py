@@ -31,8 +31,16 @@ What is measured, per slot, theme and backdrop, on each side alone:
             level and how far it reaches (the last row below −1 level);
   opacity   for a disabled slot, its strength (the mean distance from the reference over its box)
             over that of its enabled twin;
-  scrim     under a sheet, an alert or a menu, the mean change of the page around it.
-Only the measures that mean something for a slot are ranked (APPLIES).
+  scrim     under a sheet, an alert or a menu, the mean change of the page around it;
+  thumb     a slider's thumb, a held control's lens: its height and its width 0.78 of the way
+            down (clear of the track), found apart from the track (thumb_of);
+  track     a slider's track far from its thumb (0.85 of the way along): how tall it stands and
+            its colour down its middle;
+  sides     each side's profile along its normal, per channel, from 12pt outside to 6pt inside
+            (of the thumb, where there is one): its highlight, its dark line, which way and how far
+            its colours part and the shadow outside it (sides()); the raw profiles are written to
+            <crops dir>/profiles.json.
+Only the measures that mean something for a slot are ranked (APPLIES); check.py holds the sides.
 """
 
 import io
@@ -127,6 +135,123 @@ def box_of(mask: np.ndarray):
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
 
 
+THUMBED = ("slider", "press.slider", "press.toggle", "press.segmented")
+
+
+def step_in(off: np.ndarray) -> int | None:
+    """Where a line run from outside a shape inward first meets its edge: the first step of 10 levels
+    or more in any channel (`off`, the line less the backdrop, n × 3), past any soft shadow on the
+    way in (whose steps are smaller)."""
+    steps = np.abs(np.diff(off, axis=0)).max(axis=1)
+    found = np.nonzero(steps >= 10)[0]
+    return int(found[0]) + 1 if len(found) else None
+
+
+def thumb_of(crop: np.ndarray, ref: np.ndarray, keep: np.ndarray, box):
+    """A slider's thumb (or a held control's lens): the columns where the control stands tallest,
+    its top and bottom where a line down their middle meets its edge, its sides where a line across
+    its lower part (clear of the track) does."""
+    bx0, by0, bx1, by1 = box
+    tall = keep[by0:by1, bx0:bx1].sum(axis=0)
+    columns = np.nonzero(tall >= 0.9 * tall.max())[0]
+    centre = bx0 + int(round((columns[0] + columns[-1]) / 2))
+    off = crop[:, centre] - ref[:, centre]
+    middle = (by0 + by1) // 2
+    top = step_in(off[:middle])
+    bottom = step_in(off[middle:][::-1])
+    if top is None or bottom is None:
+        return None
+    bottom = crop.shape[0] - 1 - bottom
+    row = top + int(round(0.78 * (bottom - top)))
+    off = crop[row] - ref[row]
+    left = step_in(off[:centre])
+    right = step_in(off[centre:][::-1])
+    if left is None or right is None:
+        return None
+    return left, top, crop.shape[1] - right, bottom + 1
+
+
+def sides(crop: np.ndarray, ref: np.ndarray, box, row: int | None = None) -> dict:
+    """Each side's profile along its normal through its middle, per channel: a line (averaged over
+    the straight part of the side, at least its middle) run from 12pt outside to 6pt inside,
+    placed where it first meets the edge (step_in), offset 0 the outermost pixel of the shape.
+    From it: `hi`, the brightest lift of the outer 2pt over the face 3–5pt in (a rim's highlight);
+    `line`, the darkest of the outermost point against what lies just outside (a dark line); `tint`,
+    blue less red over the outer 2pt, less the face's (which way the colours part); `chroma`, the
+    largest |blue − red| there, less the face's (how far); `shift`, where red's lift over the outer
+    2pt is centred less where blue's is (pt; positive, blue lies further out); and the shadow
+    outside, luminance against the backdrop from 1 to 12pt out: its deepest level, how far out that
+    is and how far it reaches (pt, the last below −1), and its sum (levels·pt)."""
+    bx0, by0, bx1, by1 = box
+    w, h = bx1 - bx0, by1 - by0
+    outside, inside = int(round(12 * SCALE)), int(round(6 * SCALE))
+    point = max(1, int(round(SCALE)))
+    out = {}
+    for name in ("top", "bottom", "left", "right"):
+        along, across = (w, h) if name in ("top", "bottom") else (h, w)
+        half = max(0, min(along // 6, (along - across) // 2 - point))
+        start = (bx0 if name in ("top", "bottom") else by0) + along // 2 - half
+        lanes = range(start, start + 2 * half + 1)
+        if row is not None and name in ("left", "right"):
+            lanes = range(row, row + 1)
+        # Each lane from far outside in to the middle of the shape.
+        middle_row, middle_column = by0 + h // 2, bx0 + w // 2
+        if name == "top":
+            lines = [(crop[:middle_row, c], ref[:middle_row, c]) for c in lanes]
+        elif name == "bottom":
+            lines = [(crop[middle_row:, c][::-1], ref[middle_row:, c][::-1]) for c in lanes]
+        elif name == "left":
+            lines = [(crop[r, :middle_column], ref[r, :middle_column]) for r in lanes]
+        else:
+            lines = [(crop[r, middle_column:][::-1], ref[r, middle_column:][::-1]) for r in lanes]
+        length = min(len(line) for line, _ in lines)
+        line = np.mean([line[len(line) - length:] for line, _ in lines], axis=0)
+        back = np.mean([back[len(back) - length:] for _, back in lines], axis=0)
+        edge = step_in(line - back)
+        if edge is None or edge < point:
+            continue
+        lo, hi_ = max(0, edge - outside), min(length, edge + inside)
+        rgb, base = line[lo:hi_], back[lo:hi_]
+        offsets = np.arange(lo, hi_) - edge
+        lum = luminance(rgb)
+        band = (offsets >= 0) & (offsets < 2 * point)
+        face = (offsets >= 3 * point) & (offsets < 5 * point)
+        if not band.any() or not face.any():
+            continue
+        face_rgb = rgb[face].mean(axis=0)
+        tint = rgb[:, 2] - rgb[:, 0]
+        face_tint = float(face_rgb[2] - face_rgb[0])
+        lifts = {}
+        for k, channel in ((0, "red"), (2, "blue")):
+            lift = np.clip(rgb[band, k] - face_rgb[k], 0, None)
+            lifts[channel] = float((offsets[band] * lift).sum() / lift.sum()) if lift.sum() > 3 else None
+        outer = (offsets >= 0) & (offsets < point)
+        shade = lum - luminance(base)
+        away = (offsets < -point + 1) & (offsets >= -outside)
+        record = {
+            "hi": round(float((lum[band] - luminance(face_rgb)).max()), 1),
+            "line": round(float((lum[outer] - luminance(base[outer])).min()), 1),
+            "tint": round(float(tint[band].mean() - face_tint), 1),
+            "chroma": round(float(np.abs(tint[band] - face_tint).max()), 1),
+            "shift": (round((lifts["red"] - lifts["blue"]) / SCALE, 2)
+                      if lifts["red"] is not None and lifts["blue"] is not None else None),
+        }
+        if away.any():
+            dark = shade[away]
+            at = offsets[away]
+            record["shadow"] = {
+                "depth": round(float(dark.min()), 1),
+                "at": round(float(-at[int(np.argmin(dark))]) / SCALE, 2),
+                "reach": round(float(max([-o for o, v in zip(at, dark) if v < -1], default=0))
+                               / SCALE, 2),
+                "sum": round(float(np.clip(dark, None, 0).sum()) / SCALE, 1),
+            }
+        record["_profile"] = {"offsets": offsets.tolist(), "rgb": np.round(rgb, 1).tolist(),
+                              "backdrop": np.round(base, 1).tolist()}
+        out[name] = record
+    return out
+
+
 def measure(image, reference, slot: dict, threshold: float, frame=None):
     """One side's slot; `frame` (x, y, width, height in pixels), where a window's is known."""
     x0, y0 = max(slot["x"], 0), max(slot["y"], 0)
@@ -215,6 +340,28 @@ def measure(image, reference, slot: dict, threshold: float, frame=None):
             profile.append(round(float(values.mean()) - body_lum, 1))
         edge[name] = profile
     result["edge"] = edge
+    # A slider's thumb and a held control's lens are read on their own (thumb_of): the sides of
+    # the box are its track's.
+    outline, lane = (bx0, by0, bx1, by1), None
+    if slot["id"].startswith(THUMBED):
+        found = thumb_of(crop, ref, keep, outline)
+        if found:
+            tx0, ty0, tx1, ty1 = found
+            result["thumb"] = {"width": tx1 - tx0, "height": ty1 - ty0}
+            outline = found
+            if slot["id"].startswith(("slider", "press.slider")):
+                # The track far from the thumb (0.85 of the way along): how tall it stands and its
+                # colour down its middle point, which holding the thumb does not change.
+                column = bx0 + int(0.85 * w)
+                standing = np.nonzero(keep[:, column])[0]
+                middle = (by0 + by1) // 2
+                band = crop[middle - max(1, int(SCALE)) : middle + max(1, int(SCALE)), column]
+                result["track"] = {
+                    "height": int(standing[-1] - standing[0] + 1) if len(standing) else 0,
+                    "colour": [round(v, 1) for v in band.mean(axis=0).tolist()],
+                }
+            lane = ty0 + int(round(0.78 * (ty1 - 1 - ty0)))
+    result["sides"] = sides(crop, ref, outline, lane)
     below = []
     for d in range(1, 13):
         row = by1 + d - 1
@@ -259,6 +406,8 @@ scenes = {scene["id"]: scene for scene in layout["scenes"]}
 web_frames = json.loads((run / "web" / "frames.json").read_text())
 rows = []
 fidelity = []
+# Each side's raw profile (sides()), for plots and crops: written beside the crops, not the results.
+profiles: list = []
 for shot in manifest["shots"]:
     scene = scenes[shot["scene"]]
     state = shot["state"]
@@ -355,9 +504,13 @@ for shot in manifest["shots"]:
                     "backdrop": [round(v, 1) for v in backdrop[both].mean(axis=0).tolist()],
                     "deltaE": round(delta_e2000(lab(nc), lab(wc)), 2),
                 }
-        for side in (n, wm):
+        for which, side in (("native", n), ("web", wm)):
             if side:
                 side.pop("_body")
+                for edge_name, record in side["sides"].items():
+                    profiles.append({"slot": slot["id"], "theme": shot["theme"],
+                                     "backdrop": shot["backdrop"], "state": state, "side": which,
+                                     "edge": edge_name, **record.pop("_profile")})
         if slot.get("web", True) is not None:
             native_crop = native[slot["y"] : slot["y"] + slot["h"], slot["x"] : slot["x"] + slot["w"]]
             web_crop = web[slot["y"] : slot["y"] + slot["h"], slot["x"] : slot["x"] + slot["w"]]
@@ -444,6 +597,17 @@ def metrics(side: dict) -> dict:
     if "shadow" in side:
         out["shadow.depth"] = side["shadow"]["depth"]
         out["shadow.reach"] = side["shadow"]["reach"]
+    if "thumb" in side:
+        out["thumb.width"] = side["thumb"]["width"]
+        out["thumb.height"] = side["thumb"]["height"]
+    if "track" in side:
+        out["track.height"] = side["track"]["height"]
+    for name, record in side.get("sides", {}).items():
+        for key in ("hi", "line", "tint", "chroma", "shift"):
+            if record.get(key) is not None:
+                out[f"{name}.{key}"] = record[key]
+        for key, value in record.get("shadow", {}).items():
+            out[f"{name}.shadow.{key}"] = value
     return out
 
 
@@ -462,6 +626,10 @@ for row in rows:
         )
     if "body" in row:
         deltas["body.deltaE"] = row["body"]["deltaE"]
+    if "track" in n and "track" in wm:
+        deltas["track.deltaE"] = round(
+            delta_e2000(lab(np.array(n["track"]["colour"])), lab(np.array(wm["track"]["colour"]))), 2
+        )
     row["delta"] = deltas
     for key, value in deltas.items():
         if not math.isfinite(value) or not applies(row["slot"], key):
@@ -490,6 +658,7 @@ for finding in findings:
         worst[key] = finding
 ranked = sorted(worst.values(), key=lambda f: -f["severity"])
 
+(crops / "profiles.json").write_text(json.dumps(profiles))
 Path(f"{stem}.json").write_text(
     json.dumps(
         {
@@ -577,6 +746,41 @@ for row in rows:
         f" {pair(lambda s: s.get('shadow', {}).get('depth'))} |"
         f" {pair(lambda s: s.get('opacity'))} |"
     )
+lines += [
+    "",
+    "## Sides (flat backdrop): highlight, dark line, colours parting, shadow",
+    "",
+    "Per side, native / web: `hi` the outer 2pt's brightest lift over the face, `line` the outermost"
+    " point against the backdrop, `tint` blue − red over the outer 2pt less the face's, `chroma` the"
+    " largest |blue − red| there, `shift` (pt) red's lift centred less blue's, and the shadow outside:"
+    " deepest level @ how far out (pt), reach (pt).",
+    "",
+    "| slot | theme | side | hi N / W | line N / W | tint N / W | chroma N / W | shift N / W |"
+    " shadow N / W |",
+    "|---|---|---|---|---|---|---|---|---|",
+]
+for row in rows:
+    if row["backdrop"] != "flat":
+        continue
+    n, wm = row["native"] or {}, row["web"] or {}
+    for name in ("top", "bottom", "left", "right"):
+        a, b = n.get("sides", {}).get(name), wm.get("sides", {}).get(name)
+        if not (a and b):
+            continue
+
+        def both(key):
+            return f"{fmt(a.get(key)) if a.get(key) is not None else '–'} /" \
+                   f" {fmt(b.get(key)) if b.get(key) is not None else '–'}"
+
+        def shade(side):
+            sh = side.get("shadow")
+            return f"{fmt(sh['depth'])}@{fmt(sh['at'])} r{fmt(sh['reach'])}" if sh else "–"
+
+        lines.append(
+            f"| {row['slot']}{'' if row['state'] == 'base' else ' (' + row['state'] + ')'} |"
+            f" {row['theme']} | {name} | {both('hi')} | {both('line')} | {both('tint')} |"
+            f" {both('chroma')} | {both('shift')} | {shade(a)} / {shade(b)} |"
+        )
 Path(f"{stem}.md").write_text("\n".join(lines) + "\n")
 print(f"{len(rows)} slot captures, {len(ranked)} findings; worst: "
       + "; ".join(f"{f['slot']} {f['metric']} {fmt(f['delta'])}" for f in ranked[:5]))

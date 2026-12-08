@@ -26,9 +26,9 @@ layout = json.loads((Path(__file__).parents[2] / "native" / platform / "layout.j
 WEBLESS = {s["id"] for scene in layout["scenes"] for s in scene["slots"] if s["web"] is None}
 SCALE = 3 if platform == "ios" else 1
 LENGTHS = {"width", "height", "radius", "ink.height", "ink.width", "ink.left", "ink.baseline",
-           "ink.stroke", "shadow.reach"}
+           "ink.stroke", "shadow.reach", "thumb.width", "thumb.height", "track.height"}
 
-# (platforms, slot pattern, state, metrics, bound, themes, backdrops, what it holds)
+# (platforms, slot pattern, state (a pattern), metrics, bound, themes, backdrops, what it holds)
 BOTH, LIGHT, DARK, FLAT, ALL = ("light", "dark"), ("light",), ("dark",), ("flat",), ("flat", "picture")
 GLASS = r"button\.glass\.(regular|large|extraLarge|cjk|disabled\.\w+)|glass\.regular\.capsule"
 GLASS_DARK = (r"button\.glass\.(large|extraLarge|cjk|disabled\.(large|extraLarge))"
@@ -191,6 +191,48 @@ ASSERTIONS = [
     # Text as thin as the platform's.
     ("macos ios", r"button\.glass\.(regular|large|cjk)|textfield\.roundedBorder|label\.cjk",
      "base", ["ink.stroke"], 0.15, BOTH, FLAT, "text: stroke"),
+    # The details seen magnified (measure.py `sides`): along each side's normal, per channel, the
+    # highlight just inside the edge (`hi`), the dark line at it (`line`), the colours parting
+    # (`chroma`, `tint`: blue less red, less the face's) and the shadow outside it.
+    #
+    # Prominent glass: the accent lit along its edge, a few pixels a highlight (the Mac's top and
+    # bottom: +24 light, +23 dark; iOS's +30 to +40), not a flat fill; and its dark line outside.
+    ("macos ios", r"button\.glassProminent\.(regular|large|extraLarge)|press\.button\.glassProminent",
+     "base", ["top.hi", "bottom.hi"], 6, BOTH, FLAT, "prominent glass: the highlight at its edge"),
+    ("macos ios", r"button\.glassProminent\.(regular|large|extraLarge)|press\.button\.glassProminent",
+     "base", ["top.line", "bottom.line"], 12, BOTH, FLAT, "prominent glass: the line at its edge"),
+    # A held control's lens on iOS (a switch's, a segmented control's, a slider's thumb): a dark
+    # line at its edge (−30 to −42 over grey 128) and no white highlight inside it (+17 to +28 where
+    # the colours part); its colours part there (blue less red +6 to +12 on top and bottom, up to
+    # 36 apart); a shadow below.
+    ("ios", r"press\.(toggle\.switch|segmented|slider)", r"press\.toggle\.switch|press\.segmented|drag\.slider",
+     ["top.hi", "bottom.hi"], 8, BOTH, FLAT, "iOS lens: no white rim"),
+    ("ios", r"press\.(toggle\.switch|segmented|slider)", r"press\.toggle\.switch|press\.segmented|drag\.slider",
+     ["top.line", "bottom.line"], 12, BOTH, FLAT, "iOS lens: the dark line at its edge"),
+    ("ios", r"press\.(toggle\.switch|segmented)", r"press\.toggle\.switch|press\.segmented",
+     ["top.chroma", "bottom.chroma"], 10, BOTH, FLAT, "iOS lens: its colours part at the edge"),
+    ("ios", r"press\.(toggle\.switch|segmented)", r"press\.toggle\.switch|press\.segmented",
+     ["top.tint", "bottom.tint"], 6, BOTH, FLAT, "iOS lens: which way they part"),
+    ("ios", r"press\.(toggle\.switch|segmented|slider)", r"press\.toggle\.switch|press\.segmented|drag\.slider",
+     ["bottom.shadow.depth"], 4, BOTH, FLAT, "iOS lens: the shadow below"),
+    ("ios", r"press\.(toggle\.switch|segmented|slider)", r"press\.toggle\.switch|press\.segmented|drag\.slider",
+     ["bottom.shadow.at"], 1.5, BOTH, FLAT, "iOS lens: where the shadow is deepest"),
+    # The Mac's held slider thumb: a lens with a dark line (−30 to −39) and no highlight.
+    ("macos", r"press\.slider", r"drag\.slider", ["top.hi", "bottom.hi"], 8, BOTH, FLAT,
+     "Mac held thumb: no white rim"),
+    ("macos", r"press\.slider", r"drag\.slider", ["top.line", "bottom.line"], 12, BOTH, FLAT,
+     "Mac held thumb: the dark line at its edge"),
+    # A slider as the platform draws it: its thumb's size at rest (the Mac's 20 by 16, iOS's 37 by
+    # 24; read 0.78 of the way down, clear of the track) and held (the Mac's 28 by 24, iOS's 58 by
+    # 38), and its track left as it is while the thumb is held (no bulge, no glass along it).
+    ("macos ios", r"slider(\.disabled)?|press\.slider", "base", ["thumb.width", "thumb.height"], 1,
+     BOTH, FLAT, "slider: thumb at rest"),
+    ("macos ios", r"press\.slider", r"drag\.slider", ["thumb.width", "thumb.height"], 1, BOTH, FLAT,
+     "slider: thumb held"),
+    ("macos ios", r"press\.slider", r"drag\.slider", ["track.height"], 1, BOTH, FLAT,
+     "slider held: the track as it was"),
+    ("macos ios", r"press\.slider", r"drag\.slider", ["track.deltaE"], 3, BOTH, FLAT,
+     "slider held: the track's colour as it was"),
 ]
 
 failed = 0
@@ -202,7 +244,8 @@ for platforms, pattern, state, metrics, bound, themes, backdrops, what in ASSERT
         limit = bound * SCALE if metric in LENGTHS else bound
         rows = [
             r for r in results["slots"]
-            if slot.match(r["slot"]) and r["slot"] not in WEBLESS and (state is None or r["state"] == state)
+            if slot.match(r["slot"]) and r["slot"] not in WEBLESS
+            and (state is None or re.fullmatch(state, r["state"]))
             and r["theme"] in themes and r["backdrop"] in backdrops
         ]
         measured = [(r, r.get("delta", {}).get(metric)) for r in rows]
