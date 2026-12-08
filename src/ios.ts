@@ -7,6 +7,7 @@ import {
   type Material,
   type Points,
   type Rim,
+  type RimTable,
   type Tone,
 } from './material.js'
 
@@ -88,6 +89,13 @@ const add = (amount: number, light: number, angular: Points, radial: Points): Ri
   angular,
   radial,
 })
+/** A table rim's rows (from the vertical to a side, 15° apart) each scaled by `law`. */
+const crest = (table: RimTable, law: readonly number[]): RimTable => ({
+  ...table,
+  rows: table.rows.map((row, k) =>
+    row.map(([mix, add]) => [mix * law[k]!, add * law[k]!] as const),
+  ),
+})
 
 /*
  * The lock screen and Notification Center. A platter (a notification, a live activity, a card)
@@ -119,6 +127,53 @@ const homeBend = (turn: number) => ({ profile: exponential(50.3, 6.35, 18.5), tu
  * (A 48, λ 6, w 16.5); the rim +110 on a toggle, 0.75 of it on a module.
  */
 const control = tone(49, 0.9, 1.6)
+
+/*
+ * A sheet, an alert, a confirmation dialog and a menu (iOS 27's, read off the native A/B:
+ * scripts/native-ab): frosted, blurred 20pt (what lies under them smeared; their tone fits as well
+ * from 8 to 30), one tone over what they see (a sheet's and an alert's page dimmed under them,
+ * css/controls.css; a menu's and a dialog's not), fitted to all four over flat grey and the picture
+ * at once: light 133.4 + 0.576·Y − 0.000419·Y², the colour 0.91 of the backdrop's (183 over the
+ * dimmed grey 128, 203 over it undimmed); dark 29.2 + 1.003·Y − 0.002526·Y², 0.87 (87 and 116),
+ * the Mac's dark menu's curve all but exactly. No bend shows through the blur.
+ *
+ * Lit on top and bottom, a pixel at a time from the edge, [mix, add] (an alert's outermost row
+ * lifted less over a lighter face: +34 over 200, +36 over 187, +46 over 115, +50 over 83; a sheet's
+ * +22 over 180 and +37 over 86, its rows inward as an alert's), then a glow fading over 4pt; less
+ * through a corner (0.55 of it 15° off the vertical, 0.4 at 45°, 0.17 at 75°) and none down a side.
+ * Outside, a dark line half a point wide down its sides (0.64 of what lies beyond, 0.71 dark) and,
+ * light, a faint one along its top and bottom (0.2); and a soft shadow, low and broad (8pt down, a
+ * 35pt blur at 0.125 light, 32 at 0.17 dark: −8 below it, −5 beside, −3 above, still −2 to −6
+ * 12pt out).
+ */
+const frosted = (outermost: readonly [number, number]): Material => ({
+  blur: 20,
+  tone: {
+    light: { curve: [133.4, 0.576, -0.000419], gain: 0.91 },
+    dark: { curve: [29.2, 1.003, -0.002526], gain: 0.87 },
+  },
+  rim: {
+    mode: 'table',
+    table: crest(
+      ring(
+        [
+          outermost,
+          [0.093, 42.7],
+          [0.0675, 29.6],
+          [0.03, 12.5],
+          ...[6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1].map((add) => [0, add] as const),
+        ],
+        1 / 3,
+      ),
+      [1, 0.55, 0.49, 0.4, 0.3, 0.17, 0],
+    ),
+    width: 'pixel',
+  },
+  outside: {
+    light: { lines: lines(0.5, 0.2, 0.64), shadow: { y: 8, blur: 35, opacity: 0.125 } },
+    dark: { lines: lines(0.5, 0, 0.71), shadow: { y: 8, blur: 32, opacity: 0.17 } },
+  },
+})
 
 /** The iOS materials (`ios.*`), and the scrims laid under a modal. */
 export const ios = {
@@ -179,51 +234,11 @@ export const ios = {
     rim: lift(1, 270, upward, point),
   },
   /*
-   * A sheet, an alert, a confirmation dialog and a menu (iOS 27's, read off the native A/B:
-   * scripts/native-ab): frosted, blurred 20pt (what lies under them smeared; their tone fits as
-   * well from 8 to 30), one tone over what they see (a sheet's and an alert's page dimmed under
-   * them, css/controls.css; a menu's and a dialog's not), fitted to all four over flat grey and the
-   * picture at once: light 133.4 + 0.576·Y − 0.000419·Y², the colour 0.91 of the backdrop's (183
-   * over the dimmed grey 128, 203 over it undimmed); dark 29.2 + 1.003·Y − 0.002526·Y², 0.87 (87
-   * and 116), the Mac's dark menu's curve all but exactly. A bright ring inside the edge (light
-   * +30, +22, +14, +5; dark +40, +28, +18, +6, a pixel each) and a shadow below, a quarter of the
-   * backdrop's level deep in the light, a tenth in the dark. No bend shows through the blur.
+   * A sheet (the frosted glass with its top's outermost row dimmer: frosted() below) and an alert,
+   * a confirmation dialog and a menu.
    */
-  'ios.sheet': {
-    blur: 20,
-    tone: {
-      light: { curve: [133.4, 0.576, -0.000419], gain: 0.91 },
-      dark: { curve: [29.2, 1.003, -0.002526], gain: 0.87 },
-    },
-    rim: {
-      mode: 'table',
-      table: {
-        light: ring(
-          [
-            [0, 30],
-            [0, 22],
-            [0, 14],
-            [0, 5],
-          ],
-          1 / 3,
-        ),
-        dark: ring(
-          [
-            [0, 40],
-            [0, 28],
-            [0, 18],
-            [0, 6],
-          ],
-          1 / 3,
-        ),
-      },
-      width: 'pixel',
-    },
-    outside: {
-      light: { shadow: { y: 4, blur: 16, opacity: 0.4 } },
-      dark: { shadow: { y: 4, blur: 16, opacity: 0.16 } },
-    },
-  },
+  'ios.sheet': frosted([0.16, 50.8]),
+  'ios.alert': frosted([0.14, 62]),
   /*
    * An app's own controls in the dark: navigation buttons +9 with a faint rim +12 all round; a
    * search field +10 with the held lens's law at +45. Their bend and blur were not measurable (a
