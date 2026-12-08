@@ -113,9 +113,8 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `macos.dock` | Dock | 样式表的 2 | `25.5·(e^(−d/4) − e^(−13/4))` | Dock 的曲线（见设计文档） | 表格，Dock 的宽度 |
 | `macos.pane` | 带文字的面板 | `min(20, 0.24 × 短边)` | 同上 | 同上 | 表格，细；短边超过 200pt 不画 |
 | `macos.control` | 窗口里的按钮、工具栏项（原来的 `{ lens: 'pane' }`） | 样式表的 2 | 同上 | 同上 | 表格，细 |
-| `macos.lens` | 原来的 `{ lens: 'lens' }`（按住的透镜；组件的开关、分段控件在 Mac 上按住不变成玻璃，不再用它） | 样式表的 0.4 | 圆角带 `0.19·r`，取 2.16 倍深处 | — | 表格，细 |
-| `macos.slider` | 原来的 `{ lens: 'slider' }`（按住的滑块拇指；组件的滑块换成了 `macos.slider.lens`） | 样式表的 0.4 | 圆角带 `0.1·r`，取 6 倍深处 | — | — |
-| `macos.slider.lens` | 按住的滑块拇指（29×24、10.5pt 圆角） | 0 | — | `8 + X` | 表格，按像素：上下沿最外一像素暗线（128 灰上 98），下一像素约同灰（下沿稍暗），再往里一道亮线（169）落回面；两侧一像素暗线（混黑 0.34），转弯处不变浅 |
+| `macos.lens` | 原来的 `{ lens: 'lens' }`（按住的透镜；组件的开关、分段控件按住时用 `ios.lens`，不再用它） | 样式表的 0.4 | 圆角带 `0.19·r`，取 2.16 倍深处 | — | 表格，细 |
+| `macos.slider` | 原来的 `{ lens: 'slider' }`（按住的滑块拇指；组件的滑块按住时用 `ios.slider.lens`，不再用它） | 样式表的 0.4 | 圆角带 `0.1·r`，取 6 倍深处 | — | — |
 | `macos.cc` | 控制中心的模块和圆开关 | 4 | A 67，λ 4.8，w 12.5 | `35.6 + 0.61·X`，g 1.1，两种主题相同 | 表格，竖直：上下最外一像素 +74，往里 +19、+11、+8、+5、+3；两侧最外一像素 `0.65·X` |
 | `macos.cc.small` | 控制中心的小胶囊 | 3.25 | A 47，λ 2.15，w 4.6 | 同上 | 同上 |
 | `macos.menu` | tooltip、Dock 里打开的文件夹 | 12 | `17.1·(1 − d/10.8)^1.29` | 深色 `33.3 + 0.992·X − 0.00233·X²`，浅色 `145.4 + 0.486·X − 0.000213·X²`；g 深色 0.88、浅色 0.6 | 表格，竖直；外面一像素近黑描边，向下的阴影 |
@@ -123,7 +122,6 @@ attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
 | `macos.spotlight` | Spotlight | 12 | 同上 | 同上 | 同上，阴影更深 |
 | `macos.alert` | alert | 20（隔着罩层量不出，取面板的） | — | 浅色 `148.6 + 0.422·Y`，g 0.94；深色 `46.9 + 0.629·Y`，g 1.04 | 表格，竖直：浅色上下 +19、+5、+2，深色 +32、+5、+1 |
 | `macos.banner` | 通知横幅 | 10 | A 20，λ 7，w 15 | 深色 `36.2 + 0.971·X − 0.00197·X²`，g 0.93；浅色 `145.4 + 0.383·X + 0.000124·X²`，g 0.77 | 表格，竖直；浅色外面一道描边，深色下方淡阴影 |
-| `macos.sidebar` | 窗口的侧栏 | 20 | — | 浅色 `153.5 + 0.348·Y`，g 0.9；深色 `25.4 + 0.442·Y`，g 0.68 | — |
 | `macos.toolbar` | 工具栏的按钮组和搜索框 | 样式表的 2 | 同 Dock | 按它下面工具栏的底拟合：浅色 `118.6 + 0.524·X`，g 0.9；深色 `44.1 + 0.805·X`，g 1 | 同按钮的玻璃：表格，竖直，玻璃越亮越弱；外面一道较淡的暗线（浅色上下 0.08、两侧 0.25，深色两侧 0.64），下方一层淡阴影 |
 | `ios.platter` | 锁屏的通知、实时活动、卡片 | 3 | 归一化，λ 2.7 | `19 + Y` | lift 0.48，`cos²(θ − 45°)` |
 | `ios.button` | 锁屏的手电筒、相机按钮 | 3 | 归一化，λ 2.9 | `19 + Y` | lift 0.5，同上 |
@@ -175,7 +173,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 
 角色写法同样接受 `dynamic`、`made`、`drawnOnGlass`；另有 `tilt`：材质的边光带光源角度时，让它跟着设备倾角转（见[动效](#动效)）。
 
-`GlassLooks` 是临时的，不是公开功能：分段控件、开关、滑块和侧栏的选中行在 Mac 上用 Mac 的样子还是 iOS 的样子（Mac 的密度）待 owner 逐项挑选，它只为出对照图而设。挑定后选中的样子直接成为 macOS 的默认，另一种和 `GlassLooks` 一起删除；iOS 平台自己的样子不受影响。两种样子的尺寸和依据见 [docs/controls.md](docs/controls.md) 的“待挑选的 Mac 样子”。
+分段控件、开关、滑块、侧栏的选中行和侧栏的玻璃，Mac 上是 owner 选的样子，不再照 Mac 原生：前四项是 iOS 的样子（Mac 的密度：iOS 尺寸的 6/7、13pt 的字、Mac 的强调色），侧栏是更透的面板玻璃（`macos.pane`）。依据见 [docs/controls.md](docs/controls.md) 的“Mac 上取 iOS 样子的几项”。
 
 ### 组件
 
@@ -195,12 +193,12 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
 | `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`：iOS 上字换成强调色，Mac 的胶囊整块铺强调色、字是正文色，同原生）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（透过玻璃的强调色、白字，上下沿一道更亮的光，`.glassProminent`；停用时退成玻璃）/ `destructive`（不透背景颜色的玻璃，字是危险色：红图上也是灰面）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，Mac 上是正文色的 85%，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形、字是正文色的 85%，iOS 上是 secondary 填色（120 120 128，浅色 16%、深色 32%）、字是强调色）/ `borderedProminent`（不是玻璃，强调色一直铺到边、白字，没有描边和阴影，`.borderedProminent`；停用时是 bordered 的淡底）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形，大号圆角 17；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按住照平台（`usePress`，原生对照实测）：iOS 连字放大到 1.17 倍、从按住的地方亮起，Mac 不放大、浅色变暗深色变亮（`primary` 是强调色本身变深变亮），圆按钮 1.08 倍；放在别的玻璃里时画在那块玻璃上 |
 | `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
-| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 拇指静止时不是玻璃，按住才变成透镜，iOS 上鼓得比控件还大（开关 59×38、分段控件 75×44），外面一圈暗线，下面一圈阴影；Mac 上开关和分段控件的拇指按住不变（原生如此），分段控件按着的那一段压暗（深色提亮）；开关 Mac 54×24（设置组里是 36×16 的小号）、开时强调色，iOS 63×28、开时系统绿；分段控件各项等宽，Mac 选中的一段是强调色、白字，iOS 选中块是内缩 2 的白色胶囊（以上原生对照实测）；滑块的拇指静止时是白色实心，下面一层软阴影（iOS 37×24，Mac 20×16），按住鼓成透镜（iOS 59×38，Mac 29×24、10.5pt 圆角），下面一圈阴影，轨道不变；Mac 上三者用 Mac 还是 iOS 的样子待挑选（见上） |
+| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 两个平台都是 iOS 的样子（Mac 上是 owner 选的，Mac 的密度：iOS 尺寸的 6/7、13pt 的字、Mac 的强调色，不再照 Mac 原生）；拇指静止时不是玻璃，按住才变成透镜，鼓得比控件还大，外面一圈暗线，下面一圈阴影；开关 iOS 63×28、Mac 54×24（设置组里也一样），开时系统绿，按住鼓成 iOS 59×38、Mac 50×32；分段控件各项等宽，iOS 32 高、Mac 28 高，选中块是内缩 2 的白色胶囊（深色半透明的浅灰）、字是正文色半粗，按住鼓成透镜（iOS 75×44）；滑块的拇指静止时是白色胶囊，下面一层软阴影（iOS 37×24，Mac 32×20），按住鼓成透镜（iOS 59×38，Mac 50×32），下面一圈阴影，轨道不变（iOS 的样子都是原生对照实测） |
 | `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
 | `Stepper` | —（不是玻璃） | 照平台画，给 `role` 才是玻璃：iOS 是 UIStepper 的 93×32 淡底胶囊，− 和 + 中间一条分隔；Mac 是 AppKit 的步进器：上下两个箭头叠在 20×24 的淡底方块里；到头的一半禁用 |
 | `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认照平台画，不是玻璃：Mac 是 24 高的半透明浅底、外面一圈细边（搜索框是同样的胶囊），iOS 是 34 高的白底（搜索框是 44 高的 tertiary 填色胶囊）；给的宽是整个框的宽；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
 | `Select` | —（不是玻璃） | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；默认照平台画：Mac 是 bordered 按钮（淡底、6pt 圆角、24 高），设置组里没有底、箭头后面垫一个淡底的圆，iOS 只有强调色的字和箭头；给 `role` 时是那个角色的玻璃；属性和 `ref` 透传 |
-| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页（Mac 上是强调色的底、白字，各行的图标是强调色；另一种待挑选的样子是中性的淡底、正文色的字）；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
+| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页，垫一层淡底（Mac 上是 owner 选的样子：中性的淡底，浅色 8% 的黑、深色 16% 的白，字是正文色半粗，各行的图标是强调色；Mac 上靠边的侧栏是更透的面板玻璃 `macos.pane`）；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
 | `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
 | `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
 | `Sheet`、`Popover` | `sheet`、`alert`、`menu` | `Sheet` 是原生 `<dialog>`，`role="alert"` 时是 alert；Mac 的 sheet 不是玻璃而是窗口不透明的面（圆角 16），alert 是 `macos.alert` 的玻璃（圆角 28），iOS 的 sheet 是 `ios.sheet`、alert 是 `ios.alert` 的磨砂玻璃（两者只差上边最外一行）；`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素；sheet 和 alert 的 `::backdrop` 在 Mac 上给窗口罩一层、在 iOS 上压暗页面，照原生（网页够不着系统画的标题栏，罩不到它）；都从打开它的按钮里长出来（`emerge`），关闭时缩回（宿主直接移除时也缩回）；Escape 关闭，`Popover` 在外面按下也关闭（在打开它的按钮上按下归按钮） |
@@ -216,7 +214,7 @@ const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
 | `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
 | `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；没勾时是不透明的输入框底色加描边，勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
 | `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头，Mac 上内容缩进到标题下；`open`、`onToggle` 等原生属性和 `ref` 透传 |
-| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；组里的控件照平台的表单画（Mac 的开关是小号、弹出式按钮没有底、只有选中项那么宽，iOS 的弹出式按钮是次要字色）；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
+| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；组里的控件照平台的表单画（Mac 的弹出式按钮没有底、只有选中项那么宽，iOS 的弹出式按钮是次要字色）；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
 | `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
 | `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
 | `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
