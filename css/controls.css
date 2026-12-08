@@ -2445,6 +2445,11 @@
 .meniscus-glass-settings[data-platform='macos'] .meniscus-glass-select {
   height: 24px;
 }
+/* A slider in a row lies as tall as the label's first line (its thumb, drawn past its box, is the
+   same), so that its track is level with the label, as a switch's middle is. */
+.meniscus-glass-settings[data-platform='macos'] .meniscus-glass-slider {
+  height: 22px;
+}
 /* The Mac's pop-up button in a group of settings, as SwiftUI's grouped Form draws its menu picker
    (measured: scripts/native-ab): laid out as the bordered one, with no box; behind its chevrons a
    20pt circle of the bordered fill, 3 in from its end, the chevrons a pixel higher than the
