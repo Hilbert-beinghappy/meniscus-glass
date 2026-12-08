@@ -460,8 +460,12 @@
   user-select: none;
   -webkit-app-region: no-drag;
 }
+/* A capsule as wide as its label needs, rounded up to a whole device pixel as AppKit and UIKit lay
+   a control out (the Mac's 1x here, iOS's 3x below): so the line down its right side falls on a
+   pixel as its left one does (measured: a 68.97 wide button's right line half its left's). */
 .meniscus-glass-button[data-kind='capsule'] {
   height: auto;
+  width: calc-size(auto, round(up, size, 1px));
   min-height: var(--button-height);
   min-width: calc(2 * var(--button-height));
   max-width: 100%;
@@ -510,10 +514,16 @@
   border-radius: 17px;
   padding-inline: 18px;
 }
+/* Its label a pixel lower than Chromium centres a 13pt line: AppKit's baseline lies 5 below the
+   button's middle, not 4. */
+.meniscus-glass-button[data-platform='macos'][data-kind='capsule'] {
+  padding-block: 4px 2px;
+}
 /* iOS's (iOS 27, measured): 17pt regular text at every size, a capsule (h − 9) / 2 in from its
    label, 34 and 50 tall small and large, and so narrower than twice its height (75 and 91 for
    "Button"): at least 1.75 times. */
 .meniscus-glass-button[data-platform='ios'][data-kind='capsule'] {
+  width: calc-size(auto, round(up, size, calc(1px / 3)));
   min-width: calc(1.75 * var(--button-height));
   padding-inline: calc((var(--button-height) - 9px) / 2);
   font-weight: 400;
@@ -614,23 +624,14 @@
   background: rgb(120 120 128 / 0.32);
 }
 /* The Mac's labels with no glass under them: in the label colour, the text's at 0.85 (AppKit's
-   labelColor: 20 over grey 128, 17 over the bordered fill), each a pixel lower than Chromium
-   centres a 13pt line (AppKit's baseline 5 below the middle, not 4); on the accent a little
-   heavier, in both appearances (AppKit's white on blue). */
+   labelColor: 20 over grey 128, 17 over the bordered fill), a pixel lower as every Mac capsule's
+   (above); on the accent a little heavier, in both appearances (AppKit's white on blue). */
 .meniscus-glass-button[data-platform='macos']:is(
     [data-variant='plain'],
     [data-variant='borderless'],
     [data-variant='bordered']
   ) {
   color: color-mix(in srgb, currentColor 85%, transparent);
-}
-.meniscus-glass-button[data-platform='macos'][data-kind='capsule']:is(
-    [data-variant='plain'],
-    [data-variant='borderless'],
-    [data-variant='bordered'],
-    [data-variant='borderedProminent']
-  ) {
-  padding-block: 4px 2px;
 }
 .meniscus-glass-button[data-platform='macos'][data-variant='borderedProminent'] {
   font-weight: 480;

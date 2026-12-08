@@ -94,16 +94,21 @@ const menu = {
 
 /*
  * A control's glass (a button's, a capsule's, a stepper's): SwiftUI's `.glass` button and
- * `.glassEffect()` on macOS 27, read off the native A/B (scripts/native-ab) over grey 128 at 1x.
- * Light, lifted to 196 (0.5·X + 132), a dark line just outside its top and bottom (0.85·X), lit +21
- * and +3 inside it; dark, +10, lit +30, +7, +4 and +1 on top and bottom. In either a dark line
- * just outside each side (0.5·X). The Dock's bend; the stylesheet's 2pt blur.
+ * `.glassEffect()` on macOS 27, read off the native A/B (scripts/native-ab) at 1x. Its tone fitted
+ * over grey 128 and the picture at once: light 139.7 + 0.44·Y, the colour 0.87 of the backdrop's
+ * (196 over 128); dark 76.9 + 0.473·Y (137 over 128, darker than a light backdrop). Light, a dark
+ * line just outside its top and bottom (0.85·X), lit +21 and +3 inside it; dark, lit +30, +7, +4
+ * and +1 on top and bottom. In either a dark line just outside each side (0.5·X), and a faint
+ * shadow below: 1% black out to 8pt (−1 level over grey 128, −2.5 over the light picture), a
+ * shape shrunk inside its own so none shows above or beside it. The Dock's bend; the stylesheet's
+ * 2pt blur.
  */
+const below = { y: 10, blur: 4, spread: -2, opacity: 0.01 }
 const button = {
   bend: { profile: { law: 'exp', ...dockLens }, turn: 1.4 },
   tone: {
-    light: { curve: [132, 0.5], gain: 0.9 },
-    dark: { curve: [10, 1], gain: 1 },
+    light: { curve: [139.7, 0.44], gain: 0.87 },
+    dark: { curve: [76.9, 0.473], gain: 1 },
   },
   rim: rim({
     light: vertical([0, 21], [0, 0], [[0, 3]]),
@@ -117,7 +122,10 @@ const button = {
       ],
     ),
   }),
-  outside: { light: { lines: lines(1, 0.15, 0.5) }, dark: { lines: lines(1, 0, 0.5) } },
+  outside: {
+    light: { lines: lines(1, 0.15, 0.5), shadow: below },
+    dark: { lines: lines(1, 0, 0.5), shadow: below },
+  },
   pointerLight: true,
 } satisfies Material
 

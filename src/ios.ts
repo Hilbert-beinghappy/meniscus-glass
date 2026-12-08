@@ -122,6 +122,21 @@ const platterGlass = (decay: number, rim: number): Material => ({
 const homeBend = (turn: number) => ({ profile: exponential(50.3, 6.35, 18.5), turn })
 
 /*
+ * An app's button: a ring's levels read a device pixel at a time (the outermost first) down its
+ * top, falling round a corner to nothing on a side (rows every 15° from the vertical); and the
+ * faint shadow below it, a shape shrunk well inside its own so nothing shows above or beside it.
+ */
+const vertical = (levels: readonly number[]): RimTable =>
+  crest(
+    ring(
+      levels.map((add) => [0, add] as const),
+      1 / 3,
+    ),
+    [1, 0.65, 0.43, 0.25, 0.15, 0.03, 0],
+  )
+const below = { y: 10, blur: 14, spread: -7, opacity: 0.022 }
+
+/*
  * Control Center: no blur of their own over its scrim; strong lift with the colour raised 1.6
  * times (49 + 0.90·Y); a toggle bends A 49.5, λ 2.8, w 7.3 pt (D(0) ≈ 46pt), a module twice as deep
  * (A 48, λ 6, w 16.5); the rim +110 on a toggle, 0.75 of it on a module.
@@ -252,40 +267,35 @@ export const ios = {
   },
   /*
    * An app's button and the glass of its controls (SwiftUI's `.glass` button, `.glassEffect()`,
-   * a tab bar), read off the native A/B (scripts/native-ab) over grey 128 at 3x. Light, lifted to
-   * 193 (0.5·X + 129), a dark line two pixels (0.67pt) wide just outside its top and bottom
-   * (0.81·X), lit +22, +26 and +12 inside it; dark, +5 under a bright rim (+37, +32, +22, +9). In
-   * either a dark line as wide just outside each side (0.5·X). The bend and blur of the app's
-   * other controls.
+   * a tab bar), read off the native A/B (scripts/native-ab) at 3x. Its tone fitted over grey 128
+   * and the picture at once (σ 3): light 133.6 + 0.467·Y, the colour 0.87 of the backdrop's (193
+   * over 128, 240 over 230); dark 76.2 + 0.443·Y, 0.96 (133 and 178): darker than a light backdrop.
+   * Lit along its top and bottom alone, a pixel at a time inward light +35, +26, +17, +8 and then
+   * fading over 4pt, dark +43, +31, +21, +9 and the same; round a corner the light falls (0.65 of
+   * it 15° from the vertical, 0.43 at 30°, 0.25 at 45°, 0.15 at 60°, none on a side). A dark line
+   * two pixels (0.67pt) wide just outside its top and bottom in the light (0.89·X, then 0.81·X),
+   * and in either down each side (0.7·X, then 0.4·X); and a faint shadow below (−2 levels over
+   * 128 out to 2pt, −1 out to 9pt, none above or beside it). The bend of the app's other controls.
    */
   'ios.app.button': {
     blur: 3,
     bend: { profile: normalized(2.7), turn: 1.4 },
-    tone: { light: { curve: [129, 0.5], gain: 0.9 }, dark: { curve: [5, 1], gain: 1 } },
+    tone: {
+      light: { curve: [133.6, 0.467], gain: 0.87 },
+      dark: { curve: [76.2, 0.443], gain: 0.96 },
+    },
     rim: {
       mode: 'table',
       table: {
-        light: ring(
-          [
-            [0, 22],
-            [0, 26],
-            [0, 12],
-          ],
-          1 / 3,
-        ),
-        dark: ring(
-          [
-            [0, 37],
-            [0, 32],
-            [0, 22],
-            [0, 9],
-          ],
-          1 / 3,
-        ),
+        light: vertical([35, 26, 17, 8, 6, 5, 5, 4, 4, 3, 3, 2, 1, 1, 1]),
+        dark: vertical([43, 31, 21, 9, 8, 5, 5, 4, 3, 3, 2, 2, 2, 2, 1, 1]),
       },
       width: 'pixel',
     },
-    outside: { light: { lines: lines(2 / 3, 0.19, 0.5) }, dark: { lines: lines(2 / 3, 0, 0.5) } },
+    outside: {
+      light: { lines: [...lines(2 / 3, 0.11, 0.3), ...lines(1 / 3, 0.09, 0.43)], shadow: below },
+      dark: { lines: [...lines(2 / 3, 0, 0.3), ...lines(1 / 3, 0, 0.43)], shadow: below },
+    },
   },
   'ios.app.search': {
     blur: 3,

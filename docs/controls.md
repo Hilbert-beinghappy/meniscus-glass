@@ -8,11 +8,11 @@
 
 | 角色 | 用在 | iOS | macOS | 来源 |
 |---|---|---|---|---|
-| `control` | 按钮、工具栏和导航栏的项、一组控件的胶囊；给了这个角色的弹出式按钮（select）和步进器 | `ios.app.button` | `macos.button` | 都是实测（2026-12 原生对照，`scripts/native-ab`）：SwiftUI 的 `.glass` 按钮和 `.glassEffect()`，128 灰上浅色提到 193（iOS）/ 196（Mac），上下边外一道暗线（iOS 0.67pt、Mac 一像素），里面一道亮边；深色只提 +5 / +10，上下一道亮边；两侧外面在两种外观下都有一道暗线。弯折和模糊沿用原来的（iOS 同 App 的其它控件，Mac 同 Dock） |
+| `control` | 按钮、工具栏和导航栏的项、一组控件的胶囊；给了这个角色的弹出式按钮（select）和步进器 | `ios.app.button` | `macos.button` | 都是实测（2026-12 原生对照，`scripts/native-ab`）：SwiftUI 的 `.glass` 按钮和 `.glassEffect()`。色调在 128 灰和画面上一起拟合：iOS 浅色 `133.6 + 0.467·Y`、g 0.87，深色 `76.2 + 0.443·Y`、g 0.96；Mac 浅色 `139.7 + 0.44·Y`、g 0.87，深色 `76.9 + 0.473·Y`、g 1（128 灰上浅色 193 / 196，深色 133 / 137；深色在亮背景上比背景暗）。边光只在上下，转过拐角渐弱，两侧没有（iOS 逐像素浅色 +35、+26、+17、+8，深色 +43、+31、+21、+9，再在 4pt 内淡出）；浅色上下边外一道暗线（iOS 0.67pt、Mac 一像素），两侧外面在两种外观下都有暗线；下方一层淡阴影（128 灰上 −1 到 −2 级，伸到 8–9pt，上面和两侧没有）。弯折和模糊沿用原来的（iOS 同 App 的其它控件，Mac 同 Dock） |
 | `control.round` | 浮在壁纸上的圆按钮：锁屏的手电筒和相机、关闭按钮 | `ios.button` | `macos.button` | iOS 实测（锁屏，λ 2.9）；macOS 同 `control` |
 | `search` | 浮在内容上的搜索胶囊（iOS App 底部的搜索框）、Mac 工具栏里的搜索框；单独的 `SearchField` 默认不是玻璃，给 `role="search"` 才是 | `ios.app.search` | `macos.toolbar` | iOS 实测（App 的搜索框，45° 和 225° 最亮）；macOS 实测（2026-12 原生对照：工具栏里的搜索框与工具栏的分组是同一种玻璃，见 `bar`） |
 | `field` | 整条是玻璃的输入栏（composer）：文字和两端的按钮都画在这块玻璃上；单独的文本框、搜索框、多行文本框默认不是玻璃，给 `role="field"` 才是 | `ios.app.control` | `macos.pane` | iOS 推断：与搜索框同族，但没有方向性边光（只有搜索框量到了）；macOS 实测的是这块玻璃的模糊（按短边定模糊，42pt 高的一块 NSGlassEffectView 是 10pt），不是说 macOS 的文本框是玻璃 |
-| `bar` | 标签栏、工具栏里的一组控件 | `ios.app.button` | `macos.toolbar` | 实测：iOS 27 的标签栏与按钮的玻璃同一种亮度和边（原生对照的 `tabbar`）；macOS 27 的工具栏分组（原生对照的 `toolbar.group`）：弯折、边光和外面的暗线同 `control`，色调按它下面工具栏的底拟合（浅色 `118.6 + 0.524·X`，深色 `44.1 + 0.805·X`：底 235 上是 242，58 上是 91） |
+| `bar` | 标签栏、工具栏里的一组控件 | `ios.app.button` | `macos.toolbar` | 实测：iOS 27 的标签栏与按钮的玻璃同一种色调、边光、暗线和阴影（原生对照的 `tabbar`）；macOS 27 的工具栏分组（原生对照的 `toolbar.group`）：弯折、边光、外面的暗线和阴影同 `control`，色调按它下面工具栏的底拟合（浅色 `118.6 + 0.524·X`，深色 `44.1 + 0.805·X`：底 235 上是 242，58 上是 91） |
 | `sidebar` | 侧栏（窗口里，或窄窗口里浮在内容上） | `ios.platter` | `macos.sidebar` | macOS 实测（2026-12 原生对照：NavigationSplitView 的侧栏几乎不透，128 灰上浅色 198、深色 82；按面板的 20pt 模糊在画面上拟合色调，浅色 `153.5 + 0.348·Y`、g 0.9，深色 `25.4 + 0.442·Y`、g 0.68；贴着窗口，没有边光，边上不弯折）；iOS 推断：带文字的一大块玻璃，最近的是平台。浮在内容上的那块在 Mac 上是厚的一档（第 2 节表后） |
 | `card` | 卡片、玻璃小组件、实时活动 | `ios.platter` | `macos.pane` | iOS 实测（锁屏的通知和实时活动）；macOS 实测（148pt 的气泡 20pt 模糊） |
 | `card.flat` | 分组标题下的平台 | `ios.platter.flat` | `macos.pane` | iOS 实测（A 2.25，边光 0.4 倍）；macOS 同 `card` |

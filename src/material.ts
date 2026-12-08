@@ -217,12 +217,13 @@ export type Rim =
  * copies of the shape moved `x` and `y` pt peek out, black at their opacity (moved up and down, a
  * line along the top and the bottom that thins to nothing at the sides; moved left and right, one
  * down the sides); and a shadow
- * `y` pt below, as a box-shadow (css/glass.css `--glass-outside`).
+ * `y` pt below, grown by `spread` pt (shrunk where negative), as a box-shadow (css/glass.css
+ * `--glass-outside`).
  */
 export interface Outside {
   hairline?: number
   lines?: readonly { x: number; y: number; opacity: number }[]
-  shadow?: { y: number; blur: number; opacity: number }
+  shadow?: { y: number; blur: number; spread?: number; opacity: number }
 }
 
 export interface Material {
@@ -263,8 +264,8 @@ export function outsideShadow(outside: Outside) {
   for (const { x, y, opacity } of outside.lines ?? [])
     shadows.push(`${x}px ${y}px 0 rgb(0 0 0 / ${opacity})`)
   if (outside.shadow) {
-    const { y, blur, opacity } = outside.shadow
-    shadows.push(`0 ${y}px ${blur}px rgb(0 0 0 / ${opacity})`)
+    const { y, blur, spread, opacity } = outside.shadow
+    shadows.push(`0 ${y}px ${blur}px ${spread ? `${spread}px ` : ''}rgb(0 0 0 / ${opacity})`)
   }
   return shadows.join(', ') || 'none'
 }
