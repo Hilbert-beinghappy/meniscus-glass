@@ -21,7 +21,7 @@
 | `menu` | 菜单、右键菜单、popover | `ios.panel` | `macos.menu` | macOS 实测（右键菜单、Apple 菜单；色彩增益 2026-12 按包里的模型重量，深色 0.88、浅色 0.6，见第 4 节）；iOS 推断：iOS 的菜单从按钮里长出来，与打开的文件夹面板同族 |
 | `palette` | 命令面板（Spotlight） | `ios.panel` | `macos.spotlight` | macOS 实测（色调与菜单逐项相同，阴影更深；增益同 `menu`）；iOS 推断，同 `menu` |
 | `pill` | 主屏的页码点、搜索胶囊、tooltip | `ios.pill` | `macos.menu` | iOS 实测（主屏）；macOS 实测（Dock 的 tooltip，低置信度：浅色与菜单相同） |
-| `dock` | Dock | `ios.dock` | `macos.dock` | 都是实测；macOS 另有重新量的 `macos.dock.27` 可选用 |
+| `dock` | Dock | `ios.dock` | `macos.dock` | 都是实测 |
 | `folder` | 文件夹的图块 | `ios.folder` | `macos.control` | iOS 实测（主屏）；macOS 推断：macOS 没有这种玻璃图块，按一块控件画 |
 | `folder.open` | 打开的文件夹 | `ios.panel` | `macos.menu` | iOS 实测；macOS 推断：Dock 里的文件夹打开成一张菜单式的面板 |
 | `module` | 控制中心的大模块 | `ios.cc.module` | `macos.cc` | 都是实测 |
@@ -105,7 +105,10 @@
 | `macos.banner` | 浅色 | 1.83 | 0.77 | 0.78（3.7；24） | 0.71 |
 | `macos.cc`、`macos.cc.small` | 两种相同 | 1.8 | 1.1 | 三个模块 1.09–1.12（1.5；19–21） | 0.92–0.94 |
 | `macos.dock`（⌘-Tab 切换器，同一种玻璃） | 深色 / 浅色 | 1.08 / 1.2 | 不变 | 1.11（3.9）/ 1.21（3.0） | 0.88 / 1.04 |
+| `macos.dock.27`（在 macOS 27 上重新量的 Dock） | 两种 | 1.7 | 删除 | 同上 | 同上 |
 | `ios.cc.button`、`ios.cc.module` | 深色 | 1.6 | 不变 | 重建背景上的开关和模块 1.61（6.0；g 1 时 8.8） | — |
+
+`macos.dock.27` 当初单独给一份，理由就是增益 1.7 与 1.08、1.2 差得多（彩色背景上差 10 个色阶以上）；按实测改成 1.12、1.21 后，它的面在同一色块上与 `macos.dock` 只差 3 个色阶以内（浅色曲线 `43.6 + 0.723·X` 与 `48.4 + 0.695·Y` 最多差 5 级），不再值得单独一份，删除。
 
 g 取柔和色块上的值：这些颜色都在色域内，模型在上面的残差只有 1.4–3.9 级；彩色壁纸是纯原色，同样的拟合残差 8–18 级，g 低 10–20%（高饱和处被压缩），只作对照。浅色菜单的 0.6 夹在 0.68 和 0.51 之间，换成 0.68 残差只少 0.3 级，不改。
 

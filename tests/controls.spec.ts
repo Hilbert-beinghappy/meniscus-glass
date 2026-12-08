@@ -10,12 +10,10 @@ import { roles } from '../src/roles.js'
  *      or names another material on either platform ("—" for none), or a role in the data is
  *      missing from the doc;
  *   2. a role names a material that does not exist;
- *   3. a glass is left unclassified: a material no role names, besides the Dock re-measured on
- *      macOS 27, which a host opts into;
+ *   3. a glass is left unclassified: a material no role names;
  *   4. a component is undocumented: one exported from meniscus-glass/react is not named in the
  *      README's usage (its table of components, or for a provider, its own section).
  */
-const optIn = new Set(['macos.dock.27'])
 
 test('the doc and the data name the same roles and materials', async () => {
   const doc = await readFile(new URL('../docs/controls.md', import.meta.url), 'utf8')
@@ -43,9 +41,7 @@ test('the doc and the data name the same roles and materials', async () => {
 test('every role names a material, and every material has a role', () => {
   const named = new Set(Object.values(roles).flatMap(({ ios, macos }) => [ios, macos]))
   for (const id of named) if (id) expect(materials, id).toHaveProperty([id])
-  const unclassified = Object.keys(materials).filter(
-    (id) => !named.has(id as never) && !optIn.has(id),
-  )
+  const unclassified = Object.keys(materials).filter((id) => !named.has(id as never))
   expect(unclassified).toEqual([])
 })
 

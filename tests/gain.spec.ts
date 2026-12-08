@@ -13,8 +13,9 @@ import { pixel } from './helpers.js'
  *      against the backdrop's, is not the measured g within 0.1 (the spread between the fits; a
  *      tenth over a chroma of 40 is 4 levels): as it was with 1.86 dark on menus and Spotlight
  *      (measured 0.88), 2.05 dark and 1.83 light on the banner (0.93, 0.77), 1.8 on Control
- *      Center (1.1) and 1.7 on the re-measured Dock (1.12 dark, 1.21 light), each a ratio of
- *      spreads read back through the grey response, g / T′(Y), not g;
+ *      Center (1.1) and 1.7 on the Dock re-measured on macOS 27 (1.12 dark, 1.21 light; so
+ *      measured, its face lies within 3 levels of `macos.dock`'s and it is no preset of its own),
+ *      each a ratio of spreads read back through the grey response, g / T′(Y), not g;
  *   2. a glass measured right before moves: the menu's light 0.6 (measured 0.68 over the checker,
  *      0.51 over saturated bars), the Dock's 1.08 and 1.2 (1.11 and 1.21 on the ⌘-Tab switcher,
  *      the same glass), iOS Control Center's 1.6.
@@ -32,8 +33,6 @@ const cases: Case[] = [
   { id: 'macos.cc', theme: 'light', g: 1.1, w: 140, h: 64, r: 32 },
   { id: 'macos.cc.small', theme: 'dark', g: 1.1, w: 94, h: 24, r: 12 },
   { id: 'macos.cc.small', theme: 'light', g: 1.1, w: 94, h: 24, r: 12 },
-  { id: 'macos.dock.27', theme: 'dark', g: 1.12, w: 400, h: 80, r: 24 },
-  { id: 'macos.dock.27', theme: 'light', g: 1.21, w: 400, h: 80, r: 24 },
   { id: 'macos.dock', theme: 'dark', g: 1.11, w: 400, h: 80, r: 24 },
   { id: 'macos.dock', theme: 'light', g: 1.21, w: 400, h: 80, r: 24 },
   { id: 'ios.cc.button', theme: 'dark', g: 1.61, w: 70, h: 70, r: 35 },

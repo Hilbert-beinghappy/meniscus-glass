@@ -38,7 +38,7 @@ import { writeFile } from 'node:fs/promises'
  *      white-mix tail) is not drawn as stated; or what is drawn outside the shape (a near-black
  *      hairline, a shadow below) does not reach the page;
  * and macOS 27's own glass (the Control Center's modules and small capsules, menus, Spotlight,
- * the notification banner, the re-measured Dock), measured at 1 px = 1 pt:
+ * the notification banner), measured at 1 px = 1 pt:
  *  14. a macOS id does not resolve, or attachGlass({ material }) with it does not make glass;
  *  15. its tone is not its own in either theme: over flat greys of 40, 120 and 200 the face differs
  *      from its T(grey) by more than 2.5 levels (the menu's dark curve is not monotonic, so its
@@ -53,12 +53,10 @@ import { writeFile } from 'node:fs/promises'
  *      corner), within 4 levels;
  *  19. what is drawn outside is not as measured: a menu's, Spotlight's or a light banner's
  *      hairline does not darken the pixel just outside; a menu's, Spotlight's or a dark banner's
- *      shadow leaves nothing darker below than above; or the Control Center, the Dock, a dark
- *      banner's top or a light banner's bottom draws anything outside;
+ *      shadow leaves nothing darker below than above; or the Control Center, a dark banner's top
+ *      or a light banner's bottom draws anything outside;
  *  20. a colour parts: over a ramp any macOS glass's red or blue differs from its green by more
- *      than a level, or its filter has more than one displacement pass;
- *  21. the re-measured Dock is not worth a preset: over a colour its face differs from
- *      `macos.dock`'s by less than 8 levels in every channel (the decision to ship it).
+ *      than a level, or its filter has more than one displacement pass.
  * The numbers each test reads, and a gallery of the iOS and the macOS materials in both themes and
  * the dispersing ones over colour bars, are written as the test's output.
  */
@@ -907,19 +905,6 @@ test.describe('macOS 27', () => {
         dark: { hairline: false, shadow: true },
       },
     },
-    'macos.dock.27': {
-      ...{ w: 400, h: 80, r: 24, blur: 2, lens: exp(25, 4.6, 11) },
-      tone: {
-        light: { curve: [43.6, 0.723], g: 1.21 },
-        dark: { curve: [11.7, 0.895, -0.000847], g: 1.12 },
-      },
-      rim: {
-        light: { top: [0.096, 70.1], side: [0.032, -42.2] },
-        dark: { top: [0.406, 87], side: [0.3, -17.9] },
-      },
-      tail: [0.075, 0.042, 0.027, 0.016, 0.007].map((a) => [a, 255 * a] as const),
-      outside: nothing,
-    },
   }
   const clip = (level: number) => Math.min(255, Math.max(0, level))
   const curveAt = (curve: readonly number[], x: number) =>
@@ -983,7 +968,6 @@ test.describe('macOS 27', () => {
     ['macos.cc', 'light'],
     ['macos.menu', 'dark'],
     ['macos.banner', 'dark'],
-    ['macos.dock.27', 'light'],
   ] as const)
     test(`${id} (${theme}): the colour's distance from grey times g`, async ({ page }) => {
       const preset = mac[id]!,
@@ -1156,26 +1140,6 @@ test.describe('macOS 27', () => {
       expect(Math.abs(best!.theta - 225)).toBeLessThanOrEqual(4)
       expect(Math.abs(best!.level - meant)).toBeLessThanOrEqual(4)
     })
-  })
-
-  test('macos.dock.27 differs visibly from macos.dock', async ({ page }) => {
-    const faces: Record<string, number[]> = {}
-    for (const id of ['macos.dock', 'macos.dock.27']) {
-      await page.goto(
-        `/materials.html?material=${id}&w=400&h=80&r=24&backdrop=colour&rgb=110,80,60`,
-      )
-      await expect(page.locator('[data-glass]')).toHaveAttribute('data-refracting', 'true', {
-        timeout: 5000,
-      })
-      await page.waitForTimeout(150)
-      const { at } = await pixels(page)
-      faces[id] = at(x0 + 200, y0 + 40).rgb
-    }
-    const most = Math.max(
-      ...faces['macos.dock']!.map((c, k) => Math.abs(c - faces['macos.dock.27']![k]!)),
-    )
-    evidence['macos dock 27 against dock'] = { ...faces, most }
-    expect(most).toBeGreaterThanOrEqual(8)
   })
 })
 

@@ -84,9 +84,6 @@ const menu = {
   }),
 } satisfies Material
 
-// The Dock's tail: a white mix of a, [a, 255·a], over the five pixels within its outermost.
-const whiteTail = [0.075, 0.042, 0.027, 0.016, 0.007].map((a) => [a, 255 * a] as const)
-
 /** The macOS materials (`macos.*`) besides the Dock's and a pane's. */
 export const macos = {
   'macos.cc': control,
@@ -130,26 +127,5 @@ export const macos = {
       light: { hairline: 0.18 },
       dark: { shadow: { y: 1, blur: 4, opacity: 0.1 } },
     },
-  },
-  /*
-   * The Dock (and the ⌘-Tab switcher, the same glass to four decimals) re-measured on macOS 27:
-   * A 25, λ 4.6, w 11; dark 11.7 + 0.895·X − 0.000847·X² (as before), light 43.6 + 0.723·X (straight;
-   * before, 48.4 + 0.695·Y); the colour raised 1.12 times dark and 1.21 light (as before, 1.08 and
-   * 1.2); the top's outermost pixel 0.594·body + 87 dark, +70 over 0.9 of it
-   * light, then a white mix of 0.075 to 0.007 over the next five; a side's outermost pixel a darker
-   * ring (0.475·X dark, 0.70·X light). An opt-in: `macos.dock` stays the Dock the package has always
-   * drawn. Its face magnifies 1.04 times, left out: a magnified face is painted whole for every size.
-   */
-  'macos.dock.27': {
-    blur: 2,
-    bend: { profile: exponential(25, 4.6, 11), turn: 1.4 },
-    tone: {
-      light: { curve: [43.6, 0.723], gain: 1.21 },
-      dark: { curve: [11.7, 0.895, -0.000847], gain: 1.12, tinted: [34, 0.32] },
-    },
-    rim: rim({
-      light: vertical([0.096, 70.1], [0.032, -42.2], whiteTail),
-      dark: vertical([0.406, 87], [0.3, -17.9], whiteTail),
-    }),
   },
 } satisfies Record<string, Material>
