@@ -13,7 +13,8 @@ import { open } from './helpers.js'
  *      or has no visible edge; disabled, the box is not still opaque under the label's 0.4;
  *   3. a button's size is not the platform's (measured: scripts/native-ab): small, regular and
  *      large are not 24, 28 and 36 tall on the Mac (34, 44 and 50 on iOS); the Mac's small is not
- *      a rounded rectangle with a 5pt corner, or a larger one not a capsule; its label is not 12,
+ *      a rounded rectangle with a 5pt corner, its regular not a capsule, its large's corner not 17
+ *      (AppKit's continuous corner, 17.7 as read, short of a capsule's 18); its label is not 12,
  *      14 and 18 in from its ends on the Mac ((h − 9) / 2 on iOS), or not one size (13 on the Mac,
  *      17 on iOS); a one-character label makes it narrower than 1.6 times its height;
  *   4. a text field is not the platform's (measured: scripts/native-ab): a TextField, SearchField
@@ -166,6 +167,7 @@ for (const platform of platforms)
       expect(look.paddingRight, `${name}: padding`).toBe(inset)
       expect(look.width, `${name}: width`).toBeGreaterThanOrEqual(height * 1.6)
       if (mac && index === 0) expect(look.radius, `${name}: rounded rectangle`).toBe(5)
+      else if (mac && index === 2) expect(look.radius, `${name}: continuous corner`).toBe(17)
       else expect(look.radius, `${name}: capsule`).toBeGreaterThanOrEqual(height / 2)
       expect(look.fontSize, `${name}: text`).toBe(mac ? 13 : 17)
     }

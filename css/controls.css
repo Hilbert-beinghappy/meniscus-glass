@@ -473,7 +473,8 @@
 /* The Mac's (macOS 27, measured: scripts/native-ab): 13pt text at every size, a little heavier than
    regular (460: at 1x Chromium draws a lighter stroke than AppKit), a small (AppKit's regular)
    button a rounded rectangle with a 5pt corner 12pt in from its label, a regular one a capsule
-   14pt in, a large one 18pt in. */
+   14pt in, a large one 18pt in, its corner 17 (AppKit's continuous corner reads 17.7 on its 36,
+   not a capsule's 18). */
 .meniscus-glass-button[data-platform='macos'] {
   font-size: 13px;
   font-weight: 460;
@@ -486,6 +487,7 @@
   padding-inline: 14px;
 }
 .meniscus-glass-button[data-platform='macos'][data-kind='capsule'][data-size='large'] {
+  border-radius: 17px;
   padding-inline: 18px;
 }
 /* iOS's (iOS 27, measured): 17pt regular text at every size, a capsule (h − 9) / 2 in from its
