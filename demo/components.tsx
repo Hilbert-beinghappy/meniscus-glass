@@ -614,12 +614,14 @@ const more: PaletteResult[] = Array.from({ length: Number(query.get('many') ?? 0
 /*
  * A command palette over a page of text and cards (case search; closed=1 starts it closed, its
  * button opening it): Escape removes it; `prepend()` brings a result in above the others, as
- * results arriving late do.
+ * results arriving late do; `drop(id)` takes one away, as a result that failed to open and is
+ * gone is.
  */
 function Search() {
   const [open, setOpen] = useState(!query.has('closed'))
   const [text, setText] = useState('')
   const [late, setLate] = useState<PaletteResult[]>([])
+  const [gone, setGone] = useState<string[]>([])
   useLayoutEffect(() => {
     Object.assign(window, {
       prepend: () =>
@@ -627,6 +629,7 @@ function Search() {
           { id: `late-${all.length}`, label: `Arrived ${all.length + 1}`, group: 'Messages' },
           ...all,
         ]),
+      drop: (id: string) => setGone((all) => [...all, id]),
     })
   }, [])
   return (
@@ -640,8 +643,10 @@ function Search() {
           placeholder="Search chats, work and files"
           query={text}
           onQuery={setText}
-          results={[...late, ...found, ...more].filter((result) =>
-            String(result.label).toLowerCase().includes(text.toLowerCase()),
+          results={[...late, ...found, ...more].filter(
+            (result) =>
+              !gone.includes(result.id) &&
+              String(result.label).toLowerCase().includes(text.toLowerCase()),
           )}
           onSelect={(id) => say(`run:${id}`)}
           onClose={() => {

@@ -283,8 +283,10 @@ export type PaletteProps = Surface &
  * first result is active; arrow keys move the active result (filled, scrolled into view, `hint`
  * at its end) across the groups and wrap; Enter (not while text is being composed) or a click
  * chooses it, given the event to read its modifier keys from; Escape calls `onClose`. The active
- * result is kept by its id while the results change around it (more arriving above it), the
- * first again once it is gone or the query changes. No results shows `empty`. It swells in as it
+ * result is kept by its id while the results change around it (more arriving above it); once it
+ * is gone (one Enter chose and that failed and went), none is active and Enter chooses nothing
+ * until the keys or the pointer choose another, or the query changes (the first again). No
+ * results shows `empty`. It swells in as it
  * opens and shrinks away as it is removed, as a menu does. Modal, it is a native modal dialog in
  * the top layer, the focus going back where it was when it goes, and a press outside it calls
  * `onClose`. Its children lie under the results (a footer).
@@ -319,8 +321,11 @@ export const Palette = forwardRef<HTMLElement, PaletteProps>(function Palette(
   const id = useId(),
     list = useRef<HTMLDivElement>(null),
     [chosen, setChosen] = useState<string>(),
-    found = results.findIndex((result) => result.id === chosen),
-    active = found < 0 ? Math.min(0, results.length - 1) : found
+    // Until one is chosen, the first; one chosen and gone, none.
+    active =
+      chosen === undefined
+        ? Math.min(0, results.length - 1)
+        : results.findIndex((result) => result.id === chosen)
   const groups: { name?: string; results: [PaletteResult, number][] }[] = []
   results.forEach((result, index) => {
     const last = groups.at(-1)
@@ -439,10 +444,18 @@ export const Palette = forwardRef<HTMLElement, PaletteProps>(function Palette(
             const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
             if (step !== undefined && results.length) {
               event.preventDefault()
-              setChosen(results[(active + step + results.length) % results.length]!.id)
+              const next =
+                active < 0
+                  ? step > 0
+                    ? 0
+                    : results.length - 1
+                  : (active + step + results.length) % results.length
+              setChosen(results[next]!.id)
             } else if (event.key === 'Enter' && active >= 0) {
-              // Taken here: the same key does not go on to what takes the focus next.
+              // Taken here: the same key does not go on to what takes the focus next. The result
+              // is chosen: gone (it failed to open and went), it hands the next Enter to none.
               event.preventDefault()
+              setChosen(results[active]!.id)
               onSelect(results[active]!.id, event)
             } else if (event.key === 'Escape' && !modal) onClose?.()
           }}
