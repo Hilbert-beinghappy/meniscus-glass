@@ -29,24 +29,24 @@ import { open } from './helpers.js'
  *      field given the `field` role (a composer) is not that glass, draws a focus ring, or its
  *      text area is filled; a large text area is not a composer's 46 tall, 14pt on 22pt lines,
  *      its corner 26 and 7 in from its edge;
- *   5. a disabled switch does not fade as the platform's does (measured: scripts/native-ab): on
- *      the Mac the switch or its thumb is faded, or its track is not 0.7 as strong as an enabled
- *      one's; on iOS the whole switch is not at 0.5, its track as strong as an enabled one's;
+ *   5. a disabled switch does not fade as iOS's does (measured: scripts/native-ab; the Mac's
+ *      chosen from iOS's look: docs/controls.md): on either platform the whole switch is not at
+ *      0.5, its track as strong as an enabled one's;
  *   6. a settings group is not the platform's (measured: scripts/native-ab): on the Mac its rows
  *      are not a wash of black at 0.03 (white dark) with a 12pt corner, or its heading is not 13
  *      bold; on iOS they are not opaque, white (dark (28, 28, 30)), with a 26pt corner, or its
  *      heading is not 17 semibold; on either they have an edge. Its controls are not the
- *      platform's in a form: on the Mac a switch in it is not the small one (36 by 16, its thumb
- *      21 by 14, 1 in at either end of its travel) or a switch outside it not the regular 54 by 24
- *      (its thumb 32 by 20, 2 in); its pop-up button keeps the bordered fill, or has no 20pt
- *      circle of that fill 3 in from its end behind its chevrons, or is not 24 tall; on iOS its
- *      switch is not the regular 63 by 28, or its pop-up button draws a circle;
+ *      platform's in a form: a switch in it is not the one outside it (the Mac's 54 by 24, its
+ *      thumb 32 by 20, 2 in at either end of its travel; iOS's 63 by 28, its thumb 37 by 24: the
+ *      Mac's iOS's at the Mac's density, with no small one); on the Mac its pop-up button keeps
+ *      the bordered fill, or has no 20pt circle of that fill 3 in from its end behind its
+ *      chevrons, or is not 24 tall; on iOS its pop-up button draws a circle;
  *   7. a disabled control does not fade as the rest do: what it shows (a button's or a stepper
  *      half's content, a segmented control's items and selection, a checkbox, a field) is not at
- *      0.4 in all (a switch fades as its platform's does: 5); the Mac's disabled slider fades, or
- *      its fill stays the accent (AppKit's keeps its track and thumb and greys its fill:
- *      scripts/native-ab); its disabled pop-up button fades, or its label is not the tertiary
- *      label (the text's at 0.26, AppKit's: scripts/native-ab);
+ *      0.4 in all (a switch fades as iOS's does: 5); the Mac's disabled slider is not at 0.5 whole
+ *      as iOS's is (its look iOS's), its fill the accent still; its disabled pop-up button fades,
+ *      or its label is not the tertiary label (the text's at 0.26, AppKit's:
+ *      scripts/native-ab);
  *   8. a row of regular controls is not the platform's (measured: scripts/native-ab): side by
  *      side on the Mac, a button is not 28 tall, a pop-up button, a text field and a stepper not
  *      24 (AppKit's regular size), the stepper not 20 wide, or the pop-up button's label and the
@@ -269,7 +269,7 @@ for (const theme of themes)
     })
 
 for (const platform of platforms)
-  test(`5. a disabled switch fades as the ${platform}'s does`, async ({ page }) => {
+  test(`5. a disabled switch fades as iOS's does (${platform})`, async ({ page }) => {
     await open(page, 'look', { platform })
     const read: Record<string, unknown> = {}
     const toggle = (name: string) => page.getByRole('switch', { name, exact: true }),
@@ -287,15 +287,8 @@ for (const platform of platforms)
         enabledFill: (await style(enabled)).background,
       }
       read[name] = look
-      if (platform === 'macos') {
-        expect(look.switch, name).toBe(1)
-        expect(look.thumb, name).toBe(1)
-        expect(look.fill, name).toBe(look.enabledFill)
-        expect(look.track, name).toBeCloseTo(0.7 * look.enabledTrack, 2)
-      } else {
-        expect(look.switch, name).toBeCloseTo(0.5, 3)
-        expect(look.track, name).toBe(look.enabledTrack)
-      }
+      expect(look.switch, name).toBeCloseTo(0.5, 3)
+      expect(look.track, name).toBe(look.enabledTrack)
     }
     evidence[`toggle/${platform}`] = read
   })
@@ -309,7 +302,7 @@ const settings = {
     radius: 12,
     heading: [13, 700],
     switches: [
-      [36, 16, 21, 14, 1, 1],
+      [54, 24, 32, 20, 2, 2],
       [54, 24, 32, 20, 2, 2],
     ],
     circle: true,
@@ -409,7 +402,7 @@ test('7. every disabled control fades to 0.4', async ({ page }) => {
   }
   const read: Record<string, number> = {}
   for (const [name, locator] of Object.entries(faded)) read[name] = await shown(locator)
-  // The Mac's slider keeps its track and thumb, its fill turned from the accent to a grey.
+  // The Mac's slider, iOS's, at 0.5 whole, its fill the accent still.
   const slider = page.getByRole('slider', { name: 'Locked level' }),
     fill = await style(slider.locator('.meniscus-glass-slider-track > span')),
     accent = await style(
@@ -419,8 +412,8 @@ test('7. every disabled control fades to 0.4', async ({ page }) => {
     )
   evidence.disabled = { ...read, slider: await shown(slider), fill: fill.background }
   expect(read).toEqual(Object.fromEntries(Object.keys(faded).map((name) => [name, 0.4])))
-  expect(await shown(slider)).toBe(1)
-  expect(fill.background).not.toBe(accent.background)
+  expect(await shown(slider)).toBe(0.5)
+  expect(fill.background).toBe(accent.background)
   const locked = page.getByLabel('Locked mode', { exact: true })
   expect(await shown(locked)).toBe(1)
   expect((await rgba(page, (await style(locked)).colour))[3]).toBe(0.26)

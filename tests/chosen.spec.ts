@@ -1,39 +1,38 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { colourless } from '../src/material.js'
 import { materials } from '../src/materials.js'
 import { carried, open, pixel } from './helpers.js'
 
 /*
- * The looks a Mac app may take from iOS (src/react/platform.ts GlassLooks) and the fixes the same
- * change made to what a Mac app draws, on the components page's `looks` case. Failure cases,
- * written before the code:
- *   1. without GlassLooks a control is not its platform's own: on either platform a segmented
- *      control, a switch, a slider or a sidebar marks a `data-look` other than its
- *      `data-platform`, or the Mac's switch in a group of settings is not its small one (36 by 16);
- *   2. a look chosen leaks: choosing the segmented control's look changes another control's, or
- *      the segmented control's `data-platform` is no longer the Mac's;
- *   3. iOS's segmented control in a Mac app is not iOS's at the Mac's density: not a capsule 28
- *      tall; its track over grey 30 other than iOS's fill (118, 118, 128 at 0.12; 0.24 dark); its
- *      selection not a chip 2pt in, white (light) or [237, 237, 247] at 0.29 over the track
- *      (dark); its selected label not the text's colour, semibold, 13pt; held, its thumb not
- *      iOS's glass (`ios.lens`);
- *   4. iOS's switch in a Mac app is not iOS's at the Mac's density: not 54 by 24 with a 32 by 20
- *      thumb 2pt in, alone and in a group of settings alike; off, its track over grey 128 other
- *      than iOS's (0, 0, 10 at 0.16; 240, 240, 255 at 0.28 dark); on, its track not iOS's green or
- *      its thumb not 2pt from the end; its thumb casting a shadow at rest (the Mac's darkens the
- *      backdrop below the track); held, its thumb not iOS's glass;
- *   5. iOS's slider in a Mac app is not iOS's at the Mac's density: its thumb at rest not a 32 by
- *      20 capsule, or not white in the dark (the Mac's is 237); its fill not the Mac's accent
+ * The four controls whose Mac look was chosen from iOS's (the owner's choice, 2026-12: their iOS
+ * look at the Mac's density is the Mac's default; no longer the Mac's native look) and the Mac's
+ * sidebar taken clearer, and the fixes made beside them, on the components page's `chosen` case.
+ * Failure cases, written before the code:
+ *   1. the temporary switch between the looks remains: `GlassLooks` is exported from
+ *      meniscus-glass/react, or a control marks a `data-look`;
+ *   2. iOS changes: on iOS the switch is not 63 by 28, the segmented control not 32 tall, the
+ *      slider's thumb not 37 by 24;
+ *   3. the Mac's segmented control is not iOS's at the Mac's density: not a capsule 28 tall; its
+ *      track over grey 30 other than iOS's fill (118, 118, 128 at 0.12; 0.24 dark); its selection
+ *      not a chip 2pt in, white (light) or [237, 237, 247] at 0.29 over the track (dark); its
+ *      selected label not the text's colour, semibold, 13pt; held, its thumb not iOS's glass
+ *      (`ios.lens`);
+ *   4. the Mac's switch is not iOS's at the Mac's density: not 54 by 24 with a 32 by 20 thumb 2pt
+ *      in, alone and in a group of settings alike (no small one); off, its track over grey 128
+ *      other than iOS's (0, 0, 10 at 0.16; 240, 240, 255 at 0.28 dark); on, its track not iOS's
+ *      green or its thumb not 2pt from the end; its thumb casting a shadow at rest (the old Mac
+ *      one darkened the backdrop below the track); held, its thumb not iOS's glass;
+ *   5. the Mac's slider is not iOS's at the Mac's density: its thumb at rest not a 32 by 20
+ *      capsule, or not white in the dark (the old Mac one was 237); its fill not the Mac's accent
  *      (iOS's own is lighter); held, its thumb not 50 by 32, or not iOS's glass
  *      (`ios.slider.lens`);
- *   6. iOS's sidebar selection in a Mac app is not the Mac's neutral one: the selected row over
- *      the sidebar not black at 0.08 (white at 0.16 dark) over an unselected row's face, or with
- *      any colour; its label not the text's colour (an unselected row's), or not semibold; its
- *      icon not the accent; its
- *      rows not the Mac's 32 tall;
- *   7. under GlassPlatform ios a look changes anything: every look named the Mac's, a control
- *      marks a `data-look` other than ios, or the switch is not iOS's 63 by 28;
+ *   6. the Mac's sidebar selection is not the Mac's neutral one: the selected row over the
+ *      sidebar not black at 0.08 (white at 0.16 dark) over an unselected row's face, or with any
+ *      colour; its label not the text's colour (an unselected row's), or not semibold; its icon
+ *      not the accent; its rows not the Mac's 32 tall;
+ *   7. the Mac's sidebar is not the clearer glass: beside the content it carries anything but a
+ *      pane's (`macos.pane`);
  *   8. a destructive button's glass passes its backdrop's colour: over a saturated red its face
  *      beside its label is not grey (its channels within 3 levels) in either appearance, while a
  *      secondary button's beside it is coloured; over grey 128 its face is not a secondary's; or
@@ -54,12 +53,12 @@ import { carried, open, pixel } from './helpers.js'
  *      measured once beside the A/B: docs/controls.md): with a longer option not chosen, its
  *      value's end lies more than 2 points off 11.5 before its chevrons' circle (the native's ink
  *      13), or its width does not follow the choice.
- * What each case reads is written as the test's output (looks.json), with a screenshot of the
- * case in each look and appearance.
+ * What each case reads is written as the test's output (chosen.json), with a screenshot of the
+ * case in each appearance.
  */
 const evidence: Record<string, unknown> = {}
 test.afterAll(async () => {
-  await writeFile(test.info().outputPath('looks.json'), JSON.stringify(evidence, null, 2) + '\n')
+  await writeFile(test.info().outputPath('chosen.json'), JSON.stringify(evidence, null, 2) + '\n')
 })
 
 const themes = ['light', 'dark'] as const
@@ -94,15 +93,6 @@ const controls = (page: Page) => ({
   slider: page.getByRole('slider', { name: 'Level' }),
   sidebar: page.getByRole('navigation', { name: 'Places' }),
 })
-const marks = async (page: Page) =>
-  Object.fromEntries(
-    await Promise.all(
-      Object.entries(controls(page)).map(async ([name, control]) => [
-        name,
-        [await control.getAttribute('data-platform'), await control.getAttribute('data-look')],
-      ]),
-    ),
-  ) as Record<string, [string, string]>
 // A thumb held down: its glass, as it carries it, against `material` laid at its size.
 async function heldGlass(
   page: Page,
@@ -118,37 +108,40 @@ async function heldGlass(
   return read.shown.filter === read.meant.filter
 }
 
-test('1–2. without GlassLooks each control is its platform’s; a look chosen is that control’s alone', async ({
-  page,
-}) => {
+test('1–2. the switch between looks is gone; iOS is as it was', async ({ page }) => {
   const read: Record<string, unknown> = {}
+  const index = await readFile(new URL('../src/react/index.ts', import.meta.url), 'utf8')
+  read.exported = /\bGlassLooks\b/.test(index)
+  expect(read.exported, 'GlassLooks exported').toBe(false)
   for (const platform of ['macos', 'ios'] as const) {
-    await open(page, 'looks', { platform })
-    read[platform] = await marks(page)
-    for (const [name, [drawn, look]] of Object.entries(read[platform] as Record<string, string[]>))
-      expect([drawn, look], name).toEqual([platform, platform])
+    await open(page, 'chosen', { platform })
+    read[platform] = await page.locator('[data-look]').count()
+    expect(read[platform], `data-look on ${platform}`).toBe(0)
   }
-  await open(page, 'looks', { platform: 'macos' })
-  const grouped = await box(controls(page).grouped)
-  read.grouped = [grouped.width, grouped.height]
-  expect(read.grouped, 'the Mac’s small switch in a group').toEqual([36, 16])
-  await open(page, 'looks', { platform: 'macos', extra: 'looks=segmented' })
-  read.chosen = await marks(page)
-  expect(read.chosen).toEqual({
-    segmented: ['macos', 'ios'],
-    switch: ['macos', 'macos'],
-    grouped: ['macos', 'macos'],
-    slider: ['macos', 'macos'],
-    sidebar: ['macos', 'macos'],
-  })
-  evidence.marks = read
+  // On iOS (the page as last opened): the switch, the segmented control and the slider's thumb.
+  const { switch: toggle, segmented, slider } = controls(page)
+  const sizes = {
+    switch: [(await box(toggle)).width, (await box(toggle)).height],
+    segmented: (await box(segmented)).height,
+    thumb: await slider
+      .locator('.meniscus-glass-slider-thumb')
+      .evaluate((element) => [
+        (element as HTMLElement).offsetWidth,
+        (element as HTMLElement).offsetHeight,
+      ]),
+  }
+  read.ios = sizes
+  evidence.switches = read
+  expect(sizes).toEqual({ switch: [63, 28], segmented: 32, thumb: [37, 24] })
 })
 
 for (const theme of themes)
-  test(`3. iOS's segmented control in a Mac app (${theme})`, async ({ page }) => {
-    await open(page, 'looks', { platform: 'macos', theme, extra: 'looks=segmented&grey=30' })
+  test(`3. the Mac's segmented control is iOS's at the Mac's density (${theme})`, async ({
+    page,
+  }) => {
+    await open(page, 'chosen', { platform: 'macos', theme, extra: 'grey=30' })
     await page.waitForTimeout(600)
-    await page.screenshot({ path: test.info().outputPath(`looks-ios-${theme}.png`) })
+    await page.screenshot({ path: test.info().outputPath(`chosen-${theme}.png`) })
     const segmented = controls(page).segmented,
       track = await box(segmented),
       day = await box(segmented.getByRole('radio', { name: 'Day' })),
@@ -194,9 +187,9 @@ for (const theme of themes)
   })
 
 for (const theme of themes)
-  test(`4. iOS's switch in a Mac app (${theme})`, async ({ page }) => {
+  test(`4. the Mac's switch is iOS's at the Mac's density (${theme})`, async ({ page }) => {
     const read: Record<string, unknown> = {}
-    await open(page, 'looks', { platform: 'macos', theme, extra: 'looks=switch&grey=128' })
+    await open(page, 'chosen', { platform: 'macos', theme, extra: 'grey=128' })
     await page.waitForTimeout(600)
     const { switch: alone, grouped } = controls(page)
     for (const [name, control] of [
@@ -222,7 +215,7 @@ for (const theme of themes)
       'ios.lens',
     )
 
-    await open(page, 'looks', { platform: 'macos', theme, extra: 'looks=switch&grey=128&on=true' })
+    await open(page, 'chosen', { platform: 'macos', theme, extra: 'grey=128&on=true' })
     await expect(alone).toHaveAttribute('aria-checked', 'true')
     await page.waitForTimeout(600)
     const on = await box(alone),
@@ -246,22 +239,9 @@ for (const theme of themes)
     expect(read.lens, 'held, iOS’s lens').toBe(true)
   })
 
-test('4. the Mac’s own switch casts its shadow below the track (what case 4 tells apart)', async ({
-  page,
-}) => {
-  await open(page, 'looks', { platform: 'macos', extra: 'grey=128' })
-  await page.waitForTimeout(600)
-  const alone = controls(page).switch,
-    outer = await box(alone),
-    thumb = await box(alone.locator('.meniscus-glass-toggle-thumb'))
-  const below = await pixel(page, thumb.x + thumb.width / 2, outer.y + outer.height + 3)
-  evidence['switch/mac-below'] = below
-  expect(Math.max(...below)).toBeLessThanOrEqual(126)
-})
-
 for (const theme of themes)
-  test(`5. iOS's slider in a Mac app (${theme})`, async ({ page }) => {
-    await open(page, 'looks', { platform: 'macos', theme, extra: 'looks=slider&grey=128' })
+  test(`5. the Mac's slider is iOS's at the Mac's density (${theme})`, async ({ page }) => {
+    await open(page, 'chosen', { platform: 'macos', theme, extra: 'grey=128' })
     await page.waitForTimeout(600)
     const slider = controls(page).slider,
       thumb = slider.locator('.meniscus-glass-slider-thumb'),
@@ -297,8 +277,8 @@ for (const theme of themes)
   })
 
 for (const theme of themes)
-  test(`6. iOS's sidebar selection in a Mac app (${theme})`, async ({ page }) => {
-    await open(page, 'looks', { platform: 'macos', theme, extra: 'looks=sidebar&grey=128' })
+  test(`6. the Mac's sidebar selection is neutral (${theme})`, async ({ page }) => {
+    await open(page, 'chosen', { platform: 'macos', theme, extra: 'grey=128' })
     await page.waitForTimeout(900)
     const sidebar = controls(page).sidebar,
       home = sidebar.getByRole('button', { name: 'Home' }),
@@ -325,17 +305,13 @@ for (const theme of themes)
     expect(read.icon).toBe(await colourOf(page, await token(page, '--accent')))
   })
 
-test('7. under GlassPlatform ios the looks change nothing', async ({ page }) => {
-  await open(page, 'looks', {
-    platform: 'ios',
-    extra: 'looks=segmented:macos,switch:macos,slider:macos,sidebar:macos',
-  })
-  const read = await marks(page),
-    toggle = await box(controls(page).switch)
-  evidence.ios = { read, switch: [toggle.width, toggle.height] }
-  for (const [name, [drawn, look]] of Object.entries(read))
-    expect([drawn, look], name).toEqual(['ios', 'ios'])
-  expect([toggle.width, toggle.height]).toEqual([63, 28])
+test('7. the Mac’s sidebar is the clearer pane glass', async ({ page }) => {
+  await open(page, 'chosen', { platform: 'macos' })
+  const sidebar = controls(page).sidebar
+  await expect(sidebar).toHaveAttribute('data-role', 'sidebar')
+  const read = await carried(sidebar, 'macos.pane')
+  evidence.sidebar = { blur: read.shown.blur }
+  expect(read.shown).toEqual(read.meant)
 })
 
 for (const theme of themes)
@@ -346,7 +322,7 @@ for (const theme of themes)
       return pixel(page, button.x + 8, button.y + button.height / 2)
     }
     for (const backdrop of ['rgb=200,40,40', 'grey=128']) {
-      await open(page, 'looks', { platform: 'macos', theme, extra: backdrop })
+      await open(page, 'chosen', { platform: 'macos', theme, extra: backdrop })
       await expect(page.getByRole('button', { name: 'Delete' })).toHaveAttribute(
         'data-refracting',
         'true',
@@ -369,7 +345,7 @@ for (const theme of themes)
   })
 
 test('8. a destructive button carries the control glass with no colour', async ({ page }) => {
-  await open(page, 'looks', { platform: 'macos' })
+  await open(page, 'chosen', { platform: 'macos' })
   const read = await carried(
     page.getByRole('button', { name: 'Delete' }),
     colourless(materials['macos.button']),
@@ -389,7 +365,7 @@ test('9. the thick tier in the dark is neutral', async ({ page }) => {
 })
 
 test('10. a slider in a group of settings lies on its label’s line', async ({ page }) => {
-  await open(page, 'looks', { platform: 'macos' })
+  await open(page, 'chosen', { platform: 'macos' })
   const row = page.locator('.meniscus-glass-settings-row').filter({ hasText: 'Blur' }),
     label = await box(row.locator('.meniscus-glass-settings-label')),
     track = await box(row.locator('.meniscus-glass-slider-track')),
@@ -482,7 +458,7 @@ for (const theme of themes)
   }) => {
     const read: Record<string, { width: number; gap: number }> = {}
     for (const route of ['short', 'long']) {
-      await open(page, 'looks', { platform: 'macos', theme, extra: `route=${route}` })
+      await open(page, 'chosen', { platform: 'macos', theme, extra: `route=${route}` })
       const select = page.getByRole('combobox', { name: 'Route' }),
         frame = await box(select.locator('..')),
         // Its value's end, as the text lies within the <select>: its width less its padding.

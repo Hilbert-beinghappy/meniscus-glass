@@ -97,7 +97,8 @@ test('the showcase: held controls, transparency, host tokens, a drop', async ({ 
   await page.waitForTimeout(800)
   await page.screenshot({ path: test.info().outputPath('showcase-light.png') })
 
-  // The Mac's switch, held, stays as it is.
+  // The Mac's switch (iOS's look, chosen for the Mac: docs/controls.md), held, turns to iOS's
+  // lens, and is no glass again once let go.
   const toggle = page.getByRole('switch', { name: 'Glass switch' }),
     thumb = toggle.locator('[data-glass="toggle"]')
   await expect(thumb).not.toHaveAttribute('data-refracting')
@@ -105,12 +106,12 @@ test('the showcase: held controls, transparency, host tokens, a drop', async ({ 
   await page.mouse.move(box.x + 10, box.y + box.height / 2)
   await page.mouse.down()
   await page.waitForTimeout(600)
-  await expect(thumb).not.toHaveAttribute('data-refracting')
+  await expect(thumb).toHaveAttribute('data-refracting', 'true')
   await page.mouse.up()
   await page.waitForTimeout(600)
   await expect(thumb).not.toHaveAttribute('data-refracting')
 
-  // The press was a click: the switch is on, filled with the host's accent.
+  // The press was a click: the switch is on, iOS's green (#34c759), not the host's accent.
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
   await page.waitForTimeout(600)
   const fill = await toggle.evaluate((element) => getComputedStyle(element).backgroundColor)
@@ -120,7 +121,7 @@ test('the showcase: held controls, transparency, host tokens, a drop', async ({ 
     .match(/[\d.]+/g)!
     .slice(0, 3)
     .map((value) => Math.round(Number(value) * (fill.startsWith('color(') ? 255 : 1)))
-  expect(levels).toEqual([214, 58, 120])
+  expect(levels).toEqual([52, 199, 89])
 
   // A drop enters clipped to its contour and lands as a pane.
   await page.getByRole('button', { name: 'Drop a bubble' }).click()
