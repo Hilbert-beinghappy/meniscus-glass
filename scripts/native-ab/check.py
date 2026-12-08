@@ -119,15 +119,28 @@ ASSERTIONS = [
     ("macos ios", r"picker\.segmented(\.disabled)?|press\.segmented", "base", ["width", "height"], 1,
      BOTH, FLAT, "segmented control: size"),
     # A sheet and an alert. The Mac's: opaque, the window behind lightened (light) or darkened
-    # (dark). iOS's: 386 wide with a 43 corner, the page dimmed, a shadow.
+    # (dark); laid out as the Mac's are, which their size holds (a sheet's height, an alert's
+    # 260 by 122). iOS's: 386 wide with a 43 corner, the page dimmed, a shadow; its confirmation
+    # dialog (a popover in the middle) is the same glass with the same shadow over the page left
+    # as it is.
     ("macos", r"sheet|alert", None, ["body.deltaE"], 3, BOTH, FLAT, "Mac sheet: opaque"),
-    ("macos ios", r"sheet|alert", None, ["scrim"], 10, BOTH, ALL, "sheet: what lies behind"),
-    ("ios", r"sheet|alert", None, ["width", "height"], 1, BOTH, FLAT, "iOS sheet: size"),
-    ("ios", r"sheet|alert", None, ["body.deltaE"], 5, BOTH, FLAT, "iOS sheet: body"),
-    ("ios", r"sheet|alert", None, ["shadow.depth"], 8, BOTH, FLAT, "iOS sheet: shadow"),
-    # Menus: the Mac's 173 wide with an 18 corner, no dark hairline; iOS's 250 wide.
+    ("macos", r"sheet|alert", None, ["width", "height"], 1, BOTH, FLAT, "Mac sheet: size"),
+    ("macos ios", r"sheet|alert|dialog", None, ["scrim"], 10, BOTH, ALL,
+     "sheet: what lies behind"),
+    ("ios", r"sheet|alert|dialog", None, ["width", "height"], 1, BOTH, FLAT, "iOS sheet: size"),
+    ("ios", r"sheet|alert|dialog", None, ["body.deltaE"], 5, BOTH, FLAT, "iOS sheet: body"),
+    ("ios", r"sheet|alert|dialog", None, ["shadow.depth"], 8, BOTH, FLAT, "iOS sheet: shadow"),
+    # Menus: the Mac's 173 wide (NSMenu's columns: the text and the shortcut each as wide as its
+    # widest), no dark hairline; iOS's 250 wide; each its glass's body. Dark over the flat grey
+    # the Mac's menu lies within a few levels of it (123 over 128): its shape is not read there
+    # (no radius; the body taken from its label). Its dark corner is not held (over the picture the
+    # native corner reads 12 to 16 as what lies behind it changes); its dark body is held over the
+    # picture, where it is read.
     ("macos ios", r"menu", "menu", ["width"], 1, BOTH, FLAT, "menu: width"),
-    ("macos", r"menu", "menu", ["radius"], 1, BOTH, FLAT, "Mac menu: corner"),
+    ("macos", r"menu", "menu", ["radius"], 1, LIGHT, FLAT, "Mac menu: corner"),
+    ("macos", r"menu", "menu", ["body.deltaE"], 4, LIGHT, FLAT, "Mac menu: body"),
+    ("macos", r"menu", "menu", ["body.deltaE"], 4, DARK, ("picture",), "Mac menu, dark: body"),
+    ("ios", r"menu", "menu", ["body.deltaE"], 4, BOTH, FLAT, "iOS menu: body"),
     # A slider's track is seen end to end.
     ("macos ios", r"slider(\.disabled)?|press\.slider", "base", ["width"], 1, BOTH, FLAT,
      "slider: whole track"),
