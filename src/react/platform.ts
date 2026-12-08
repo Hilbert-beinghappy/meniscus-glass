@@ -13,10 +13,13 @@ export type LookControl = 'segmented' | 'switch' | 'slider' | 'sidebar'
 export type Looks = Partial<Record<LookControl, Platform>>
 
 /**
- * The controls below that a Mac app draws as iOS does (`<GlassLooks value={{ segmented: 'ios'
- * }}>`): each takes iOS's shape, fills, selection and shadow, and its held thumb iOS's glass, at
- * the Mac's density (its height and its 13pt type, docs/controls.md); its accent and text stay the
- * Mac's. Under GlassPlatform ios every control is iOS's already, and the looks change nothing.
+ * Temporary, not a public feature: while it is chosen which of the two looks each of these
+ * controls takes on the Mac (docs/controls.md), the controls below drawn as iOS does
+ * (`<GlassLooks value={{ segmented: 'ios' }}>`), for the sheets to choose from. Each takes iOS's
+ * shape, fills, selection and shadow, and its held thumb iOS's glass, at the Mac's density (its
+ * height and its 13pt type); its accent and text stay the Mac's. Under GlassPlatform ios every
+ * control is iOS's already, and the looks change nothing. Once chosen, the Mac's default takes the
+ * look chosen and this goes.
  */
 export const GlassLooks = createContext<Looks>({})
 
