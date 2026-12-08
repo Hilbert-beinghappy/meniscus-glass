@@ -169,12 +169,36 @@ export const macos = {
   /*
    * A menu an app opens in its window (SwiftUI's `Menu` on macOS 27, read off the native A/B:
    * scripts/native-ab): the menu's glass with no hairline outside it, the window's grey running
-   * straight into its lit rim, in either appearance. Its shadow is the menu's, measured live: the
-   * A/B's capture shows none below it, nor below a sheet or an alert, so it is taken to leave out
-   * what a window casts.
+   * straight into its rim, in either appearance. That rim is lit less than a menu's and only on
+   * top and bottom: its outermost pixel, fitted over grey 128 and the picture (faces 203 and 237
+   * light, 123 and 141 dark), light +20 and +12, dark +30 and +27; then light +4, +2, +1, dark +6,
+   * +3, +2, +1; nothing down its sides. Its shadow is the menu's, measured live: the A/B's capture
+   * shows none below it, nor below a sheet or an alert, so it is taken to leave out what a window
+   * casts.
    */
   'macos.menu.app': {
     ...menu,
+    rim: rim({
+      light: vertical(
+        [0.233, 66.8],
+        [0, 0],
+        [
+          [0, 4],
+          [0, 2],
+          [0, 1],
+        ],
+      ),
+      dark: vertical(
+        [0.114, 43.5],
+        [0, 0],
+        [
+          [0, 6],
+          [0, 3],
+          [0, 2],
+          [0, 1],
+        ],
+      ),
+    }),
     outside: {
       light: { shadow: { y: 2, blur: 6, opacity: 0.18 } },
       dark: { shadow: { y: 2, blur: 6, opacity: 0.2 } },
