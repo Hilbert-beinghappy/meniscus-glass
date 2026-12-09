@@ -15,7 +15,8 @@ import { carried, open, pixel } from './helpers.js'
  *      slider's thumb not 37 by 24;
  *   3. the Mac's segmented control is not iOS's at the Mac's density: not a capsule 28 tall; its
  *      track over grey 30 other than iOS's fill (118, 118, 128 at 0.12; 0.24 dark); its selection
- *      not a chip 2pt in, white (light) or [237, 237, 247] at 0.29 over the track (dark); its
+ *      not a chip 2pt in, white (light) or [237, 237, 247] at 0.4 over the track (dark: as
+ *      distinct as iOS's with Increase Contrast, tests/legible.spec.ts); its
  *      selected label not the text's colour, semibold, 13pt; held, its thumb not iOS's glass
  *      (`ios.lens`);
  *   4. the Mac's switch is not iOS's at the Mac's density: not 54 by 24 with a 32 by 20 thumb 2pt
@@ -177,7 +178,7 @@ for (const theme of themes)
     // 2pt in from the segment as the layout rounds it (offsetLeft, offsetWidth), within half a point.
     for (const [k, meant] of [2, 2, 4, 24].entries())
       expect(Math.abs(read.chip[k]! - meant), `chip ${read.chip}`).toBeLessThanOrEqual(0.5)
-    const face = theme === 'dark' ? over([237, 237, 247], 0.29, fill) : [255, 255, 255]
+    const face = theme === 'dark' ? over([237, 237, 247], 0.4, fill) : [255, 255, 255]
     expect(near(read.face, face), `chip ${read.face} ≈ ${face}`).toBe(true)
     expect(read.label).toEqual({
       colour: await colourOf(page, await token(page, '--text-primary')),

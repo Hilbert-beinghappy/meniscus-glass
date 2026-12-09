@@ -151,6 +151,14 @@
   --seg-chip: rgb(237 237 247 / 0.29);
   --seg-track: rgb(118 118 128 / 0.24);
 }
+/* The Mac's dark selection, over a host's picture, as distinct from its track as iOS's with
+   Increase Contrast is ((237, 237, 247) at 0.37: 1.71:1 over grey 128, 2.24 and 2.08 over Yuki
+   Desktop's berry red and green, measured: scripts/native-ab; iOS's own 0.29 keeps 1.54, 1.92,
+   1.83): the least (in steps of 0.05) that holds those. Its label keeps 2.06:1 on it over grey
+   128 (2.41 before). */
+[data-theme='dark'] .meniscus-glass-segment[data-platform='macos'] {
+  --seg-chip: rgb(237 237 247 / 0.4);
+}
 .meniscus-glass-segment[data-platform='macos'] {
   height: 28px;
 }
