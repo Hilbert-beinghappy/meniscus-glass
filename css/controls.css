@@ -281,7 +281,10 @@
 /*
  * A slider, iOS's on either platform (measured: scripts/native-ab; the Mac's chosen from iOS's
  * look: docs/controls.md): a 6pt track, the accent up to the thumb's centre. The track beyond it
- * is seen as iOS's is: black at 0.09 (115 over grey 128), white at 0.1 dark (140).
+ * is seen as iOS's is: black at 0.09 (115 over grey 128), white at 0.1 dark (140). iOS's keeps
+ * 1.25:1 against the white row it lies on (1.34 against the dark one) but 1.17–1.29 over grey or
+ * Yuki Desktop's berry; the Mac's, over a host's picture, is black at 0.15 and white at 0.2, the
+ * least (in steps of 0.05) that keeps those over grey 128 and the berry (docs/controls.md).
  */
 .meniscus-glass-slider {
   --slider-track: rgb(0 0 0 / 0.09);
@@ -296,6 +299,12 @@
 }
 [data-theme='dark'] .meniscus-glass-slider {
   --slider-track: rgb(255 255 255 / 0.1);
+}
+.meniscus-glass-slider[data-platform='macos'] {
+  --slider-track: rgb(0 0 0 / 0.15);
+}
+[data-theme='dark'] .meniscus-glass-slider[data-platform='macos'] {
+  --slider-track: rgb(255 255 255 / 0.2);
 }
 .meniscus-glass-slider-track {
   position: absolute;
