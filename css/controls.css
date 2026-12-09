@@ -17,9 +17,15 @@
   --separator: rgba(20, 30, 50, 0.1);
   --fill-control: rgba(20, 34, 64, 0.065);
   --fill-bordered: rgb(0 0 0 / 0.06);
-  /* A switch's track when off, iOS's (measured over grey 128: scripts/native-ab): (108, 108,
-     110). */
-  --toggle-off: rgb(0 0 10 / 0.16);
+  /* A switch's track when off. iOS's (`--toggle-off-ios`) is its tertiary label's colour,
+     (60, 60, 67) at 0.3: (108, 108, 110) over grey 128, (176, 59, 63) over Yuki Desktop's berry
+     red (fitted over five backdrops within 0.3 levels, measured: scripts/native-ab). That keeps
+     1.73:1 against the white row iOS lays it on, but only 1.33–1.38 over grey or the berry; the
+     Mac's, laid over a host's picture, is the same colour at 0.6, the least opacity (in steps of
+     0.05) that keeps 1.73 over grey 128 and the berry (docs/controls.md); over white it is
+     (138, 138, 142), darker than iOS's (196, 196, 199). */
+  --toggle-off: rgb(60 60 67 / 0.6);
+  --toggle-off-ios: rgb(60 60 67 / 0.3);
   --fill-selected: rgb(20 34 64 / 0.08);
   /* The Mac's selected row where its list is not focused (macOS 27's sidebar, measured once
      beside the A/B: docs/controls.md): black at 0.08 over the sidebar, white at 0.16 dark. */
@@ -67,8 +73,9 @@
   --separator: rgba(255, 255, 255, 0.1);
   --fill-control: rgba(255, 255, 255, 0.09);
   --fill-bordered: rgb(255 255 255 / 0.09);
-  /* (160, 160, 163). */
+  /* (160, 160, 163) over grey 128, the Mac's as iOS's. */
   --toggle-off: rgb(240 240 255 / 0.28);
+  --toggle-off-ios: rgb(240 240 255 / 0.28);
   --fill-selected: rgb(255 255 255 / 0.12);
   --fill-selected-neutral: rgb(255 255 255 / 0.16);
   --tab-chip: rgb(0 0 0 / 0.24);
@@ -96,10 +103,11 @@
 }
 /* iOS's text drawn as iOS draws it, its strokes not thickened (Chromium's font smoothing on macOS
    widens a 17pt stroke about 0.25pt over iOS's own; the Mac's own text is smoothed as Chromium's
-   is: scripts/native-ab), and its accent iOS's own, at no specificity. */
+   is: scripts/native-ab), and its accent and its switch's track iOS's own, at no specificity. */
 :where([data-platform='ios']) {
   -webkit-font-smoothing: antialiased;
   --accent: var(--accent-ios);
+  --toggle-off: var(--toggle-off-ios);
 }
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */

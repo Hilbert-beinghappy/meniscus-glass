@@ -20,7 +20,8 @@ import { carried, open, pixel } from './helpers.js'
  *      (`ios.lens`);
  *   4. the Mac's switch is not iOS's at the Mac's density: not 54 by 24 with a 32 by 20 thumb 2pt
  *      in, alone and in a group of settings alike (no small one); off, its track over grey 128
- *      other than iOS's (0, 0, 10 at 0.16; 240, 240, 255 at 0.28 dark); on, its track not iOS's
+ *      other than iOS's colour (60, 60, 67) at 0.6, as legible over a picture as iOS's is on its
+ *      row (tests/legible.spec.ts), or iOS's (240, 240, 255 at 0.28) dark; on, its track not iOS's
  *      green or its thumb not 2pt from the end; its thumb casting a shadow at rest (the old Mac
  *      one darkened the backdrop below the track); held, its thumb not iOS's glass;
  *   5. the Mac's slider is not iOS's at the Mac's density: its thumb at rest not a 32 by 20
@@ -227,7 +228,7 @@ for (const theme of themes)
     const track =
       theme === 'dark'
         ? over([240, 240, 255], 0.28, [128, 128, 128])
-        : over([0, 0, 10], 0.16, [128, 128, 128])
+        : over([60, 60, 67], 0.6, [128, 128, 128])
     expect(near(read.off as number[], track), `off ${read.off} ≈ ${track}`).toBe(true)
     expect(
       near(read.below as number[], [128, 128, 128], 1),
