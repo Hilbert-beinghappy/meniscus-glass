@@ -5,6 +5,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { colourless, type Material } from '../material.js'
+import { materials, type MaterialId } from '../materials.js'
+import { materialFor } from '../roles.js'
 import { setRef, usePress } from './hooks.js'
 import { GlassPlatform } from './platform.js'
 import { classes, Glass, type Surface } from './surfaces.js'
@@ -18,10 +21,11 @@ export type ButtonKind = 'round' | 'capsule' | 'toolbar'
 /**
  * The platform's button styles (SwiftUI's on macOS 27 and iOS 27): secondary, the glass alone
  * (`.glass`); primary, the accent with a white label (`.glassProminent`), disabled the glass alone;
- * destructive, the glass with its label in the danger colour; plain and borderless, never glass,
- * the label alone in the text's colour (`.plain`, AppKit's borderless: a message's actions on a
- * frost that comes and goes); bordered, never glass, a faint fill under the label (`.bordered`);
- * borderedProminent, never glass, the accent under a white label (`.borderedProminent`).
+ * destructive, the glass passing none of its backdrop's colour, its label in the danger colour;
+ * plain and borderless, never glass, the label alone in the text's colour (`.plain`, AppKit's
+ * borderless: a message's actions on a frost that comes and goes); bordered, never glass, a faint
+ * fill under the label (`.bordered`); borderedProminent, never glass, the accent under a white
+ * label (`.borderedProminent`).
  */
 export type ButtonVariant =
   | 'primary'
@@ -41,6 +45,17 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role'> 
     /** Busy: disabled and `aria-busy`, a spinner beside its label; a host's own `aria-busy` stays. */
     loading?: boolean
   }
+
+/*
+ * A destructive button's glass passes none of what lies behind it, only its light: its red label
+ * then never lies on a picture's own red (a berry's, through the Dock's clear glass) but on grey,
+ * as a menu's and an alert's red labels lie on their frosted glass.
+ */
+const neutrals = new Map<MaterialId, Material>()
+const neutral = (id: MaterialId) => {
+  if (!neutrals.has(id)) neutrals.set(id, colourless(materials[id]))
+  return neutrals.get(id)!
+}
 
 /**
  * A button of glass, the `control` role's unless given another (`control.round` over a
@@ -66,8 +81,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
-  const glassy = variant === 'primary' || variant === 'secondary' || variant === 'destructive'
-  const glass = useGlass<HTMLButtonElement>({ role, material, drawnOnGlass: true }, glassy),
+  const glassy = variant === 'primary' || variant === 'secondary' || variant === 'destructive',
+    platform = useContext(GlassPlatform),
+    own = materialFor(role, platform)
+  const glass = useGlass<HTMLButtonElement>(
+      {
+        role,
+        material:
+          material ?? (variant === 'destructive' && own !== undefined ? neutral(own) : undefined),
+        drawnOnGlass: true,
+      },
+      glassy,
+    ),
     press = usePress<HTMLButtonElement>(kind === 'round' ? 'compact' : 'command')
   return (
     <button

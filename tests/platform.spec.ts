@@ -17,21 +17,21 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *      object, carries anything else on either platform;
  *   5. Glass is not the element asked for: `as="nav"` renders another element, or its ARIA role,
  *      id or label are lost, or its content is not inside it;
- *   6. a held thumb is not its platform's: on iOS a switch's or a segmented control's thumb, held,
- *      does not carry `thumb`'s material (ios.lens, in one pass: its colours do not part); on
- *      macOS it turns to glass at all (AppKit's stay as they are, measured: scripts/native-ab); a
- *      slider's does not carry `thumb.slider`'s; or a switch given a material carries anything
- *      else, or stays plain on macOS;
+ *   6. a held thumb is not iOS's on either platform (the Mac's chosen from iOS's look:
+ *      docs/controls.md): a switch's or a segmented control's thumb, held, does not carry
+ *      `thumb`'s material (ios.lens, in one pass: its colours do not part); a slider's does not
+ *      carry `thumb.slider`'s (ios.slider.lens); or a switch given a material (macos.lens) carries
+ *      anything else;
  *   7. a switch is not its platform's size (measured: scripts/native-ab): on iOS other than 63×28
  *      with a 37×24 thumb, on macOS other than 54×24 with a 32×20 one; or, on, its thumb does not
  *      travel to 2pt from the track's end;
  *   8. iOS's segmented selection at rest is not its chip (measured): light, its middle is not
  *      white over any backdrop; dark, not 0.29 of [237, 237, 247] over the track's 0.24 of
  *      [118, 118, 128] over the backdrop; or it is glass (`data-refracting`) at rest;
- *   9. a slider is not its platform's (measured: scripts/native-ab), or loses its motion: its
- *      thumb at rest is other than iOS's 37×24 capsule or the Mac's 20×16 one; grabbed 3pt off its
- *      middle, the value jumps, or the thumb is other than iOS's 59×38 capsule or the Mac's 29×24
- *      with a 10.5pt corner, or not swollen about its middle; held, the track moves or changes size,
+ *   9. a slider is not its platform's (measured: scripts/native-ab; the Mac's iOS's at the Mac's
+ *      density), or loses its motion: its thumb at rest is other than iOS's 37×24 capsule or the
+ *      Mac's 32×20 one; grabbed 3pt off its middle, the value jumps, or the thumb is other than
+ *      iOS's 59×38 capsule or the Mac's 50×32 one, or not swollen about its middle; held, the track moves or changes size,
  *      or its fill does not end at the thumb's middle; dragged quickly, the thumb does not stretch
  *      along the drag (wider and shorter than held); pulled 40pt past the right end, the value is
  *      not the maximum or the thumb does not follow a little way (its middle 1 to 12pt past where
@@ -92,8 +92,7 @@ test('5. Glass is the element asked for', async ({ page }) => {
   await expectRole(nav, 'sidebar', 'ios')
 })
 
-// Holds the control at (x, y) until its thumb refracts, and reads what the thumb carries; where
-// the role names no glass, what the thumb holds once its press has risen in.
+// Holds the control at (x, y) until its thumb refracts, and reads what the thumb carries.
 async function held(
   page: Page,
   x: number,
@@ -105,16 +104,7 @@ async function held(
   await page.mouse.move(x, y)
   await page.mouse.down()
   const glass = page.locator(thumb),
-    material = roles[role][platform]
-  if (!material) {
-    await page.waitForTimeout(600)
-    const plain = await glass.evaluate((element) => ({
-      refracting: element.hasAttribute('data-refracting'),
-      refract: (element as HTMLElement).style.getPropertyValue('--refract'),
-    }))
-    await page.mouse.up()
-    return { plain }
-  }
+    material = roles[role][platform]!
   const read = await carried(glass, material, { images: false })
   const passes = await glass.evaluate((element) => {
     const id = (element as HTMLElement).style.getPropertyValue('--refract').match(/#([^)]+)\)/)![1]!
@@ -155,12 +145,8 @@ for (const platform of ['ios', 'macos'] as const)
       ['switch', t],
       ['segmented', s],
     ] as const) {
-      expect('plain' in read, `${name}: plain while held`).toBe(platform === 'macos')
-      if ('plain' in read) expect(read.plain, name).toEqual({ refracting: false, refract: '' })
-      else {
-        expect(read.shown.filter, name).toBe(read.meant.filter)
-        expect(read.passes, name).toBe(1)
-      }
+      expect(read.shown.filter, name).toBe(read.meant.filter)
+      expect(read.passes, name).toBe(1)
     }
 
     const slider = page.getByRole('slider', { name: 'Level' }),
@@ -173,13 +159,12 @@ for (const platform of ['ios', 'macos'] as const)
       platform,
       'thumb.slider',
     )
-    if ('plain' in l) throw new Error('a held slider thumb is glass on either platform')
     expect(l.shown.filter, 'slider').toBe(l.meant.filter)
     result.slider = l.passes
     await page.waitForTimeout(600)
 
-    // Given a material, the switch carries it: the other platform's thumb.
-    const other = platform === 'ios' ? 'macos.lens' : 'ios.lens'
+    // Given a material, the switch carries it: the Mac's own lens of old.
+    const other = 'macos.lens'
     const box = (await page.getByRole('switch', { name: 'Override switch' }).boundingBox())!
     await page.mouse.move(box.x + 10, box.y + box.height / 2)
     await page.mouse.down()
@@ -246,7 +231,7 @@ for (const platform of ['ios', 'macos'] as const)
   test(`9. the slider is the ${platform}'s, held and dragged`, async ({ page }) => {
     const sizes = {
       ios: { rest: [37, 24, 12], held: [59, 38, 19] },
-      macos: { rest: [20, 16, 8], held: [29, 24, 10.5] },
+      macos: { rest: [32, 20, 10], held: [50, 32, 16] },
     }[platform]
     await open(page, 'controls', { platform })
     const slider = page.getByRole('slider', { name: 'Level' }),

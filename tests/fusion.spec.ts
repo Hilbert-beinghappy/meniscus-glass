@@ -31,8 +31,10 @@ import { writeFile } from 'node:fs/promises'
  *   8. the glass and its members go out of step: at any frame of a split the shapes the plate shows
  *      differ from the members' drawn boxes by more than 0.5pt, or a frame waits more than 50ms
  *      (a map painted while it plays);
- *   9. a member's content is filtered: its opaque label differs from the same label once the group
- *      is disposed;
+ *   9. a member's content is filtered: the device pixels its opaque label wholly covers differ from
+ *      the same pixels once the group is disposed (text drawn in greyscale, as the Mac draws it:
+ *      Chromium on Linux draws text in a layer over glass in greyscale and in the page's own layer
+ *      by subpixel, which tells layers apart, not filters);
  *  10. the plate takes the pointer: the middle of a bridge does not hit the group's own element,
  *      or a member's middle does not hit the member;
  *  11. it degrades wrong: with `data-opaque="true"` the plate keeps a backdrop filter; without GPU
@@ -60,7 +62,8 @@ const evidence: Record<string, unknown> = {}
 test.afterAll(async () => {
   await writeFile(test.info().outputPath('fusion.json'), JSON.stringify(evidence, null, 2) + '\n')
 })
-test.use({ deviceScaleFactor: 2 })
+// Text in greyscale, as on the Mac (9).
+test.use({ deviceScaleFactor: 2, launchOptions: { args: ['--disable-lcd-text'] } })
 
 const x0 = 100,
   y0 = 100,
@@ -426,14 +429,29 @@ test('8. a split plays its glass and its members in step', async ({ page }) => {
 
 test("9. a member's label is not filtered", async ({ page }) => {
   await open(page, { gap: 0.3 * spacing, backdrop: 'picture', label: 1 })
-  const box = await page.locator('.label').boundingBox()
-  const shot = () => page.screenshot({ clip: box!, scale: 'device' })
-  const withGlass = await shot()
+  const box = (await page.locator('.label').boundingBox())!
+  // The device pixels the label wholly covers, read from a shot of the whole glass: a shot clipped
+  // to the label alone is drawn without the glass, even glass laid over it.
+  const label = async () => {
+    const { data, width, scale } = await pixels(page)
+    const left = Math.ceil((box.x - clip.x) * scale),
+      right = Math.floor((box.x + box.width - clip.x) * scale),
+      read: number[] = []
+    for (
+      let row = Math.ceil((box.y - clip.y) * scale);
+      row < Math.floor((box.y + box.height - clip.y) * scale);
+      row++
+    )
+      read.push(...data.slice((row * width + left) * 4, (row * width + right) * 4))
+    return read
+  }
+  const withGlass = await label()
   await page.evaluate(() => (window as unknown as { group: { dispose(): void } }).group.dispose())
   await page.waitForTimeout(100)
-  const without = await shot()
-  evidence.label = { box, same: withGlass.equals(without) }
-  expect(withGlass.equals(without)).toBe(true)
+  const without = await label()
+  const differing = withGlass.filter((value, index) => value !== without[index]).length
+  evidence.label = { box, values: withGlass.length, differing }
+  expect(differing).toBe(0)
 })
 
 test('10. the bridge passes the pointer through; a member takes it', async ({ page }) => {

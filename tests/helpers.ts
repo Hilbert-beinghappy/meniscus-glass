@@ -1,4 +1,5 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test'
+import type { Material } from '../src/material.js'
 import type { MaterialId } from '../src/materials.js'
 import { roles, type Platform, type Role } from '../src/roles.js'
 
@@ -15,7 +16,7 @@ export interface Signature {
 type Inspect = {
   inspect: {
     signature(element: HTMLElement, images?: boolean): Signature
-    probe(like: HTMLElement, material: MaterialId, images?: boolean): Promise<Signature>
+    probe(like: HTMLElement, material: MaterialId | Material, images?: boolean): Promise<Signature>
   }
 }
 
@@ -49,13 +50,14 @@ export async function open(
 }
 
 /**
- * What the glass carries and what a glass of `material` at its size carries; without `images`,
+ * What the glass carries and what a glass of `material` (an id, or a material itself) at its size
+ * carries; without `images`,
  * the maps and the sizes are set aside (a held control's maps are made for the size it is caught
  * at).
  */
 export async function carried(
   glass: Locator,
-  material: MaterialId,
+  material: MaterialId | Material,
   { images = true, settle = 900 } = {},
 ) {
   await expect(glass).toHaveAttribute('data-refracting', 'true', { timeout: 5000 })
@@ -68,7 +70,7 @@ export async function carried(
         shown: inspect.signature(element as HTMLElement, images as boolean),
         meant: await inspect.probe(
           element as HTMLElement,
-          material as MaterialId,
+          material as MaterialId | Material,
           images as boolean,
         ),
       }

@@ -1,18 +1,21 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
-import { expectRole, open, pixel } from './helpers.js'
+import { colourless } from '../src/material.js'
+import { materials } from '../src/materials.js'
+import { carried, expectRole, open, pixel } from './helpers.js'
 
 /*
  * What Yuki Desktop needs of the components to be drawn with nothing of its own (demo/components
  * cases variants, inputs, select, panels, pills, richmenu, commands, sidebar, roles). Failure
  * cases, written before the code:
  *   1. a Button does not pass on what a button takes: `aria-label` does not name it,
- *      `aria-pressed` does not select it (its content the accent), its ref is not the <button>,
+ *      `aria-pressed` does not select it (on the Mac its face the accent, its content the text's
+ *      colour), its ref is not the <button>,
  *      a className given replaces the package's, or `data-*` is dropped;
  *   2. a variant is not drawn as the platform draws it (scripts/native-ab): primary is not the
  *      accent as the prominent glass shows it (within 8 levels of it) under a white label (the
  *      Mac's a vibrant white, 225 or more in each channel); destructive is not the `control`
- *      glass untinted under a label in the danger colour; plain is glass or has a fill, or its
+ *      glass passing none of its backdrop's colour (colourless) under a label in the danger colour; plain is glass or has a fill, or its
  *      label is not the label colour (on the Mac the text's at 0.85, AppKit's labelColor);
  *      bordered prominent is glass, or not the accent under a white label; secondary is not the
  *      `control` glass;
@@ -109,12 +112,15 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
   await expect(bold).toHaveClass(/\bmeniscus-glass-button\b/)
   const selected = page.getByRole('button', { name: 'Pinned' })
   await expect(selected).toHaveAttribute('aria-pressed', 'true')
+  expect(await selected.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+    await colourOf(page, await token(page, '--accent')),
+  )
   expect(
     await selected
       .locator('> *')
       .first()
       .evaluate((element) => getComputedStyle(element).color),
-  ).toBe(await colourOf(page, await token(page, '--accent')))
+  ).toBe(await colourOf(page, await token(page, '--text-primary')))
 
   // 2.
   await expectRole(page.getByRole('button', { name: 'Cancel' }), 'control', 'macos')
@@ -132,7 +138,10 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
     face = await levels(page, read.primary as string)
   expect(Math.max(...face.map((level, k) => Math.abs(level - accent[k]!)))).toBeLessThanOrEqual(8)
   expect(Math.min(...(await levels(page, await colour('Save'))))).toBeGreaterThanOrEqual(225)
-  await expectRole(page.getByRole('button', { name: 'Delete', exact: true }), 'control', 'macos')
+  const destructive = page.getByRole('button', { name: 'Delete', exact: true })
+  await expect(destructive).toHaveAttribute('data-role', 'control')
+  const neutral = await carried(destructive, colourless(materials['macos.button']))
+  expect(neutral.shown).toEqual(neutral.meant)
   expect(read.destructive).toBe('rgba(0, 0, 0, 0)')
   expect(await colour('Delete')).toBe(await colourOf(page, await token(page, '--destructive')))
   const plain = page.getByRole('button', { name: 'Learn more' })

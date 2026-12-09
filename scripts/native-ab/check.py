@@ -8,8 +8,13 @@ over the flat backdrop unless it says otherwise. Fails (exit 1) on any assertion
 
     uv run scripts/native-ab/check.py <macos|ios> <results.json>
 
-Lengths are in points (1 px on the Mac's capture, 3 on iOS's), colours ΔE2000, edges and shadows
-in levels of luminance, scrims in levels of the page's mean change. The bounds sit above the
+A platform marked `~` (`macos~`) is one whose look of that control was chosen away from its
+own: the Mac's segmented control, switch, slider and sidebar take iOS's look and a clearer
+glass (docs/controls.md, "Mac 上取 iOS 样子的几项"). There the assertion is read and reported
+(AWAY), not held.
+
+Lengths are in points (1 px on the Mac's capture, 3 on iOS's), colours ΔE2000 (`body.L` the
+body's CIE L* alone), edges and shadows in levels of luminance, scrims in levels of the page's mean change. The bounds sit above the
 captures' noise floor (2 levels at most on the Mac, none on iOS): ΔE 3 is the least two captures of
 one flat colour differ by after the Mac's colour conversion, so a body of glass, which also carries
 its bend and the antialiased label's fringe, is held to 4 and an opaque one to 3.
@@ -108,19 +113,19 @@ ASSERTIONS = [
      "Mac held button: darker (light), lighter (dark)"),
     ("macos", r"press\.button\.glassProminent", "press.button.glassProminent", ["body.deltaE"], 6,
      BOTH, FLAT, "Mac held prominent button: darker (light), lighter (dark)"),
-    ("macos", r"press\.toggle\.switch", "press.toggle.switch", ["width", "height"], 1, BOTH, FLAT,
+    ("macos~", r"press\.toggle\.switch", "press.toggle.switch", ["width", "height"], 1, BOTH, FLAT,
      "Mac held switch: keeps its size"),
-    ("macos", r"press\.segmented", "press.segmented", ["width", "height"], 1, BOTH, FLAT,
+    ("macos~", r"press\.segmented", "press.segmented", ["width", "height"], 1, BOTH, FLAT,
      "Mac held segmented control: keeps its size"),
     # A switch: the Mac's 54 by 24 (the box a row taller, its thumb's shadow), iOS's 63 by 28; on,
     # the Mac's the accent ([18, 124, 250] dark, the platform's accent as its track shows it).
     ("macos ios", r"toggle\.switch\.(on|off|disabled)|press\.toggle\.switch", "base",
      ["width", "height"], 1, BOTH, FLAT, "switch: size"),
-    ("macos", r"toggle\.switch\.on", "base", ["ink.colour"], 3, BOTH, FLAT, "Mac switch: accent"),
+    ("macos~", r"toggle\.switch\.on", "base", ["ink.colour"], 3, BOTH, FLAT, "Mac switch: accent"),
     # A segmented control at rest: the Mac's 180 by 24, three 60pt segments; iOS's track too faint
     # to read (2 or 3 levels off the grey), so its box is its labels' span (416 at 3x, three 55pt
     # segments) by its chip's 28.
-    ("macos ios", r"picker\.segmented(\.disabled)?|press\.segmented", "base", ["width", "height"], 1,
+    ("macos~ ios", r"picker\.segmented(\.disabled)?|press\.segmented", "base", ["width", "height"], 1,
      BOTH, FLAT, "segmented control: size"),
     # A sheet and an alert. The Mac's: opaque, the window behind lightened (light) or darkened
     # (dark); laid out as the Mac's are, which their size holds (a sheet's height, an alert's
@@ -177,18 +182,18 @@ ASSERTIONS = [
     # a control within a slot): its height the small switch's row (36; a regular switch makes it
     # 38), its width in the light how far the small thumb's shadow reaches past the track (3,
     # where it is still 2 levels under the wash; the dark wash, 4 over the grey, hides it).
-    ("macos ios", r"form\.grouped", "base", ["width", "height"], 1, BOTH, FLAT, "form: size"),
+    ("macos~ ios", r"form\.grouped", "base", ["width", "height"], 1, BOTH, FLAT, "form: size"),
     ("macos ios", r"form\.grouped", "base", ["body.deltaE"], 4, BOTH, FLAT, "form: fill"),
     # The Mac's sidebar: all but opaque in the light.
-    ("macos", r"sidebar", "base", ["body.deltaE"], 4, BOTH, FLAT, "Mac sidebar: fill"),
+    ("macos~", r"sidebar", "base", ["body.deltaE"], 4, BOTH, FLAT, "Mac sidebar: fill"),
     # Its selected row: the accent, its label and icon white, the other rows' icons in the accent.
     # What the measure reads as a sidebar's ink (over 40 levels off its fill, away from its edges)
     # is mostly that row's fill: a faint fill reads as the labels' black or white instead (ΔE 40
     # and more). Dark, the platform's accent as it is (ΔE 0.4): held to 3. Light, the Mac's sidebar
     # draws its selection a little darker than the accent ((0, 106, 230) as read, against
     # (0, 118, 247)): held to 5.
-    ("macos", r"sidebar", "base", ["ink.colour"], 3, DARK, FLAT, "Mac sidebar: selected row"),
-    ("macos", r"sidebar", "base", ["ink.colour"], 5, LIGHT, FLAT,
+    ("macos~", r"sidebar", "base", ["ink.colour"], 3, DARK, FLAT, "Mac sidebar: selected row"),
+    ("macos~", r"sidebar", "base", ["ink.colour"], 5, LIGHT, FLAT,
      "Mac sidebar, light: selected row"),
     # The Mac's toolbar: 52 tall over a band of its own (235 light, 58 dark over grey 128), its
     # items merged into one capsule of glass on it beside the search field's (242 and 91 there).
@@ -225,16 +230,16 @@ ASSERTIONS = [
     ("ios", r"press\.(toggle\.switch|segmented|slider)", r"press\.toggle\.switch|press\.segmented|drag\.slider",
      ["bottom.shadow.at"], 1.5, BOTH, FLAT, "iOS lens: where the shadow is deepest"),
     # The Mac's held slider thumb: a lens with a dark line (−30 to −39) and no highlight.
-    ("macos", r"press\.slider", r"drag\.slider", ["top.hi", "bottom.hi"], 8, BOTH, FLAT,
+    ("macos~", r"press\.slider", r"drag\.slider", ["top.hi", "bottom.hi"], 8, BOTH, FLAT,
      "Mac held thumb: no white rim"),
-    ("macos", r"press\.slider", r"drag\.slider", ["top.line", "bottom.line"], 12, BOTH, FLAT,
+    ("macos~", r"press\.slider", r"drag\.slider", ["top.line", "bottom.line"], 12, BOTH, FLAT,
      "Mac held thumb: the dark line at its edge"),
     # A slider as the platform draws it: its thumb's size at rest (the Mac's 20 by 16, iOS's 37 by
     # 24; read 0.78 of the way down, clear of the track) and held (the Mac's 28 by 24, iOS's 58 by
     # 38), and its track left as it is while the thumb is held (no bulge, no glass along it).
-    ("macos ios", r"slider(\.disabled)?|press\.slider", "base", ["thumb.width", "thumb.height"], 1,
+    ("macos~ ios", r"slider(\.disabled)?|press\.slider", "base", ["thumb.width", "thumb.height"], 1,
      BOTH, FLAT, "slider: thumb at rest"),
-    ("macos ios", r"press\.slider", r"drag\.slider", ["thumb.width", "thumb.height"], 1, BOTH, FLAT,
+    ("macos~ ios", r"press\.slider", r"drag\.slider", ["thumb.width", "thumb.height"], 1, BOTH, FLAT,
      "slider: thumb held"),
     ("macos ios", r"press\.slider", r"drag\.slider", ["track.height"], 1, BOTH, FLAT,
      "slider held: the track as it was"),
@@ -248,27 +253,27 @@ ASSERTIONS = [
      "iOS switch: no shadow under its thumb"),
     # Off, its track over grey 128: the Mac's (117, 117, 117) light, (140, 140, 140) dark; iOS's
     # (108, 108, 110) light, (160, 160, 163) dark.
-    ("macos ios", r"toggle\.switch\.off", "base", ["ink.colour"], 3, BOTH, FLAT,
+    ("macos~ ios", r"toggle\.switch\.off", "base", ["ink.colour"], 3, BOTH, FLAT,
      "switch: off, its track"),
-    ("macos", r"toggle\.switch\.(on|off|disabled)|press\.toggle\.switch", "base",
+    ("macos~", r"toggle\.switch\.(on|off|disabled)|press\.toggle\.switch", "base",
      ["shadow.depth"], 1, BOTH, FLAT, "Mac switch: its thumb's soft shadow, how deep"),
-    ("macos", r"toggle\.switch\.(on|off|disabled)|press\.toggle\.switch", "base",
+    ("macos~", r"toggle\.switch\.(on|off|disabled)|press\.toggle\.switch", "base",
      ["shadow.reach"], 3, BOTH, FLAT, "Mac switch: its thumb's soft shadow, how far"),
     # Disabled: iOS's whole switch at 0.5 (its thumb 192 over grey 128); the Mac's track alone
     # faded, 0.81 to 0.83 of the enabled switch's strength, its thumb as white as it was.
-    ("macos ios", r"toggle\.switch\.disabled", "base", ["opacity"], 0.05, BOTH, FLAT,
+    ("macos~ ios", r"toggle\.switch\.disabled", "base", ["opacity"], 0.05, BOTH, FLAT,
      "disabled switch: how faded"),
-    ("macos ios", r"toggle\.switch\.disabled", "base", ["ink.colour"], 5, BOTH, FLAT,
+    ("macos~ ios", r"toggle\.switch\.disabled", "base", ["ink.colour"], 5, BOTH, FLAT,
      "disabled switch: its track's colour"),
-    ("macos", r"toggle\.switch\.disabled", "base", ["edge.top.rim", "edge.bottom.rim"], 12, BOTH,
+    ("macos~", r"toggle\.switch\.disabled", "base", ["edge.top.rim", "edge.bottom.rim"], 12, BOTH,
      FLAT, "Mac disabled switch: its thumb stays white"),
     # Held, the Mac's switch is as it was at rest (its thumb white, nothing turned to glass): across
     # its thumb, top and bottom, the track's edge as bright as at rest (−108 and −110 light, −89
     # and −91 dark) and as blue (+171 and +167 light, +142 and +138 dark). Its ends are not read:
     # native's switch lies a third of a pixel further right in this slot than in its rest one.
-    ("macos", r"press\.toggle\.switch", r"press\.toggle\.switch", ["top.hi", "bottom.hi"], 8,
+    ("macos~", r"press\.toggle\.switch", r"press\.toggle\.switch", ["top.hi", "bottom.hi"], 8,
      BOTH, FLAT, "Mac held switch: unchanged"),
-    ("macos", r"press\.toggle\.switch", r"press\.toggle\.switch", ["top.tint", "bottom.tint"],
+    ("macos~", r"press\.toggle\.switch", r"press\.toggle\.switch", ["top.tint", "bottom.tint"],
      10, BOTH, FLAT, "Mac held switch: its thumb not tinted by the track"),
     # iOS's held lens down its free end (the one past the track): the dark line (−56 light, −68
     # dark), no highlight inside it (+4 and −3); its shadow as deep below it as the platform's
@@ -285,13 +290,13 @@ ASSERTIONS = [
     # was: read as one thumb, the selection and the pressed segment 120 wide (60 each); across
     # its middle the accent's tint (−14.8 light, −14 dark), no highlight (+3.1, +0.6); down the
     # pressed segment's end the line −23 light and +26 dark.
-    ("macos", r"press\.segmented", r"press\.segmented", ["thumb.width"], 3, BOTH, FLAT,
+    ("macos~", r"press\.segmented", r"press\.segmented", ["thumb.width"], 3, BOTH, FLAT,
      "Mac held segmented: the pressed segment shaded beside the selection"),
-    ("macos", r"press\.segmented", r"press\.segmented", ["top.tint", "bottom.tint"], 6, BOTH, FLAT,
+    ("macos~", r"press\.segmented", r"press\.segmented", ["top.tint", "bottom.tint"], 6, BOTH, FLAT,
      "Mac held segmented: across it the accent"),
-    ("macos", r"press\.segmented", r"press\.segmented", ["top.hi", "bottom.hi"], 8, BOTH, FLAT,
+    ("macos~", r"press\.segmented", r"press\.segmented", ["top.hi", "bottom.hi"], 8, BOTH, FLAT,
      "Mac held segmented: no glass, no highlight"),
-    ("macos", r"press\.segmented", r"press\.segmented", ["right.line"], 6, BOTH, FLAT,
+    ("macos~", r"press\.segmented", r"press\.segmented", ["right.line"], 6, BOTH, FLAT,
      "Mac held segmented: the pressed segment's end"),
     # iOS's held lens down its ends: the dark line (−57.9 dark, −56.9 light), no highlight inside
     # it (−1.1 and −2.2); its colours part there too (blue less red up to 10.7 and 13.5 dark, 11.7
@@ -307,9 +312,9 @@ ASSERTIONS = [
     # white in either appearance) 9 levels deep 1pt below it, reaching 8.7pt (−38 levels·pt), 6
     # above and beside it (−23, −27); the Mac's (20 by 16) 10 below it reaching 10 to 12pt (−40
     # light, −48 dark), 4 or 5 above (−20, −23), 7 or 8 beside (−29, −37).
-    ("macos ios", r"^slider$", "base", ["top.shadow.sum", "bottom.shadow.sum", "left.shadow.sum"],
+    ("macos~ ios", r"^slider$", "base", ["top.shadow.sum", "bottom.shadow.sum", "left.shadow.sum"],
      10, BOTH, FLAT, "slider: its thumb's shadow at rest"),
-    ("macos ios", r"^slider$", "base", ["bottom.shadow.depth"], 3, BOTH, FLAT,
+    ("macos~ ios", r"^slider$", "base", ["bottom.shadow.depth"], 3, BOTH, FLAT,
      "slider: its thumb's shadow just below it at rest"),
     # Held, iOS's lens: down its ends a dark line (−61 light, −72 and −67 dark) and no highlight
     # (+4 and +2.7 light, −4.1 and −4.7 dark); nothing parts (blue less red 0 all round); its
@@ -326,13 +331,13 @@ ASSERTIONS = [
     # dark), its outer 2pt darker than its face (−29.4 and −30 light, −26 dark); a shadow below it
     # deepest 5pt down (−9 light, −23 dark), a faint one beside it (−5 light, −13 dark, reaching 3
     # or 4pt).
-    ("macos", r"press\.slider", r"drag\.slider", ["left.line", "right.line"], 12, BOTH, FLAT,
+    ("macos~", r"press\.slider", r"drag\.slider", ["left.line", "right.line"], 12, BOTH, FLAT,
      "Mac held slider: the dark line down its sides"),
-    ("macos", r"press\.slider", r"drag\.slider", ["left.hi", "right.hi"], 8, BOTH, FLAT,
+    ("macos~", r"press\.slider", r"drag\.slider", ["left.hi", "right.hi"], 8, BOTH, FLAT,
      "Mac held slider: no white rim down its sides"),
-    ("macos", r"press\.slider", r"drag\.slider", ["bottom.shadow.depth", "left.shadow.depth"], 4,
+    ("macos~", r"press\.slider", r"drag\.slider", ["bottom.shadow.depth", "left.shadow.depth"], 4,
      BOTH, FLAT, "Mac held slider: its shadow, how deep"),
-    ("macos", r"press\.slider", r"drag\.slider", ["bottom.shadow.at"], 1.5, BOTH, FLAT,
+    ("macos~", r"press\.slider", r"drag\.slider", ["bottom.shadow.at"], 1.5, BOTH, FLAT,
      "Mac held slider: where its shadow is deepest"),
     # --- button-glass
     # A button's glass seen magnified, the Mac's and iOS's: lit along its top and bottom alone
@@ -380,11 +385,13 @@ ASSERTIONS = [
     ("macos", PROMINENT, "base", ["ink.baseline"], 0.5, BOTH, FLAT,
      "Mac prominent glass: where the label sits"),
     # --- button-destructive
-    # The destructive button is the plain glass (its red label the one deviation, above), seen
-    # magnified as a button's glass is: lit along its top and bottom alone (the Mac's +21 light,
-    # +29 dark; iOS's +33 and +42), a dark line down each side (the Mac's −56 to −64, iOS's −76),
-    # a faint shadow below (−8 to −10 levels·pt), and over the picture darker than a light
-    # backdrop in the dark (the Mac's (203, 176, 135), iOS's (200, 166, 117)).
+    # The destructive button is the plain glass, seen magnified as a button's glass is: lit along
+    # its top and bottom alone (the Mac's +21 light, +29 dark; iOS's +33 and +42), a dark line down
+    # each side (the Mac's −56 to −64, iOS's −76), a faint shadow below (−8 to −10 levels·pt). Two
+    # deviations (docs/controls.md): its label red, and its glass passing none of the backdrop's
+    # colour, so that the red never lies on red: over the picture (the platform's (203, 176, 135)
+    # on the Mac, (200, 166, 117) on iOS, darker than a light backdrop in the dark) it is held to
+    # the platform's lightness alone.
     ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["left.hi", "right.hi"], 8, BOTH,
      FLAT, "destructive: no highlight down its sides"),
     ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["top.hi", "bottom.hi"], 6, BOTH,
@@ -393,8 +400,8 @@ ASSERTIONS = [
      FLAT, "destructive: the dark line down each side"),
     ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["bottom.shadow.sum"], 4, BOTH,
      FLAT, "destructive: a faint shadow below"),
-    ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["body.deltaE"], 4, BOTH,
-     ("picture",), "destructive over the picture: its tone"),
+    ("macos ios", r"button\.glass\.destructive\.\w+", "base", ["body.L"], 4, BOTH,
+     ("picture",), "destructive over the picture: its lightness"),
     ("macos", r"button\.glass\.destructive\.\w+", "base", ["ink.baseline"], 0.5, BOTH, FLAT,
      "Mac destructive: where the label sits"),
     # --- press
@@ -608,9 +615,24 @@ ASSERTIONS = [
      "iOS form: its strongest ink"),
 ]
 
+def lightness(rgb: list[float]) -> float:
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+              for c in (v / 255 for v in rgb)]
+    y = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return 116 * (y ** (1 / 3) if y > 216 / 24389 else (24389 / 27 * y + 16) / 116) - 16
+
+
+def delta(row: dict, metric: str) -> float | None:
+    if metric == "body.L":
+        body = row.get("body")
+        return round(lightness(body["native"]) - lightness(body["web"]), 2) if body else None
+    return row.get("delta", {}).get(metric)
+
+
 failed = 0
 for platforms, pattern, state, metrics, bound, themes, backdrops, what in ASSERTIONS:
-    if platform not in platforms.split():
+    away = f"{platform}~" in platforms.split()
+    if platform not in platforms.split() and not away:
         continue
     slot = re.compile(f"^({pattern})$")
     for metric in metrics:
@@ -621,17 +643,18 @@ for platforms, pattern, state, metrics, bound, themes, backdrops, what in ASSERT
             and (state is None or re.fullmatch(state, r["state"]))
             and r["theme"] in themes and r["backdrop"] in backdrops
         ]
-        measured = [(r, r.get("delta", {}).get(metric)) for r in rows]
+        measured = [(r, delta(r, metric)) for r in rows]
         missing = [r for r, value in measured if value is None]
         worst = max(((r, v) for r, v in measured if v is not None), key=lambda m: abs(m[1]),
                     default=None)
         ok = bool(rows) and not missing and worst is not None and abs(worst[1]) <= limit
-        failed += not ok
+        failed += not ok and not away
         where = (f"{worst[0]['slot']} {worst[0]['theme']}/{worst[0]['backdrop']}: {worst[1]:g}"
                  if worst else "no measurement")
         if missing:
             where += f"; unmeasured {len(missing)} ({missing[0]['slot']} {missing[0]['theme']})"
-        print(f"{'PASS' if ok else 'FAIL'}  {what} · {metric} |native − web| ≤ {limit:g}"
+        print(f"{'AWAY' if away else 'PASS' if ok else 'FAIL'}  {what} · {metric}"
+              f" |native − web| ≤ {limit:g}"
               f"  worst {where}")
 print(f"{failed} failed")
 sys.exit(1 if failed else 0)

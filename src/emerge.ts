@@ -117,11 +117,12 @@ export function withdraw(pane: HTMLElement) {
   const start = shapeOf(pane)
   if (!start.width || !start.height) return
   const origin = origins.get(pane)
-  // Only the look is copied: no role, name or content that could be found or read twice.
+  // Only the look is copied (what its styles read: its glass, platform and glass role), no ARIA
+  // role, name or content that could be found or read twice.
   const glass = document.createElement('div')
   glass.className = pane.className
   glass.style.cssText = pane.style.cssText
-  for (const name of ['glass', 'refracting'])
+  for (const name of ['glass', 'refracting', 'platform', 'role'])
     if (pane.dataset[name] !== undefined) glass.dataset[name] = pane.dataset[name]
   // It bends through its own copy of the pane's filter, which leaves with the pane.
   const bend = pane.style.getPropertyValue('--refract').match(/#([^")]+)/)?.[1]

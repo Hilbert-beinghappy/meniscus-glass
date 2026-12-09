@@ -6,6 +6,7 @@ import {
   materials,
   roles,
   setGlassEnvironment,
+  type Material,
   type MaterialId,
   type Platform,
   type Role,
@@ -100,7 +101,7 @@ const inspect = {
       outside: element.style.getPropertyValue('--glass-outside'),
     }
   },
-  async probe(like: HTMLElement, material: MaterialId, images = true, light?: number) {
+  async probe(like: HTMLElement, material: MaterialId | Material, images = true, light?: number) {
     const box = like.getBoundingClientRect(),
       element = document.createElement('div'),
       root = document.documentElement,
@@ -123,8 +124,7 @@ const inspect = {
 }
 Object.assign(window, { meniscus, inspect })
 
-const platform = query.get('platform') as Platform | null,
-  other: Record<Platform, MaterialId> = { ios: 'macos.lens', macos: 'ios.lens' }
+const platform = query.get('platform') as Platform | null
 
 function Controls() {
   const [on, setOn] = useState(query.get('on') === 'true')
@@ -155,7 +155,8 @@ function Controls() {
     </div>
   )
 }
-const otherThumb = other[platform ?? 'macos']
+// A thumb's material other than the role's on either platform (both take `ios.lens`).
+const otherThumb: MaterialId = 'macos.lens'
 
 const say = (text: string) => {
   document.querySelector('output')!.textContent = text
@@ -610,12 +611,14 @@ const more: PaletteResult[] = Array.from({ length: Number(query.get('many') ?? 0
 /*
  * A command palette over a page of text and cards (case search; closed=1 starts it closed, its
  * button opening it): Escape removes it; `prepend()` brings a result in above the others, as
- * results arriving late do.
+ * results arriving late do; `drop(id)` takes one away, as a result that failed to open and is
+ * gone is.
  */
 function Search() {
   const [open, setOpen] = useState(!query.has('closed'))
   const [text, setText] = useState('')
   const [late, setLate] = useState<PaletteResult[]>([])
+  const [gone, setGone] = useState<string[]>([])
   useLayoutEffect(() => {
     Object.assign(window, {
       prepend: () =>
@@ -623,6 +626,7 @@ function Search() {
           { id: `late-${all.length}`, label: `Arrived ${all.length + 1}`, group: 'Messages' },
           ...all,
         ]),
+      drop: (id: string) => setGone((all) => [...all, id]),
     })
   }, [])
   return (
@@ -636,8 +640,10 @@ function Search() {
           placeholder="Search chats, work and files"
           query={text}
           onQuery={setText}
-          results={[...late, ...found, ...more].filter((result) =>
-            String(result.label).toLowerCase().includes(text.toLowerCase()),
+          results={[...late, ...found, ...more].filter(
+            (result) =>
+              !gone.includes(result.id) &&
+              String(result.label).toLowerCase().includes(text.toLowerCase()),
           )}
           onSelect={(id) => say(`run:${id}`)}
           onClose={() => {
@@ -1102,6 +1108,68 @@ function Forms() {
 }
 
 /*
+ * The controls whose Mac look was chosen from iOS's, the Mac's sidebar (tests/chosen.spec.ts),
+ * and the buttons whose glass a fix changed: a segmented control, a switch on its own and one in a group of settings
+ * (with a slider and a pop-up whose choice is the shorter, route=long the longer), a slider, a
+ * sidebar with a row chosen, a destructive and a secondary button.
+ */
+function Chosen() {
+  const [view, setView] = useState('week')
+  const [on, setOn] = useState(query.get('on') === 'true')
+  const [grouped, setGrouped] = useState(false)
+  const [level, setLevel] = useState(40)
+  const [blur, setBlur] = useState(20)
+  const [place, setPlace] = useState('home')
+  return (
+    <div className="column">
+      <Segmented
+        label="View"
+        kind="radio"
+        items={[
+          { value: 'day', label: 'Day' },
+          { value: 'week', label: 'Week' },
+          { value: 'month', label: 'Month' },
+        ]}
+        value={view}
+        onChange={setView}
+      />
+      <Toggle label="Switch" checked={on} onChange={setOn} />
+      <SettingsGroup heading="General" data-testid="group">
+        <SettingsRow label="Grouped">
+          <Toggle label="Grouped switch" checked={grouped} onChange={setGrouped} />
+        </SettingsRow>
+        <SettingsRow label="Blur">
+          <Slider label="Blur" value={blur} min={0} max={100} onChange={setBlur} />
+        </SettingsRow>
+        <SettingsRow label="Route">
+          <Select aria-label="Route" defaultValue={query.get('route') ?? 'short'}>
+            <option value="short">A</option>
+            <option value="long">A much longer option name</option>
+          </Select>
+        </SettingsRow>
+      </SettingsGroup>
+      <Slider label="Level" value={level} min={0} max={100} onChange={setLevel} />
+      <Sidebar label="Places" className="side">
+        {['home', 'photos'].map((name) => (
+          <SidebarItem
+            key={name}
+            selected={place === name}
+            onClick={() => setPlace(name)}
+            icon={<Icon name={name === 'home' ? 'house' : 'photo'} />}
+          >
+            {name[0]!.toUpperCase() + name.slice(1)}
+          </SidebarItem>
+        ))}
+      </Sidebar>
+      <div className="row">
+        <Button variant="destructive">Delete</Button>
+        <Button>Keep</Button>
+      </div>
+    </div>
+  )
+}
+
+/*
  * Every control together, in each of its states, as a host's window lays them out: the look of
  * the whole set over the picture (tests/look.spec.ts).
  */
@@ -1256,6 +1324,7 @@ function Look() {
 
 const cases: Record<string, () => ReactNode> = {
   look: () => <Look />,
+  chosen: () => <Chosen />,
   roles: () => (
     <div className="grid">
       {(Object.keys(roles) as Role[]).map((role) => (
