@@ -15,6 +15,10 @@
      of its chroma, (167, 225, 255): the least steps of 0.05 that hold the bound. */
   --accent-sidebar: oklch(from var(--accent) calc(l - 0.25) c h);
   --destructive: #ff383c;
+  /* A destructive label on glass: iOS draws red on glass apart from its system red (iOS 27's
+     dialog, its Delete over grey 128 and Yuki Desktop's berry red and green, measured:
+     scripts/native-ab): (221, 32, 35) on light glass, (255, 156, 159) on dark. */
+  --destructive-glass: rgb(221 32 35);
   --control: #ffffff;
   --text-primary: #1b1c20;
   --text-secondary: #3d3f45;
@@ -76,6 +80,7 @@
   --accent-ios: #0091ff;
   --accent-sidebar: oklch(from var(--accent) calc(l + 0.3) calc(c * 0.6) h);
   --destructive: #ff4245;
+  --destructive-glass: rgb(255 156 159);
   --control: rgb(255 255 255 / 0.1);
   --text-primary: #f1f2f5;
   --text-secondary: #caccd2;
@@ -704,7 +709,7 @@
   box-shadow: var(--prominent-edge), var(--glass-outside, 0 0 #0000);
 }
 .meniscus-glass-button[data-variant='destructive'] {
-  color: var(--destructive);
+  color: var(--destructive-glass);
 }
 .meniscus-glass-button[data-variant='bordered'],
 .meniscus-glass-button[data-variant='borderedProminent']:disabled {

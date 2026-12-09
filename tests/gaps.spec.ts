@@ -15,7 +15,8 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *   2. a variant is not drawn as the platform draws it (scripts/native-ab): primary is not the
  *      accent as the prominent glass shows it (within 8 levels of it) under a white label (the
  *      Mac's a vibrant white, 225 or more in each channel); destructive is not the `control`
- *      glass passing none of its backdrop's colour (colourless) under a label in the danger colour; plain is glass or has a fill, or its
+ *      glass passing none of its backdrop's colour (colourless) under a label in the danger colour
+ *      drawn on glass (`--destructive-glass`: iOS's red on glass); plain is glass or has a fill, or its
  *      label is not the label colour (on the Mac the text's at 0.85, AppKit's labelColor);
  *      bordered prominent is glass, or not the accent under a white label; secondary is not the
  *      `control` glass;
@@ -143,7 +144,9 @@ test('1–5. a button passes on what a button takes; variants, sizes, loading, w
   const neutral = await carried(destructive, colourless(materials['macos.button']))
   expect(neutral.shown).toEqual(neutral.meant)
   expect(read.destructive).toBe('rgba(0, 0, 0, 0)')
-  expect(await colour('Delete')).toBe(await colourOf(page, await token(page, '--destructive')))
+  expect(await colour('Delete')).toBe(
+    await colourOf(page, await token(page, '--destructive-glass')),
+  )
   const plain = page.getByRole('button', { name: 'Learn more' })
   await expect(plain).not.toHaveAttribute('data-glass')
   expect(await plain.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
