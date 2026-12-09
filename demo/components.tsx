@@ -1111,7 +1111,7 @@ function Forms() {
  * The controls whose Mac look was chosen from iOS's, the Mac's sidebar (tests/chosen.spec.ts),
  * and the buttons whose glass a fix changed: a segmented control, a switch on its own and one in a group of settings
  * (with a slider and a pop-up whose choice is the shorter, route=long the longer), a slider, a
- * sidebar with a row chosen, a destructive and a secondary button.
+ * sidebar with a row chosen under a group's heading, a destructive and a secondary button.
  */
 function Chosen() {
   const [view, setView] = useState('week')
@@ -1150,16 +1150,18 @@ function Chosen() {
       </SettingsGroup>
       <Slider label="Level" value={level} min={0} max={100} onChange={setLevel} />
       <Sidebar label="Places" className="side">
-        {['home', 'photos'].map((name) => (
-          <SidebarItem
-            key={name}
-            selected={place === name}
-            onClick={() => setPlace(name)}
-            icon={<Icon name={name === 'home' ? 'house' : 'photo'} />}
-          >
-            {name[0]!.toUpperCase() + name.slice(1)}
-          </SidebarItem>
-        ))}
+        <SidebarGroup label="Library">
+          {['home', 'photos'].map((name) => (
+            <SidebarItem
+              key={name}
+              selected={place === name}
+              onClick={() => setPlace(name)}
+              icon={<Icon name={name === 'home' ? 'house' : 'photo'} />}
+            >
+              {name[0]!.toUpperCase() + name.slice(1)}
+            </SidebarItem>
+          ))}
+        </SidebarGroup>
       </Sidebar>
       <div className="row">
         <Button variant="destructive">Delete</Button>

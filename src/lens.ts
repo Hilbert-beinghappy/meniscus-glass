@@ -63,6 +63,12 @@ export interface Lens extends LensMap {
   red?: LensMap
   blue?: LensMap
   /**
+   * How far in from every side its maps bend or light anything (pt): past it, the face is the
+   * neutral value and the filter passes the backdrop there as it is (chain.ts). All of it where the
+   * face itself is scaled, or the maps are a group's.
+   */
+  band: number
+  /**
    * How far past its shape, on every side, the glass shows what lies beneath (pt): a scaled face
    * reaches beyond its own box, and its maps are painted that much larger, the shape in their
    * middle (glass.ts lays such a glass on a plate this much larger). 0 for any other glass.
@@ -96,7 +102,7 @@ export const materialKey = (material: Material) => {
   return key
 }
 // A material with neither bend nor rim (a scrim) has no map.
-const none: Lens = { pieces: [], span: 0, pad: 0, decoded: Promise.resolve() }
+const none: Lens = { pieces: [], span: 0, band: 0, pad: 0, decoded: Promise.resolve() }
 
 /** A map's canvas, `width` by `height` device pixels, each `fill` to begin with. */
 export function mapCanvas(width: number, height: number, fill: readonly number[]) {
@@ -381,6 +387,9 @@ export function lens(
   const result: Lens = {
     ...main!,
     ...(red && blue && { red, blue }),
+    // Only pixels no deeper than `depth` are painted: along a side that deep, and within a corner's
+    // square, which reaches the corner's radius in.
+    band: whole ? Infinity : Math.max(depth, radius),
     pad,
     decoded: decodedAll(
       [main!, red, blue].flatMap((map) => (map?.pieces ?? []).map((piece) => piece.href)),

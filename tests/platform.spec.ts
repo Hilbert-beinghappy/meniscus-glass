@@ -108,7 +108,12 @@ async function held(
   const read = await carried(glass, material, { images: false })
   const passes = await glass.evaluate((element) => {
     const id = (element as HTMLElement).style.getPropertyValue('--refract').match(/#([^)]+)\)/)![1]!
-    return document.getElementById(id)!.querySelectorAll('feDisplacementMap').length
+    // A pass is one bend by one map, however many strips it is worked out in.
+    return new Set(
+      [...document.getElementById(id)!.querySelectorAll('feDisplacementMap')].map((node) =>
+        node.getAttribute('in2'),
+      ),
+    ).size
   })
   await page.mouse.up()
   return { ...read, passes }

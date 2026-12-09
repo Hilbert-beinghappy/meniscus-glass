@@ -337,7 +337,7 @@ group.dispose()
 - `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）。
 - `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
 
-控件的样式变量（`--accent`、`--toggle-off`、`--tab-chip` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。强调色默认是系统蓝，照原生按平台和外观取（实测）：Mac 深浅色都是 `--accent` 的 #007aff；iOS 的组件取 `--accent-ios`，浅色 #0088ff、深色 #0091ff。宿主给 iOS 的组件换强调色时设 `--accent-ios`。
+控件的样式变量（`--accent`、`--toggle-off`、`--tab-chip` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。强调色默认是系统蓝，照原生按平台和外观取（实测）：Mac 深浅色都是 `--accent` 的 #007aff；iOS 的组件取 `--accent-ios`，浅色 #0088ff、深色 #0091ff。宿主给 iOS 的组件换强调色时设 `--accent-ios`；开关关时的轨道同样分开，Mac 取 `--toggle-off`、iOS 取 `--toggle-off-ios`（Mac 浅色比 iOS 深，见 docs/controls.md 的“画面上的可读性”）。
 
 ## 设计
 
@@ -354,6 +354,8 @@ npm run lint
 ```
 
 `tests/materials.spec.ts` 在合成背景（纯灰、渐变、阶跃、色条）上量每种材质的色调、透镜、模糊、边光和色散，和实测的数字对照；量到的值写在 `test-results/**/materials.json`。
+
+`tests/frames.spec.ts` 让内容在一块侧栏大小的玻璃下滚动（`demo/scroll.html`），量无头 Chromium 软件合成时每帧的合成时间（`Display::DrawAndSwap`），在同一次运行里比较只有模糊和色调、不弯曲（没有 GPU 合成时）和弯曲三种情况；每帧的时间写在 `test-results/**/frames.json`。
 
 组件的测试（`tests/platform.spec.ts`、`components.spec.ts`、`surfaces.spec.ts`、`motion.spec.ts`）在 `demo/components.html` 上逐个检查组件取到的材质、键盘操作和动效的数字；`tests/gallery.spec.ts` 给展示页的每个画面、两种主题各截一张图，`IMAGES=1` 时把上面两张写进 `docs/images/`。
 

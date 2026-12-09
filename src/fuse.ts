@@ -249,6 +249,7 @@ function paintFused(
   return {
     ...main!,
     ...(red && blue && { red, blue }),
+    band: Infinity,
     pad: 0,
     cut: { pieces: [{ href: coverage, x: whole, y: whole }], span: 0 },
     box,

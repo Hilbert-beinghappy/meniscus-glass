@@ -59,14 +59,40 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
         }
       : undefined,
     pieced = cut ? [...merges, cut] : merges
-  const displace = (map: string, result: string) =>
-    primitive('feDisplacementMap', {
-      in: 'SourceGraphic',
-      in2: map,
-      xChannelSelector: 'R',
-      yChannelSelector: 'G',
-      result,
-    })
+  /*
+   * The backdrop bent by `map` as strongly as `span` gives (bend), only within the band where its
+   * lens bends anything (Lens.band): a strip along each side, the top's and the bottom's the whole
+   * way across and the sides' the whole way down, over the face within as it is (`face`). The face
+   * bends nothing, and bending it all the same doubles what a large pane costs a frame without GPU
+   * compositing (design.md §2). Laid with the glass (layout). Where two overlap they hold the same
+   * picture (the face reaches a point into the band, where nothing bends yet), so that no rounding
+   * of their edges leaves a gap, and a backdrop that is partly clear is not laid over itself bent.
+   */
+  const face = primitive('feOffset', { in: 'SourceGraphic', result: 'face' }),
+    strips: SVGElement[][] = []
+  const displace = (map: string, result: string, span: (lens: Lens) => number) => {
+    const sides = [0, 1, 2, 3].map((side) =>
+      primitive('feDisplacementMap', {
+        in: 'SourceGraphic',
+        in2: map,
+        xChannelSelector: 'R',
+        yChannelSelector: 'G',
+        result: `${result}-${side}`,
+        // Its strength written before where it lies, so that its filter reads alike whichever
+        // comes first (bend, layout).
+        scale: '0',
+      }),
+    )
+    strips.push(sides)
+    bends.push(...sides.map((node) => ({ node, span })))
+    const merged = primitive('feMerge', { result })
+    merged.append(
+      ...['face', ...sides.map((_, side) => `${result}-${side}`)].map((input) =>
+        primitive('feMergeNode', { in: input }),
+      ),
+    )
+    return [...sides, merged]
+  }
   const sum = (a: string, b: string, result: string) =>
     primitive('feComposite', { in: a, in2: b, operator: 'arithmetic', k2: '1', k3: '1', result })
   // Where the colours part, the backdrop is bent three times, each by its own map, and red is taken
@@ -82,26 +108,21 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
         .join(' '),
       result,
     })
-  const passes = parted
-    ? [
-        displace('redBevel', 'redStep'),
-        displace('bevel', 'greenStep'),
-        displace('blueBevel', 'blueStep'),
-        channel('redStep', 0, 'red'),
-        channel('greenStep', 1, 'green'),
-        channel('blueStep', 2, 'blue'),
-        sum('red', 'green', 'redGreen'),
-        sum('redGreen', 'blue', 'stepped'),
-      ]
-    : [displace('bevel', 'stepped')]
-  if (bending)
-    bends = parted
+  const passes = !bending
+    ? []
+    : parted
       ? [
-          { node: passes[0]!, span: (lens) => lens.red!.span },
-          { node: passes[1]!, span: (lens) => lens.span },
-          { node: passes[2]!, span: (lens) => lens.blue!.span },
+          ...displace('redBevel', 'redStep', (lens) => lens.red!.span),
+          ...displace('bevel', 'greenStep', (lens) => lens.span),
+          ...displace('blueBevel', 'blueStep', (lens) => lens.blue!.span),
+          channel('redStep', 0, 'red'),
+          channel('greenStep', 1, 'green'),
+          channel('blueStep', 2, 'blue'),
+          sum('red', 'green', 'redGreen'),
+          sum('redGreen', 'blue', 'stepped'),
         ]
-      : [{ node: passes[0]!, span: (lens) => lens.span }]
+      : displace('bevel', 'stepped', (lens) => lens.span)
+  if (bending) passes.unshift(face)
   // The half pixel of blur reaches past the glass's edge, where the filter has nothing: the
   // outermost pixels made whole again keep the colour of what lies within.
   const smooth = primitive('feGaussianBlur', {
@@ -323,6 +344,28 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     ) {
       set(filter, 'width', String(w))
       set(filter, 'height', String(h))
+      // Each bend's strips, the top's and the bottom's the band deep and the sides' the band wide,
+      // and the face within, from a point inside the band; or, where the band reaches halfway
+      // across the glass, one strip over all of it, unsized as a bend was before it had strips (so
+      // that its filter reads alike at any size).
+      const band = lens.band,
+        nothing = [0, 0, 0, 0],
+        [faced, ...rects] =
+          2 * band < Math.min(w, h)
+            ? [
+                [band - 1, band - 1, w - 2 * band + 2, h - 2 * band + 2],
+                [0, 0, w, band],
+                [0, h - band, w, band],
+                [0, 0, band, h],
+                [w - band, 0, band, h],
+              ]
+            : [nothing, undefined, nothing, nothing, nothing]
+      const lay = (node: Element, rect: readonly number[] | undefined) =>
+        ['x', 'y', 'width', 'height'].forEach((key, index) =>
+          rect ? set(node, key, String(rect[index])) : node.removeAttribute(key),
+        )
+      lay(face, faced)
+      for (const sides of strips) sides.forEach((node, side) => lay(node, rects[side]))
       pieced.forEach(({ map }, k) =>
         map(lens).pieces.forEach((piece, index) => {
           const [x, y, width, height] = at(piece, index)

@@ -710,7 +710,10 @@ test.describe('cost', () => {
         id = element.style.getPropertyValue('--refract').match(/#([^)]+)\)/)![1]!,
         filter = document.getElementById(id)!
       return {
-        displacements: filter.querySelectorAll('feDisplacementMap').length,
+        // A pass is one bend by one map, however many strips it is worked out in.
+        displacements: new Set(
+          [...filter.querySelectorAll('feDisplacementMap')].map((node) => node.getAttribute('in2')),
+        ).size,
         images: filter.querySelectorAll('feImage').length,
         headroom: [...filter.querySelectorAll('feColorMatrix')].filter((node) =>
           node.getAttribute('values')?.startsWith('-0.2126'),
@@ -1073,7 +1076,11 @@ test.describe('macOS 27', () => {
         const passes = await page.evaluate(() => {
           const element = document.querySelector<HTMLElement>('[data-glass]')!,
             id = element.style.getPropertyValue('--refract').match(/#([^)]+)\)/)![1]!
-          return document.getElementById(id)!.querySelectorAll('feDisplacementMap').length
+          return new Set(
+            [...document.getElementById(id)!.querySelectorAll('feDisplacementMap')].map((node) =>
+              node.getAttribute('in2'),
+            ),
+          ).size
         })
         expect(passes).toBe(1)
       })

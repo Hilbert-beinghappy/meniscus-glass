@@ -15,22 +15,25 @@ import { carried, open, pixel } from './helpers.js'
  *      slider's thumb not 37 by 24;
  *   3. the Mac's segmented control is not iOS's at the Mac's density: not a capsule 28 tall; its
  *      track over grey 30 other than iOS's fill (118, 118, 128 at 0.12; 0.24 dark); its selection
- *      not a chip 2pt in, white (light) or [237, 237, 247] at 0.29 over the track (dark); its
+ *      not a chip 2pt in, white (light) or [237, 237, 247] at 0.4 over the track (dark: as
+ *      distinct as iOS's with Increase Contrast, tests/legible.spec.ts); its
  *      selected label not the text's colour, semibold, 13pt; held, its thumb not iOS's glass
  *      (`ios.lens`);
  *   4. the Mac's switch is not iOS's at the Mac's density: not 54 by 24 with a 32 by 20 thumb 2pt
  *      in, alone and in a group of settings alike (no small one); off, its track over grey 128
- *      other than iOS's (0, 0, 10 at 0.16; 240, 240, 255 at 0.28 dark); on, its track not iOS's
+ *      other than iOS's colour (60, 60, 67) at 0.6, as legible over a picture as iOS's is on its
+ *      row (tests/legible.spec.ts), or iOS's (240, 240, 255 at 0.28) dark; on, its track not iOS's
  *      green or its thumb not 2pt from the end; its thumb casting a shadow at rest (the old Mac
  *      one darkened the backdrop below the track); held, its thumb not iOS's glass;
  *   5. the Mac's slider is not iOS's at the Mac's density: its thumb at rest not a 32 by 20
  *      capsule, or not white in the dark (the old Mac one was 237); its fill not the Mac's accent
  *      (iOS's own is lighter); held, its thumb not 50 by 32, or not iOS's glass
  *      (`ios.slider.lens`);
- *   6. the Mac's sidebar selection is not the Mac's neutral one: the selected row over the
- *      sidebar not black at 0.08 (white at 0.16 dark) over an unselected row's face, or with any
- *      colour; its label not the text's colour (an unselected row's), or not semibold; its icon
- *      not the accent; its rows not the Mac's 32 tall;
+ *   6. the Mac's sidebar selection is not neutral as the Mac's own is: the selected row over the
+ *      sidebar not black at 0.25 (white at 0.25 dark: as distinct as iOS's list selection,
+ *      tests/legible.spec.ts) over an unselected row's face, or with any colour; its label not
+ *      the text's colour (an unselected row's), or not semibold; its icon not the sidebar's accent
+ *      (`--accent-sidebar`); its rows not the Mac's 32 tall;
  *   7. the Mac's sidebar is not the clearer glass: beside the content it carries anything but a
  *      pane's (`macos.pane`);
  *   8. a destructive button's glass passes its backdrop's colour: over a saturated red its face
@@ -176,7 +179,7 @@ for (const theme of themes)
     // 2pt in from the segment as the layout rounds it (offsetLeft, offsetWidth), within half a point.
     for (const [k, meant] of [2, 2, 4, 24].entries())
       expect(Math.abs(read.chip[k]! - meant), `chip ${read.chip}`).toBeLessThanOrEqual(0.5)
-    const face = theme === 'dark' ? over([237, 237, 247], 0.29, fill) : [255, 255, 255]
+    const face = theme === 'dark' ? over([237, 237, 247], 0.4, fill) : [255, 255, 255]
     expect(near(read.face, face), `chip ${read.face} ≈ ${face}`).toBe(true)
     expect(read.label).toEqual({
       colour: await colourOf(page, await token(page, '--text-primary')),
@@ -227,7 +230,7 @@ for (const theme of themes)
     const track =
       theme === 'dark'
         ? over([240, 240, 255], 0.28, [128, 128, 128])
-        : over([0, 0, 10], 0.16, [128, 128, 128])
+        : over([60, 60, 67], 0.6, [128, 128, 128])
     expect(near(read.off as number[], track), `off ${read.off} ≈ ${track}`).toBe(true)
     expect(
       near(read.below as number[], [128, 128, 128], 1),
@@ -296,13 +299,13 @@ for (const theme of themes)
     evidence[`sidebar/${theme}`] = read
     expect(read.heights).toEqual([32, 32])
     const meant =
-      theme === 'dark' ? over([255, 255, 255], 0.16, read.face) : over([0, 0, 0], 0.08, read.face)
+      theme === 'dark' ? over([255, 255, 255], 0.25, read.face) : over([0, 0, 0], 0.25, read.face)
     expect(near(read.selected, meant), `selected ${read.selected} ≈ ${meant}`).toBe(true)
     expect(chroma(read.selected), 'neutral').toBeLessThanOrEqual(chroma(read.face) + 2)
     // The text's colour as the sidebar sets it: an unselected row's.
     expect(read.label).toBe(read.unselected)
     expect(read.weight).toBe('600')
-    expect(read.icon).toBe(await colourOf(page, await token(page, '--accent')))
+    expect(read.icon).toBe(await colourOf(page, await token(page, '--accent-sidebar')))
   })
 
 test('7. the Mac’s sidebar is the clearer pane glass', async ({ page }) => {

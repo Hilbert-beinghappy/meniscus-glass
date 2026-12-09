@@ -10,20 +10,38 @@
   --accent: #007aff;
   --accent-ios: #0088ff;
   --accent-on: #ffffff;
+  /* What the Mac's sidebar draws its icons in over its clearer glass (below, the sidebar): the
+     accent's OKLCH lightness 0.25 lower, (0, 36, 168) for the system blue; dark 0.3 higher at 0.6
+     of its chroma, (167, 225, 255): the least steps of 0.05 that hold the bound. */
+  --accent-sidebar: oklch(from var(--accent) calc(l - 0.25) c h);
   --destructive: #ff383c;
+  /* A destructive label on glass: iOS draws red on glass apart from its system red (iOS 27's
+     dialog, its Delete over grey 128 and Yuki Desktop's berry red and green, measured:
+     scripts/native-ab): (221, 32, 35) on light glass, (255, 156, 159) on dark. */
+  --destructive-glass: rgb(221 32 35);
   --control: #ffffff;
   --text-primary: #1b1c20;
   --text-secondary: #3d3f45;
   --separator: rgba(20, 30, 50, 0.1);
   --fill-control: rgba(20, 34, 64, 0.065);
   --fill-bordered: rgb(0 0 0 / 0.06);
-  /* A switch's track when off, iOS's (measured over grey 128: scripts/native-ab): (108, 108,
-     110). */
-  --toggle-off: rgb(0 0 10 / 0.16);
+  /* A switch's track when off. iOS's (`--toggle-off-ios`) is its tertiary label's colour,
+     (60, 60, 67) at 0.3: (108, 108, 110) over grey 128, (176, 59, 63) over Yuki Desktop's berry
+     red (fitted over five backdrops within 0.3 levels, measured: scripts/native-ab). That keeps
+     1.73:1 against the white row iOS lays it on, but only 1.33–1.38 over grey or the berry; the
+     Mac's, laid over a host's picture, is the same colour at 0.6, the least opacity (in steps of
+     0.05) that keeps 1.73 over grey 128 and the berry (docs/controls.md); over white it is
+     (138, 138, 142), darker than iOS's (196, 196, 199). */
+  --toggle-off: rgb(60 60 67 / 0.6);
+  --toggle-off-ios: rgb(60 60 67 / 0.3);
   --fill-selected: rgb(20 34 64 / 0.08);
-  /* The Mac's selected row where its list is not focused (macOS 27's sidebar, measured once
-     beside the A/B: docs/controls.md): black at 0.08 over the sidebar, white at 0.16 dark. */
-  --fill-selected-neutral: rgb(0 0 0 / 0.08);
+  /* The Mac's sidebar's selected row, neutral as the Mac's own where its list is not focused
+     (black at 0.08, white at 0.16 dark over its near-opaque sidebar: macOS 27, measured once
+     beside the A/B), but over the clearer glass as distinct as iOS's list selection is from its
+     row (systemGray4 on the grouped row: 1.52 light, 1.50 dark): black at 0.25, white at 0.25
+     dark, the least (in steps of 0.05) that holds 1.5 over grey 128 and Yuki Desktop's berry red
+     and green (docs/controls.md). */
+  --fill-selected-neutral: rgb(0 0 0 / 0.25);
   --tab-chip: rgb(0 0 0 / 0.1);
   /* What is not glass but a control's own surface (a text field, a checkbox): opaque, under an
      edge (the Mac's; Yuki Desktop's before it took the package). */
@@ -60,17 +78,20 @@
 }
 :where(:root[data-theme='dark']) {
   --accent-ios: #0091ff;
+  --accent-sidebar: oklch(from var(--accent) calc(l + 0.3) calc(c * 0.6) h);
   --destructive: #ff4245;
+  --destructive-glass: rgb(255 156 159);
   --control: rgb(255 255 255 / 0.1);
   --text-primary: #f1f2f5;
   --text-secondary: #caccd2;
   --separator: rgba(255, 255, 255, 0.1);
   --fill-control: rgba(255, 255, 255, 0.09);
   --fill-bordered: rgb(255 255 255 / 0.09);
-  /* (160, 160, 163). */
+  /* (160, 160, 163) over grey 128, the Mac's as iOS's. */
   --toggle-off: rgb(240 240 255 / 0.28);
+  --toggle-off-ios: rgb(240 240 255 / 0.28);
   --fill-selected: rgb(255 255 255 / 0.12);
-  --fill-selected-neutral: rgb(255 255 255 / 0.16);
+  --fill-selected-neutral: rgb(255 255 255 / 0.25);
   --tab-chip: rgb(0 0 0 / 0.24);
   --field: #26282e;
   --field-edge: rgb(255 255 255 / 0.18);
@@ -96,10 +117,11 @@
 }
 /* iOS's text drawn as iOS draws it, its strokes not thickened (Chromium's font smoothing on macOS
    widens a 17pt stroke about 0.25pt over iOS's own; the Mac's own text is smoothed as Chromium's
-   is: scripts/native-ab), and its accent iOS's own, at no specificity. */
+   is: scripts/native-ab), and its accent and its switch's track iOS's own, at no specificity. */
 :where([data-platform='ios']) {
   -webkit-font-smoothing: antialiased;
   --accent: var(--accent-ios);
+  --toggle-off: var(--toggle-off-ios);
 }
 /* The controls' buttons drawn as nothing but their content, at no specificity: a host's own
    button styles (a hover fill, a cursor) still apply. */
@@ -143,6 +165,14 @@
   --seg-chip: rgb(237 237 247 / 0.29);
   --seg-track: rgb(118 118 128 / 0.24);
 }
+/* The Mac's dark selection, over a host's picture, as distinct from its track as iOS's with
+   Increase Contrast is ((237, 237, 247) at 0.37: 1.71:1 over grey 128, 2.24 and 2.08 over Yuki
+   Desktop's berry red and green, measured: scripts/native-ab; iOS's own 0.29 keeps 1.54, 1.92,
+   1.83): the least (in steps of 0.05) that holds those. Its label keeps 2.06:1 on it over grey
+   128 (2.41 before). */
+[data-theme='dark'] .meniscus-glass-segment[data-platform='macos'] {
+  --seg-chip: rgb(237 237 247 / 0.4);
+}
 .meniscus-glass-segment[data-platform='macos'] {
   height: 28px;
 }
@@ -162,8 +192,14 @@
   font-weight: 600;
 }
 /* Disabled, its items and its selection at 0.4; the track, a fill, stays (as a glass control's
-   glass does), and no glass lies under a faded ancestor. */
-.meniscus-glass-segment:has(> button:disabled) > * {
+   glass does), and no glass lies under a faded ancestor. Each child is picked by where it stands
+   to a disabled item (before it, it, after it), not by a :has() on the segment followed by `> *`:
+   Chromium keeps one invalidation set for every :has() in the page, and that `> *` would make it
+   restyle the whole subtree of any :has() anchor (a host's `body:has(dialog:modal)`) on each
+   keystroke or dialog. */
+.meniscus-glass-segment > :has(~ button:disabled),
+.meniscus-glass-segment > button:disabled,
+.meniscus-glass-segment > button:disabled ~ * {
   opacity: 0.4;
 }
 /* The selection (react/controls.tsx gives its size): a chip that clears into the lens (glass.ts)
@@ -273,7 +309,10 @@
 /*
  * A slider, iOS's on either platform (measured: scripts/native-ab; the Mac's chosen from iOS's
  * look: docs/controls.md): a 6pt track, the accent up to the thumb's centre. The track beyond it
- * is seen as iOS's is: black at 0.09 (115 over grey 128), white at 0.1 dark (140).
+ * is seen as iOS's is: black at 0.09 (115 over grey 128), white at 0.1 dark (140). iOS's keeps
+ * 1.25:1 against the white row it lies on (1.34 against the dark one) but 1.17–1.29 over grey or
+ * Yuki Desktop's berry; the Mac's, over a host's picture, is black at 0.15 and white at 0.2, the
+ * least (in steps of 0.05) that keeps those over grey 128 and the berry (docs/controls.md).
  */
 .meniscus-glass-slider {
   --slider-track: rgb(0 0 0 / 0.09);
@@ -288,6 +327,12 @@
 }
 [data-theme='dark'] .meniscus-glass-slider {
   --slider-track: rgb(255 255 255 / 0.1);
+}
+.meniscus-glass-slider[data-platform='macos'] {
+  --slider-track: rgb(0 0 0 / 0.15);
+}
+[data-theme='dark'] .meniscus-glass-slider[data-platform='macos'] {
+  --slider-track: rgb(255 255 255 / 0.2);
 }
 .meniscus-glass-slider-track {
   position: absolute;
@@ -670,7 +715,7 @@
   box-shadow: var(--prominent-edge), var(--glass-outside, 0 0 #0000);
 }
 .meniscus-glass-button[data-variant='destructive'] {
-  color: var(--destructive);
+  color: var(--destructive-glass);
 }
 .meniscus-glass-button[data-variant='bordered'],
 .meniscus-glass-button[data-variant='borderedProminent']:disabled {
@@ -1184,7 +1229,10 @@
 .meniscus-glass-field:not([data-glass]):has(> :is(input, textarea):disabled) {
   opacity: 0.4;
 }
-.meniscus-glass-field[data-glass]:has(> :is(input, textarea, select):disabled) > * {
+/* On glass, the content at 0.4 (picked as the segment's items are, for the same reason). */
+.meniscus-glass-field[data-glass] > :has(~ :is(input, textarea, select):disabled),
+.meniscus-glass-field[data-glass] > :is(input, textarea, select):disabled,
+.meniscus-glass-field[data-glass] > :is(input, textarea, select):disabled ~ * {
   opacity: 0.4;
 }
 .meniscus-glass-magnifier {
@@ -1315,17 +1363,26 @@
   font-weight: 460;
 }
 /* Its icon: what lies before its label. Its label 1pt lower than Chromium centres it, as AppKit
-   sets it (measured: scripts/native-ab). */
+   sets it (measured: scripts/native-ab). Over the clearer glass (docs/controls.md) the accent
+   lies as light as the glass over grey or a host's picture (1.0–1.4:1), and the Mac's own sidebar
+   is all but opaque: its icons take the accent darker in the light and lighter in the dark
+   (`--accent-sidebar`, fixed per appearance), as far as the Mac's accent icons stand out on its
+   own sidebar over grey 128 (1.95:1 dark, 2.35 light), on a row selected or not; a group's
+   heading takes the label colour (the text's at 0.85, AppKit's labelColor) for the secondary
+   one, as far as AppKit's secondary label does there (3.52). */
 .meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item > :not(:last-child) {
-  color: var(--accent);
+  color: var(--accent-sidebar);
+}
+.meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-heading {
+  color: color-mix(in srgb, var(--text-primary) 85%, transparent);
 }
 .meniscus-glass-sidebar[data-platform='macos'] .meniscus-glass-sidebar-item > :last-child {
   translate: 0 1px;
 }
 /* The selected row on a fill, its label in the text's colour. On the Mac, iOS's look chosen for
-   it (docs/controls.md), the fill is the Mac's own neutral selection (its sidebar's where the
-   list is not focused: macOS 27, measured once beside the A/B), its label semibold, its icon the
-   accent. */
+   it (docs/controls.md), the fill is neutral as the Mac's own selection where its list is not
+   focused, as distinct as iOS's list selection (`--fill-selected-neutral`), its label semibold,
+   its icon as the others'. */
 .meniscus-glass-sidebar-item[aria-current='page'] {
   background: var(--fill-selected);
 }

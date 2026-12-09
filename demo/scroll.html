@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>meniscus-glass: scroll</title>
+    <style>
+      body {
+        margin: 0;
+        font: 14px/20px sans-serif;
+        color: rgb(20 22 30 / 0.85);
+        background: #f2efe9;
+      }
+      #log {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+      }
+      #log > p {
+        margin: 12px 24px;
+        padding: 10px 14px;
+        border-radius: 14px;
+      }
+      [data-glass] {
+        position: absolute;
+        backdrop-filter: var(--glass-regular);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="log"></div>
+    <script type="module" src="./scroll.ts"></script>
+  </body>
+</html>
