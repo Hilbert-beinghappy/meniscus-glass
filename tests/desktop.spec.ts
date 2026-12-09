@@ -63,6 +63,14 @@ import { open } from './helpers.js'
  *  21. round buttons of one size and material each build a filter and maps of their own: twelve
  *      of them carry more than one filter, a theme's change parts them, or removing some takes the
  *      others' filter away.
+ * Then, from Yuki Desktop's E2E on 0.2.2 (a long conversation slower to type in, its search slower
+ * to open):
+ *  22. a keystroke in a glass text area a host keeps its text in, or a modal dialog opening,
+ *      restyles the host's page whole: with a host's rule that has a `:has()` on its body (Yuki
+ *      Desktop's `body:has(dialog:modal)`), 3000 more elements on the page add more than 100 to
+ *      the elements a keystroke or an opening restyles. (Chromium keeps one invalidation set for
+ *      every `:has()` on the page; a rule's `:has(…) > *` makes it the whole subtree of every
+ *      element anchoring one.)
  * The numbers read are written as the test's output (desktop.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -765,4 +773,66 @@ test('21. glass of one size and material shares one filter and its maps', async 
   expect(dark).toEqual({ used: 1, buttons: 12, onPage: 1 })
   expect(three.used).toBe(1)
   expect(kept).toEqual([true, true, true])
+})
+
+test('22. a keystroke or a modal dialog restyles what changed, not a host’s whole page', async ({
+  page,
+  browser,
+}) => {
+  await open(page, 'look')
+  // A host's rule anchored on its body (and something it hides), and its text area's text kept
+  // in its state: React sets the text area's default value, its text, as its value changes.
+  await page.addStyleTag({ content: 'body:has(dialog:modal) .host-aside { visibility: hidden }' })
+  await page.evaluate(() => {
+    const aside = document.createElement('aside')
+    aside.className = 'host-aside'
+    document.body.append(aside)
+  })
+  const prompt = page.getByRole('textbox', { name: 'Prompt' })
+  await prompt.evaluate((area: HTMLTextAreaElement) =>
+    area.addEventListener('input', () => (area.defaultValue = area.value)),
+  )
+  // The elements restyled while `run` runs, summed over the style updates of a Chromium trace.
+  const restyled = async (run: () => Promise<unknown>) => {
+    await browser.startTracing(page, { categories: ['devtools.timeline'] })
+    await run()
+    const { traceEvents } = JSON.parse((await browser.stopTracing()).toString()) as {
+      traceEvents: { name: string; args?: { elementCount?: number } }[]
+    }
+    return traceEvents
+      .filter((event) => event.name === 'UpdateLayoutTree')
+      .reduce((sum, event) => sum + (event.args?.elementCount ?? 0), 0)
+  }
+  const measure = async () => {
+    await prompt.click()
+    await page.waitForTimeout(300)
+    const keystroke = await restyled(async () => {
+      await prompt.pressSequentially('a', { delay: 30 })
+      await page.waitForTimeout(100)
+    })
+    const modal = await restyled(() =>
+      page.evaluate(async () => {
+        const dialog = document.createElement('dialog')
+        dialog.textContent = 'A sheet'
+        document.body.append(dialog)
+        dialog.showModal()
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        dialog.close()
+        dialog.remove()
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      }),
+    )
+    return { keystroke, modal }
+  }
+  const alone = await measure()
+  await page.evaluate(() => {
+    const aside = document.createElement('div')
+    for (let k = 0; k < 3000; k++) aside.append(document.createElement('p'))
+    document.body.append(aside)
+  })
+  await page.waitForTimeout(300)
+  const among = await measure()
+  evidence.restyled = { alone, among, added: 3000 }
+  expect(among.keystroke - alone.keystroke, 'a keystroke').toBeLessThanOrEqual(100)
+  expect(among.modal - alone.modal, 'a modal dialog').toBeLessThanOrEqual(100)
 })
