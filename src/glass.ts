@@ -358,7 +358,10 @@ export function attachGlass(element: HTMLElement, options: AttachOptions): Glass
     const tone = filled ?? material.tone,
       drawn = filter!
     drawn.look(tone && themed(tone, look), space)
-    drawn.showRim(!filled)
+    // No rim where its face is filled, nor where its maps paint none (a pane past `upTo`): working
+    // out one that adds nothing, and reading the maps for it, doubles what such a pane costs a
+    // frame without GPU compositing (design.md §2).
+    drawn.showRim(!filled && rimDrawn(material, made.width, made.height))
     // Laid once its map has loaded (Lens.decoded); until then the glass keeps the colour alone.
     const laying = current!
     void laying.decoded.then(() => {
