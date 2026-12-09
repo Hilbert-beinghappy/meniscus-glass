@@ -11,8 +11,13 @@ import { readFile, writeFile } from 'node:fs/promises'
  * the filter was trimmed:
  *   1. a pane that draws no rim works one out all the same: unbent, a frame costs more than a
  *      quarter more than its blur and tone alone (at the median);
- *   2. the bend is worked out over the whole pane, where only the band along its edge bends: bent,
- *      a frame costs more than half as much again as unbent (at the median);
+ *   2. the bend is worked out over the whole pane, where only the band along its edge bends, and
+ *      the rim with it (0.2.1): bent, a frame costs more than twice its blur and tone alone (at the
+ *      median). 0.2.1 comes to 2.7–3.9 times on arm64 (Mac and Linux), the trimmed filter to
+ *      1.0–1.3 there and 1.6 on x86 Linux. Not against unbent: what the band's bend adds differs by
+ *      processor, under a quarter of blur and tone on arm64 but 55–65% on x86, near what a bend
+ *      over the whole pane adds on arm64 (70–140%), and 0.2.1 bent is only 1.4–1.6 times unbent
+ *      there;
  *   3. any of the four draws 60 frames or fewer in its three seconds (the content did not scroll).
  * Every frame's time, by mode, is written as the test's output (frames.json).
  */
@@ -63,7 +68,7 @@ async function scrolling(browser: Browser, query: string) {
   return { frames: draws.length, p50: at(0.5), p95: at(0.95), draws }
 }
 
-test('a pane too large for its rim costs a frame about what its blur and tone do, and its bend little more', async ({
+test('a pane too large for its rim costs a frame about what its blur and tone do, and bent less than twice that', async ({
   browser,
 }) => {
   test.setTimeout(120000)
@@ -77,5 +82,5 @@ test('a pane too large for its rim costs a frame about what its blur and tone do
   for (const [mode, { frames: drawn }] of Object.entries(frames))
     expect(drawn, mode).toBeGreaterThan(60)
   expect(frames.unbent.p50, 'unbent').toBeLessThanOrEqual(1.25 * frames.bare.p50)
-  expect(frames.bent.p50, 'bent').toBeLessThanOrEqual(1.5 * frames.unbent.p50)
+  expect(frames.bent.p50, 'bent').toBeLessThanOrEqual(2 * frames.bare.p50)
 })
