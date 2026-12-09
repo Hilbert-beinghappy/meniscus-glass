@@ -29,10 +29,11 @@ import { carried, open, pixel } from './helpers.js'
  *      capsule, or not white in the dark (the old Mac one was 237); its fill not the Mac's accent
  *      (iOS's own is lighter); held, its thumb not 50 by 32, or not iOS's glass
  *      (`ios.slider.lens`);
- *   6. the Mac's sidebar selection is not the Mac's neutral one: the selected row over the
- *      sidebar not black at 0.08 (white at 0.16 dark) over an unselected row's face, or with any
- *      colour; its label not the text's colour (an unselected row's), or not semibold; its icon
- *      not the accent; its rows not the Mac's 32 tall;
+ *   6. the Mac's sidebar selection is not neutral as the Mac's own is: the selected row over the
+ *      sidebar not black at 0.25 (white at 0.25 dark: as distinct as iOS's list selection,
+ *      tests/legible.spec.ts) over an unselected row's face, or with any colour; its label not
+ *      the text's colour (an unselected row's), or not semibold; its icon not the sidebar's accent
+ *      (`--accent-sidebar`); its rows not the Mac's 32 tall;
  *   7. the Mac's sidebar is not the clearer glass: beside the content it carries anything but a
  *      pane's (`macos.pane`);
  *   8. a destructive button's glass passes its backdrop's colour: over a saturated red its face
@@ -298,13 +299,13 @@ for (const theme of themes)
     evidence[`sidebar/${theme}`] = read
     expect(read.heights).toEqual([32, 32])
     const meant =
-      theme === 'dark' ? over([255, 255, 255], 0.16, read.face) : over([0, 0, 0], 0.08, read.face)
+      theme === 'dark' ? over([255, 255, 255], 0.25, read.face) : over([0, 0, 0], 0.25, read.face)
     expect(near(read.selected, meant), `selected ${read.selected} ≈ ${meant}`).toBe(true)
     expect(chroma(read.selected), 'neutral').toBeLessThanOrEqual(chroma(read.face) + 2)
     // The text's colour as the sidebar sets it: an unselected row's.
     expect(read.label).toBe(read.unselected)
     expect(read.weight).toBe('600')
-    expect(read.icon).toBe(await colourOf(page, await token(page, '--accent')))
+    expect(read.icon).toBe(await colourOf(page, await token(page, '--accent-sidebar')))
   })
 
 test('7. the Mac’s sidebar is the clearer pane glass', async ({ page }) => {
