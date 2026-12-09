@@ -192,8 +192,14 @@
   font-weight: 600;
 }
 /* Disabled, its items and its selection at 0.4; the track, a fill, stays (as a glass control's
-   glass does), and no glass lies under a faded ancestor. */
-.meniscus-glass-segment:has(> button:disabled) > * {
+   glass does), and no glass lies under a faded ancestor. Each child is picked by where it stands
+   to a disabled item (before it, it, after it), not by a :has() on the segment followed by `> *`:
+   Chromium keeps one invalidation set for every :has() in the page, and that `> *` would make it
+   restyle the whole subtree of any :has() anchor (a host's `body:has(dialog:modal)`) on each
+   keystroke or dialog. */
+.meniscus-glass-segment > :has(~ button:disabled),
+.meniscus-glass-segment > button:disabled,
+.meniscus-glass-segment > button:disabled ~ * {
   opacity: 0.4;
 }
 /* The selection (react/controls.tsx gives its size): a chip that clears into the lens (glass.ts)
@@ -1223,7 +1229,10 @@
 .meniscus-glass-field:not([data-glass]):has(> :is(input, textarea):disabled) {
   opacity: 0.4;
 }
-.meniscus-glass-field[data-glass]:has(> :is(input, textarea, select):disabled) > * {
+/* On glass, the content at 0.4 (picked as the segment's items are, for the same reason). */
+.meniscus-glass-field[data-glass] > :has(~ :is(input, textarea, select):disabled),
+.meniscus-glass-field[data-glass] > :is(input, textarea, select):disabled,
+.meniscus-glass-field[data-glass] > :is(input, textarea, select):disabled ~ * {
   opacity: 0.4;
 }
 .meniscus-glass-magnifier {
