@@ -217,15 +217,61 @@ const sliderShade = [0.12, 0.1, 0.1, 0.1, 0.1, 0.08, 0.07, 0.05, 0.045, 0.03, 0.
   (mix) => [mix, 0] as const,
 )
 
+/*
+ * A platter in the dark: an app's panel there, SwiftUI's `.glassEffect(.regular)` on a 160 × 100
+ * rounded rectangle, read off the native A/B at 3x over grey 128, the picture and a dark gradient
+ * (Y 8–108) at once (scripts/native-ab/fit.py --degree 2): 29.2 + 1.017·Y − 0.002469·Y², the colour
+ * 0.72 of the backdrop's; it rises from 29 over black to 119 over grey 128 and turns over near 206
+ * (134), 128 over white, so white on it reads as on a control's glass or better. The lock screen's
+ * platters were measured in the light alone; its own tone (19 + Y) stays theirs.
+ */
+const platterTone = {
+  light: tone(19, 1),
+  dark: { curve: [29.19, 1.017, -0.002469], gain: 0.72 },
+}
+
+/*
+ * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B at 3x over grey 128 and
+ * the picture (fit.py): the same in either theme, 34.7 + 0.933·Y with the colour 0.885 of the
+ * backdrop's (154 over grey 128), blurred 1.75pt; along its top and bottom its two outermost
+ * pixels go to white, the next 0.71 and 0.3 of the way (+101, +101, +72, +30 over grey 128),
+ * fading round a corner as an app's button's does and nothing on a side (a lift: white is past
+ * what a table's mix can hold); no shadow. Its face also shows the backdrop magnified, which is
+ * not drawn here: the lens is an app's button's.
+ */
+const clearCrest = [1, 0.65, 0.43, 0.25, 0.15, 0.03, 0]
+const clearRim = lift(
+  1,
+  90,
+  sampled((t) => {
+    const k = Math.min(Math.abs(t - 90), Math.abs(t - 270)) / 15,
+      i = Math.min(5, Math.floor(k))
+    return clearCrest[i]! + (clearCrest[i + 1]! - clearCrest[i]!) * Math.min(1, k - i)
+  }),
+  [
+    [1 / 6, 1],
+    [1 / 2, 1],
+    [5 / 6, 0.71],
+    [7 / 6, 0.3],
+    [3 / 2, 0],
+  ],
+)
+
 /** The iOS materials (`ios.*`), and the scrims laid under a modal. */
 export const ios = {
-  'ios.platter': platterGlass(2.7, 0.48),
+  'ios.platter': { ...platterGlass(2.7, 0.48), tone: platterTone },
   'ios.button': platterGlass(2.9, 0.5),
   'ios.platter.flat': {
     blur: 3,
     bend: { profile: exponential(2.25, 2.39, 6.91), turn: 1.4 },
-    tone: tone(19, 1),
+    tone: platterTone,
     rim: lift(0.48 * 0.4, 45, diagonal, platter),
+  },
+  'ios.clear': {
+    blur: 1.75,
+    bend: { profile: normalized(2.7), turn: 1.4 },
+    tone: tone(34.7, 0.933, 0.885),
+    rim: clearRim,
   },
   'ios.pill': {
     blur: 2.67,

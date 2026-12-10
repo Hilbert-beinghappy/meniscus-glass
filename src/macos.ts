@@ -2,6 +2,7 @@ import { dockLens } from './dock.js'
 import {
   exponential,
   lines,
+  sampled,
   type Material,
   type Outside,
   type RimTable,
@@ -61,6 +62,34 @@ const control = {
       [19, 11, 8, 5, 3].map((add) => [0, add] as const),
     ),
   ),
+} satisfies Material
+
+/*
+ * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B at 1x over grey 128 and
+ * the picture (scripts/native-ab/fit.py): the same in either appearance, 37.9 + 0.915·X with the
+ * colour 0.89 of the backdrop's (155 over grey 128), blurred 2pt; along its top and bottom its
+ * outermost pixel all but white (+95 over grey 128, 0.95 of the way), then 0.21, 0.13 and 0.08 of
+ * the way (+21, +13, +8): a lift (white is past what a table's mix can hold), falling through a
+ * corner as the Mac's rims do; nothing on a side, no line or shadow outside. Its face also shows
+ * the backdrop magnified, which is not drawn here: the lens is a button's.
+ */
+const clear = {
+  blur: 2,
+  bend: { profile: { law: 'exp', ...dockLens }, turn: 1.4 },
+  tone: { curve: [37.9, 0.915], gain: 0.89 },
+  rim: {
+    mode: 'lift',
+    amount: 1,
+    light: 90,
+    angular: sampled((t) => Math.abs(Math.sin(rad(t))) ** 2.64),
+    radial: [
+      [0.5, 0.95],
+      [1.5, 0.21],
+      [2.5, 0.13],
+      [3.5, 0.08],
+      [4, 0],
+    ],
+  },
 } satisfies Material
 
 /*
@@ -155,6 +184,7 @@ const toolbar = {
 /** The macOS materials (`macos.*`) besides the Dock's and a pane's. */
 export const macos = {
   'macos.button': button,
+  'macos.clear': clear,
   'macos.toolbar': toolbar,
   'macos.cc': control,
   'macos.cc.small': {
