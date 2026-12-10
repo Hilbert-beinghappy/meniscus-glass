@@ -38,6 +38,21 @@ export async function pixel(page: Page, x: number, y: number) {
   return data.slice(0, 3)
 }
 
+/**
+ * Holds the page's main thread `busy` ms each frame, as a runner that composites slower than 30
+ * frames a second does (CI's software compositing under a large filter): its frames then come at
+ * least that far apart.
+ */
+export const slowFrames = (page: Page, busy: number) =>
+  page.evaluate((busy) => {
+    const spin = () => {
+      const until = performance.now() + busy
+      while (performance.now() < until);
+      requestAnimationFrame(spin)
+    }
+    requestAnimationFrame(spin)
+  }, busy)
+
 /** Opens a case of the components page. */
 export async function open(
   page: Page,

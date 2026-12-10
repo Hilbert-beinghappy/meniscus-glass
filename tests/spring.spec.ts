@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { physics, sampleSpring, springs, type SpringConfig } from '../src/spring.js'
+import { physics, sampleSpring, Spring, springs, type SpringConfig } from '../src/spring.js'
 
 /*
  * Springs in SwiftUI's terms (hig-audit.md §8). Failure cases, written before the change:
@@ -9,7 +9,10 @@ import { physics, sampleSpring, springs, type SpringConfig } from '../src/spring
  *      (a press released, a thumb, a switch) more than 0.2; Apple's measured slider and scrim
  *      (docs/controls.md §3) are kept;
  *   4. a spring is quicker than `interactiveSpring` (0.15s) or slower than SwiftUI's 0.5s;
- *   5. a spring without bounce overshoots at all, or one's overshoot does not grow with its bounce.
+ *   5. a spring without bounce overshoots at all, or one's overshoot does not grow with its bounce;
+ *   6. a spring does not keep the clock: stepped once over a frame longer than 1/30 s (a runner
+ *      that composites slower than 30 frames a second), it is more than 0.001 off where the same
+ *      time in frames of 1/60 s brings it.
  */
 const handled = new Set(['pressUp', 'thumb', 'toggle'])
 const measured = new Set(['sliderPress', 'sliderRelease', 'sliderFrost', 'sliderStretch', 'scrim'])
@@ -43,4 +46,16 @@ test.describe('springs', () => {
       overshoot({ duration: 0.3, bounce: 0.15 }),
     )
   })
+})
+
+test('6. a spring keeps the clock over a long frame', () => {
+  for (const seconds of [0.05, 0.1, 0.25]) {
+    const once = new Spring(0),
+      framed = new Spring(0)
+    once.aim(1, springs.withdraw)
+    framed.aim(1, springs.withdraw)
+    once.step(seconds)
+    for (let k = 0; k < Math.round(seconds * 60); k++) framed.step(1 / 60)
+    expect(Math.abs(once.value - framed.value), `${seconds} s`).toBeLessThanOrEqual(0.001)
+  }
 })

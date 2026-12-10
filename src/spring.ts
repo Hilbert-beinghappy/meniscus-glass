@@ -53,8 +53,13 @@ export class Spring {
   get settled() {
     return Math.abs(this.value - this.target) < 0.0005 && Math.abs(this.velocity) < 0.01
   }
+  /**
+   * Moves on by `seconds` of the clock, however long the frame was: a runner that composites
+   * slower than 30 frames a second still sees each spring take its own time (integrated in steps
+   * of 1/240 s or less).
+   */
   step(seconds: number) {
-    const dt = Math.min(1 / 30, Math.max(0, seconds)),
+    const dt = Math.max(0, seconds),
       steps = Math.max(1, Math.ceil(dt * 240)),
       h = dt / steps
     const { k, damping } = physics(this.config),
