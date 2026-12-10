@@ -102,6 +102,11 @@ export const roles = {
   'scrim.folder': { ios: 'ios.scrim.folder', macos: undefined },
   /** The dark home screen's dimmed wallpaper. */
   'scrim.wallpaper': { ios: 'ios.scrim.wallpaper', macos: undefined },
+  /**
+   * A control over media (a photo, a video, a map) where the media should show through: Apple's
+   * clear glass, SwiftUI's `.glassEffect(.clear)`.
+   */
+  'control.clear': { ios: 'ios.clear', macos: 'macos.clear' },
 } as const satisfies Record<string, Record<Platform, MaterialId | undefined>>
 export type Role = keyof typeof roles
 
