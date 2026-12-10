@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
-import { carried, expectRole, open, pixel } from './helpers.js'
+import { carried, expectRole, open, pixel, slowFrames } from './helpers.js'
 
 /*
  * The surfaces of docs/controls.md §2 (src/react), each alone on the components page, on both
@@ -29,7 +29,9 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *   7. the lock sheet: on iOS it is glass at rest (it is the `lock.sheet` glass only while pushed
  *      up), or pushed up it does not follow the finger or is not that glass; let go past a third
  *      of its height it does not leave and unlock, let go before it does not come back; on macOS
- *      it is never glass;
+ *      it is never glass; with its frames about 150ms apart (a runner that composites that slowly
+ *      under its full-screen glass, as CI's does at times), let go past a third it does not
+ *      unlock within 1.5 s (its spring settles in 0.75 s of the clock);
  *   8. a scrim is not its glass on iOS (each of the four), or is glass on macOS; closed, it is
  *      still shown or takes presses;
  *   9. a pill is not the `pill` glass; page dots are not named for the page shown, or the current
@@ -251,6 +253,24 @@ for (const platform of platforms)
     evidence[`lock/${platform}`] = { followed, height: box.height }
     expect(Math.abs(followed + box.height / 5)).toBeLessThanOrEqual(2)
   })
+
+test('7. the lock sheet unlocks on the clock when its frames come slowly (ios)', async ({
+  page,
+}) => {
+  await open(page, 'locksheet', { platform: 'ios' })
+  const sheet = page.getByRole('region', { name: 'Lock screen' })
+  const box = (await sheet.boundingBox())!
+  const x = box.x + box.width / 2,
+    y = box.y + box.height - 40
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y - box.height / 2, { steps: 10 })
+  await slowFrames(page, 145)
+  const start = Date.now()
+  await page.mouse.up()
+  await expect(log(page)).toHaveText('unlocked', { timeout: 1500 })
+  evidence['lock/slow'] = { unlocked: Date.now() - start }
+})
 
 for (const platform of platforms)
   test(`8. scrims (${platform})`, async ({ page }) => {

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { sampleSpring, springs } from '../src/spring.js'
-import { open, type Signature } from './helpers.js'
+import { open, slowFrames, type Signature } from './helpers.js'
 
 /*
  * Motion (docs/controls.md §3), as the components page shows it. Failure cases, written before the
@@ -12,7 +12,9 @@ import { open, type Signature } from './helpers.js'
  *   2. a scrim closed when the page is drawn is shown at all, even for a frame; opened, its
  *      opacity does not follow p(t) within 0.06 (a frame's worth), or it jumps, or it does not come
  *      to rest at 1; closed from rest, it takes presses while it fades, it does not fade along
- *      1 − p(t), or once faded it is still shown;
+ *      1 − p(t), or once faded it is still shown; with its frames about 45ms apart (a runner that
+ *      composites slower than 30 frames a second, as CI's does at times) it falls behind p(t) by
+ *      more than the same 0.06;
  *   3. a notification list's header (its title and its close button) is not at opacity 0.22 and
  *      blurred 3px before the list has moved, 0.61 and 1.5px at 12pt of travel, 1 and unblurred at
  *      24pt and beyond; or the header itself is faded or filtered, so the glass button in it sees
@@ -114,6 +116,49 @@ test('2. a scrim fades on that spring (ios)', async ({ page }) => {
   expect(closingWorst).toBeLessThanOrEqual(0.06)
   expect(new Set(closing.map((sample) => sample.presses))).toEqual(new Set(['none']))
   await expect(scrim).toBeHidden({ timeout: 5000 })
+})
+
+test('2. a scrim keeps the clock when its frames come slowly (ios)', async ({ page }) => {
+  await open(page, 'scrims', { platform: 'ios', extra: 'closed=1' })
+  const scrim = page.getByTestId('scrim.controls')
+  await slowFrames(page, 45)
+  // Its opacity at each frame's own time (the time the spring is stepped to), from the press.
+  const opening = await scrim.evaluate(
+    (element) =>
+      new Promise<{ t: number; opacity: number }[]>((done) => {
+        const samples: { t: number; opacity: number }[] = [],
+          press = [...document.querySelectorAll('button')].find(
+            (node) => node.textContent === 'Open scrims',
+          )!
+        const start = performance.now()
+        press.click()
+        const read = (now: number) => {
+          const t = (now - start) / 1000
+          samples.push({ t, opacity: Number(getComputedStyle(element).opacity) })
+          if (t < 1.2) requestAnimationFrame(read)
+          else done(samples)
+        }
+        requestAnimationFrame(read)
+      }),
+  )
+  const gaps = opening.slice(1).map((sample, k) => sample.t - opening[k]!.t),
+    gap = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length
+  // As above, a frame behind at most: the spring is woken after the press renders, so a frame may
+  // read what the frame before it drew.
+  const worst = Math.max(
+    ...opening.map((sample, k) =>
+      Math.min(
+        ...[sample.t, opening[Math.max(0, k - 1)]!.t].map((t) => Math.abs(sample.opacity - law(t))),
+      ),
+    ),
+  )
+  evidence.slowScrim = {
+    gap,
+    worst,
+    opening: opening.map(({ t, opacity }) => [+t.toFixed(3), +opacity.toFixed(3)]),
+  }
+  expect(gap).toBeGreaterThan(0.04)
+  expect(worst).toBeLessThanOrEqual(0.06)
 })
 
 const list = (page: Page) => page.getByRole('list', { name: 'Notification Center' })
