@@ -188,8 +188,7 @@ function paintFused(
       1,
       ...shapes.map(
         (member) =>
-          (shape?.bend(0, member.radius) ?? 0) +
-          (extra ? Math.abs(extra.bend(0, member.radius)) : 0),
+          (shape?.most(member.radius) ?? 0) + (extra ? Math.abs(extra.most(member.radius)) : 0),
       ),
     )
   const maps = [

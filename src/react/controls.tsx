@@ -36,7 +36,7 @@ export function Toggle({
   checked,
   onChange,
   disabled = false,
-  role = 'thumb',
+  role = 'thumb.switch',
   material,
 }: {
   label: string

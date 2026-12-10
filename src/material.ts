@@ -22,6 +22,7 @@ export type Profile =
   | { law: 'exp'; amplitude: number; decay: number; width: number }
   | { law: 'power'; amplitude: number; width: number; power: number }
   | { law: 'corner'; share: number; least: number; pull: number; power: number }
+  | { law: 'points'; points: Points }
 
 /**
  * The exponential lens every iOS glass measured shares in shape, its scale `decay` alone telling
@@ -36,29 +37,33 @@ export const exponential = (amplitude: number, decay: number, width: number): Pr
   width,
 })
 
-/** D(d) for a corner `radius`, and how deep the profile reaches. */
+/**
+ * D(d) for a corner `radius`, how deep the profile reaches and the most it bends either way (a
+ * map's scale). `points` is a bend read off pixels a depth at a time: (d, D), straight between
+ * them, the first D up to the first d, none past the last; no points, no bend.
+ */
 export function profile(law: Profile) {
-  if (law.law === 'exp')
+  if (law.law === 'points')
     return {
-      bend: (d: number) =>
-        d >= law.width
-          ? 0
-          : law.amplitude *
-            (Math.exp(-Math.max(0, d) / law.decay) - Math.exp(-law.width / law.decay)),
-      reach: () => law.width,
+      bend: (d: number) => (law.points.length ? radial(law.points, Math.max(0, d)) : 0),
+      reach: () => law.points.at(-1)?.[0] ?? 0,
+      most: () => law.points.reduce((most, [, bend]) => Math.max(most, Math.abs(bend)), 0),
     }
+  if (law.law === 'exp') {
+    const bend = (d: number) =>
+      d >= law.width
+        ? 0
+        : law.amplitude * (Math.exp(-Math.max(0, d) / law.decay) - Math.exp(-law.width / law.decay))
+    return { bend, reach: () => law.width, most: () => bend(0) }
+  }
   const width = (radius: number) =>
     law.law === 'corner' ? Math.max(law.least, law.share * radius) : law.width
-  return {
-    bend: (d: number, radius: number) => {
-      const w = width(radius),
-        t = Math.max(0, d) / w
-      return t >= 1
-        ? 0
-        : (law.law === 'corner' ? law.pull * w : law.amplitude) * (1 - t) ** law.power
-    },
-    reach: width,
+  const bend = (d: number, radius: number) => {
+    const w = width(radius),
+      t = Math.max(0, d) / w
+    return t >= 1 ? 0 : (law.law === 'corner' ? law.pull * w : law.amplitude) * (1 - t) ** law.power
   }
+  return { bend, reach: width, most: (radius: number) => bend(0, radius) }
 }
 
 export interface Bend {
