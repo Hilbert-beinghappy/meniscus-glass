@@ -34,11 +34,7 @@ macOS 27.0 的玻璃面和一组设置表单，每组上面是原生、下面是
 
 <img src="docs/media/native-macos.webp" alt="macOS：SwiftUI 原生的玻璃面和分组表单在上，meniscus-glass 在下，浅色与深色">
 
-差距不藏。图上最明显的两处在两块方形面板（Regular、Clear），原因都在这个包，不在截图：
-
-- **方形面板用的是 `card` 角色，不是 `.glassEffect()` 实测出的材质。** 胶囊和圆用 `control`，它的材质就是对着 SwiftUI 的 `.glassEffect()` 拟合的，所以深浅都贴近原生（128 灰上 iOS 浅色 193、深色 133）。`card` 在 iOS 上取锁屏通知的材质，在 macOS 上取按短边模糊、Dock 色调的面板，两者都比原生的 Regular 暗（128 灰上 iOS 147、Mac 浅色 137），所以 Mac 浅色下原生是亮白的面板，这里偏灰。
-- **iOS 的 `card` 不跟深色走。** 锁屏通知的材质只有一套色调，深色里面板仍比背景亮，而字已经换成白色，于是白字落在浅色玻璃上几乎看不见；原生深色的 Regular 是一块深灰。用同一材质的 `sidebar`、`notification` 在 iOS 深色里同样不变暗。这是这个包的缺陷，还没修。
-- **没有 Clear 这一种玻璃。** 原生的 Clear 在 Mac 深色里仍然很亮，面里能看到后面放大的条纹；这个包的 Clear 格用的和 Regular 同一角色，所以两格一样。
+两块方形面板，Regular 用 `control` 角色，Clear 用 `control.clear`：前者的材质对着 SwiftUI 的 `.glassEffect()` 拟合，后者对着 `.glassEffect(.clear)`。差距不藏，还看得出来的一处是**深色的 Regular 方形面板比原生亮一些**：128 灰上 iOS 原生 119、这里 133，Mac 原生 125、这里 137。`control` 的色调是按胶囊和圆拟合的，原生的大块方形面板在深色里更暗，这个包还没有按尺寸区分。浅色的 Regular 差 5 级（iOS 198 对 193，Mac 200 对 195），Clear 在两种主题里都只差 0–1 级（iOS 154 对 153，Mac 155 对 155）。
 
 另外，Mac 表单的开关是 iOS 的绿色样子，是有意取的（依据见 [docs/controls.md](docs/controls.md) 的"Mac 上取 iOS 样子的几项"）；Mac 的截图来自 1x 屏，所以比 iOS（3x 模拟器）粗。其余差距按严重程度排在 [docs/native-ab/macos.md](docs/native-ab/macos.md) 和 [ios.md](docs/native-ab/ios.md)。
 
@@ -96,10 +92,10 @@ _Apple、macOS、iOS 和 SwiftUI 是 Apple Inc. 的商标。本项目与 Apple �
 还没有发布到 npm，按 git 标签从 GitHub 安装（安装时会现场构建）：
 
 ```sh
-npm install github:YuanYeYouTao/meniscus-glass#v0.2.2
+npm install github:YuanYeYouTao/meniscus-glass#v0.2.3
 ```
 
-或者在 `package.json` 里写 `"meniscus-glass": "github:YuanYeYouTao/meniscus-glass#v0.2.2"`。React 是可选的 peer 依赖（>= 18）；不用组件时只用 `meniscus-glass` 本身。
+或者在 `package.json` 里写 `"meniscus-glass": "github:YuanYeYouTao/meniscus-glass#v0.2.3"`。React 是可选的 peer 依赖（>= 18）；不用组件时只用 `meniscus-glass` 本身。
 
 ## 用法
 
