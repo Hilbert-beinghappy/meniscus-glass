@@ -40,7 +40,11 @@ What is measured, per slot, theme and backdrop, on each side alone:
             (of the thumb, where there is one): its highlight, its dark line, which way and how far
             its colours part, the shadow outside it and how its face stands 8 to 12pt in (a
             held lens's shadow on its own face) (sides()); the raw profiles are written to
-            <crops dir>/profiles.json.
+            <crops dir>/profiles.json;
+  sharp     clear glass over the picture: its face's detail over the backdrop's (lensing());
+  bend      and down its straight top and bottom, which row of the backdrop each of its rows
+            shows: how far 4pt in it reaches further in (`pull`, pt) and how far in the bend
+            reaches (`reach`, pt); the rows' whole paths go to profiles.json too.
 Only the measures that mean something for a slot are ranked (APPLIES); check.py holds the sides.
 """
 
@@ -259,6 +263,121 @@ def sides(crop: np.ndarray, ref: np.ndarray, box, row: int | None = None) -> dic
     return out
 
 
+def lensing(lum: np.ndarray, back: np.ndarray, shape: np.ndarray, box, radius, ink) -> dict:
+    """How sharp a glass's face is and how its edge bends what lies behind it, read against the
+    backdrop (`back`, luminance; only where it has detail to read: the picture). `sharp`: the
+    face's detail (its luminance less its own 3pt mean, over the shape at least 2pt in and away
+    from the label) over the backdrop's on the same pixels: 1 shows every line, a blur less. `bend`:
+    along the straight part of the top and the bottom edge, row by row from the middle out, which
+    row of the backdrop the face shows there (each row's run across, against the backdrop's rows
+    1pt blurred, the best correlated within 4pt of where the rows before it lead): its depth less
+    the row's own is the bend D(d), read from three quarters of the way to the middle (clear of a
+    capsule's label) or 40pt in. Of it, `pull` is D 4pt in (pt: clear of the rim, whose rows are lit
+    past reading) and `reach` how far in from the edge D stays 2pt or more (pt: its tail, under a
+    point or two, wavers by a few points on a 1x capture)."""
+    bx0, by0, bx1, by1 = box
+    inside = np.zeros(lum.shape, bool)
+    inside[by0:by1, bx0:bx1] = shape
+    depth = ndimage.distance_transform_edt(inside) / SCALE
+    label = np.zeros(lum.shape, bool)
+    label[by0:by1, bx0:bx1] = ink
+    label = ndimage.binary_dilation(label, iterations=max(1, int(2 * SCALE)))
+    # The local mean leaves the label out too: its ink is no detail of the backdrop's.
+    plain = inside & ~label
+    weight = ndimage.gaussian_filter(plain.astype(float), 3 * SCALE)
+
+    def detail(image):
+        mean = ndimage.gaussian_filter(np.where(plain, image, 0), 3 * SCALE)
+        return image - mean / np.maximum(weight, 1e-6)
+
+    face = (depth >= 2) & plain
+    texture = float(detail(back)[face].std()) if face.sum() > 20 else 0.0
+    if texture < 2:
+        return {}
+    out: dict = {"sharp": round(float(detail(lum)[face].std()) / texture, 3)}
+    half_w, half_h = (bx1 - bx0) / 2, (by1 - by0) / 2
+    straight = half_w - min(1.4 * (radius if radius is not None else half_h), half_w, half_h)
+    if straight < 8 * SCALE:
+        return out
+    centre = (bx0 + bx1) / 2
+    columns = np.arange(int(np.ceil(centre - straight)), int(centre + straight))
+    blurred = ndimage.gaussian_filter(back, SCALE)
+    # Each edge where the straight part first stands 8 levels off the backdrop (the box takes in
+    # any pixel 5 off, a corner's or a stray one), as the pixel boundary it lies on.
+    off = np.abs(lum - back)[:, columns].mean(axis=1)
+    standing = np.nonzero(off >= 8)[0]
+    # Each in its own half of the box: an edge that does not stand out is not read off the other.
+    middle = (by0 + by1) / 2
+    upper, lower = standing[standing < middle], standing[standing >= middle]
+    edges = {}
+    if len(upper):
+        edges["top"] = int(upper[0])
+    if len(lower):
+        edges["bottom"] = int(lower[-1]) + 1
+    if not edges:
+        return out
+    step = 0.05
+    out["bend"] = {}
+    for name, edge in edges.items():
+        inward = 1 if name == "top" else -1
+        path: list[tuple[float, float]] = []
+        for k in reversed(range(int(min(40, 0.75 * half_h / SCALE) * SCALE))):
+            j = edge + k if name == "top" else edge - 1 - k
+            if not 0 <= j < lum.shape[0]:
+                continue
+            d = (k + 0.5) / SCALE
+            keep = columns[~label[j, columns]]
+            if len(keep) < 8 * SCALE:
+                continue
+            row = lum[j, keep] - lum[j, keep].mean()
+            # A row with nothing to tell rows apart by (a flat one) is not placed.
+            if row.std() < 1:
+                continue
+            if not path:
+                guess = d
+            elif len(path) == 1:
+                guess = path[-1][1]
+            else:
+                guess = path[-1][1] + (path[-1][1] - path[-2][1]) * (d - path[-1][0]) / (
+                    path[-1][0] - path[-2][0])
+            candidates = np.arange(guess - 4, guess + 4 + step / 2, step)
+            # The backdrop's row `candidates` pt in from the edge, as a pixel coordinate.
+            ys = np.repeat((edge + inward * candidates * SCALE - 0.5 * inward
+                            - (0 if name == "top" else 1))[:, None], len(keep), axis=1)
+            xs = np.repeat(keep[None, :].astype(float), len(candidates), axis=0)
+            seen = ndimage.map_coordinates(blurred, [ys, xs], order=1, mode="nearest")
+            seen -= seen.mean(axis=1, keepdims=True)
+            score = (seen @ row) / (np.linalg.norm(seen, axis=1) * np.linalg.norm(row) + 1e-9)
+            # Only rows the capture holds, and only a row it resembles.
+            score[(ys[:, 0] < 0) | (ys[:, 0] > back.shape[0] - 1)] = -1
+            best = int(np.argmax(score))
+            if score[best] < 0.5:
+                continue
+            path.append((d, float(candidates[best])))
+        if len(path) < 3:
+            continue
+        shown = np.array([d for d, _ in path])[::-1]
+        pull = np.array([s - d for d, s in path])[::-1]
+        read = {"_path": [[round(d, 2), round(p, 2)] for d, p in zip(shown, pull)]}
+        # Only from rows that were placed: `pull` between two within 1.5pt of 4pt, one each side;
+        # `reach` where the rows start by 4pt in (0 where none of them is bent 2pt). Else unread.
+        near = shown[np.abs(shown - 4) <= 1.5]
+        if len(near) and near.min() <= 4 <= near.max():
+            read["pull"] = round(float(np.interp(4, shown, pull)), 2)
+        if shown.min() <= 4:
+            bent = [(d, p) for d, p in zip(shown, pull) if d >= 2]
+            under = next((i for i, (_, p) in enumerate(bent) if p < 2), None)
+            if not any(p >= 2 for _, p in bent):
+                read["reach"] = 0.0
+            elif under is None:
+                read["reach"] = round(float(shown.max()), 2)
+            # The row where it falls under 2pt, only next to the row before it.
+            elif under == 0 or bent[under][0] - bent[under - 1][0] <= 1.5:
+                read["reach"] = round(float(bent[under][0]), 2)
+        out["bend"][name] = read
+    return out
+
+
 def measure(image, reference, slot: dict, threshold: float, frame=None):
     """One side's slot; `frame` (x, y, width, height in pixels), where a window's is known."""
     x0, y0 = max(slot["x"], 0), max(slot["y"], 0)
@@ -347,6 +466,10 @@ def measure(image, reference, slot: dict, threshold: float, frame=None):
             profile.append(round(float(values.mean()) - body_lum, 1))
         edge[name] = profile
     result["edge"] = edge
+    # Clear glass's face against the backdrop: how sharp, and how its edge bends it.
+    if slot["id"].startswith("glass.clear"):
+        result.update(lensing(luminance(crop), luminance(ref), shape, (bx0, by0, bx1, by1),
+                              result.get("radius"), ink))
     # A slider's thumb and a held control's lens are read on their own (thumb_of): the sides of
     # the box are its track's.
     outline, lane = (bx0, by0, bx1, by1), None
@@ -519,6 +642,10 @@ for shot in manifest["shots"]:
                     profiles.append({"slot": slot["id"], "theme": shot["theme"],
                                      "backdrop": shot["backdrop"], "state": state, "side": which,
                                      "edge": edge_name, **record.pop("_profile")})
+                for edge_name, record in side.get("bend", {}).items():
+                    profiles.append({"slot": slot["id"], "theme": shot["theme"],
+                                     "backdrop": shot["backdrop"], "state": state, "side": which,
+                                     "edge": f"bend.{edge_name}", "path": record.pop("_path")})
         if slot.get("web", True) is not None:
             native_crop = native[slot["y"] : slot["y"] + slot["h"], slot["x"] : slot["x"] + slot["w"]]
             web_crop = web[slot["y"] : slot["y"] + slot["h"], slot["x"] : slot["x"] + slot["w"]]
@@ -550,6 +677,8 @@ TOLERANCE = {
     "ink.colour": 3, "body.deltaE": 2,
     "edge.top.outline": 6, "edge.top.rim": 4, "edge.bottom.outline": 6, "edge.bottom.rim": 4,
     "shadow.depth": 2, "shadow.reach": 2, "opacity": 0.05, "scrim": 3,
+    "sharp": 0.1, "bend.top.pull": 3, "bend.bottom.pull": 3, "bend.top.reach": 1.5,
+    "bend.bottom.reach": 1.5,
 }
 TOLERANCE = {k: v * SCALE if k in LENGTHS else v for k, v in TOLERANCE.items()}
 
@@ -570,6 +699,8 @@ APPLIES = {
     "press.segmented": {"box", "radius", "body"},
     "disclosure": {"box", "ink"}, "label": {"ink"},
     "glass.": {"box", "radius", "ink", "body", "edge", "shadow"},
+    # Clear glass shows what lies behind it: how sharp, and how its edge bends it (lensing()).
+    "glass.clear": {"box", "radius", "ink", "body", "edge", "shadow", "sharp", "bend"},
     "form.grouped": {"box", "body"}, "sidebar": {"box", "body"}, "toolbar.group": {"box", "body"},
     # iOS's bars: a navigation bar's round button and capsule, its search field, the tab bar.
     "toolbar.leading": {"box", "radius", "body", "edge", "shadow"},
@@ -610,6 +741,12 @@ def metrics(side: dict) -> dict:
         out["thumb.height"] = side["thumb"]["height"]
     if "track" in side:
         out["track.height"] = side["track"]["height"]
+    if "sharp" in side:
+        out["sharp"] = side["sharp"]
+    for name, record in side.get("bend", {}).items():
+        for key in ("pull", "reach"):
+            if key in record:
+                out[f"bend.{name}.{key}"] = record[key]
     for name, record in side.get("sides", {}).items():
         for key in ("hi", "line", "tint", "chroma", "shift", "face"):
             if record.get(key) is not None:
@@ -790,6 +927,34 @@ for row in rows:
             f" {row['theme']} | {name} | {both('hi')} | {both('line')} | {both('tint')} |"
             f" {both('chroma')} | {both('shift')} | {shade(a)} / {shade(b)} | {both('face')} |"
         )
+lines += [
+    "",
+    "## Lensing (picture backdrop): how sharp, how the edge bends",
+    "",
+    "Per glass shape, native / web: `sharp` the face's detail over the backdrop's (1 every line"
+    " shown, less blurred); along its top and bottom, `pull` how much further in it shows what lies"
+    " 4pt in (D(4), pt) and `reach` how far in the bend is 2pt or more (pt).",
+    "",
+    "| slot | theme | sharp N / W | top pull N / W | top reach N / W | bottom pull N / W |"
+    " bottom reach N / W |",
+    "|---|---|---|---|---|---|---|",
+]
+for row in rows:
+    n, wm = row["native"] or {}, row["web"] or {}
+    if "sharp" not in n and "sharp" not in wm:
+        continue
+
+    def lens(side, *path):
+        value = side
+        for key in path:
+            value = value.get(key, {}) if isinstance(value, dict) else {}
+        return fmt(value) if value != {} else "–"
+
+    lines.append(
+        f"| {row['slot']} | {row['theme']} | {lens(n, 'sharp')} / {lens(wm, 'sharp')} |"
+        + "".join(f" {lens(n, 'bend', e, k)} / {lens(wm, 'bend', e, k)} |"
+                  for e in ("top", "bottom") for k in ("pull", "reach"))
+    )
 Path(f"{stem}.md").write_text("\n".join(lines) + "\n")
 print(f"{len(rows)} slot captures, {len(ranked)} findings; worst: "
       + "; ".join(f"{f['slot']} {f['metric']} {fmt(f['delta'])}" for f in ranked[:5]))

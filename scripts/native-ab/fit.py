@@ -6,11 +6,13 @@
 Fits a glass's tone and blur to the platform's own, read off a native A/B run (run.sh).
 
     uv run scripts/native-ab/fit.py <run dir> <layout.json> <slot> [<slot> …] [--theme light|dark]
-        [--degree n]
+        [--degree n] [--inset pt]
 
 For each slot (one shape of one material, as `glass.regular.rect`), over every backdrop of its
 scene at rest in that theme: the face is the native capture inside the shape, clear of its edge
-by `INSET` pt (where the lens bends) and of its label (pixels more than 40 levels off the face's
+by `--inset` pt (12 by default; where the lens bends, whose bent picture would read as blur:
+clear glass bends 18.4pt in, measure.py `bend`, and off the README composite its 64pt circle
+reads σ 1.75 12pt in, 1.25 19pt in) and of its label (pixels more than 40 levels off the face's
 median). The backdrop behind it, blurred by σ, gives each pixel's Y (Rec. 709 on the encoded
 levels) and colour C; the face is fitted, all three channels at once, as
 
@@ -30,18 +32,17 @@ import numpy as np
 from PIL import Image, ImageCms
 from scipy import ndimage
 
-INSET = 12
 SRGB = ImageCms.createProfile("sRGB")
 WEIGHTS = np.array([0.2126, 0.7152, 0.0722])
 
 arguments = sys.argv[1:]
-options = {"--theme": "light", "--degree": "1"}
+options = {"--theme": "light", "--degree": "1", "--inset": "12"}
 for option in options:
     if option in arguments:
         at = arguments.index(option)
         options[option] = arguments[at + 1]
         del arguments[at : at + 2]
-theme, degree = options["--theme"], int(options["--degree"])
+theme, degree, inset_pt = options["--theme"], int(options["--degree"]), float(options["--inset"])
 run, layout_path, *slot_ids = arguments
 run = Path(run)
 layout = json.loads(Path(layout_path).read_text())
@@ -66,14 +67,19 @@ def face_of(native: np.ndarray, backdrop: np.ndarray, slot: dict) -> np.ndarray:
     """The pixels of the shape's face: inside its box, clear of its edge and its label."""
     x, y, w, h = (int(round(slot[k] * scale)) for k in ("x", "y", "w", "h"))
     off = np.abs(native[y : y + h, x : x + w] - backdrop[y : y + h, x : x + w]).max(axis=2)
-    rows, cols = np.nonzero(off > 5)
-    inset = int(round(INSET * scale))
+    # As far in from the shape's own outline (a circle's, a capsule's ends), not from its box.
+    # The crop's own border counts as outside (a shape that fills it is still as far in), and a
+    # pixel is as deep as its outer side: the first ring lies 0 in, not 1.
+    shape = ndimage.binary_fill_holes(off > 5)
+    depth = ndimage.distance_transform_edt(np.pad(shape, 1))[1:-1, 1:-1] - 0.5
     mask = np.zeros(native.shape[:2], bool)
-    top, bottom = y + rows.min() + inset, y + rows.max() + 1 - inset
-    left, right = x + cols.min() + inset, x + cols.max() + 1 - inset
-    mask[top:bottom, left:right] = True
+    mask[y : y + h, x : x + w] = shape & (depth >= inset_pt * scale)
+    if not mask.any():
+        sys.exit(f"{slot['id']}: nothing lies {inset_pt:g}pt in from its edge")
     lum = native @ WEIGHTS
     mask &= np.abs(lum - np.median(lum[mask])) <= 40
+    if not mask.any():
+        sys.exit(f"{slot['id']}: no face is left clear of its label")
     return mask
 
 

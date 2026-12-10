@@ -16,12 +16,16 @@ export const themed = <T extends object>(value: Themed<T>, theme: 'light' | 'dar
  *   exp:    D = amplitude·(e^(−d/decay) − e^(−width/decay)) for d < width;
  *   power:  D = amplitude·(1 − d/width)^power for d < width;
  *   corner: the same, its width a share of the corner's radius (no less than `least`) and its
- *           amplitude `pull` times that width.
+ *           amplitude `pull` times that width;
+ *   middle: D = φ·(m − d), m half the glass's short side and no more than `most`: a pixel shows
+ *           what lies φ of the way from it to the middle, φ = share·(e^(−d/decay) −
+ *           e^(−width/decay)) / (1 − e^(−width/decay)) for d < width (`share` at the edge).
  */
 export type Profile =
   | { law: 'exp'; amplitude: number; decay: number; width: number }
   | { law: 'power'; amplitude: number; width: number; power: number }
   | { law: 'corner'; share: number; least: number; pull: number; power: number }
+  | { law: 'middle'; share: number; decay: number; width: number; most: number }
 
 /**
  * The exponential lens every iOS glass measured shares in shape, its scale `decay` alone telling
@@ -36,8 +40,11 @@ export const exponential = (amplitude: number, decay: number, width: number): Pr
   width,
 })
 
-/** D(d) for a corner `radius`, and how deep the profile reaches. */
-export function profile(law: Profile) {
+/** D(d) for a corner `radius` on glass `half` its short side across, and how deep it reaches. */
+export function profile(law: Profile): {
+  bend: (d: number, radius: number, half: number) => number
+  reach: (radius: number, half: number) => number
+} {
   if (law.law === 'exp')
     return {
       bend: (d: number) =>
@@ -47,6 +54,20 @@ export function profile(law: Profile) {
             (Math.exp(-Math.max(0, d) / law.decay) - Math.exp(-law.width / law.decay)),
       reach: () => law.width,
     }
+  if (law.law === 'middle') {
+    const floor = Math.exp(-law.width / law.decay)
+    return {
+      bend: (d: number, _radius: number, half: number) => {
+        // Outside the edge (an antialiased pixel's centre) as at it: never past D(0).
+        const depth = Math.max(0, d)
+        return depth >= law.width
+          ? 0
+          : ((law.share * (Math.exp(-depth / law.decay) - floor)) / (1 - floor)) *
+              Math.max(0, Math.min(half, law.most) - depth)
+      },
+      reach: (_radius: number, half: number) => Math.min(law.width, half),
+    }
+  }
   const width = (radius: number) =>
     law.law === 'corner' ? Math.max(law.least, law.share * radius) : law.width
   return {
