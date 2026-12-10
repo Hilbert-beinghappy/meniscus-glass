@@ -306,6 +306,39 @@
 .meniscus-glass-slider > .meniscus-glass-shade {
   translate: 0 5px;
 }
+/* The same shadow on the lens's own face (react/controls.tsx lays it in the thumb): the platform
+   shows it there as it lies, not through the glass. Seen through the glass, the band along the
+   lens's top would mirror it, and the platform's does not: its highlight there stands as high
+   over its face held (+23 dark, +20 light over grey 128) as without a shadow. Read off the
+   README's composite of the native A/B (docs/media/native-ios-held.webp: 2 px a point, over the
+   picture, lossy), native less web down from the lens's top: nothing in its first 2pt, deepest 10
+   to 11pt down (−32 levels dark and −12 light over the picture's 225, the shadow under it as
+   strong), gone by 17pt; beside the lens the platform's shadow starts half way down, as the one
+   under it does. So the same ring dropped 9.5pt, a little wider and softer (blurred 5, 4 wide),
+   fading out where the one under the lens shows through its lower half. */
+.meniscus-glass-shade-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: clip;
+  opacity: var(--glass-pressure, 0);
+  pointer-events: none;
+  mask-image: linear-gradient(#000 41%, transparent 62%);
+}
+.meniscus-glass-shade-face::before {
+  --shade: 0.073;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  translate: 0 9.5px;
+  box-shadow:
+    0 0 5px 4px rgb(0 0 0 / var(--shade)),
+    inset 0 0 5px 4px rgb(0 0 0 / var(--shade));
+}
+[data-theme='dark'] .meniscus-glass-shade-face::before {
+  --shade: 0.2;
+}
 /*
  * A slider, iOS's on either platform (measured: scripts/native-ab; the Mac's chosen from iOS's
  * look: docs/controls.md): a 6pt track, the accent up to the thumb's centre. The track beyond it
@@ -389,6 +422,11 @@
 }
 [data-opaque='true'] :is(.meniscus-glass-slider-thumb, .meniscus-glass-toggle-thumb) {
   background: white;
+}
+/* A thumb that stays white while held is no lens: no shadow on its face. */
+[data-opaque='true'] .meniscus-glass-shade-face,
+[data-contrast='true'] .meniscus-glass-slider-thumb > .meniscus-glass-shade-face {
+  display: none;
 }
 
 :is(

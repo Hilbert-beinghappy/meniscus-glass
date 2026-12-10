@@ -146,7 +146,9 @@ export function Toggle({
         data-role={role}
         className="meniscus-glass-toggle-thumb"
         style={{ width: rest[0], height: rest[1] }}
-      />
+      >
+        <span className="meniscus-glass-shade-face" />
+      </span>
     </button>
   )
 }
@@ -713,7 +715,9 @@ export function Slider({
           top: `calc(50% - ${thumb.rest[1] / 2}px)`,
           borderRadius: thumb.rest[1] / 2,
         }}
-      />
+      >
+        <span className="meniscus-glass-shade-face" />
+      </span>
     </div>
   )
 }
