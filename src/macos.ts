@@ -1,4 +1,5 @@
 import { dockLens } from './dock.js'
+import { clearBend } from './clear.js'
 import {
   exponential,
   lines,
@@ -67,15 +68,21 @@ const control = {
 /*
  * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B at 1x over grey 128 and
  * the picture (scripts/native-ab/fit.py): the same in either appearance, 37.9 + 0.915·X with the
- * colour 0.89 of the backdrop's (155 over grey 128), blurred 2pt; along its top and bottom its
- * outermost pixel all but white (+95 over grey 128, 0.95 of the way), then 0.21, 0.13 and 0.08 of
- * the way (+21, +13, +8): a lift (white is past what a table's mix can hold), falling through a
- * corner as the Mac's rims do; nothing on a side, no line or shadow outside. Its face also shows
- * the backdrop magnified, which is not drawn here: the lens is a button's.
+ * colour 0.89 of the backdrop's (155 over grey 128); along its top and bottom its outermost pixel
+ * all but white (+95 over grey 128, 0.95 of the way), then 0.21, 0.13 and 0.08 of the way (+21,
+ * +13, +8): a lift (white is past what a table's mix can hold), falling through a corner as the
+ * Mac's rims do; nothing on a side, no line or shadow outside.
+ *
+ * Its bend is iOS's (clear.ts, `clearBend`): read off the README's composite (docs/media/
+ * native-macos.webp, the 1x capture shown at 2x and encoded lossy; no raw capture was at hand),
+ * the panel shows the same rows of the picture as iOS's to 0.27pt, 24pt further in 4pt in, where
+ * the Dock's lens gave 8.3. Blurred 1pt: under that bend the composite's panel fits σ 1.15, and
+ * drawn and shown as the composite shows it the panel keeps 0.42 and 0.40 of the picture's detail
+ * (light, dark), the native 0.40 and 0.37 (2pt kept 0.24 and 0.19; 1.4pt, 0.34 and 0.31).
  */
 const clear = {
-  blur: 2,
-  bend: { profile: { law: 'exp', ...dockLens }, turn: 1.4 },
+  blur: 1,
+  bend: clearBend,
   tone: { curve: [37.9, 0.915], gain: 0.89 },
   rim: {
     mode: 'lift',

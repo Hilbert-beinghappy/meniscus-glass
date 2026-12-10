@@ -14,7 +14,8 @@ glass (docs/controls.md, "Mac 上取 iOS 样子的几项"). There the assertion 
 (AWAY), not held.
 
 Lengths are in points (1 px on the Mac's capture, 3 on iOS's), colours ΔE2000 (`body.L` the
-body's CIE L* alone), edges and shadows in levels of luminance, scrims in levels of the page's mean change. The bounds sit above the
+body's CIE L* alone), edges and shadows in levels of luminance, scrims in levels of the page's mean change,
+`sharp` the share of the backdrop's detail a glass keeps (measure.py lensing()). The bounds sit above the
 captures' noise floor (2 levels at most on the Mac, none on iOS): ΔE 3 is the least two captures of
 one flat colour differ by after the Mac's colour conversion, so a body of glass, which also carries
 its bend and the antialiased label's fringe, is held to 4 and an opaque one to 3.
@@ -443,6 +444,22 @@ ASSERTIONS = [
      FLAT, "glass shape: a faint shadow below"),
     ("macos ios", r"glass\.regular\.(capsule|circle)|glass\.container\.fusion", "base",
      ["body.deltaE"], 4, BOTH, ALL, "glass shape: its tone"),
+    # --- glass-clear
+    # Clear glass over the picture (measure.py lensing()): what lies behind it all but sharp, and
+    # bent at its edge as a lens. Read off the README's composites (docs/media/native-*.webp: both
+    # sides shown at 2x and encoded lossy; no raw capture was at hand): the native's face keeps 0.27
+    # to 0.44 of the backdrop's detail (under a tone that lifts the light picture near white),
+    # where a 1.75 or 2pt blur kept 0.19 to 0.40; 4pt in from its top and bottom it shows what lies
+    # 24pt further in on a 100pt panel and 9.6pt in a 44pt capsule, the bend 2pt or more for 15.25
+    # and 10.25pt, where the bends it had (normalized λ 2.7 on iOS, the Dock's on the Mac) gave 3.8
+    # to 8.3pt and 5.25 to 9.25pt. Read on iOS's rectangle, capsule and circle and on the Mac's
+    # rectangle: the Mac's capsule lies past the composite's edge.
+    ("macos ios", r"glass\.clear\.(rect|capsule|circle)", "base", ["sharp"], 0.05, BOTH,
+     ("picture",), "clear glass: as sharp as the platform's"),
+    ("macos ios", r"glass\.clear\.(rect|capsule)", "base", ["bend.top.pull", "bend.bottom.pull"], 3,
+     BOTH, ("picture",), "clear glass: its edge shows what lies as far in"),
+    ("macos ios", r"glass\.clear\.(rect|capsule)", "base", ["bend.top.reach", "bend.bottom.reach"],
+     2, BOTH, ("picture",), "clear glass: its bend reaches as far in"),
     # The Mac's toolbar glass lies on its band, and the lines outside it take as many levels off the
     # band as a button's off grey 128 (light 19 above and below and 58 beside, dark 37 beside): 216
     # and 177 over the light band's 235, where a button's lines gave 200 and 121. (Dark, AppKit

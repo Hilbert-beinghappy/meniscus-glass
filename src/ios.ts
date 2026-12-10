@@ -1,3 +1,4 @@
+import { clearBend } from './clear.js'
 import {
   exponential,
   lines,
@@ -233,11 +234,13 @@ const platterTone = {
 /*
  * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B at 3x over grey 128 and
  * the picture (fit.py): the same in either theme, 34.7 + 0.933·Y with the colour 0.885 of the
- * backdrop's (154 over grey 128), blurred 1.75pt; along its top and bottom its two outermost
- * pixels go to white, the next 0.71 and 0.3 of the way (+101, +101, +72, +30 over grey 128),
- * fading round a corner as an app's button's does and nothing on a side (a lift: white is past
- * what a table's mix can hold); no shadow. Its face also shows the backdrop magnified, which is
- * not drawn here: the lens is an app's button's.
+ * backdrop's (154 over grey 128); along its top and bottom its two outermost pixels go to white,
+ * the next 0.71 and 0.3 of the way (+101, +101, +72, +30 over grey 128), fading round a corner as
+ * an app's button's does and nothing on a side (a lift: white is past what a table's mix can
+ * hold); no shadow.
+ *
+ * What lies behind it, it bends as a lens and all but leaves sharp (clear.ts, `clearBend`), blurred
+ * 1pt.
  */
 const clearCrest = [1, 0.65, 0.43, 0.25, 0.15, 0.03, 0]
 const clearRim = lift(
@@ -268,8 +271,8 @@ export const ios = {
     rim: lift(0.48 * 0.4, 45, diagonal, platter),
   },
   'ios.clear': {
-    blur: 1.75,
-    bend: { profile: normalized(2.7), turn: 1.4 },
+    blur: 1,
+    bend: clearBend,
     tone: tone(34.7, 0.933, 0.885),
     rim: clearRim,
   },

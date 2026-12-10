@@ -67,24 +67,30 @@ function join(
     gx = 0,
     gy = 0,
     radius = 0,
-    short = 0
+    short = 0,
+    middle = 0
   shapes.forEach((shape, index) => {
     const [a, ax, ay] = rounded(x, y, shape, corners[index]!),
       size = Math.min(shape.width, shape.height)
     if (!index) {
-      ;[d, gx, gy, radius, short] = [a, ax, ay, shape.radius, size]
+      ;[d, gx, gy, radius, short, middle] = [a, ax, ay, shape.radius, size, size]
       return
     }
     const h = spacing > 0 ? Math.max(spacing - Math.abs(d - a), 0) / spacing : 0,
       kept = d < a ? 1 - h / 2 : h / 2,
-      taken = 1 - kept
+      taken = 1 - kept,
+      tied = !h && a === d
     d = Math.min(d, a) - (h * h * spacing) / 4
     gx = kept * gx + taken * ax
     gy = kept * gy + taken * ay
     radius = kept * radius + taken * shape.radius
     short = kept * short + taken * size
+    // The short side a bend toward the middle reads (material.ts, `middle`): blended as `short`
+    // is, but where two members' edges coincide with no spacing to blend over, the larger's,
+    // whichever came first. With no spacing it steps where one member's edge takes over.
+    middle = tied ? Math.max(middle, size) : kept * middle + taken * size
   })
-  return { d, gx, gy, radius, short }
+  return { d, gx, gy, radius, short, middle }
 }
 
 const fusions = new Map<string, Fused>(),
@@ -157,10 +163,11 @@ function paintFused(
   // Where a lone member's map keeps its neutral face: past its bend's and its rim's reach.
   const depth = Math.max(
     ...shapes.map((member) => {
-      const reach = Math.max(
-          shape?.reach(member.radius) ?? 0,
-          parted?.red.reach(member.radius) ?? 0,
-          parted?.blue.reach(member.radius) ?? 0,
+      const half = Math.min(member.width, member.height) / 2,
+        reach = Math.max(
+          shape?.reach(member.radius, half) ?? 0,
+          parted?.red.reach(member.radius, half) ?? 0,
+          parted?.blue.reach(member.radius, half) ?? 0,
         ),
         widths = rim?.mode === 'table' && rimWidth(rim.width, member.width, member.height)
       const rimReach = !rimDrawn(material, member.width, member.height)
@@ -182,15 +189,19 @@ function paintFused(
       mapCanvas(Math.round(box.width * scale), Math.round(box.height * scale), fill)
   // The main map, then red's and blue's own bends (their blue unused, their alpha whole), each to
   // the scale of its largest bend.
+  const halfOf = (member: Shape) => Math.min(member.width, member.height) / 2
   const span = (extra?: ReturnType<typeof profile>) =>
     2 *
     Math.max(
       1,
-      ...shapes.map(
-        (member) =>
-          (shape?.bend(0, member.radius) ?? 0) +
-          (extra ? Math.abs(extra.bend(0, member.radius)) : 0),
-      ),
+      // Each bend's own most over the members, added: where members join, the corner and the short
+      // side are blends of theirs, and one bend's most need not lie where the other's does.
+      Math.max(...shapes.map((member) => shape?.bend(0, member.radius, halfOf(member)) ?? 0)) +
+        (extra
+          ? Math.max(
+              ...shapes.map((member) => Math.abs(extra.bend(0, member.radius, halfOf(member)))),
+            )
+          : 0),
     )
   const maps = [
     { ...canvas(neutral(mixRest, 128)), span: span(), extra: undefined },
@@ -213,7 +224,7 @@ function paintFused(
         coverage = Math.max(0, Math.min(1, 0.5 - distance * scale))
       covered.image.data[(j * image.width + i) * 4 + 3] = Math.round(255 * coverage)
       if (distance > 1 / scale || -distance > depth) continue
-      const bent = shape ? shape.bend(-distance, field.radius) : 0,
+      const bent = shape ? shape.bend(-distance, field.radius, field.middle / 2) : 0,
         normal = join(x, y, shapes, turned, spacing),
         length = Math.hypot(normal.gx, normal.gy),
         nx = normal.gx / length,
@@ -231,7 +242,8 @@ function paintFused(
         coverage,
       )
       for (const { image: target, span, extra } of maps) {
-        const along = (extra ? bent + extra.bend(-distance, field.radius) : bent) / span,
+        const along =
+            (extra ? bent + extra.bend(-distance, field.radius, field.middle / 2) : bent) / span,
           own = target === image
         write(target, i, j, along * nx, along * ny, own ? blue[0]! : 0.5, own ? alpha : 255)
       }

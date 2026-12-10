@@ -212,6 +212,7 @@ export function lens(
     rim = rimDrawn(material, width, height) ? material.rim : undefined
   if (!bend && !rim) return none
   const scale = Math.min(3, Math.max(2, Math.ceil(devicePixelRatio))),
+    half = Math.min(width, height) / 2,
     shape = bend && profile(bend.profile),
     magnification = bend?.magnification,
     parted = material.dispersion && {
@@ -220,9 +221,9 @@ export function lens(
     }
   // How deep the bend (and the colours' parting) reaches, and the rim.
   const reach = Math.max(
-    shape?.reach(radius) ?? 0,
-    parted?.red.reach(radius) ?? 0,
-    parted?.blue.reach(radius) ?? 0,
+    shape?.reach(radius, half) ?? 0,
+    parted?.red.reach(radius, half) ?? 0,
+    parted?.blue.reach(radius, half) ?? 0,
   )
   const table = rim?.mode === 'table' ? themed(rim.table, look) : undefined,
     widths = rim?.mode === 'table' ? rimWidth(rim.width, width, height) : undefined
@@ -241,7 +242,11 @@ export function lens(
     down = !whole && height > tile
   const w = across ? tile : width,
     h = down ? tile : height
-  const key = `${w}/${h}/${radius}/${scale}/${space}/${look}/${!!rim}/${widths?.band}/${widths?.tail}/${materialKey(material)}`
+  // A tile serves glass of any length along it, cut the same way (a glass as long as its tile is
+  // one piece); a bend toward the middle, the colours' too, also needs its short side.
+  const laws = [bend?.profile, material.dispersion?.red, material.dispersion?.blue],
+    sized = laws.some((law) => law?.law === 'middle') ? `/${half}` : ''
+  const key = `${w}/${h}/${across}/${down}/${radius}/${scale}/${space}/${look}/${!!rim}/${widths?.band}/${widths?.tail}${sized}/${materialKey(material)}`
   const cached = lenses.get(key)
   if (cached) {
     // Most recently used last: the least recently used leaves first.
@@ -271,10 +276,10 @@ export function lens(
       for (let x = 0; x <= hx; x += 1 / scale) {
         const distance = roundedDistance(x, y, hx, hy, radius)
         if (distance > 0) continue
-        const bent = shape ? shape.bend(-distance, radius) : 0,
+        const bent = shape ? shape.bend(-distance, radius, half) : 0,
           [nx, ny] = normal(x, y, turned)
         for (const extra of [undefined, ...(parted ? [parted.red, parted.blue] : [])]) {
-          const along = extra ? bent + extra.bend(-distance, radius) : bent
+          const along = extra ? bent + extra.bend(-distance, radius, half) : bent
           beyond = Math.max(
             beyond,
             Math.abs(x / magnification - along * nx) - hx,
@@ -308,8 +313,8 @@ export function lens(
     2 *
     Math.max(
       1,
-      (shape?.bend(0, radius) ?? 0) +
-        (extra ? Math.abs(extra.bend(0, radius)) : 0) +
+      (shape?.bend(0, radius, half) ?? 0) +
+        (extra ? Math.abs(extra.bend(0, radius, half)) : 0) +
         (whole ? Math.max(hx, hy) * Math.abs(1 / magnification - 1) : 0),
     )
   const maps = [
@@ -330,7 +335,7 @@ export function lens(
         y = (j + 0.5) / scale - pad - hy,
         distance = roundedDistance(x, y, hx, hy, radius)
       if (whole ? distance > 2 : distance > 1 / scale || -distance > depth) continue
-      const bent = shape ? shape.bend(-distance, radius) : 0,
+      const bent = shape ? shape.bend(-distance, radius, half) : 0,
         [nx, ny] = normal(x, y, turned)
       const [rx, ry] = normal(x, y, radius),
         coverage = Math.max(0, Math.min(1, 0.5 - distance * scale))
@@ -340,7 +345,7 @@ export function lens(
       // Each map's bend. Mirror its direction into the other quadrants, retaining each pixel's
       // own dither so the maps remain the same down to their individual bytes.
       for (const { image: target, span, extra } of maps) {
-        const along = extra ? bent + extra.bend(-distance, radius) : bent
+        const along = extra ? bent + extra.bend(-distance, radius, half) : bent
         let dx: number, dy: number
         if (whole) {
           dx = (x - (x / magnification - along * nx)) / span
