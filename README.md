@@ -1,231 +1,115 @@
 # meniscus-glass
 
-照着 macOS Dock 和 iOS 26 实测出来的液态玻璃，给 Chromium 和 Electron 用。每种玻璃是一份数据（材质）：透镜、模糊、色调、边光、色散和画在形状外面的东西。另有指针光、按住时变透明的控件、液滴入场和 SwiftUI 式弹簧。
+<img src="docs/media/hero.webp" alt="展示页：左边 iPhone 主屏，右边 Mac 桌面，Dock、Spotlight、控制中心、通知、菜单和设置都是这个包的玻璃组件，壁纸是页面自己画的渐变">
 
-*Liquid glass for Chromium and Electron, measured against the macOS Dock and iOS 26. Each kind of glass is data (a material): lens, blur, tone, rim, dispersion and what lies outside its shape; plus pointer light, controls that clear into glass while held, a liquid drop entrance and SwiftUI-style springs.*
+**照着 macOS 和 iOS 原生量出来的液态玻璃，做成 Web 组件：React + CSS + 一条 SVG 滤镜链，跑在 Chromium 和 Electron 里。**
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/showcase-light.png" alt="浅色"></td>
-    <td width="50%"><img src="docs/images/showcase-dark.png" alt="深色"></td>
-  </tr>
-</table>
+_Liquid glass for the web, measured against Apple's own: React components over an SVG `backdrop-filter` chain, for Chromium and Electron. Lens at the rim, tone, rim light, dispersion and shadow are data; macOS and iOS looks, light and dark, springs and liquid entrances._
 
 Meniscus（弯月面）是液体在容器边缘弯起的那道弧。这套玻璃最核心的就是边缘那一圈：它把内侧的画面压缩着镜像过来，再打上一道光。
 
-## 它和别的"液态玻璃"有什么不同
+## 亮点
 
-- **样子是量出来的，不是调出来的。** 色调曲线、色彩增益和边光表（每 15° 一行、按深度分 4 列，浅色和深色各一套）都对着真实的 Dock 拟合。系统的"清透 ↔ 着色"滑块也会跟随。带文字的面板按短边定模糊量，`σ = min(20, 0.24 × 短边)`，是对着 `NSGlassEffectView` 的原生截图拟合的。iOS 的锁屏、主屏、控制中心和 App 控件各自的模糊、透镜、色调和边光，都是在已知壁纸和合成背景上逐像素拟合出来的（见[材质](#材质)）。
-- **新的玻璃只是新的数据。** 引擎只读 `Material`；加一种玻璃是在表里加一项，不改代码。色散、亮度相关的边光这类较贵的能力，只有声明了它的材质才付出开销。
-- **透镜沿内法线取样。** 用圆角矩形的距离场，边缘一圈的像素去取更深处的内容（`D(d) = 25.5·(e^(−d/4) − e^(−13/4))`），所以边缘会把内侧那条带子压缩着镜像过来。圆角附近换用更圆的法线。
-- **改尺寸不重画。** 只画一块比圆角稍大的贴图，在 filter 里按九宫格拼起来。边光的混合量和加亮量装在同一张位移图的 B 和 A 通道里。位移图至少按 2x 画，并且加了抖动。
-- **会校正显示器色彩空间。** 在非 sRGB 屏上，Chromium 会转换 filter 的中间结果，gamma 1.96 的屏会让整块玻璃的内容偏移约 2pt。这里把位移图的取值反算回去抵消掉。
-- **分层符合 HIG。** 控件和导航用玻璃；内容层（比如气泡）只用磨砂。不动的背景只模糊一次，所以长列表也不会额外付出 backdrop-filter 的开销（`frostPicture`）。
-- **降级齐全。** 关闭透明度、没有 GPU 合成、强制颜色、增强对比、减少动态效果都有对应处理。
+- **边缘真的在折射。** 圆角矩形的距离场决定每个像素沿内法线往里取多深（`D(d) = 25.5·(e^(−d/4) − e^(−13/4))`），边上那条带子把内侧的内容压缩着镜像过来；圆角附近换用更圆的法线。按住的控件鼓成透镜，连盒子外面的内容都看得到。
+- **色调、边光、色散、阴影都是数据。** 每种玻璃是一份 `Material`：模糊、透镜、色调曲线、色彩增益、边光表（每 15° 一行、按深度分列，浅色深色各一套）、色散、画在形状外面的描边和阴影。加一种玻璃是在表里加一项，不改引擎；色散这类贵的能力只有声明它的材质（比如 iOS 锁屏上拉）才付出开销。
+- **样子是量出来的。** Dock、面板、菜单、Spotlight、控制中心、iOS 的锁屏、主屏、控制中心和 App 控件，各自的模糊、透镜、色调和边光都在已知背景上逐像素拟合；组件对着 SwiftUI 原生控件做并排实测（[下面](#和原生并排)）。
+- **iOS 和 macOS 两套样式。** 组件只写角色（这块玻璃是干什么的），`<GlassPlatform value="ios" | "macos">` 决定取哪个平台的材质和尺寸。Mac 上的开关、分段、滑块取 iOS 的样子，按 Mac 的密度画：iOS 尺寸的 6/7、13pt 字、Mac 的强调色。
+- **浅色、深色和系统设置。** 跟随 `data-theme`、系统的"清透 ↔ 着色"滑块、显示器色彩空间（非 sRGB 屏上把位移图反算回去，不让玻璃内容偏 2pt）；关闭透明度、没有 GPU 合成、强制颜色、增强对比、减少动态效果都有对应的画法。
+- **会动。** SwiftUI 式弹簧（`duration` / `bounce`，可采样成 CSS `linear()`）、面板从按下的按钮里长出来又缩回去、气泡以液滴入场、几块玻璃靠近时连成一块（`GlassEffectContainer` 的对应物）。
+- **开销算过。** 位移只算会弯的那一圈，面上原样；不画的边光不算；改尺寸不重画贴图（九宫格）；内容层只模糊一次（[性能](#性能)）。
 
-## 限制
+## 和原生并排
 
-- **只能在 Chromium 内核里用。** `backdrop-filter: url(#svg)` 只有 Chromium 支持，Electron 和 Chrome 可以；Safari、Firefox、Tauri（macOS 上用 WKWebView）都不行。
-- 色彩空间校正需要知道显示器的色彩空间。Electron 可以从主进程拿到（见下文），普通网页拿不到，会按 sRGB 处理。
+系统自己的 SwiftUI 控件和这个包的组件，摆在同一份布局（`native/<platform>/layout.json`）上，背景是本项目生成的同一张图。截图由 [`scripts/native-ab/run.sh`](scripts/native-ab/run.sh) 取得（iOS 来自模拟器，Mac 来自一个 SwiftUI 小程序），只裁到控件所在的区域；测量结果和逐项差距在 [docs/native-ab/](docs/native-ab/)。
+
+iOS 27.2 的玻璃面，左边原生、右边 meniscus-glass，上面浅色、下面深色：
+
+<img src="docs/media/native-ios.webp" alt="iOS：左边 SwiftUI 原生的 Regular、Clear、胶囊、圆和连在一起的两个圆，右边 meniscus-glass 的同一组，浅色与深色">
+
+按住时，开关、滑块和分段的拇指鼓成透镜（iOS 27.2，左原生、右 meniscus-glass）：
+
+<img src="docs/media/native-ios-held.webp" alt="iOS：按住的开关、拖动中的滑块、按住的分段，左边原生，右边 meniscus-glass，浅色与深色">
+
+macOS 27.0 的玻璃面和一组设置表单，每组上面是原生、下面是 meniscus-glass：
+
+<img src="docs/media/native-macos.webp" alt="macOS：SwiftUI 原生的玻璃面和分组表单在上，meniscus-glass 在下，浅色与深色">
+
+差距不藏，从图上就看得出几处：深色下原生的 Regular 是一块深灰，这个包的 iOS 版仍偏白；原生 Clear 面里能看到后面放大的条纹，这里的更像磨砂；Mac 浅色下原生的 Regular、Clear 是亮白的，这里偏灰；Mac 表单的开关是 iOS 的绿色样子，是有意取的（依据见 [docs/controls.md](docs/controls.md) 的"Mac 上取 iOS 样子的几项"）。Mac 的截图来自 1x 屏，所以比 iOS（3x 模拟器）粗。其余差距按严重程度排在 [docs/native-ab/macos.md](docs/native-ab/macos.md) 和 [ios.md](docs/native-ab/ios.md)。
+
+_Apple、macOS、iOS 和 SwiftUI 是 Apple Inc. 的商标。本项目与 Apple 没有关联，也未经 Apple 认可。_
+
+## 和普通 `backdrop-filter: blur()` 比
+
+同一个页面、同一块玻璃、同样的模糊量。右边把这个包的透镜、色调和边光换成网页上常见的写法：`blur()` 之后 `saturate(1.8)`，再铺一层 22% 的白和一条半透明白边。
+
+<img src="docs/media/compare-blur.webp" alt="左：meniscus-glass 的 Spotlight 和 Dock；右：同样大小的普通模糊加白底和白边">
+
+看 Spotlight：左边的面按材质压成一层浅色，后面的彩色照片只透出一点色调，文字落在平稳的底上，边沿一圈亮边；右边的普通写法把后面的颜色饱和地透上来，文字压在花底上，边只是一条描线。
+
+## 组件
+
+同一份 JSX，分别放在 `<GlassPlatform value="macos">` 和 `value="ios"` 里：
+
+<img src="docs/media/compare-platform.webp" alt="左：macOS 样式的按钮、弹出式按钮、文本框、搜索框、工具栏按钮、复选框、开关、分段、滑块和设置组；右：同一组件的 iOS 样式">
+
+浅色和深色（展示页 `demo/gallery.html` 的 App 画面）：
+
+<img src="docs/media/compare-theme.webp" alt="展示页沿对角线切开：左上浅色，右下深色">
+
+| 类别         | 组件                                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 按钮         | `Button`（`primary` / `secondary` / `plain` / `borderless` / `bordered` / `borderedProminent` / `destructive`，`small` / `regular` / `large`，`loading`）、`ButtonGroup`、`Toolbar`、`Dock` |
+| 选择         | `Toggle`、`Segmented`、`Slider`、`TabBar`、`Stepper`、`Checkbox`、`Select`                                                                                                                  |
+| 输入         | `TextField`、`SearchField`、`TextArea`、`Palette`（Spotlight 式命令面板）                                                                                                                   |
+| 面板         | `Sheet`（`SheetHeader` / `SheetBody` / `SheetFooter`）、`Popover`、`Menu`（`MenuGroup` / `MenuItem` / `MenuSeparator`）、`usePanel`                                                         |
+| 导航与布局   | `Sidebar`、`SidebarGroup`、`SidebarItem`、`Splitter`、`Disclosure`、`SettingsGroup`、`SettingsRow`                                                                                          |
+| 表面         | `Glass`、`Card`、`Notification`、`NotificationList`、`Banner`、`EmptyState`、`Pill`、`PageDots`、`Tooltip`、`Scrim`                                                                         |
+| iOS 系统界面 | `Folder`、`ControlModule`、`ControlButton`、`ControlSlider`、`LockSheet`                                                                                                                    |
+| 玻璃组       | `GlassGroup`（不用 React 时 `attachGlassGroup`）                                                                                                                                            |
+
+每个组件的默认角色、属性、尺寸和键盘操作见 [docs/api.md](docs/api.md#组件)。
+
+## 动起来
+
+|                                                                                                                                                            |                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/media/switch.webp" width="368" alt="iOS 开关：按住时拇指鼓成透镜，透出后面的斜纹，松手弹回"><br>开关：按住鼓成透镜，松手弹回（iOS）         | <img src="docs/media/slider.webp" width="368" alt="深色 iOS 滑块：按住拇指鼓成透镜，拖动时跟着走"><br>滑块：按住鼓成透镜，拖着走（iOS，深色）                                  |
+| <img src="docs/media/segmented.webp" width="368" alt="Mac 密度的分段控件：按住选中块拖过去，透镜跟着滑"><br>分段：按住拖过去，透镜跟着滑（Mac 密度）       | <img src="docs/media/buttons.webp" width="368" alt="iOS 按钮依次被按下，连字放大并从按住的地方亮起；Saving 按钮在转圈"><br>按钮：按下放大、从按住处亮起；`loading` 转圈（iOS） |
+| <img src="docs/media/menu.webp" width="368" alt="Mac 桌面上右键：菜单从指针处长出来，Escape 缩回"><br>菜单：从指针处长出来，关闭时缩回                     | <img src="docs/media/palette.webp" width="368" alt="Spotlight 式命令面板：清空后输入，结果跟着过滤，面板随结果数伸缩"><br>命令面板：边输边过滤，随结果伸缩                     |
+| <img src="docs/media/sheet.webp" width="368" alt="iOS sheet 从按钮里长出、Escape 缩回，接着 popover 长出又收起"><br>Sheet 与 popover：从打开它的按钮里长出 | <img src="docs/media/folder.webp" width="368" alt="iPhone 主屏：点开文件夹，面板从图块里长出来，点外面缩回"><br>文件夹：面板从图块里长出来                                     |
+| <img src="docs/media/drop.webp" width="368" alt="点发送，气泡从输入栏以液滴的样子落进消息列表"><br>气泡：以液滴入场，尾巴随速度拉长                        | <img src="docs/media/fusion.webp" width="368" alt="两块玻璃沿弹簧靠近，相对的两边鼓起后连成一块，再分开"><br>玻璃组：靠近时连成一块，再分开                                    |
+
+## 彩色背景上看得清
+
+开关的关闭轨道、滑块轨道、深色的分段选中块、侧栏的选中行和图标、玻璃上的破坏性红字，在强烈的颜色上仍要分得出来。`tests/legible.spec.ts` 在红、绿和灰 128 上逐项量对比度，下限取 iOS 原生自己的值（用 `scripts/native-ab` 在同样背景上量得），数值和依据见 [docs/controls.md](docs/controls.md#画面上的可读性)。
+
+<img src="docs/media/compare-colour.webp" alt="同一组 Mac 控件放在红、绿（浅色）和红、蓝（深色）的纯色背景上">
 
 ## 安装
 
-还没有发布到 npm，直接从 GitHub 安装（安装时会现场构建）：
+还没有发布到 npm，按 git 标签从 GitHub 安装（安装时会现场构建）：
 
 ```sh
-npm install github:YuanYeYouTao/meniscus-glass#v0.1.1
+npm install github:YuanYeYouTao/meniscus-glass#v0.2.2
 ```
+
+或者在 `package.json` 里写 `"meniscus-glass": "github:YuanYeYouTao/meniscus-glass#v0.2.2"`。React 是可选的 peer 依赖（>= 18）；不用组件时只用 `meniscus-glass` 本身。
 
 ## 用法
 
 ```tsx
 import 'meniscus-glass/glass.css'
-import 'meniscus-glass/controls.css' // 用 React 组件时需要
+import 'meniscus-glass/controls.css'
+import { useState } from 'react'
 import { installGlassFilters } from 'meniscus-glass'
-import { Segmented, Slider, Toggle, useGlass } from 'meniscus-glass/react'
+import { Button, GlassPlatform, Segmented, Toggle } from 'meniscus-glass/react'
 
-// 页面级的 seal 和两套 Dock 色调滤镜。没有自带滤镜的玻璃（--glass-native）也会用到它们，
-// 所以建议启动时就装上。attachGlass 第一次被调用时也会自动安装。
+// 页面级的 seal 和 Dock 的两套色调滤镜；attachGlass 第一次被调用时也会自动安装
 installGlassFilters()
 
-function Sidebar() {
-  // pane：Dock 的透镜、色调和边光；sized：带文字的面板，按短边定模糊量和边光
-  const glass = useGlass<HTMLDivElement>({ lens: 'pane', sized: true })
-  return (
-    <nav ref={glass.ref} data-glass style={{ backdropFilter: 'var(--glass-regular)' }}>
-      …
-    </nav>
-  )
-}
-```
-
-不用 React 也可以：
-
-```ts
-import { attachGlass } from 'meniscus-glass'
-
-const glass = attachGlass(element, { lens: 'pane' })
-// …
-glass.dispose()
-```
-
-也可以按名字取一种材质，或者直接给一份 `Material`：
-
-```ts
-import { attachGlass, materials } from 'meniscus-glass'
-
-const toggle = attachGlass(button, { material: 'ios.cc.button' })
-toggle.setLight(72) // 边光的光源转到 72°（屏幕上的角度：0 右、90 下），只改滤镜里的表，不重画贴图
-toggle.fill({ curve: [250, 0], gain: 0.5 }) // 打开：面换成这个色调、不画边光；贴图和弯曲不动，不会重新渐入
-toggle.fill() // 关上：回到材质自己的色调和边光
-
-attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
-```
-
-`useGlass({ material: 'ios.platter' })` 同样可用，返回 `{ ref, setStrength, setLight, fill, glass, platform }`。
-
-元素需要带 `data-glass` 属性，并把 `backdrop-filter` 设成下面某一层：
-
-| 层 | 用在哪 | 值 |
-|---|---|---|
-| regular | 侧栏、工具栏、composer、卡片、按钮 | `var(--glass-regular)` |
-| sheet | Mac 窗口里的命令面板、浮起的侧栏 | `var(--glass-sheet)` |
-| lens | 按住时的控件 | `var(--glass-lens)` |
-
-### 选项
-
-| 选项 | 说明 |
-|---|---|
-| `material` | 材质名（下表）或一份 `Material`；给了它就不再用 `lens`、`sized`、`dockRim` |
-| `lens` | `'pane'`：Dock 的透镜，带色调和边光；`'lens'`：按住时的透明透镜，有边光，不带色调；`'slider'`：滑块按住时的拇指，不带边光和色调 |
-| `sized` | 带文字的面板：模糊量按短边计算；短边超过 200pt 时视为一整块玻璃，不画边光 |
-| `dockRim` | 边光用 Dock 原来的宽度，默认更细 |
-| `dynamic` | 控件只在按住时变成玻璃（用 `setStrength` 控制，0 表示静止） |
-| `made` | `dynamic` 玻璃的位移图按这个尺寸生成，之后随控件拉伸 |
-| `drawnOnGlass` | 放在别的玻璃里面时不加自己的滤镜，并标记 `data-on-glass` |
-
-### 材质
-
-`materials` 里的每一项都是一份数据（`src/ios.ts`、`src/macos.ts`、`src/materials.ts`），数字是实测的拟合值。iOS 的数字在 3x 截图上量得（1pt = 3px）；macOS 27 的在 1x 屏上实时量得（1pt = 1px，背后是生成的已知壁纸）。X、Y 是 8 位的 sRGB 值。
-
-| 材质 | 用在 | 模糊 σ（pt） | 透镜 D(d) | 色调 T(Y)，g | 边光 |
-|---|---|---|---|---|---|
-| `macos.dock` | Dock | 样式表的 2 | `25.5·(e^(−d/4) − e^(−13/4))` | Dock 的曲线（见设计文档） | 表格，Dock 的宽度 |
-| `macos.pane` | 带文字的面板 | `min(20, 0.24 × 短边)` | 同上 | 同上 | 表格，细；短边超过 200pt 不画 |
-| `macos.control` | 窗口里的按钮、工具栏项（原来的 `{ lens: 'pane' }`） | 样式表的 2 | 同上 | 同上 | 表格，细 |
-| `macos.lens` | 原来的 `{ lens: 'lens' }`（按住的透镜；组件的开关、分段控件按住时用 `ios.lens`，不再用它） | 样式表的 0.4 | 圆角带 `0.19·r`，取 2.16 倍深处 | — | 表格，细 |
-| `macos.slider` | 原来的 `{ lens: 'slider' }`（按住的滑块拇指；组件的滑块按住时用 `ios.slider.lens`，不再用它） | 样式表的 0.4 | 圆角带 `0.1·r`，取 6 倍深处 | — | — |
-| `macos.cc` | 控制中心的模块和圆开关 | 4 | A 67，λ 4.8，w 12.5 | `35.6 + 0.61·X`，g 1.1，两种主题相同 | 表格，竖直：上下最外一像素 +74，往里 +19、+11、+8、+5、+3；两侧最外一像素 `0.65·X` |
-| `macos.cc.small` | 控制中心的小胶囊 | 3.25 | A 47，λ 2.15，w 4.6 | 同上 | 同上 |
-| `macos.menu` | tooltip、Dock 里打开的文件夹 | 12 | `17.1·(1 − d/10.8)^1.29` | 深色 `33.3 + 0.992·X − 0.00233·X²`，浅色 `145.4 + 0.486·X − 0.000213·X²`；g 深色 0.88、浅色 0.6 | 表格，竖直；外面一像素近黑描边，向下的阴影 |
-| `macos.menu.app` | App 的菜单、右键菜单、popover | 同上 | 同上 | 同上 | 表格，竖直，只亮上下：最外一像素浅色 `[0.233, 66.8]`、深色 `[0.114, 43.5]`（128 灰上浅色 +20、深色 +30），往里浅色 +4、+2、+1，深色 +6、+3、+2、+1；两侧不亮；外面没有描边，只有阴影 |
-| `macos.spotlight` | Spotlight | 12 | 同上 | 同上 | 同上，阴影更深 |
-| `macos.alert` | alert | 20（隔着罩层量不出，取面板的） | — | 浅色 `148.6 + 0.422·Y`，g 0.94；深色 `46.9 + 0.629·Y`，g 1.04 | 表格，竖直：浅色上下 +19、+5、+2，深色 +32、+5、+1 |
-| `macos.banner` | 通知横幅 | 10 | A 20，λ 7，w 15 | 深色 `36.2 + 0.971·X − 0.00197·X²`，g 0.93；浅色 `145.4 + 0.383·X + 0.000124·X²`，g 0.77 | 表格，竖直；浅色外面一道描边，深色下方淡阴影 |
-| `macos.toolbar` | 工具栏的按钮组和搜索框 | 样式表的 2 | 同 Dock | 按它下面工具栏的底拟合：浅色 `118.6 + 0.524·X`，g 0.9；深色 `44.1 + 0.805·X`，g 1 | 同按钮的玻璃：表格，竖直，玻璃越亮越弱；外面一道较淡的暗线（浅色上下 0.08、两侧 0.25，深色两侧 0.64），下方一层淡阴影 |
-| `ios.platter` | 锁屏的通知、实时活动、卡片 | 3 | 归一化，λ 2.7 | `19 + Y` | lift 0.48，`cos²(θ − 45°)` |
-| `ios.button` | 锁屏的手电筒、相机按钮 | 3 | 归一化，λ 2.9 | `19 + Y` | lift 0.5，同上 |
-| `ios.platter.flat` | 分组标题下的平台 | 3 | A 2.25，λ 2.39，w 6.91 | `19 + Y` | lift 0.19，同上 |
-| `ios.pill` | 主屏的页码点、搜索胶囊 | 2.67 | 归一化，λ 1.22 | `27 + 0.69·Y` | add +64，上下 ±50° |
-| `ios.folder` | 主屏文件夹 | 1.67 | A 50.3，λ 6.35，w 18.5 | `1.21·Y − 2` | add +90，上下 |
-| `ios.dock` | 主屏 Dock | 4 | 同上 | `9.7 + 0.805·Y` | add +52，上下 |
-| `ios.cc.button` | 控制中心的开关 | 0 | A 49.5，λ 2.8，w 7.3 | `49 + 0.9·Y`，g 1.6 | add +110，两瓣（随倾角转） |
-| `ios.cc.module` | 控制中心的模块 | 0 | A 48，λ 6，w 16.5 | 同上 | add +82.5，同上 |
-| `ios.panel` | 打开的文件夹面板、命令面板 | 0 | A 51，λ 7.4，w 15.5 | `13 + 1.09·Y` | lift 1，上方最亮 |
-| `ios.alert` | alert、确认对话框、菜单、popover | 20 | — | 浅色 `133.4 + 0.576·Y − 0.000419·Y²`，g 0.91；深色 `29.2 + 1.003·Y − 0.002526·Y²`，g 0.87 | 表格，只在上下：最外一行 [0.14, 62]（128 灰上浅色 +34、深色 +46），往里 +32、+21、+9，再 4pt 渐弱，拐角减弱、两侧没有；外面两侧一道半点宽的暗线（0.64，深色 0.71），浅色上下一道淡的（0.2）；低而宽的软阴影（下移 8、模糊 35、0.125，深色 32、0.17） |
-| `ios.sheet` | sheet | 同 `ios.alert` | — | 同 `ios.alert` | 同 `ios.alert`，只是上边最外一行暗些：[0.16, 50.8]（浅色 +22、深色 +37） |
-| `ios.app.control` | App 里的导航按钮 | 3 | 归一化，λ 2.7 | `9 + Y` | add +12，一圈 |
-| `ios.app.search` | App 的搜索框 | 3 | 归一化，λ 2.7 | `10 + Y` | add +45，45° 和 225° 最亮 |
-| `ios.lens` | 按住或拖动的控件 | 0 | 面缩小到 0.81 倍（看得到盒子外面），边带 `W = 0.19·r` | `Y − 2.5` | 表格，按通道配重：上下沿最外一像素偏蓝青（+8 / +29 / +41），往里两三像素比面亮；两端往里三像素变暗（留下面的四分之一、一半、九成）；外面一圈 0.67pt 的暗线；不分色 |
-| `ios.slider.lens` | 按住的滑块拇指（59×38 的胶囊） | 0 | 同 `ios.lens` 的边带，不缩小 | `8 + Y` | 表格，一圈：上下沿里面两像素暗线（128 灰上 91、95），再往里一道中性的亮线（+8、+30、+20）3pt 内落回面；两端四像素暗线，转弯处不变浅；深色里面向两端变暗（2pt 处暗 14 级，6pt 内消失）；不分色 |
-| `ios.lockSheet` | 上滑解锁时的锁屏 | 0 | `24.6·(1 − d/31.3)^2.33` | `0.93·X` | lift 0.07；色散（蓝深 9.7pt，红浅 4.8pt） |
-| `ios.scrim.nc` | 通知中心的底 | 0 | — | `0.448·X` | — |
-| `ios.scrim.cc` | 控制中心的底 | 8 | — | `10 + 0.40·X` | — |
-| `ios.scrim.folder` | 打开文件夹时的底 | 8.75 | — | `9.5 + 0.78·X` | — |
-| `ios.scrim.wallpaper` | 深色主屏的壁纸 | 0 | — | `15 + 0.69·X` | — |
-
-"归一化"指 iOS 各种玻璃共有的形状：`A = 7.92·λ`，`w = 2.91·λ`，`D = A·(e^(−d/λ) − e^(−w/λ))`。lift 是 `a·f(θ)·r(d)·(255 − Y)`，越暗的地方提得越多并保留颜色；add 是加上 `k·f(θ)·r(d)` 个色阶。
-
-macOS 的玻璃都没有色散（红、蓝的取样位置和绿相差不到 0.3px），边光都是竖直的：上下两边一样亮，经过圆角渐渐消失（45° 处是直边的 0.4），两侧不亮，最外一像素另成一圈。`macos.dock` 仍是原来的 Dock。在 macOS 27 上重新量过 Dock（和 ⌘-Tab 切换器是同一种玻璃）：色彩增益深色 1.11、浅色 1.21，与原来的 1.08、1.2 一致，面的颜色与 `macos.dock` 只差几个色阶，所以不另给一份（原来按“饱和度比”记成 1.7，见 [docs/controls.md 第 4 节](docs/controls.md#4-色彩增益)）。
-
-缩放的材质（`ios.lens`）要取到元素盒子外面的内容，元素自己的 backdrop-filter 看不到那里：`attachGlass` 在元素前面放一块大一圈的板来挂滤镜，画面裁回元素的形状，元素自己的 backdrop-filter 在它是玻璃时关掉，背景、内容和阴影照旧。板和元素在同一层，所以这种玻璃的元素必须是定位元素（`relative`、`absolute` 都行）。板随页面布局跟着元素走：元素在文档流里时，板用 CSS anchor positioning 锚在元素上，前面的内容变高、换行、transform 都跟住；元素绝对定位时，两者共用一个包含块，板按量得的偏移摆，包含块尺寸变了就重量。
-
-scrim 是铺在模态界面下面的一整片，不弯曲也没有边光。放在 scrim 上的玻璃必须是它的兄弟元素，不能放在它里面：带 backdrop-filter 的元素会挡住它背后的页面，里面的玻璃看不到。
-
-材质可以声明画在形状外面的东西（`outside`：一像素的近黑描边、向下偏移的阴影）。滤镜的画面止于元素的盒子，所以这部分用 CSS 画：`attachGlass` 把它写进元素的 `--glass-outside`，`glass.css` 以零优先级把它设成 `box-shadow`，宿主自己的阴影总是优先。这个属性不继承（`@property`），玻璃里面的玻璃（sheet 上的按钮）不会带上外面那块的阴影。
-
-### 平台与角色
-
-组件不写材质，只写**角色**（这块玻璃是干什么的）。`GlassPlatform` 决定按哪个平台取材质，默认 `macos`；`roles` 是角色到材质的表（[docs/controls.md](docs/controls.md) 第 1 节），`materialFor(role, platform)` 查这张表。某个平台没有这种玻璃时（比如 macOS 上的 scrim），元素就是普通元素，不加滤镜。
-
-```tsx
-import { Glass, GlassPlatform, useGlass } from 'meniscus-glass/react'
-
-<GlassPlatform value="ios">
-  <Glass role="card">…</Glass> {/* iOS 上是 ios.platter，macOS 上是 macos.pane */}
-  <Glass role="card" material="ios.platter.flat">…</Glass> {/* 指定了材质就不查表 */}
-</GlassPlatform>
-
-// 自己的元素也可以按角色挂玻璃
-const glass = useGlass<HTMLDivElement>({ role: 'sidebar' })
-// glass.glass 为 false：这个平台没有这种玻璃；glass.platform：当前平台
-```
-
-角色写法同样接受 `dynamic`、`made`、`drawnOnGlass`；另有 `tilt`：材质的边光带光源角度时，让它跟着设备倾角转（见[动效](#动效)）。
-
-分段控件、开关、滑块、侧栏的选中行和侧栏的玻璃，Mac 上是 owner 选的样子，不再照 Mac 原生：前四项是 iOS 的样子（Mac 的密度：iOS 尺寸的 6/7、13pt 的字、Mac 的强调色），侧栏是更透的面板玻璃（`macos.pane`）。依据见 [docs/controls.md](docs/controls.md) 的“Mac 上取 iOS 样子的几项”。
-
-### 组件
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/gallery-light.png" alt="浅色：iPhone 主屏与 Mac 桌面"></td>
-    <td width="50%"><img src="docs/images/gallery-dark.png" alt="深色：iPhone 控制中心与 Mac 桌面"></td>
-  </tr>
-</table>
-
-上图是展示页（`demo/gallery.html`）：左边 iPhone，右边 Mac 桌面，每个表面都按角色取材质，壁纸都是页面自己用渐变画的。`?screen=lock|home|folder|cc|app&theme=light|dark` 选 iPhone 的画面和主题。
-
-每个组件都有默认角色，`role` 可以换成别的角色，`material` 可以直接指定材质。尺寸按平台（`data-platform`）写在 `controls.css` 里，推断出来的尺寸在注释里注明。
-
-| 组件 | 默认角色 | 说明 |
-|---|---|---|
-| `Glass` | `card` | 任意元素（`as`），ARIA 角色用 `ariaRole` |
-| `Button` | `control` | 原生 `<button>` 的属性、`ref`、`className` 都透传（名字用 `aria-label`，选中用 `aria-pressed`：iOS 上字换成强调色，Mac 的胶囊整块铺强调色、字是正文色，同原生）；`kind`：`round` / `capsule` / `toolbar`；`variant` 照 SwiftUI 在 macOS 27 / iOS 27 上画的按钮样式（原生对照实测）：`secondary`（默认，玻璃，`.glass`）/ `primary`（透过玻璃的强调色、白字，上下沿一道更亮的光，`.glassProminent`；停用时退成玻璃）/ `destructive`（不透背景颜色的玻璃，字是危险色：红图上也是灰面）/ `plain` 和 `borderless`（都不是玻璃，只有字，正文色，Mac 上是正文色的 85%，`.plain`）/ `bordered`（不是玻璃，字下面一层很淡的底，`.bordered`：Mac 上小号是 6pt 圆角的矩形、字是正文色的 85%，iOS 上是 secondary 填色（120 120 128，浅色 16%、深色 32%）、字是强调色）/ `borderedProminent`（不是玻璃，强调色一直铺到边、白字，没有描边和阴影，`.borderedProminent`；停用时是 bordered 的淡底）；`size`：`small` / `regular` / `large`（Mac 24 / 28 / 36 高、字都是 13，小号是 5pt 圆角的矩形，大号圆角 17；iOS 34 / 44 / 50 高、字都是 17 常规体）；`loading` 时禁用并转圈（宿主给的 `aria-busy` 保留）；标签放不下时换行；按住照平台（`usePress`，原生对照实测）：iOS 连字放大到 1.17 倍、从按住的地方亮起，Mac 不放大、浅色变暗深色变亮（`primary` 是强调色本身变深变亮），圆按钮 1.08 倍；放在别的玻璃里时画在那块玻璃上 |
-| `ButtonGroup`、`Toolbar` | `bar`、— | 一组按钮共用一块胶囊，按钮画在上面；`Toolbar` 本身不是玻璃，方向键在按钮之间移动焦点；Mac 上它的项下面铺一条 52 高、几乎不透的底（窗口工具栏的样子） |
-| `Toggle`、`Segmented`、`Slider` | `thumb`、`thumb`、`thumb.slider` | 两个平台都是 iOS 的样子（Mac 上是 owner 选的，Mac 的密度：iOS 尺寸的 6/7、13pt 的字、Mac 的强调色，不再照 Mac 原生）；拇指静止时不是玻璃，按住才变成透镜，鼓得比控件还大，外面一圈暗线，下面一圈阴影；开关 iOS 63×28、Mac 54×24（设置组里也一样），开时系统绿，按住鼓成 iOS 59×38、Mac 50×32；分段控件各项等宽，iOS 32 高、Mac 28 高，选中块是内缩 2 的白色胶囊（深色半透明的浅灰）、字是正文色半粗，按住鼓成透镜（iOS 75×44）；滑块的拇指静止时是白色胶囊，下面一层软阴影（iOS 37×24，Mac 32×20），按住鼓成透镜（iOS 59×38，Mac 50×32），下面一圈阴影，轨道不变（iOS 的样子都是原生对照实测） |
-| `TabBar` | `bar`，拇指 `thumb` | iOS 的浮动标签栏，选择块的行为同分段控件 |
-| `Stepper` | —（不是玻璃） | 照平台画，给 `role` 才是玻璃：iOS 是 UIStepper 的 93×32 淡底胶囊，− 和 + 中间一条分隔；Mac 是 AppKit 的步进器：上下两个箭头叠在 20×24 的淡底方块里；到头的一半禁用 |
-| `TextField`、`SearchField`、`TextArea` | —（不是玻璃） | 默认照平台画，不是玻璃：Mac 是 24 高的半透明浅底、外面一圈细边（搜索框是同样的胶囊），iOS 是 34 高的白底（搜索框是 44 高的 tertiary 填色胶囊）；给的宽是整个框的宽；给 `role` 时是那个角色的玻璃，字画在玻璃上：composer 用 `role="field"`，iOS 浮在内容上的搜索胶囊用 `role="search"`；原生 `<input>` / `<textarea>` 的属性和 `ref` 都透传（受控或不受控都行），`className`、`style` 给外面的框，外框 `<label>` 的其他属性（`data-*`、`ref`）经 `frame` 给；`start`、`end` 放在框两端（图标、画在框上的按钮）；`TextArea` 随内容长高到八行再滚动，`size="large"` 是 composer 的大号（Mac 上 46 高、字 14 / 22、圆角 26、内边距 7）；搜索框是 search 地标 |
-| `Select` | —（不是玻璃） | 弹出式按钮：原生 `<select>`（列表、按键和可及性都是系统的），末端上下箭头；默认照平台画：Mac 是 bordered 按钮（淡底、6pt 圆角、24 高），设置组里没有底、箭头后面垫一个淡底的圆，iOS 只有强调色的字和箭头；给 `role` 时是那个角色的玻璃；属性和 `ref` 透传 |
-| `Sidebar`、`SidebarGroup`、`SidebarItem` | `sidebar` | 导航地标；`SidebarGroup` 是带标题的一组行，`collapsible` 时标题是折叠按钮；选中的行是当前页，垫一层淡底（Mac 上是 owner 选的样子：中性的淡底，浅色 8% 的黑、深色 16% 的白，字是正文色半粗，各行的图标是强调色；Mac 上靠边的侧栏是更透的面板玻璃 `macos.pane`）；上下方向键、Home、End 在显示的行之间移动焦点并选中那一行（浮着时不因此收起）；行透传原生按钮属性和 `ref`；`open` 为 false 时收起（不显示、inert）；`overlay` 时浮在内容上，开着时在外面按下、在里面按 Escape 或选了一行就 `onOpenChange(false)`，用 `aria-controls` 指向它的按钮是它的开关（在开关上按下归开关，Escape 后焦点回到开关）；浮起时在 Mac 上是厚的一档；根元素 `data-platform` 为 `win32`、`linux` 时不是玻璃（靠边的有分隔线，浮起的是实色加阴影）；什么时候浮起、多宽归宿主 |
-| `Card`、`Notification` | `card`、`notification` | 通知是以标题命名的 article |
-| `NotificationList` | — | 通知中心：标题随移动距离出现，列表项进入底部堆叠时缩小 |
-| `Sheet`、`Popover` | `sheet`、`alert`、`menu` | `Sheet` 是原生 `<dialog>`，`role="alert"` 时是 alert；Mac 的 sheet 不是玻璃而是窗口不透明的面（圆角 16），alert 是 `macos.alert` 的玻璃（圆角 28），iOS 的 sheet 是 `ios.sheet`、alert 是 `ios.alert` 的磨砂玻璃（两者只差上边最外一行）；`showModal` 进 top layer，背后的页面 inert，焦点进去、关闭后回到打开它的元素；sheet 和 alert 的 `::backdrop` 在 Mac 上给窗口罩一层、在 iOS 上压暗页面，照原生（网页够不着系统画的标题栏，罩不到它）；都从打开它的按钮里长出来（`emerge`），关闭时缩回（宿主直接移除时也缩回）；Escape 关闭，`Popover` 在外面按下也关闭（在打开它的按钮上按下归按钮） |
-| `SheetHeader`、`SheetBody`、`SheetFooter` | —（画在 sheet 上） | sheet 的标题区、中间和按钮区：标题区和按钮区不动，只有中间滚动；没给 `label` 时 sheet 以标题命名、以说明描述；Mac 上标题靠起始边、按钮一行靠末端（主按钮放最后，在最右），iOS 上标题居中、`start`、`end` 放两端的按钮，按钮竖排铺满、主按钮在最上；原生属性和 `ref` 透传 |
-| `Menu`、`MenuGroup`、`MenuItem`、`MenuSeparator` | `menu` | top layer 里的 popover，按钮所在的玻璃和裁切挡不住它；锚在打开它的按钮下面（popover 的 source，`position-anchor: auto`），至少一样宽，下面放不下就放到高的一边，最高到窗口减 8，再多就滚动，按钮移动时跟着走；宿主自己的 `left`、`top` 优先（右键菜单另设 `margin: 0`）。打开时焦点在第一个可用项（单击打开时不填色，用键打开时填色，同 Mac）；方向键、Home、End 在可用项之间移动并循环（跳过标题、分隔线和禁用项），Enter 或空格选择，Escape 关闭并把焦点还给按钮，Tab 关闭并从按钮往后走；`MenuItem` 有 `icon`、`detail`、`shortcut`，`type="radio" / "checkbox"` 加 `checked`（分栏排，同 NSMenu：图标、文字、快捷键各成一栏，每项对齐；Mac 上勾的槽总留着，勾在里面，图标在勾后，文字靠左；Mac 一行文字 24 高、iOS 42 高，带 `detail` 的项两行；iOS 的菜单宽 250）；`MenuGroup` 是带标题的一组 |
-| `Palette` | `palette` | Spotlight 式命令面板：输入框画在面板上；结果按 `group` 分组，带 `icon`、`detail`、`shortcut`；方向键移动选中的结果（`aria-activedescendant`，滚进视野，按 id 记住，结果变了也不跳；Enter 选过的结果消失后没有选中项，再按 Enter 不会打开下一条，直到方向键或指针选了另一项或查询变了），选中的结果末端显示 `hint`（默认 ↩，结果自己的快捷键相同时不重复），Enter 选择并 `preventDefault`（输入法组字时不选：`isComposing` 或 keyCode 229），`onSelect` 拿到事件可读修饰键；没有结果时显示 `empty`；`modal` 时是原生模态 `<dialog>`，在外面按下关闭，关上后焦点回到打开它的元素；出现时长出来、关闭时缩走；`input` 给输入框（`readOnly`、描述、`ref`、先于面板的 `onKeyDown`，它 `preventDefault` 的键面板不处理），其余原生属性和 `ref` 给根元素；几百个结果一次打开：每 16 个一批，远离视野的批不排版（`content-visibility: auto`），图标和快捷键接近视野时才画，每个结果一直是带 id 的 option |
-| `Dock` | `dock` | 工具栏，方向键移动焦点 |
-| `Folder` | `folder`，打开后 `folder.open` 盖在 `scrim.folder` 上 | 主屏的文件夹，面板从图块里长出来 |
-| `ControlModule`、`ControlButton`、`ControlSlider` | `module`、`module.button` / `module.capsule`、`module` | 控制中心；开着的按钮是白色（约 250），仍带一半背景的色相 |
-| `LockSheet` | `lock.sheet` | 锁屏上拉：推上去时才是玻璃，过三分之一高度松手就解锁 |
-| `Scrim` | `scrim.notifications` | 模态下面的一整片（`scrim.controls`、`scrim.folder`、`scrim.wallpaper` 同理），沿 `springs.scrim` 出现和消失 |
-| `Pill`、`PageDots`、`Tooltip` | `pill` | 胶囊、页码点（当前页更亮）、悬停或聚焦时出现的提示（长文字换行，最宽 280pt） |
-| `Splitter` | — | 调宽旁边一栏（侧栏、详情栏）：能聚焦的竖向分隔符，值是那一栏的宽度（`value`、`min`、`max`）；拖动时跟着指针，方向键每次 `step`（4），Home、End 到两端，双击 `onReset`；`edge` 是它在那一栏的哪一边（默认右边）；不占位置；原生属性和 `ref` 透传 |
-| `Checkbox` | — | 原生 `<input type="checkbox">` 和它的文字（label，按文字也切换）；没勾时是不透明的输入框底色加描边，勾上时强调色填满；`className`、`style` 给外面的 label，其余和 `ref` 给 input |
-| `Disclosure` | — | 原生 `<details>`：`summary` 前一个会转的箭头，Mac 上内容缩进到标题下；`open`、`onToggle` 等原生属性和 `ref` 透传 |
-| `SettingsGroup`、`SettingsRow` | — | 设置页：一组行（以 `heading` 命名的 region，`description` 在下面）垫在一块底上，按平台画（Mac 是一层淡底、组标题 13pt 粗体，iOS 是不透明的白或深灰、组标题 17pt 半粗次要色，都没有描边），`danger` 时多一圈危险色描边；组里的控件照平台的表单画（Mac 的弹出式按钮没有底、只有选中项那么宽，iOS 的弹出式按钮是次要字色）；以文字给出的值是次要色；一行是以 `label` 命名、以 `description` 描述的 group，控件在末端，放不下时换到下一行；原生属性和 `ref` 透传 |
-| `Banner` | — | 页面里的横幅：status，图标、文字、末端的 `action`，颜色取 `--banner-tone`（默认强调色）；原生属性和 `ref` 透传 |
-| `EmptyState` | — | 没有内容时：`icon`、`heading`、说明（children）、`action`，居中；原生属性和 `ref` 透传 |
-| `usePanel` | — | 自己做面板：长出来、焦点、外面按下关闭、缩回 |
-
-```tsx
-import 'meniscus-glass/glass.css'
-import 'meniscus-glass/controls.css'
-import { Button, GlassPlatform, Notification, Segmented } from 'meniscus-glass/react'
-
-function Screen() {
+export function Settings() {
   const [view, setView] = useState('albums')
+  const [on, setOn] = useState(true)
   return (
     <GlassPlatform value="ios">
       <Segmented
@@ -237,130 +121,91 @@ function Screen() {
         value={view}
         onChange={setView}
       />
-      <Notification title="日历" time="现在" body="10:00 设计评审" />
-      <Button kind="round" role="control.round" aria-label="手电筒">…</Button>
+      <Toggle label="随机播放" checked={on} onChange={setOn} />
+      <Button variant="primary">完成</Button>
     </GlassPlatform>
   )
 }
 ```
 
-几条规则：
-
-- 玻璃里面的玻璃看不到页面：带 `backdrop-filter`、`filter`、小于 1 的 `opacity`、`mask` 或 `clip-path` 的元素会挡住它背后的东西。叠在玻璃上的玻璃要做成兄弟元素。
-- `Folder` 的面板和 scrim 盖住最近的定位祖先（屏幕），所以放文件夹的格子本身不要定位。
-- 按住的拇指（`ios.lens`）挂在元素前面的一块板上，拇指必须是定位元素；组件的样式已经是。
-- 文本框、搜索框、弹出式按钮、Mac 的步进器、复选框、展开、设置组、横幅和空状态不是玻璃：文本框、搜索框、弹出式按钮、步进器和展开照平台自己的样子画（2026-12 原生对照实测），macOS 的系统设置和 iOS 的分组列表是不透明的填色。整条是玻璃的输入栏（composer）给 `role="field"`。
-
-### 动效
-
-| 动效 | 规律 | 来源 |
-|---|---|---|
-| scrim | `springs.scrim`：按时间的临界阻尼弹簧 `p = 1 − (1 + t/τ)·e^(−t/τ)`，τ 0.24s，写成 SwiftUI 的 duration 2π·τ、bounce 0 | 实测 |
-| 标题和关闭按钮 | `revealed(travel)`：移动 24pt 内透明度 0.22 → 1、模糊 3 → 0 | 两端实测，中间按线性推断 |
-| 进入底部堆叠 | `stacked(above)`：内容中心进入底部边缘前的最后 45pt 里从 1 线性缩到 0.87 | 实测 |
-| 移动的玻璃 | 与静止时相同，不加运动模糊、不变形 | 实测 |
-| 控制中心的光 | `followTilt(follow)`：设备侧倾 gamma −45° → +45° 对应 72° → 89°；没有倾角时（桌面）按指针在窗口里的横向位置 | 只实测了 72° 和 89°，对应方式是推断 |
-
-### 环境
-
-玻璃读取根元素 `<html>` 上的这些属性，CSS 也读同一组属性；属性一改，玻璃会跟着重绘。`setGlassEnvironment()` 可以一次写好。
-
-| 属性 | 含义 |
-|---|---|
-| `data-theme` | `light` / `dark` |
-| `data-glass-tint` | 系统"清透 ↔ 着色"滑块，0–1，默认 0.49 |
-| `data-display-color-space` | 显示器色彩空间（Chromium 的写法），默认 sRGB |
-| `data-gpu-compositing` | `false` 时不做弯曲，只保留模糊、色调和边光 |
-| `data-opaque` | `true` 时完全不用玻璃：每块玻璃的面换成实色（`--fill-opaque`，侧栏 `--fill-sidebar`），按钮换成输入框的底色加描边 |
-| `data-platform` | 宿主的系统（Electron 的 `process.platform`）：`win32`、`linux` 时侧栏不是玻璃；组件自己的 `data-platform`（`macos`、`ios`）另由 `GlassPlatform` 给 |
-| `data-material` | 窗口自己的材质（改变时重绘） |
-| `data-motion` | `reduced` 时停止动效，和 `prefers-reduced-motion` 一样 |
-| `data-contrast` | `true` 时画出玻璃的边线 |
-
-另外有一个 CSS 变量 `--seal`：窗口背后是系统自带的半透明材质（macOS vibrancy、Windows Mica）时，设成 `url(#meniscus-seal)`。
-
-Electron 主进程可以这样拿到需要的值：
-
-```ts
-import { app, screen, systemPreferences } from 'electron'
-
-const glassTint = () => {
-  const value =
-    process.platform === 'darwin' ? systemPreferences.getUserDefault('NSGlassTintAmount', 'string') : ''
-  return value === '' || !Number.isFinite(Number(value)) ? 0.49 : Number(value)
-}
-const environment = (win: Electron.BrowserWindow) => ({
-  glassTint: glassTint(),
-  displayColorSpace: screen.getDisplayMatching(win.getBounds()).colorSpace,
-  gpuCompositing: app.getGPUFeatureStatus().gpu_compositing.startsWith('enabled'),
-})
-```
-
-### 玻璃组（形状融合）
-
-几块玻璃靠近时连成一块，对应 SwiftUI 的 `GlassEffectContainer(spacing:)`：间距小于 `spacing` 时相对的两边鼓起来，小于一半时连上。组里带 `data-glass-shape` 的成员只提供形状（盒子和 `border-radius`），内容照常画在玻璃上面。组必须是定位元素；组的板和缩放材质的板一样随布局跟着组走（在文档流里时锚在组上，绝对定位时包含块尺寸变了就重量）。
+自己的元素也能挂玻璃，按角色或直接按材质：
 
 ```tsx
-import { GlassGroup } from 'meniscus-glass/react'
+import { useGlass } from 'meniscus-glass/react'
 
-<GlassGroup spacing={40} material="macos.dock" style={{ position: 'absolute', display: 'flex', gap: 12 }}>
-  <button data-glass-shape style={{ width: 64, height: 44, borderRadius: 22 }}>…</button>
-  <button data-glass-shape style={{ width: 64, height: 44, borderRadius: 22 }}>…</button>
-</GlassGroup>
+function Sidebar() {
+  const glass = useGlass<HTMLElement>({ role: 'sidebar' })
+  return (
+    <nav ref={glass.ref} data-glass style={{ backdropFilter: 'var(--glass-regular)' }}>
+      …
+    </nav>
+  )
+}
 ```
+
+不用 React：
 
 ```ts
-import { attachGlassGroup } from 'meniscus-glass'
+import { attachGlass, materials } from 'meniscus-glass'
 
-const group = attachGlassGroup(element, { material: 'macos.dock', spacing: 40 })
-// 第二个成员从左边 40pt 处沿弹簧移回原位：两块玻璃分开。每帧的贴图在播放前画好
-await group.move([{ element: second, from: { x: -40, y: 0 }, to: { x: 0, y: 0 } }])
-group.update() // 成员挪了位置但大小没变时，重新量一次
-group.dispose()
+const glass = attachGlass(element, { material: 'ios.platter' })
+attachGlass(card, { material: { ...materials['ios.platter'], blur: 6 } })
+glass.dispose()
 ```
 
-`GlassGroup` 的 ref 就是这个组（`move`、`shapes`）。算法和测量见 [docs/design.md](docs/design.md) 第 13 节。
+完整的选项、材质表、角色、组件说明、环境属性和 Electron 主进程该传什么，见 [docs/api.md](docs/api.md)。
 
-还不支持的：组不缩放（`magnification`）、没有指针光和描边阴影；组成员只能用 `move` 按弹簧移动；组不能嵌套。
+## 平台与浏览器
 
-### 其他导出
+- **Chromium 和 Electron：完整效果。** 折射、色调和边光靠 `backdrop-filter: url(#svg)`，目前只有 Chromium 内核支持。
+- **Safari 和 WKWebView（包括 macOS 上的 Tauri）：没有玻璃效果。** WebKit 对 `CSS.supports('backdrop-filter', 'url(#…)')` 回答支持，`attachGlass` 会照常挂上；但在 Playwright 的 WebKit 里实测，带 `url()` 的 `backdrop-filter` 整条不生效：面板只剩色调和边，后面的内容既不弯也不模糊。这个包不提供降级到普通模糊的画法。
+- **Firefox：没有测过。**
+- **色彩空间校正**需要知道显示器的色彩空间：Electron 能从主进程拿到（见 [docs/api.md](docs/api.md#环境)），普通网页拿不到，按 sRGB 处理。
+- **宿主是 Windows、Linux 时**（根元素 `data-platform` 为 `win32`、`linux`，同 Electron 的 `process.platform`），侧栏不画玻璃：靠边的侧栏换成分隔线，浮起的是实色加阴影。
+- **没有 GPU 合成时**（`data-gpu-compositing="false"`）不做弯曲，只保留模糊、色调和边光；**关闭透明度时**（`data-opaque="true"`）每块玻璃换成实色。
 
-- `emerge(pane)` / `withdraw(pane)`：面板从按下的按钮里长出来，关闭时缩回去。
-- `dropIn(surface, copy, options)`：气泡以液滴形式入场，尾巴随速度拉长。
-- `frostPicture(image, options)`：把一张背景图按玻璃的方式模糊一次，并套上 Dock 的色调，供内容层的磨砂使用。
-- `springs`、`Spring`、`sampleSpring`、`springEasing`：用 SwiftUI 的 `duration / bounce` 描述弹簧，还能采样成 CSS `linear()`。
-- `reveal`、`revealed`、`stack`、`stacked`、`followTilt`、`fromTilt`、`fromPointer`、`tiltLight`：上面动效表里的规律和倾角绑定，不用 React 也能用。
-- `roles`、`materialFor`、`platforms`：角色到材质的表。
-- `useSprings`、`usePress`、`capturePointer`、`swallowDragClick`：控件动效的基础件。
-- `materials`、`materialOf`、`exponential`、`normalized`、`sampled`、`blurOf`，以及 `Material`、`Profile`、`Tone`、`Rim`、`RimTable` 等类型：材质和写材质用的工具。`materialOf(options)` 把原来的选项换成对应的材质。
-- `lens(width, height, radius, material, theme, space)`：一块玻璃的贴图（同一材质同一尺寸共用一份）。
-- `fuse(shapes, spacing, material, theme, space)`：一组形状融合后的贴图和覆盖图（同样的形状共用一份）。
-- `dockTone`、`dockFilter`、`dockColour`、`dockRim`、`dockRims`、`dockTones`、`dockToneLayer`：Dock 的测量结果本身。
+## 性能
 
-控件的样式变量（`--accent`、`--toggle-off`、`--tab-chip` 等）在包里只给了零优先级的默认值，宿主定义的同名变量总是优先。强调色默认是系统蓝，照原生按平台和外观取（实测）：Mac 深浅色都是 `--accent` 的 #007aff；iOS 的组件取 `--accent-ios`，浅色 #0088ff、深色 #0091ff。宿主给 iOS 的组件换强调色时设 `--accent-ios`；开关关时的轨道同样分开，Mac 取 `--toggle-off`、iOS 取 `--toggle-off-ios`（Mac 浅色比 iOS 深，见 docs/controls.md 的“画面上的可读性”）。
+- 贴图只画一块比圆角稍大的角，在滤镜里按九宫格拼：改尺寸不重画；同一材质同一尺寸共用一份。
+- 位移只在贴图会弯的那一圈算，面上原样；贴图里没有边光的玻璃不算边光那一段。
+- 内容层（气泡、卡片）不用 `backdrop-filter`：不动的背景只模糊一次（`frostPicture`），长列表和短列表开销一样。
+- `tests/frames.spec.ts` 在无头 Chromium 的软件合成下量一块侧栏大小的玻璃（260 × 624，2x）在内容滚动时每帧的合成时间：只有模糊和色调 6.3ms；弯曲多出的那一圈在 arm64 上不到模糊和色调的四分之一，在 x86 Linux（CI）上是 55–65%。测试要求弯曲后的开销不超过只有模糊和色调的两倍（v0.2.1 是 2.7–3.9 倍）。细节见 [docs/design.md](docs/design.md) 第 2 节。
+- 在玻璃文本框里打字、打开模态对话框，不会让宿主整页重算样式：页面多出 3000 个元素时，一次按键或打开多重算的元素不超过 100 个（`tests/desktop.spec.ts`）。
 
-## 设计
+## 文档
 
-算法和每个常数的来历见 [docs/design.md](docs/design.md)。iOS 和 macOS 的每种控件由哪些角色组成、每个角色在两个平台上用哪种材质、五种状态下各是什么样子，见 [docs/controls.md](docs/controls.md)（`roles` 是它的数据）。
+- [docs/api.md](docs/api.md)：用法、选项、材质表、角色、组件、动效、环境、玻璃组和其他导出。
+- [docs/design.md](docs/design.md)：滤镜链、透镜、边光、色彩空间、动效和形状融合的算法，以及每个常数的来历。
+- [docs/controls.md](docs/controls.md)：iOS 和 macOS 的每种控件由哪些角色组成、各用哪种材质、五种状态下的样子。
+- [docs/native-ab/](docs/native-ab/)：与原生控件的逐项实测对照。
 
 ## 开发
 
 ```sh
 npm install
-npm run demo     # http://127.0.0.1:4179/；材质一览在 /materials.html?scene=gallery，组件展示页在 /gallery.html
-npm test         # Playwright：演示页与材质的 E2E、弹簧，产物在 test-results/
+npm run demo     # http://127.0.0.1:4179/；展示页 /gallery.html，材质一览 /materials.html?scene=gallery
+npm test         # Playwright：演示页、材质、组件和动效的 E2E，产物在 test-results/
 npm run typecheck
 npm run lint
 ```
 
-`tests/materials.spec.ts` 在合成背景（纯灰、渐变、阶跃、色条）上量每种材质的色调、透镜、模糊、边光和色散，和实测的数字对照；量到的值写在 `test-results/**/materials.json`。
-
-`tests/frames.spec.ts` 让内容在一块侧栏大小的玻璃下滚动（`demo/scroll.html`），量无头 Chromium 软件合成时每帧的合成时间（`Display::DrawAndSwap`），在同一次运行里比较只有模糊和色调、不弯曲（没有 GPU 合成时）和弯曲三种情况；每帧的时间写在 `test-results/**/frames.json`。
-
-组件的测试（`tests/platform.spec.ts`、`components.spec.ts`、`surfaces.spec.ts`、`motion.spec.ts`）在 `demo/components.html` 上逐个检查组件取到的材质、键盘操作和动效的数字；`tests/gallery.spec.ts` 给展示页的每个画面、两种主题各截一张图，`IMAGES=1` 时把上面两张写进 `docs/images/`。
+`tests/materials.spec.ts` 在合成背景（纯灰、渐变、阶跃、色条）上量每种材质的色调、透镜、模糊、边光和色散，和实测的数字对照；组件的测试（`platform`、`components`、`surfaces`、`motion`）在 `demo/components.html` 上逐个检查组件取到的材质、键盘操作和动效的数字；`tests/gallery.spec.ts` 给展示页的每个画面、两种主题各截一张图。
 
 改引擎时，原来的选项要逐字节不变：改之前 `GOLDEN=before npx playwright test golden` 记一份，改之后 `GOLDEN=after GOLDEN_AGAINST=before npx playwright test golden` 比对全部滤镜和截图。
+
+README 里的图和动画（`docs/media/`）都由脚本从演示页生成，可以重跑：
+
+```sh
+scripts/readme-media/run.sh                      # 只重做本项目自己的渲染
+scripts/native-ab/run.sh --platform macos /tmp/nab-macos
+scripts/native-ab/run.sh --platform ios /tmp/nab-ios
+scripts/readme-media/run.sh /tmp/nab-macos /tmp/nab-ios   # 连同和原生的并排图
+```
+
+需要 `uv`（编码用 Pillow）；和原生并排的部分另需 Xcode 与 iOS 模拟器、Mac 上给终端屏幕录制权限，见 `scripts/native-ab/run.sh` 的说明。原生截图只以裁到控件、与本项目渲染并排的形式进入 `docs/media/`。
 
 ## 许可证
 
 [AGPL-3.0-only](LICENSE)
+
+Apple、macOS、iOS 和 SwiftUI 是 Apple Inc. 的商标。本项目是独立实现，与 Apple 没有关联，也未经 Apple 认可。
