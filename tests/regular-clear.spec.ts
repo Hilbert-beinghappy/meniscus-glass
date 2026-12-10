@@ -23,7 +23,14 @@ import { open, pixel } from './helpers.js'
  *   5. clear is not the platform's clear: over grey 128 its face is more than 3 levels off 154
  *      (iOS) or 155 (the Mac), in either theme;
  *   6. its rim is not clear glass's: over grey 128, in either theme, the brightest of the two rows
- *      inside its top edge is not at least 60 levels over its face.
+ *      inside its top edge is not at least 60 levels over its face;
+ *   7. clear bends as a button's glass or the Dock's, not as clear glass: over a ramp rising 2
+ *      levels a point down from its top, a 100pt panel 4pt in from its top does not show what lies
+ *      24pt further in (the face 28pt in, past the bend, within 2pt's worth: a button's bend showed
+ *      3.8pt further in, the Dock's 8.3); or it is blurred more than 1pt.
+ *   8. clear glass is drawn as another glass's: a clear glass 160pt long drawn after one as long as
+ *      its tile is one piece stretched, not the pieces a first one of its size is cut into; or a
+ *      group of two with no spacing, their top edges on one line, bends there by which came first.
  * What each case reads is written as the test's output (regular-clear.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -164,3 +171,67 @@ for (const [id, native, scale] of [
       }
     })
   })
+
+for (const id of ['ios.clear', 'macos.clear'] as const)
+  test(`7. ${id}: its edge shows what lies toward the middle, all but sharp`, async ({ page }) => {
+    await page.goto(
+      `/materials.html?material=${id}&w=200&h=100&r=16&theme=light&backdrop=ramp&base=40&slope=2`,
+    )
+    await expect(page.locator('[data-glass]')).toHaveAttribute('data-refracting', 'true', {
+      timeout: 5000,
+    })
+    await page.waitForTimeout(300)
+    // One screenshot of the whole glass: a lens's picture is whole only where its backdrop is.
+    const clip = { x: 88, y: 88, width: 224, height: 124 },
+      png = await page.screenshot({ clip, scale: 'device' })
+    const { edge, face, blur } = await page.evaluate(
+      async ({ src, clip, id }) => {
+        const image = new Image()
+        image.src = src
+        await image.decode()
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+        context.drawImage(image, 0, 0)
+        const at = (y: number) =>
+          context.getImageData(
+            Math.floor((200 - clip.x) * devicePixelRatio),
+            Math.floor((y - clip.y) * devicePixelRatio),
+            1,
+            1,
+          ).data[0]!
+        const { materials } = (window as unknown as { meniscus: typeof import('../src/index.js') })
+          .meniscus
+        return { edge: at(104.5), face: at(128.5), blur: materials[id].blur }
+      },
+      { src: `data:image/png;base64,${png.toString('base64')}`, clip, id },
+    )
+    evidence[`${id} bend`] = { edge, face, blur }
+    expect(Math.abs(edge - face), `4pt in ${edge}, 28pt in ${face}`).toBeLessThanOrEqual(4)
+    expect(blur).toBeLessThanOrEqual(1)
+  })
+
+test('8. clear glass is cut and joined as its own size says, whatever was drawn before', async ({
+  page,
+}) => {
+  await page.goto('/materials.html?material=ios.clear')
+  const read = await page.evaluate(() => {
+    const { lens, fuse, materials } = (
+      window as unknown as { meniscus: typeof import('../src/index.js') }
+    ).meniscus
+    const clear = materials['ios.clear'],
+      pieces = (width: number, space?: string) =>
+        lens(width, 40, 8, clear, 'light', space).pieces.length,
+      panel = { x: 0, y: 0, width: 180, height: 100, radius: 8 },
+      strip = { x: 60, y: 0, width: 100, height: 44, radius: 8 },
+      map = (shapes: (typeof panel)[]) => fuse(shapes, 0, clear, 'light', undefined).pieces[0]!.href
+    return {
+      short: pieces(43),
+      long: pieces(160),
+      fresh: pieces(160, 'other'),
+      same: map([panel, strip]) === map([strip, panel]),
+    }
+  })
+  evidence['clear cut and joined'] = read
+  expect(read.long, 'a long glass after a short one').toBe(read.fresh)
+  expect(read.long).toBeGreaterThan(read.short)
+  expect(read.same, 'a group either way round').toBe(true)
+})
