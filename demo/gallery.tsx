@@ -437,7 +437,7 @@ function Desktop() {
       }}
     >
       <div className="menubar" aria-hidden="true">
-        <strong>Finder</strong>
+        <strong>Library</strong>
         <span>File</span>
         <span>Edit</span>
         <span>View</span>

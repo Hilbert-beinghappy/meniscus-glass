@@ -1293,7 +1293,7 @@
      "web": {
       "component": "Glass",
       "props": {
-       "role": "card"
+       "role": "control"
       },
       "width": 240,
       "height": 100,
@@ -1319,7 +1319,7 @@
      "web": {
       "component": "Glass",
       "props": {
-       "role": "card"
+       "role": "control.clear"
       },
       "width": 240,
       "height": 100,
@@ -1369,7 +1369,7 @@
      "web": {
       "component": "Glass",
       "props": {
-       "role": "control"
+       "role": "control.clear"
       },
       "width": 160,
       "height": 44,

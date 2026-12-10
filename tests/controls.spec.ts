@@ -15,7 +15,8 @@ import { roles } from '../src/roles.js'
  *      options lay (materialOf's `pane`, `lens` and `slider`: `macos.lens` is a host's held lens
  *      though no component's on the Mac, AppKit's staying as they are when held);
  *   4. a component is undocumented: one exported from meniscus-glass/react is not named in the
- *      README's usage (its table of components, or for a provider, its own section).
+ *      API reference's usage (docs/api.md: its table of components, or for a provider, its own
+ *      section).
  */
 
 test('the doc and the data name the same roles and materials', async () => {
@@ -54,15 +55,15 @@ test('every role names a material, and every material has a role or is an origin
   expect(unclassified).toEqual([])
 })
 
-test("every component exported is in the README's usage", async () => {
+test("every component exported is in the API reference's usage", async () => {
   const read = (path: string) => readFile(new URL(path, import.meta.url), 'utf8')
   const index = await read('../src/react/index.ts'),
-    readme = await read('../README.md')
+    reference = await read('../docs/api.md')
   // Values, not types: the PascalCase names not after `type`.
   const exported = [...index.matchAll(/(?<![\w.])(?<!type )([A-Z]\w+)(?=[,\s}])/g)].map(
     ([, name]) => name!,
   )
-  const usage = readme.slice(readme.indexOf('## 用法'), readme.indexOf('## 设计'))
+  const usage = reference.slice(reference.indexOf('## 用法'))
   const named = new Set([...usage.matchAll(/`(\w+)`/g)].map(([, name]) => name))
   expect(exported.filter((name) => !named.has(name))).toEqual([])
 })
