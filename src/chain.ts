@@ -123,11 +123,13 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
         ]
       : displace('bevel', 'stepped', (lens) => lens.span)
   if (bending) passes.unshift(face)
-  // The half pixel of blur reaches past the glass's edge, where the filter has nothing: the
-  // outermost pixels made whole again keep the colour of what lies within.
+  // A device pixel of blur (half a point at most: on a 3x screen a third of one, where half a
+  // point smears what native's lens shows sharp). It reaches past the glass's edge, where the
+  // filter has nothing: the outermost pixels made whole again keep the colour of what lies within.
+  const smoothing = () => String(Math.min(0.5, 1 / devicePixelRatio))
   const smooth = primitive('feGaussianBlur', {
     in: 'stepped',
-    stdDeviation: '0.5',
+    stdDeviation: smoothing(),
     result: 'soft',
   })
   const cover = primitive('feComponentTransfer', { in: 'SourceGraphic', result: 'cover' })
@@ -344,6 +346,8 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     ) {
       set(filter, 'width', String(w))
       set(filter, 'height', String(h))
+      // The screen's own pixel, as it is now: a window moved to another screen is laid again.
+      set(smooth, 'stdDeviation', smoothing())
       // Each bend's strips, the top's and the bottom's the band deep and the sides' the band wide,
       // and the face within, from a point inside the band; or, where the band reaches halfway
       // across the glass, one strip over all of it, unsized as a bend was before it had strips (so

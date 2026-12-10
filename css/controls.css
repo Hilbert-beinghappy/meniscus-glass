@@ -227,8 +227,8 @@
  * A switch, iOS's on either platform (measured: scripts/native-ab; the Mac's chosen from iOS's
  * look: docs/controls.md): 63 by 28, green when on (the system's green, not the accent); its thumb
  * (react/controls.tsx gives its size and travel) 2pt in, white, casting no shadow at rest; held,
- * a clear lens (`thumb`'s glass, with the dark line it draws outside it), a little lighter than
- * what it shows (+11 over the grey: white at 0.1). On the Mac at the Mac's density: 54 by 24, its
+ * a clear lens (`thumb.switch`'s glass, with the dark line it draws outside it), its white gone
+ * (the glass's own tone lightens what it shows, the colour kept). On the Mac at the Mac's density: 54 by 24, its
  * thumb 32 by 20, 6/7 of iOS's; in a group of settings too, as iOS's is one size everywhere.
  */
 .meniscus-glass-toggle {
@@ -263,7 +263,7 @@
   top: 2px;
   left: 2px;
   border-radius: var(--r-capsule);
-  background: rgb(255 255 255 / calc(1 - var(--glass-pressure, 0) * 0.9));
+  background: var(--lens-foot), rgb(255 255 255 / calc(1 - var(--glass-pressure, 0)));
   backdrop-filter: var(--glass-lens);
   box-shadow: var(--glass-outside, 0 0 #0000);
   pointer-events: none;
@@ -306,6 +306,17 @@
 .meniscus-glass-slider > .meniscus-glass-shade {
   translate: 0 5px;
 }
+/* A held switch's and slider's lens grows lighter toward its foot: over grey 128 the platform's
+   face stands 141 from its middle down, 142 6pt above its bottom edge and 147 just above the
+   highlight there (the native A/B's own 3x pixels; nothing like it toward its top). White at
+   0.055 a point above the edge, gone 7pt above it, as strong as the press. */
+:is(.meniscus-glass-toggle-thumb, .meniscus-glass-slider-thumb) {
+  --lens-foot: linear-gradient(
+    to top,
+    rgb(255 255 255 / calc(var(--glass-pressure, 0) * 0.055)) 1px,
+    transparent 7px
+  );
+}
 /* The same shadow on the lens's own face (react/controls.tsx lays it in the thumb): the platform
    shows it there as it lies, not through the glass. Seen through the glass, the band along the
    lens's top would mirror it, and the platform's does not: its highlight there stands as high
@@ -315,7 +326,9 @@
    to 11pt down (−32 levels dark and −12 light over the picture's 225, the shadow under it as
    strong), gone by 17pt; beside the lens the platform's shadow starts half way down, as the one
    under it does. So the same ring dropped 9.5pt, a little wider and softer (blurred 5, 4 wide),
-   fading out where the one under the lens shows through its lower half. */
+   fading out where the one under the lens shows through its lower half. Its strength from the
+   native A/B's own 3x pixels over grey 128, the face 10pt down against the lower half's: ×0.915
+   light (129 of 141) and ×0.79 dark (111 of 141): black at 0.105 and 0.23, which give them here. */
 .meniscus-glass-shade-face {
   position: absolute;
   inset: 0;
@@ -326,7 +339,7 @@
   mask-image: linear-gradient(#000 41%, transparent 62%);
 }
 .meniscus-glass-shade-face::before {
-  --shade: 0.073;
+  --shade: 0.105;
   content: '';
   position: absolute;
   inset: 0;
@@ -337,7 +350,7 @@
     inset 0 0 5px 4px rgb(0 0 0 / var(--shade));
 }
 [data-theme='dark'] .meniscus-glass-shade-face::before {
-  --shade: 0.2;
+  --shade: 0.23;
 }
 /*
  * A slider, iOS's on either platform (measured: scripts/native-ab; the Mac's chosen from iOS's
@@ -395,7 +408,8 @@
   position: absolute;
   left: 0;
   pointer-events: none;
-  background: color-mix(in srgb, #ffffff calc(var(--slider-rest) * 100%), transparent);
+  background:
+    var(--lens-foot), color-mix(in srgb, #ffffff calc(var(--slider-rest) * 100%), transparent);
   backdrop-filter: var(--refract,) blur(calc(var(--slider-rest) * 4px)) var(--seal,);
   box-shadow: 0 1px 10px rgb(0 0 0 / calc(var(--slider-rest) * 0.15));
 }

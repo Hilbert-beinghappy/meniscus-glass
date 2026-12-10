@@ -270,6 +270,13 @@ export function lens(
   }
   // How far past the shape a scaled face reaches (red's and blue's bends with it), and a point
   // more for the half pixel of smoothing after the bend: the margin its maps are painted with.
+  // A bend given as points may peak between two of the grid's own, so its margin is the most its
+  // maps can say instead (the other laws fall away from the edge and are read on the grid).
+  const pointed = [
+    material.bend?.profile,
+    material.dispersion?.red,
+    material.dispersion?.blue,
+  ].some((law) => law?.law === 'points')
   let beyond = -Infinity
   if (whole)
     for (let y = 0; y <= hy; y += 1 / scale)
@@ -287,6 +294,14 @@ export function lens(
           )
         }
       }
+  if (whole && pointed)
+    beyond =
+      Math.max(hx, hy) * Math.abs(1 / magnification - 1) +
+      (shape?.most(radius, half) ?? 0) +
+      Math.max(
+        0,
+        ...(parted ? [parted.red.most(radius, half), parted.blue.most(radius, half)] : []),
+      )
   const pad = Math.max(0, Math.ceil(beyond + 1))
   /*
    * One map over the tile: the bend inward, as far as the lens says for this depth, along the
@@ -313,8 +328,8 @@ export function lens(
     2 *
     Math.max(
       1,
-      (shape?.bend(0, radius, half) ?? 0) +
-        (extra ? Math.abs(extra.bend(0, radius, half)) : 0) +
+      (shape?.most(radius, half) ?? 0) +
+        (extra ? Math.abs(extra.most(radius, half)) : 0) +
         (whole ? Math.max(hx, hy) * Math.abs(1 / magnification - 1) : 0),
     )
   const maps = [

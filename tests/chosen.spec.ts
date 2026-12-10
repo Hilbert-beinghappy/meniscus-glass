@@ -101,7 +101,7 @@ async function heldGlass(
   page: Page,
   at: { x: number; y: number },
   thumb: Locator,
-  material: 'ios.lens' | 'ios.slider.lens',
+  material: 'ios.lens' | 'ios.switch.lens' | 'ios.slider.lens',
 ) {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
@@ -215,7 +215,7 @@ for (const theme of themes)
       page,
       { x: thumb.x + 10, y: thumb.y + thumb.height / 2 },
       alone.locator('.meniscus-glass-toggle-thumb'),
-      'ios.lens',
+      'ios.switch.lens',
     )
 
     await open(page, 'chosen', { platform: 'macos', theme, extra: 'grey=128&on=true' })
