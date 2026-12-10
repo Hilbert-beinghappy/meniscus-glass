@@ -85,10 +85,12 @@ export const roles = {
   /** The lock screen pushed up to unlock. */
   'lock.sheet': { ios: 'ios.lockSheet', macos: undefined },
   /**
-   * A control's thumb while held or dragged: a switch's, a segmented control's. iOS's lens on the
-   * Mac too, as chosen for it (the Mac's own stay as they are, no glass).
+   * A segmented control's thumb while held or dragged. iOS's lens on the Mac too, as chosen for it
+   * (the Mac's own stay as they are, no glass).
    */
   thumb: { ios: 'ios.lens', macos: 'ios.lens' },
+  /** A switch's thumb while held or dragged. iOS's lens on the Mac too, as chosen for it. */
+  'thumb.switch': { ios: 'ios.switch.lens', macos: 'ios.switch.lens' },
   /**
    * A slider's thumb while held or dragged (its track stays as it is). iOS's lens on the Mac too,
    * as chosen for it.

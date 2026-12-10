@@ -197,7 +197,7 @@ test("5. the Mac's desktop and its context menu", async ({ page }) => {
 // Glass within what hides the page from it, and glass shown that does not refract.
 const audit = (page: Page) =>
   page.evaluate(() => {
-    const held = new Set(['thumb', 'thumb.slider', 'lock.sheet'])
+    const held = new Set(['thumb', 'thumb.switch', 'thumb.slider', 'lock.sheet'])
     const hidden: string[] = [],
       flat: string[] = []
     const name = (element: Element) =>

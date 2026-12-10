@@ -18,8 +18,9 @@ import { carried, expectRole, open, pixel } from './helpers.js'
  *   5. Glass is not the element asked for: `as="nav"` renders another element, or its ARIA role,
  *      id or label are lost, or its content is not inside it;
  *   6. a held thumb is not iOS's on either platform (the Mac's chosen from iOS's look:
- *      docs/controls.md): a switch's or a segmented control's thumb, held, does not carry
- *      `thumb`'s material (ios.lens, in one pass: its colours do not part); a slider's does not
+ *      docs/controls.md): a switch's thumb, held, does not carry `thumb.switch`'s material
+ *      (ios.switch.lens) or a segmented control's `thumb`'s (ios.lens), each in one pass (its
+ *      colours do not part); a slider's does not
  *      carry `thumb.slider`'s (ios.slider.lens); or a switch given a material (macos.lens) carries
  *      anything else;
  *   7. a switch is not its platform's size (measured: scripts/native-ab): on iOS other than 63×28
@@ -130,7 +131,7 @@ for (const platform of ['ios', 'macos'] as const)
       toggle.y + toggle.height / 2,
       '[aria-label="Switch"] [data-glass]',
       platform,
-      'thumb',
+      'thumb.switch',
     )
     await page.waitForTimeout(600)
 

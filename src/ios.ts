@@ -8,6 +8,7 @@ import {
   turning,
   type Material,
   type Points,
+  type Profile,
   type Rim,
   type RimTable,
   type Tone,
@@ -193,26 +194,59 @@ const frosted = (outermost: readonly [number, number]): Material => ({
 })
 
 /*
+ * A held switch's and a held slider's lens, read off the native A/B's own 3x pixels (iOS 27.2,
+ * scripts/native-ab). Its face: 28.4 + 0.885·Y, the colour kept whole, fitted over grey 128 and the
+ * picture together on the lower half of the slider's lens, which no shadow reaches (within 2
+ * levels); the switch's green track (52, 199, 89) reads (61, 209, 99) through its lens, as this
+ * gives. Its bend toward the middle: the slider's D = 16.5·e^(−d/1.5) pt from 1.5pt in, fitted on
+ * the rows of the picture its top and bottom show and on how tall the track stands in the lens's
+ * end; nearer its edge the bend falls away to nothing (the track, where it meets the lens's end,
+ * flares a pixel at a time: 10, 15, 18 and 20 device pixels either side of its middle over the
+ * lens's first four pixels, which is D = 3.3, 8, 9.6 and 10.1pt, and its outermost pixel shows the
+ * grey beside the track, not the track: none up to that pixel's middle, a sixth of a point in). Under the switch's lens, which shows its face smaller,
+ * D = 11.2·e^(−d/1.5): its track then stays out of the highlight along the lens's top and bottom,
+ * as native's does (native's outermost pixel there is green, which this does not give).
+ */
+const heldTone = tone(28.4, 0.885)
+const heldBend: Profile = {
+  law: 'points',
+  points: [
+    [1 / 6, 0],
+    [0.25, 3.3],
+    [0.6, 8],
+    [0.9, 9.6],
+    [1.2, 10.1],
+    ...[1.5, 1.83, 2.17, 2.5, 3, 3.5, 4, 5, 6, 7.5].map(
+      (d) => [d, 16.5 * Math.exp(-d / 1.5)] as const,
+    ),
+    [9, 0],
+  ],
+}
+const switchBend: Profile = exponential(11.2, 1.5, 9)
+/*
  * A held slider's rim (ios.slider.lens), a device pixel at a time from its edge: along its top and
  * bottom, down its ends, and in the dark the shade its face takes toward its ends.
  */
 const sliderCrest = [
+  [0.38, 0],
   [0.33, 0],
-  [0.3, 0],
-  [0, 8],
-  [0, 30],
-  [0, 20],
-  [0, 9],
-  [0, 7],
-  [0, 5],
+  [0, 3],
+  [0, 25],
+  [0, 15],
   [0, 4],
   [0, 2],
 ] as const
 const sliderFlank = [
-  [0.27, 0],
-  [0.55, 0],
-  [0.43, 0],
-  [0.23, 0],
+  [0.3, 0],
+  [0.57, 0],
+  [0.45, 0],
+  [0.26, 0],
+] as const
+const sliderFlankDark = [
+  [0.46, 0],
+  [0.58, 0],
+  [0.45, 0],
+  [0.24, 0],
 ] as const
 const sliderShade = [0.12, 0.1, 0.1, 0.1, 0.1, 0.08, 0.07, 0.05, 0.045, 0.03, 0.02, 0.01].map(
   (mix) => [mix, 0] as const,
@@ -380,7 +414,7 @@ export const ios = {
     rim: add(45, 45, notched, point),
   },
   /*
-   * A control held or dragged (a switch's thumb, a segmented control's): clear, no blur, a little
+   * A segmented control's thumb held or dragged (a switch's is ios.switch.lens): clear, no blur, a little
    * darker (−2.5), its face showing what lies beneath at 0.81 the size, past its own box too (a
    * 32pt track under a 44pt lens appears 26pt tall); its band (a fifth of the radius less 0.81's
    * share, W = 0.19·r) bends D = 2(W − d)/0.81, mirroring the strip its face reaches at the edge,
@@ -427,25 +461,58 @@ export const ios = {
     outside: { lines: lines(2 / 3, 0.3, 0.2) },
   },
   /*
+   * A switch's thumb held or dragged: ios.lens's shape and lines, its face smaller still (0.784:
+   * the 28pt track stands 20pt tall in native's lens, 60 device pixels, and 62 at 0.81), with
+   * the tone and the bend read above. Along its top and bottom, inside the dark line, a neutral
+   * highlight (native's 161, 149 and 141 over a face of 138 on grey 128): +4, +21, +10, +1.
+   */
+  'ios.switch.lens': {
+    blur: 0,
+    bend: {
+      profile: switchBend,
+      turn: 1,
+      magnification: 0.784,
+    },
+    tone: heldTone,
+    rim: {
+      mode: 'table',
+      table: turning(
+        [
+          [0, 4],
+          [0, 21],
+          [0, 10],
+          [0, 1],
+        ],
+        [
+          [0.75, 0],
+          [0.45, 0],
+          [0.12, 0],
+        ],
+        1 / 3,
+      ),
+      width: 'pixel',
+    },
+    outside: { lines: lines(2 / 3, 0.3, 0.2) },
+  },
+  /*
    * A slider's thumb held (read off the native A/B, scripts/native-ab, over grey 128): clear, no
-   * blur, its face what lies beneath at its own size (the track seen through it as it is), a little
-   * lighter (+8: native's +4 to +10 toward its top, +14 toward its bottom). Along its top and bottom
-   * a dark line two pixels wide just inside its edge (native's 86 and 106 on top, 98 and 89 below;
-   * 91 and 95 here), then a neutral highlight (native's 161, 161, 150 on top, 127, 172, 163 below;
-   * +8, +30, +20 here) falling to nothing by 3pt; round its ends the line darker and wider, read
+   * blur, its face what lies beneath at its own size (the track seen through it as it is), with the
+   * tone read above (141 over grey 128). Along its top and bottom a dark line two pixels wide just
+   * inside its edge (native's 88 and 95 on top, as here), then a neutral highlight (native's
+   * 145, 164, 154 on top; +3, +25, +15 here) falling to nothing by 2pt; round its ends the line darker and wider, read
    * across 0.78 of the way down (99, 67, 78, 105 light, 72, 56, 75, 103 dark), no highlight, the
    * line holding its depth through the turn. In the dark the face darkens toward its ends, by 14
-   * levels 2pt in, gone 6pt in. Nothing parts. Its band bends as the switch's lens does, unminified.
+   * levels 2pt in, gone 6pt in. Nothing parts. Its band bends as read above.
    */
   'ios.slider.lens': {
     blur: 0,
-    bend: { profile: { law: 'corner', share: 0.19, least: 3, pull: 2, power: 1 }, turn: 1 },
-    tone: tone(8, 1),
+    bend: { profile: heldBend, turn: 1 },
+    tone: heldTone,
     rim: {
       mode: 'table',
       table: {
-        light: turning(sliderCrest, [...sliderFlank, [0, 3], [0, 1]], 1 / 3, true),
-        dark: turning(sliderCrest, [...sliderFlank, ...sliderShade], 1 / 3, true),
+        light: turning(sliderCrest, sliderFlank, 1 / 3, true),
+        dark: turning(sliderCrest, [...sliderFlankDark, ...sliderShade], 1 / 3, true),
       },
       width: 'pixel',
     },
