@@ -26,6 +26,7 @@ export type Profile =
   | { law: 'power'; amplitude: number; width: number; power: number }
   | { law: 'corner'; share: number; least: number; pull: number; power: number }
   | { law: 'middle'; share: number; decay: number; width: number; most: number }
+  | { law: 'points'; points: Points }
 
 /**
  * The exponential lens every iOS glass measured shares in shape, its scale `decay` alone telling
@@ -40,46 +41,54 @@ export const exponential = (amplitude: number, decay: number, width: number): Pr
   width,
 })
 
-/** D(d) for a corner `radius` on glass `half` its short side across, and how deep it reaches. */
+/**
+ * D(d) for a corner `radius` on glass `half` its short side across, how deep the profile reaches
+ * and the most it bends either way (a map's scale). `points` is a bend read off pixels a depth at
+ * a time: (d, D), straight between them, the first D up to the first d, none past the last; no
+ * points, no bend.
+ */
 export function profile(law: Profile): {
   bend: (d: number, radius: number, half: number) => number
   reach: (radius: number, half: number) => number
+  most: (radius: number, half: number) => number
 } {
-  if (law.law === 'exp')
+  if (law.law === 'points')
     return {
-      bend: (d: number) =>
-        d >= law.width
-          ? 0
-          : law.amplitude *
-            (Math.exp(-Math.max(0, d) / law.decay) - Math.exp(-law.width / law.decay)),
-      reach: () => law.width,
+      bend: (d: number) => (law.points.length ? radial(law.points, Math.max(0, d)) : 0),
+      reach: () => law.points.at(-1)?.[0] ?? 0,
+      most: () => law.points.reduce((most, [, bend]) => Math.max(most, Math.abs(bend)), 0),
     }
+  if (law.law === 'exp') {
+    const bend = (d: number) =>
+      d >= law.width
+        ? 0
+        : law.amplitude * (Math.exp(-Math.max(0, d) / law.decay) - Math.exp(-law.width / law.decay))
+    return { bend, reach: () => law.width, most: () => bend(0) }
+  }
   if (law.law === 'middle') {
     const floor = Math.exp(-law.width / law.decay)
+    // Outside the edge (an antialiased pixel's centre) as at it: never past D(0).
+    const bend = (d: number, _radius: number, half: number) => {
+      const depth = Math.max(0, d)
+      return depth >= law.width
+        ? 0
+        : ((law.share * (Math.exp(-depth / law.decay) - floor)) / (1 - floor)) *
+            Math.max(0, Math.min(half, law.most) - depth)
+    }
     return {
-      bend: (d: number, _radius: number, half: number) => {
-        // Outside the edge (an antialiased pixel's centre) as at it: never past D(0).
-        const depth = Math.max(0, d)
-        return depth >= law.width
-          ? 0
-          : ((law.share * (Math.exp(-depth / law.decay) - floor)) / (1 - floor)) *
-              Math.max(0, Math.min(half, law.most) - depth)
-      },
+      bend,
       reach: (_radius: number, half: number) => Math.min(law.width, half),
+      most: (radius: number, half: number) => bend(0, radius, half),
     }
   }
   const width = (radius: number) =>
     law.law === 'corner' ? Math.max(law.least, law.share * radius) : law.width
-  return {
-    bend: (d: number, radius: number) => {
-      const w = width(radius),
-        t = Math.max(0, d) / w
-      return t >= 1
-        ? 0
-        : (law.law === 'corner' ? law.pull * w : law.amplitude) * (1 - t) ** law.power
-    },
-    reach: width,
+  const bend = (d: number, radius: number) => {
+    const w = width(radius),
+      t = Math.max(0, d) / w
+    return t >= 1 ? 0 : (law.law === 'corner' ? law.pull * w : law.amplitude) * (1 - t) ** law.power
   }
+  return { bend, reach: width, most: (radius: number) => bend(0, radius) }
 }
 
 export interface Bend {

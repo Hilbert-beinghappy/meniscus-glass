@@ -196,11 +196,9 @@ function paintFused(
       1,
       // Each bend's own most over the members, added: where members join, the corner and the short
       // side are blends of theirs, and one bend's most need not lie where the other's does.
-      Math.max(...shapes.map((member) => shape?.bend(0, member.radius, halfOf(member)) ?? 0)) +
+      Math.max(...shapes.map((member) => shape?.most(member.radius, halfOf(member)) ?? 0)) +
         (extra
-          ? Math.max(
-              ...shapes.map((member) => Math.abs(extra.bend(0, member.radius, halfOf(member)))),
-            )
+          ? Math.max(...shapes.map((member) => Math.abs(extra.most(member.radius, halfOf(member)))))
           : 0),
     )
   const maps = [
