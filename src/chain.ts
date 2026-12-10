@@ -127,11 +127,25 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
   // point smears what native's lens shows sharp). It reaches past the glass's edge, where the
   // filter has nothing: the outermost pixels made whole again keep the colour of what lies within.
   const smoothing = () => String(Math.min(0.5, 1 / devicePixelRatio))
-  const smooth = primitive('feGaussianBlur', {
-    in: 'stepped',
-    stdDeviation: smoothing(),
-    result: 'soft',
-  })
+  // A held lens (no blur, its face scaled) shows lines as sharp as the backdrop's own: native's
+  // keeps them a pixel wide. A blur of one device pixel is the least a Gaussian here does (less is
+  // none at all, and the bend's steps show), and it doubles them: its three-pixel kernel instead,
+  // half its weight on the pixel itself.
+  const fine = material.blur === 0 && material.bend?.magnification !== undefined
+  const smooth = fine
+    ? primitive('feConvolveMatrix', {
+        in: 'stepped',
+        order: '3',
+        kernelMatrix: '0 1 0 1 4 1 0 1 0',
+        edgeMode: 'duplicate',
+        preserveAlpha: 'false',
+        result: 'soft',
+      })
+    : primitive('feGaussianBlur', {
+        in: 'stepped',
+        stdDeviation: smoothing(),
+        result: 'soft',
+      })
   const cover = primitive('feComponentTransfer', { in: 'SourceGraphic', result: 'cover' })
   cover.append(primitive('feFuncA', { type: 'discrete', tableValues: '0 1 1 1 1 1 1 1' }))
   const whole = primitive('feColorMatrix', {
@@ -347,7 +361,7 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
       set(filter, 'width', String(w))
       set(filter, 'height', String(h))
       // The screen's own pixel, as it is now: a window moved to another screen is laid again.
-      set(smooth, 'stdDeviation', smoothing())
+      if (!fine) set(smooth, 'stdDeviation', smoothing())
       // Each bend's strips, the top's and the bottom's the band deep and the sides' the band wide,
       // and the face within, from a point inside the band; or, where the band reaches halfway
       // across the glass, one strip over all of it, unsized as a bend was before it had strips (so

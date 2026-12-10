@@ -92,6 +92,27 @@ const add = (amount: number, light: number, angular: Points, radial: Points): Ri
   angular,
   radial,
 })
+/**
+ * How a segmented control's lens (ios.lens) bends, by depth along the normal: fitted with its
+ * scale to the native A/B's own 3x pixels of a held lens over the picture (every pixel 2 or more
+ * inside it but its label). It pushes outward (negative): what a pixel shows lies further from the
+ * lens's middle line than the pixel does, most 5pt in (3.45pt), half as fast as depth to there
+ * (the band: it shows the backdrop at half the size, from 1pt outside the edge) and falling away to
+ * nothing on the middle line.
+ */
+const segmentBend: Profile = {
+  law: 'points',
+  middle: 5,
+  points: [
+    [0, -0.46],
+    [4, -3.83],
+    [5, -3.51],
+    [8, -2.5],
+    [11, -2],
+    [15, -1.33],
+    [22, 0],
+  ],
+}
 /** A table rim's rows (from the vertical to a side, 15° apart) each scaled by `law`. */
 const crest = (table: RimTable, law: readonly number[]): RimTable => ({
   ...table,
@@ -207,6 +228,59 @@ const frosted = (outermost: readonly [number, number]): Material => ({
  * D = 11.2·e^(−d/1.5): its track then stays out of the highlight along the lens's top and bottom,
  * as native's does (native's outermost pixel there is green, which this does not give).
  */
+/*
+ * The rim of a segmented control's lens (ios.lens), a device pixel at a time off the native A/B's
+ * own 3x pixels over grey 128 (face 125.5). Along its top and bottom, inside the dark line
+ * outside it: a pixel a little under the face (114, 114, 123), then light in blue and cyan
+ * (131, 155, 166, then 133, 148, 150), going neutral (131, 135, 135, then +5, +3, +1.5) and gone
+ * 8 pixels in. Down its ends no line inside it: at the end's middle three pixels short of blue
+ * and of some green, their red kept (119, 96, 74, then 121, 114, 86 and 121, 120, 106 of 120):
+ * levels taken away by the rim's weights, and a little of the face given back to all three. From
+ * the middle down the platform's fringe stays short of blue (orange); above it turns to cyan
+ * (what it shows there parts), which a table mirrored top to bottom cannot say: it is kept near
+ * the end's middle (sin⁸ of the angle from the vertical: three quarters by 75°, a third by 60°),
+ * right below it and faint where it would be wrong above.
+ */
+const segmentTable: RimTable = (() => {
+  const crest = ring(
+      [
+        [0.1, 8],
+        [0, 41],
+        [-0.04, 20],
+        [-0.04, 5],
+        [-0.04, 0],
+        [-0.025, 0],
+        [-0.012, 0],
+        [0, 0],
+      ],
+      1 / 3,
+    ),
+    flank = ring(
+      [
+        [-0.085, -52],
+        [-0.05, -30],
+        [-0.02, -14],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+      ],
+      1 / 3,
+    )
+  return {
+    ...crest,
+    rows: crest.rows.map((row, k) => {
+      const angle = (15 * k * Math.PI) / 180,
+        c = Math.cos(angle) ** 4,
+        f = Math.sin(angle) ** 8
+      return row.map(([mix, add], n) => {
+        const [mixed, added] = flank.rows[k]![n]!
+        return [c * mix + f * mixed, c * add + f * added] as const
+      })
+    }),
+  }
+})()
 const heldTone = tone(28.4, 0.885)
 const heldBend: Profile = {
   law: 'points',
@@ -222,7 +296,32 @@ const heldBend: Profile = {
     [9, 0],
   ],
 }
-const switchBend: Profile = exponential(11.2, 1.5, 9)
+/**
+ * How a switch's lens bends, by depth along the normal: fitted with its scale (0.939) to the
+ * native A/B's own 3x pixels of a held lens over the picture, as segmentBend is. Inward at its
+ * edge (the band shows what lies within, turned over; its outermost half point a little further,
+ * 6.8pt, set by the colour the A/B reads at the edge over the track: the fit leaves out the
+ * outermost point), nothing 3pt in, then outward (most
+ * 2.8pt, 8pt in), falling away to nothing on the middle line.
+ */
+const switchBend: Profile = {
+  law: 'points',
+  middle: 5,
+  points: [
+    [0, 6.8],
+    [0.5, 4.9],
+    [1, 4.18],
+    [2, 2.1],
+    [3, 0.02],
+    [4, -1.7],
+    [5, -2.33],
+    [6.5, -2.67],
+    [8, -2.79],
+    [11, -1.86],
+    [15, -0.92],
+    [19.67, 0],
+  ],
+}
 /*
  * A held slider's rim (ios.slider.lens), a device pixel at a time from its edge: along its top and
  * bottom, down its ends, and in the dark the shade its face takes toward its ends.
@@ -434,36 +533,18 @@ export const ios = {
   'ios.lens': {
     blur: 0,
     bend: {
-      profile: { law: 'corner', share: 0.19, least: 3, pull: 2 / 0.81, power: 1 },
+      profile: segmentBend,
       turn: 1,
-      magnification: 0.81,
+      magnification: 0.963,
     },
-    tone: tone(-2.5, 1),
-    rim: {
-      mode: 'table',
-      table: turning(
-        [
-          [0.073, 41],
-          [-0.12, 20],
-          [-0.06, 8],
-          [-0.02, 0],
-        ],
-        [
-          [0.75, 0],
-          [0.45, 0],
-          [0.12, 0],
-        ],
-        1 / 3,
-      ),
-      width: 'pixel',
-      colour: [0.2, 0.7, 1],
-    },
-    outside: { lines: lines(2 / 3, 0.3, 0.2) },
+    tone: tone(0, 1),
+    rim: { mode: 'table', table: segmentTable, width: 'pixel', colour: [0.2, 0.7, 1] },
+    outside: { lines: [...lines(2 / 3, 0.15, 0.46), ...lines(1 / 3, 0.19, 0)] },
   },
   /*
-   * A switch's thumb held or dragged: ios.lens's shape and lines, its face smaller still (0.784:
-   * the 28pt track stands 20pt tall in native's lens, 60 device pixels, and 62 at 0.81), with
-   * the tone and the bend read above. Along its top and bottom, inside the dark line, a neutral
+   * A switch's thumb held or dragged: ios.lens's shape and lines, its face a little smaller
+   * (0.939) and bent by depth (switchBend: the 28pt track stands 20pt tall in native's lens, 60
+   * device pixels), with the tone read above. Along its top and bottom, inside the dark line, a neutral
    * highlight (native's 161, 149 and 141 over a face of 138 on grey 128): +4, +21, +10, +1.
    */
   'ios.switch.lens': {
@@ -471,7 +552,7 @@ export const ios = {
     bend: {
       profile: switchBend,
       turn: 1,
-      magnification: 0.784,
+      magnification: 0.939,
     },
     tone: heldTone,
     rim: {

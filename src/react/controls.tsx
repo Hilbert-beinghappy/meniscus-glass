@@ -181,8 +181,20 @@ function useSegments<T extends string>({
   inset: number
   held: readonly [number, number]
 } & Surface) {
+  // The size the thumb comes to while held over the selected item: its lens's maps are made for it
+  // (a bend given by depth does not stretch as a scaled face does).
+  const settled = useRef<{ width: number; height: number; radius: number } | undefined>(undefined)
   const root = useRef<HTMLDivElement>(null),
-    glass = useGlass<HTMLSpanElement>({ role: role!, material, dynamic: true })
+    glass = useGlass<HTMLSpanElement>({
+      role: role!,
+      material,
+      dynamic: true,
+      // Nothing while the selected item has no size of its own (the size it is caught at then).
+      made: () =>
+        settled.current && settled.current.width > 0 && settled.current.height > 0
+          ? settled.current
+          : undefined,
+    })
   const latest = useRef({ value, onChange }),
     active = useRef(false),
     initialized = useRef(false),
@@ -209,6 +221,18 @@ function useSegments<T extends string>({
     const selected = buttons().find((button) => button.dataset.value === latest.current.value)
     if (!selected) return
     height.current = selected.offsetHeight - 2 * inset
+    const wide = (selected.offsetWidth - 2 * inset) * held[0],
+      tall = height.current * held[1],
+      thumb = glass.ref.current
+    settled.current = {
+      width: wide,
+      height: tall,
+      radius: Math.min(
+        (thumb && parseFloat(getComputedStyle(thumb).borderTopLeftRadius)) || 0,
+        wide / 2,
+        tall / 2,
+      ),
+    }
     if (snap || !initialized.current) {
       values.x.snap(selected.offsetLeft + inset)
       values.width.snap(selected.offsetWidth - 2 * inset)
@@ -383,7 +407,9 @@ export function Segmented<T extends string>({
         data-role={role}
         className="meniscus-glass-segment-thumb"
         aria-hidden="true"
-      />
+      >
+        <span className="meniscus-glass-shade-face" />
+      </span>
       {items.map((entry, index) => (
         <button key={entry.value} {...item(entry, index)}>
           {entry.label}

@@ -44,7 +44,10 @@ export function useGlass<T extends HTMLElement>(
     filling = useRef<Themed<Tone> | undefined>(undefined),
     // Glass whose face is ever filled has a filter of its own from the start (Glass.fill).
     fills = useRef(false),
-    attachment = useRef<{ element: T; key: string; glass: Glass } | undefined>(undefined)
+    attachment = useRef<{ element: T; key: string; glass: Glass } | undefined>(undefined),
+    // What `made` is now: a glass attached at an earlier render asks this one, not its own.
+    made = useRef(attach?.made)
+  made.current = attach?.made
   const setStrength = (value: number) => {
     strength.current = Math.max(0, value)
     if (attachment.current) attachment.current.glass.setStrength(value)
@@ -73,7 +76,14 @@ export function useGlass<T extends HTMLElement>(
     attachment.current?.glass.dispose()
     attachment.current = undefined
     if (!element) return
-    const glass = attachGlass(element, { ...attach!, strength: strength.current })
+    const glass = attachGlass(element, {
+      ...attach!,
+      made:
+        typeof attach!.made === 'function'
+          ? () => (typeof made.current === 'function' ? made.current() : made.current)
+          : attach!.made,
+      strength: strength.current,
+    })
     if (light.current !== undefined) glass.setLight(light.current)
     if (fills.current) glass.fill(filling.current)
     attachment.current = { element, key, glass }
