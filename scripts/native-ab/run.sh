@@ -70,6 +70,8 @@ else
     while :; do
       for request in "$native"/requests/*; do
         [ -e "$request" ] || continue
+        # A request being written (Foundation's atomic write: <name>.sb-<random>) is not one yet.
+        case $request in *.sb-*) continue ;; esac
         request=$(basename "$request")
         name=${request#* }
         sleep "${request%% *}"
