@@ -275,9 +275,12 @@
 /* What a held thumb's lens casts (react/controls.tsx lays it under the thumb at the thumb's size,
    as strong as the press): light passes through the clear lens and its rim casts the shadow, a
    ring round its shape dropped 6pt, a little narrower (0.965), soft both ways (blurred 4, 3.4
-   wide), black at 0.073 light and 0.2 dark; cut off above its lower half, so that the band along
-   the lens's top does not show it. So it is deepest 5pt below the lens and lighter just under its
-   edge (a ring fitted to the native's shadow round and under iOS's switch, measured:
+   wide), black at 0.073 light and 0.2 dark; fading out upward, so that the band along the lens's
+   top does not show it and no line crosses the lens where it ends: beside the lens the platform's
+   comes on by degrees (the native A/B's own 3x pixels, 3pt out over grey 128: nothing above 0.3
+   of the way down the lens, a third of its depth 0.46 down, most of it 0.6 down, deepest 0.7
+   down), so none above 0.2 of its own box and all of it from 0.55. So it is deepest 5pt below the
+   lens and lighter just under its edge (a ring fitted to the native's shadow round and under iOS's switch, measured:
    scripts/native-ab). A slider's reads as deep, dropped 5pt. */
 .meniscus-glass-shade {
   --shade: 0.073;
@@ -298,7 +301,7 @@
 }
 :is(.meniscus-glass-toggle, .meniscus-glass-slider) > .meniscus-glass-shade {
   scale: 0.965 1;
-  clip-path: inset(45% -12px -12px -12px);
+  mask: linear-gradient(transparent 14%, #000 39%) 50% 0 / 160% 140% no-repeat no-clip;
   box-shadow:
     0 0 4px 3.4px rgb(0 0 0 / var(--shade)),
     inset 0 0 4px 3.4px rgb(0 0 0 / var(--shade));
