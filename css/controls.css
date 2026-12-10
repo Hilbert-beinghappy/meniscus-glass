@@ -339,6 +339,14 @@
 [data-theme='dark'] .meniscus-glass-shade-face::before {
   --shade: 0.2;
 }
+/* A switch's face darker on top than the slider's: the raw native A/B (8 to 12pt in, over grey
+   128) reads its top 19.6 light and 5 dark, where 0.073 and 0.2 left 25.4 and 11.7. */
+.meniscus-glass-toggle-thumb > .meniscus-glass-shade-face::before {
+  --shade: 0.113;
+}
+[data-theme='dark'] .meniscus-glass-toggle-thumb > .meniscus-glass-shade-face::before {
+  --shade: 0.247;
+}
 /*
  * A slider, iOS's on either platform (measured: scripts/native-ab; the Mac's chosen from iOS's
  * look: docs/controls.md): a 6pt track, the accent up to the thumb's centre. The track beyond it
