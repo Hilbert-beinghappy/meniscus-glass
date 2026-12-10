@@ -368,14 +368,6 @@
 [data-theme='dark'] .meniscus-glass-shade-face::before {
   --shade: 0.23;
 }
-/* A switch's face darker on top than the slider's: the raw native A/B (8 to 12pt in, over grey
-   128) reads its top 19.6 light and 5 dark, where 0.073 and 0.2 left 25.4 and 11.7. */
-.meniscus-glass-toggle-thumb > .meniscus-glass-shade-face::before {
-  --shade: 0.113;
-}
-[data-theme='dark'] .meniscus-glass-toggle-thumb > .meniscus-glass-shade-face::before {
-  --shade: 0.247;
-}
 /* A segmented control's lens, fainter: over grey 128 the platform's face, 126 in its lower half,
    stands 123 5pt down from its top, 119 10 to 11pt down and 125 again 17pt down, alike in either
    appearance (the native A/B's own 3x pixels). */

@@ -75,6 +75,8 @@ export function Toggle({
       node.style.transform = `translate(${x - (width - rest[0]) / 2}px, ${(rest[1] - height) / 2}px)`
     }
     shade.current!.style.opacity = String(pressure)
+    // Not there at rest: its box, larger than the thumb's, would add to what a scroller scrolls.
+    shade.current!.hidden = pressure === 0
     glass.setStrength(pressure)
     host.current?.style.setProperty('--toggle-progress', String(clamp(x / travel, 0, 1)))
   })
@@ -139,7 +141,7 @@ export function Toggle({
         )
       }}
     >
-      <span ref={shade} className="meniscus-glass-shade" />
+      <span ref={shade} className="meniscus-glass-shade" hidden />
       <span
         ref={glass.ref}
         data-glass="toggle"
@@ -587,6 +589,7 @@ export function Slider({
       node.style.top = `${(height - h) / 2}px`
     }
     shade.current!.style.opacity = String(clear)
+    shade.current!.hidden = clear === 0
     glass.setStrength(clear)
   })
   useLayoutEffect(() => {
@@ -728,7 +731,7 @@ export function Slider({
       <span className="meniscus-glass-slider-track" aria-hidden="true">
         <span />
       </span>
-      <span ref={shade} className="meniscus-glass-shade" aria-hidden="true" />
+      <span ref={shade} className="meniscus-glass-shade" aria-hidden="true" hidden />
       <span
         ref={glass.ref}
         data-glass="slider"

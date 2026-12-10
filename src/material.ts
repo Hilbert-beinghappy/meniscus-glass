@@ -64,11 +64,12 @@ export function profile(law: Profile): {
         const depth = Math.max(0, d),
           bent = radial(law.points, depth),
           last = law.points.at(-1)![0],
-          from = law.middle
-        if (from === undefined || half >= last || depth <= from || half <= from) return bent
-        return depth >= half
-          ? 0
-          : (bent * (half - depth) * (last - from)) / ((half - from) * (last - depth))
+          // On glass too thin to hold the depth it is given, from half way to its middle instead.
+          from = law.middle === undefined ? undefined : Math.min(law.middle, half / 2)
+        if (from === undefined || half > last) return bent
+        if (depth >= half) return 0
+        if (depth <= from) return bent
+        return (bent * (half - depth) * (last - from)) / ((half - from) * (last - depth))
       },
       reach: () => law.points.at(-1)?.[0] ?? 0,
       most: () => law.points.reduce((most, [, bend]) => Math.max(most, Math.abs(bend)), 0),

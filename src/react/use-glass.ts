@@ -47,7 +47,6 @@ export function useGlass<T extends HTMLElement>(
     attachment = useRef<{ element: T; key: string; glass: Glass } | undefined>(undefined),
     // What `made` is now: a glass attached at an earlier render asks this one, not its own.
     made = useRef(attach?.made)
-  made.current = attach?.made
   const setStrength = (value: number) => {
     strength.current = Math.max(0, value)
     if (attachment.current) attachment.current.glass.setStrength(value)
@@ -71,6 +70,8 @@ export function useGlass<T extends HTMLElement>(
       : `${attach.lens}/${attach.sized}/${attach.dockRim}`
   const key = `${look}/${attach?.drawnOnGlass}/${attach?.dynamic}`
   useLayoutEffect(() => {
+    // As committed: a render that is never shown does not change what a press finds.
+    made.current = attach?.made
     const element = enabled && attach ? ref.current : null
     if (attachment.current?.element === element && attachment.current?.key === key) return
     attachment.current?.glass.dispose()
@@ -78,10 +79,10 @@ export function useGlass<T extends HTMLElement>(
     if (!element) return
     const glass = attachGlass(element, {
       ...attach!,
-      made:
-        typeof attach!.made === 'function'
-          ? () => (typeof made.current === 'function' ? made.current() : made.current)
-          : attach!.made,
+      // A dynamic glass asks as it is first shown (a glass of its own either way).
+      made: attach!.dynamic
+        ? () => (typeof made.current === 'function' ? made.current() : made.current)
+        : attach!.made,
       strength: strength.current,
     })
     if (light.current !== undefined) glass.setLight(light.current)
