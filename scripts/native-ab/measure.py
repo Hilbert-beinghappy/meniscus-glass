@@ -36,9 +36,10 @@ What is measured, per slot, theme and backdrop, on each side alone:
             down (clear of the track), found apart from the track (thumb_of);
   track     a slider's track far from its thumb (0.85 of the way along): how tall it stands and
             its colour down its middle;
-  sides     each side's profile along its normal, per channel, from 12pt outside to 6pt inside
+  sides     each side's profile along its normal, per channel, from 12pt outside to 12pt inside
             (of the thumb, where there is one): its highlight, its dark line, which way and how far
-            its colours part and the shadow outside it (sides()); the raw profiles are written to
+            its colours part, the shadow outside it and how its face stands 8 to 12pt in (a
+            held lens's shadow on its own face) (sides()); the raw profiles are written to
             <crops dir>/profiles.json.
 Only the measures that mean something for a slot are ranked (APPLIES); check.py holds the sides.
 """
@@ -173,7 +174,7 @@ def thumb_of(crop: np.ndarray, ref: np.ndarray, keep: np.ndarray, box):
 
 def sides(crop: np.ndarray, ref: np.ndarray, box, row: int | None = None) -> dict:
     """Each side's profile along its normal through its middle, per channel: a line (averaged over
-    the straight part of the side, at least its middle) run from 12pt outside to 6pt inside,
+    the straight part of the side, at least its middle) run from 12pt outside to 12pt inside,
     placed where it first meets the edge (step_in), offset 0 the outermost pixel of the shape.
     From it: `hi`, the brightest lift of the outer 2pt over the face 3–5pt in (a rim's highlight);
     `line`, the darkest of the outermost point against what lies just outside (a dark line); `tint`,
@@ -181,10 +182,12 @@ def sides(crop: np.ndarray, ref: np.ndarray, box, row: int | None = None) -> dic
     largest |blue − red| there, less the face's (how far); `shift`, where red's lift over the outer
     2pt is centred less where blue's is (pt; positive, blue lies further out); and the shadow
     outside, luminance against the backdrop from 1 to 12pt out: its deepest level, how far out that
-    is and how far it reaches (pt, the last below −1), and its sum (levels·pt)."""
+    is and how far it reaches (pt, the last below −1), and its sum (levels·pt); and `face`, the
+    shape 8 to 12pt in against the backdrop under it (a held lens's shadow on its own face: toward
+    its top as toward its bottom)."""
     bx0, by0, bx1, by1 = box
     w, h = bx1 - bx0, by1 - by0
-    outside, inside = int(round(12 * SCALE)), int(round(6 * SCALE))
+    outside, inside = int(round(12 * SCALE)), int(round(12 * SCALE))
     point = max(1, int(round(SCALE)))
     out = {}
     for name in ("top", "bottom", "left", "right"):
@@ -236,6 +239,10 @@ def sides(crop: np.ndarray, ref: np.ndarray, box, row: int | None = None) -> dic
             "shift": (round((lifts["red"] - lifts["blue"]) / SCALE, 2)
                       if lifts["red"] is not None and lifts["blue"] is not None else None),
         }
+        deep = (offsets >= 8 * point) & (offsets < 12 * point)
+        # All four points of it, or a shape too shallow to hold them is read at another depth.
+        if deep.sum() == 4 * point:
+            record["face"] = round(float(shade[deep].mean()), 1)
         if away.any():
             dark = shade[away]
             at = offsets[away]
@@ -604,7 +611,7 @@ def metrics(side: dict) -> dict:
     if "track" in side:
         out["track.height"] = side["track"]["height"]
     for name, record in side.get("sides", {}).items():
-        for key in ("hi", "line", "tint", "chroma", "shift"):
+        for key in ("hi", "line", "tint", "chroma", "shift", "face"):
             if record.get(key) is not None:
                 out[f"{name}.{key}"] = record[key]
         for key, value in record.get("shadow", {}).items():
@@ -753,12 +760,13 @@ lines += [
     "",
     "Per side, native / web: `hi` the outer 2pt's brightest lift over the face, `line` the outermost"
     " point against the backdrop, `tint` blue − red over the outer 2pt less the face's, `chroma` the"
-    " largest |blue − red| there, `shift` (pt) red's lift centred less blue's, and the shadow outside:"
-    " deepest level @ how far out (pt), reach (pt).",
+    " largest |blue − red| there, `shift` (pt) red's lift centred less blue's, the shadow outside:"
+    " deepest level @ how far out (pt), reach (pt), and `face` the shape 8 to 12pt in against the"
+    " backdrop.",
     "",
     "| slot | theme | side | hi N / W | line N / W | tint N / W | chroma N / W | shift N / W |"
-    " shadow N / W |",
-    "|---|---|---|---|---|---|---|---|---|",
+    " shadow N / W | face N / W |",
+    "|---|---|---|---|---|---|---|---|---|---|",
 ]
 for row in rows:
     if row["backdrop"] != "flat":
@@ -780,7 +788,7 @@ for row in rows:
         lines.append(
             f"| {row['slot']}{'' if row['state'] == 'base' else ' (' + row['state'] + ')'} |"
             f" {row['theme']} | {name} | {both('hi')} | {both('line')} | {both('tint')} |"
-            f" {both('chroma')} | {both('shift')} | {shade(a)} / {shade(b)} |"
+            f" {both('chroma')} | {both('shift')} | {shade(a)} / {shade(b)} | {both('face')} |"
         )
 Path(f"{stem}.md").write_text("\n".join(lines) + "\n")
 print(f"{len(rows)} slot captures, {len(ranked)} findings; worst: "

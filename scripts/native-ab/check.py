@@ -229,6 +229,12 @@ ASSERTIONS = [
      ["bottom.shadow.depth"], 4, BOTH, FLAT, "iOS lens: the shadow below"),
     ("ios", r"press\.(toggle\.switch|segmented|slider)", r"press\.toggle\.switch|press\.segmented|drag\.slider",
      ["bottom.shadow.at"], 1.5, BOTH, FLAT, "iOS lens: where the shadow is deepest"),
+    # Its shadow lies on its own face too, toward its top as toward its bottom (`face`: the lens 8
+    # to 12pt in from its top and from its bottom against the backdrop): the web's once showed it
+    # in its lower half alone (its face toward the top 9 to 11 levels lighter than this in the light,
+    # 24 to 29 in the dark, over grey 128).
+    ("ios", r"press\.(toggle\.switch|slider)", r"press\.toggle\.switch|drag\.slider",
+     ["top.face", "bottom.face"], 5, BOTH, FLAT, "iOS lens: the shadow on its face, top and bottom"),
     # The Mac's held slider thumb: a lens with a dark line (−30 to −39) and no highlight.
     ("macos~", r"press\.slider", r"drag\.slider", ["top.hi", "bottom.hi"], 8, BOTH, FLAT,
      "Mac held thumb: no white rim"),
