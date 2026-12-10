@@ -193,22 +193,69 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     ? []
     : rim.mode === 'table'
       ? [
-          primitive('feColorMatrix', {
-            in: 'bevel',
-            type: 'matrix',
-            values: [0, 1, 2]
-              .map(() => `0 0 -0.5 0 ${(1 + mixRest) / 2}`)
-              .concat('0 0 0 0 1')
-              .join(' '),
-            result: 'kept',
-          }),
-          primitive('feComposite', {
-            in: 'toned',
-            in2: 'kept',
-            operator: 'arithmetic',
-            k1: '2',
-            result: 'mixed',
-          }),
+          ...(rim.glow !== undefined
+            ? [
+                // A rim of light: the map's blue its strength g above its rest, and the light
+                // g·toned·(1 − toned), each step whole (alpha 1), weighed by `glow` and added
+                // with the levels below in one step.
+                primitive('feColorMatrix', {
+                  in: 'bevel',
+                  type: 'matrix',
+                  values: [0, 1, 2]
+                    .map(() => `0 0 ${1 / (1 - mixRest)} 0 ${-mixRest / (1 - mixRest)}`)
+                    .concat('0 0 0 0 1')
+                    .join(' '),
+                  result: 'kept',
+                }),
+                // The tone's result made opaque first (over black), whatever alpha a tone leaves it.
+                primitive('feFlood', { 'flood-color': '#000', result: 'black' }),
+                primitive('feComposite', {
+                  in: 'toned',
+                  in2: 'black',
+                  operator: 'over',
+                  result: 'solid',
+                }),
+                (() => {
+                  const rest = primitive('feComponentTransfer', { in: 'solid', result: 'rest' })
+                  for (const channel of ['R', 'G', 'B'])
+                    rest.append(
+                      primitive(`feFunc${channel}`, { type: 'table', tableValues: '1 0' }),
+                    )
+                  return rest
+                })(),
+                primitive('feComposite', {
+                  in: 'solid',
+                  in2: 'rest',
+                  operator: 'arithmetic',
+                  k1: '1',
+                  result: 'room',
+                }),
+                primitive('feComposite', {
+                  in: 'kept',
+                  in2: 'room',
+                  operator: 'arithmetic',
+                  k1: '1',
+                  result: 'glow',
+                }),
+              ]
+            : [
+                primitive('feColorMatrix', {
+                  in: 'bevel',
+                  type: 'matrix',
+                  values: [0, 1, 2]
+                    .map(() => `0 0 -0.5 0 ${(1 + mixRest) / 2}`)
+                    .concat('0 0 0 0 1')
+                    .join(' '),
+                  result: 'kept',
+                }),
+                primitive('feComposite', {
+                  in: 'toned',
+                  in2: 'kept',
+                  operator: 'arithmetic',
+                  k1: '2',
+                  result: 'mixed',
+                }),
+              ]),
           // The added levels, weighed per channel where the rim is lit in a colour (its 128
           // neutral kept at 128).
           primitive('feColorMatrix', {
@@ -220,15 +267,39 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
               .join(' '),
             result: 'rimGrey',
           }),
-          primitive('feComposite', {
-            in: 'rimGrey',
-            in2: 'mixed',
-            operator: 'arithmetic',
-            k2: '1',
-            k3: '1',
-            k4: String(-128 / 255),
-            result: 'added',
-          }),
+          ...(rim.glow === undefined
+            ? [
+                primitive('feComposite', {
+                  in: 'rimGrey',
+                  in2: 'mixed',
+                  operator: 'arithmetic',
+                  k2: '1',
+                  k3: '1',
+                  k4: String(-128 / 255),
+                  result: 'added',
+                }),
+              ]
+            : [
+                // Half of the tone's and of the levels to add, which nothing cuts off; then twice
+                // that, the light and the 128 taken away at once: cut off at black and white once.
+                primitive('feComposite', {
+                  in: 'rimGrey',
+                  in2: 'solid',
+                  operator: 'arithmetic',
+                  k2: '0.5',
+                  k3: '0.5',
+                  result: 'shaded',
+                }),
+                primitive('feComposite', {
+                  in: 'shaded',
+                  in2: 'glow',
+                  operator: 'arithmetic',
+                  k2: '2',
+                  k3: String(rim.glow),
+                  k4: String(-128 / 255),
+                  result: 'added',
+                }),
+              ]),
         ]
       : rim.mode === 'add'
         ? [

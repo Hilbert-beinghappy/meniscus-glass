@@ -88,7 +88,9 @@ export interface Lens extends LensMap {
 }
 const lenses = new Map<string, Lens>(),
   keptLenses = 64
-// The rim's mix toward black where there is none, in the map's blue.
+// The rim's mix toward black where there is none, in the map's blue. A rim of light (Rim.glow)
+// rests there too, its strength the rest of the way to 1: a map's middle is then the same grey
+// whatever its rim, one every screen's colours hold.
 export const mixRest = 0.25
 // What a material's maps are painted from (here and fuse.ts), written once: its bend, its colours'
 // parting and its whole rim.
@@ -169,7 +171,10 @@ export function rimShade(
       widths!.band,
       widths!.tail,
     )
-    blue = blue.fill(mixRest + lit.mix * coverage)
+    blue = blue.fill(
+      mixRest +
+        lit.mix * coverage * (rim?.mode === 'table' && rim.glow !== undefined ? 1 - mixRest : 1),
+    )
     alpha = Math.round(128 + lit.add * coverage)
   } else if (rim && rim.mode !== 'table') {
     const angle = (sx: number, sy: number) =>

@@ -232,33 +232,46 @@ const platterTone = {
 }
 
 /*
- * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B at 3x over grey 128 and
- * the picture (fit.py): the same in either theme, 34.7 + 0.933·Y with the colour 0.885 of the
- * backdrop's (154 over grey 128); along its top and bottom its two outermost pixels go to white,
- * the next 0.71 and 0.3 of the way (+101, +101, +72, +30 over grey 128), fading round a corner as
- * an app's button's does and nothing on a side (a lift: white is past what a table's mix can
- * hold); no shadow.
+ * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B's own 3x pixels (iOS
+ * 27.2, scripts/native-ab) over grey 128 and the picture, the same in either theme. Its face:
+ * 31.9 + 0.955·Y with the colour 1.05 of the backdrop's (154 over grey 128; within a level over
+ * the picture). Along its top and bottom a rim of light a device pixel at a time: over grey 128
+ * +101, +101, +72, +30, +24, +20 and on down to nothing 22 pixels in; over the picture's cream it
+ * reaches white, each channel gaining 1.68·g·C·(255 − C)/255
+ * (a table's `glow`: a lift by the room above the luminance leaves blue short there, and white
+ * laid over it washes the colour out). It fades round a corner as an app's button's does. Down a
+ * side no light: a dark line 1.5 pixels wide across the edge, the glass's outermost pixel 102
+ * levels under its face (52 of 154) and the half pixel outside it at 0.3 (90 of 128). No shadow.
  *
  * What lies behind it, it bends as a lens and all but leaves sharp (clear.ts, `clearBend`), blurred
- * 1pt.
+ * 1.05pt: the face's detail over the picture, least squares against the backdrop blurred, lies
+ * between 1 and 1.25pt (3.0 and 3.75 device pixels), and the half point's smoothing after the bend
+ * (chain.ts) adds to this one's.
  */
-const clearCrest = [1, 0.65, 0.43, 0.25, 0.15, 0.03, 0]
-const clearRim = lift(
-  1,
-  90,
-  sampled((t) => {
-    const k = Math.min(Math.abs(t - 90), Math.abs(t - 270)) / 15,
-      i = Math.min(5, Math.floor(k))
-    return clearCrest[i]! + (clearCrest[i + 1]! - clearCrest[i]!) * Math.min(1, k - i)
-  }),
-  [
-    [1 / 6, 1],
-    [1 / 2, 1],
-    [5 / 6, 0.71],
-    [7 / 6, 0.3],
-    [3 / 2, 0],
-  ],
-)
+const clearCrest = [1, 0.85, 0.6, 0.38, 0.22, 0.06, 0]
+const clearGlow = [
+  1, 1, 0.7, 0.293, 0.234, 0.195, 0.166, 0.137, 0.117, 0.098, 0.088, 0.068, 0.059, 0.049, 0.049,
+  0.039, 0.029, 0.029, 0.02, 0.02, 0.01, 0.01,
+]
+const clearTable: RimTable = (() => {
+  const top = ring(
+    clearGlow.map((share) => [share, 0] as const),
+    1 / 3,
+  )
+  return {
+    ...top,
+    rows: top.rows.map((row, k) =>
+      row.map(
+        ([glow], n) =>
+          [
+            glow * clearCrest[k]!,
+            n ? 0 : -102 * Math.sin((15 * k * Math.PI) / 180) ** 1.5,
+          ] as const,
+      ),
+    ),
+  }
+})()
+const clearRim: Rim = { mode: 'table', table: clearTable, width: 'pixel', glow: 1.68 }
 
 /** The iOS materials (`ios.*`), and the scrims laid under a modal. */
 export const ios = {
@@ -271,10 +284,11 @@ export const ios = {
     rim: lift(0.48 * 0.4, 45, diagonal, platter),
   },
   'ios.clear': {
-    blur: 1,
+    blur: 1.05,
     bend: clearBend,
-    tone: tone(34.7, 0.933, 0.885),
+    tone: tone(31.9, 0.955, 1.05),
     rim: clearRim,
+    outside: { lines: lines(1 / 3, 0, 0.3) },
   },
   'ios.pill': {
     blur: 2.67,

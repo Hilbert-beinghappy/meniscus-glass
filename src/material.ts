@@ -263,6 +263,14 @@ export type Rim =
       width: 'dock' | 'pixel' | 'thin'
       upTo?: number
       /**
+       * A rim of light: the table's first number is then no mix toward black but g (0 to 1), and each of
+       * red, green and blue gains glow·g·C·(255 − C)/255, C what the tone gives it: brighter by a
+       * share of itself and of its room, white where it is strongest over a grey or a light
+       * colour, a colour kept a colour (Clear glass's, as iOS draws it). The second number is
+       * added after it as ever.
+       */
+      glow?: number
+      /**
        * The added levels weighed on red, green and blue (each 1 if not given): a line lit in a
        * colour, its parts mixed toward black alike.
        */

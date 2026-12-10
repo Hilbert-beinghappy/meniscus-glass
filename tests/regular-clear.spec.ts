@@ -26,11 +26,20 @@ import { open, pixel } from './helpers.js'
  *      inside its top edge is not at least 60 levels over its face;
  *   7. clear bends as a button's glass or the Dock's, not as clear glass: over a ramp rising 2
  *      levels a point down from its top, a 100pt panel 4pt in from its top does not show what lies
- *      24pt further in (the face 28pt in, past the bend, within 2pt's worth: a button's bend showed
- *      3.8pt further in, the Dock's 8.3); or it is blurred more than 1pt.
+ *      24pt further in (the face 28pt in, past the bend, within 2pt's worth, and up to 5 levels
+ *      more for the tail of iOS's rim of light, which reaches 7pt in: a button's bend showed 3.8pt
+ *      further in, 40 levels short, the Dock's 8.3); or it is blurred more than 1.25pt.
  *   8. clear glass is drawn as another glass's: a clear glass 160pt long drawn after one as long as
  *      its tile is one piece stretched, not the pieces a first one of its size is cut into; or a
  *      group of two with no spacing, their top edges on one line, bends there by which came first.
+ *   9. iOS's clear rim is not the platform's, a device pixel at a time (the native A/B's own 3x
+ *      pixels): over grey 128 the five rows inside its top edge are not 255, 255, 226, 184 and 178
+ *      within 6, or the twelfth is not 161 within 4 (its tail); or over a cream (240, 232, 220) the
+ *      third row is left dull, its blue under 240 (a lift by the room above its luminance leaves it
+ *      near 232), or the fourth has lost its colour, red no more than 4 over blue. The platform's
+ *      third row there reads (255, 252, 248) and this one white: the light's law reaches white
+ *      from 217 up, 7 levels of blue early, a difference this does not hide but cannot check away.
+ *      Or down a side its outermost pixel is not dark (the platform's 52 of 154: here not under 80).
  * What each case reads is written as the test's output (regular-clear.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -172,6 +181,53 @@ for (const [id, native, scale] of [
     })
   })
 
+test.describe('ios.clear, a pixel at a time', () => {
+  test.use({ deviceScaleFactor: 3 })
+  test('9. ios.clear: its rim of light a pixel at a time, and its sides dark', async ({ page }) => {
+    const read = async (backdrop: string) => {
+      await page.goto(`/materials.html?material=ios.clear&w=200&h=100&r=16&theme=light&${backdrop}`)
+      await expect(page.locator('[data-glass]')).toHaveAttribute('data-refracting', 'true', {
+        timeout: 5000,
+      })
+      await page.waitForTimeout(300)
+      const clip = { x: 88, y: 88, width: 224, height: 124 }
+      const png = await page.screenshot({ clip, scale: 'device' })
+      return page.evaluate(
+        async ({ src, clip }) => {
+          const image = new Image()
+          image.src = src
+          await image.decode()
+          const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+          context.drawImage(image, 0, 0)
+          const at = (x: number, y: number) =>
+            [...context.getImageData(Math.floor(x), Math.floor(y), 1, 1).data].slice(0, 3)
+          const top = (100 - clip.y) * 3,
+            left = (100 - clip.x) * 3
+          return {
+            rows: Array.from({ length: 12 }, (_, k) => at((200 - clip.x) * 3, top + k + 0.5)),
+            side: at(left + 0.5, (150 - clip.y) * 3),
+          }
+        },
+        { src: `data:image/png;base64,${png.toString('base64')}`, clip },
+      )
+    }
+    const grey = await read('backdrop=flat&grey=128'),
+      cream = await read('backdrop=colour&rgb=240,232,220')
+    evidence['ios.clear rim'] = { grey, cream }
+    for (const [k, level] of [255, 255, 226, 184, 178].entries())
+      expect(
+        Math.abs(mean(grey.rows[k]!) - level),
+        `row ${k}: ${grey.rows[k]}`,
+      ).toBeLessThanOrEqual(6)
+    expect(Math.abs(mean(grey.rows[11]!) - 161), `row 11: ${grey.rows[11]}`).toBeLessThanOrEqual(4)
+    expect(cream.rows[2]![2], `over cream ${cream.rows[2]}`).toBeGreaterThanOrEqual(240)
+    expect(cream.rows[3]![0]! - cream.rows[3]![2]!, `over cream ${cream.rows[3]}`).toBeGreaterThan(
+      4,
+    )
+    expect(mean(grey.side), `down a side ${grey.side}`).toBeLessThan(80)
+  })
+})
+
 for (const id of ['ios.clear', 'macos.clear'] as const)
   test(`7. ${id}: its edge shows what lies toward the middle, all but sharp`, async ({ page }) => {
     await page.goto(
@@ -205,8 +261,11 @@ for (const id of ['ios.clear', 'macos.clear'] as const)
       { src: `data:image/png;base64,${png.toString('base64')}`, clip, id },
     )
     evidence[`${id} bend`] = { edge, face, blur }
-    expect(Math.abs(edge - face), `4pt in ${edge}, 28pt in ${face}`).toBeLessThanOrEqual(4)
-    expect(blur).toBeLessThanOrEqual(1)
+    expect(edge - face, `4pt in ${edge}, 28pt in ${face}`).toBeGreaterThanOrEqual(-4)
+    expect(edge - face, `4pt in ${edge}, 28pt in ${face}`).toBeLessThanOrEqual(
+      id === 'ios.clear' ? 9 : 4,
+    )
+    expect(blur).toBeLessThanOrEqual(1.25)
   })
 
 test('8. clear glass is cut and joined as its own size says, whatever was drawn before', async ({
