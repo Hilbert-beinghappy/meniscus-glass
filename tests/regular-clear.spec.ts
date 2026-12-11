@@ -28,7 +28,8 @@ import { open, pixel } from './helpers.js'
  *      levels a point down from its top, a 100pt panel 4pt in from its top does not show what lies
  *      24pt further in (the face 28pt in, past the bend, within 2pt's worth, and up to 5 levels
  *      more for the tail of iOS's rim of light, which reaches 7pt in: a button's bend showed 3.8pt
- *      further in, 40 levels short, the Dock's 8.3); or it is blurred more than 1.25pt.
+ *      further in, 40 levels short, the Dock's 8.3); or it is blurred more than 1.5pt (the
+ *      platform's, 1.43pt under an eighth of the backdrop left sharp).
  *   8. clear glass is drawn as another glass's: a clear glass 160pt long drawn after one as long as
  *      its tile is one piece stretched, not the pieces a first one of its size is cut into; or a
  *      group of two with no spacing, their top edges on one line, bends there by which came first.
@@ -37,9 +38,9 @@ import { open, pixel } from './helpers.js'
  *      within 6, or the twelfth is not 161 within 4 (its tail); or over a cream (240, 232, 220) the
  *      third row is left dull, its blue under 240 (a lift by the room above its luminance leaves it
  *      near 232), or the fourth has lost its colour, red no more than 4 over blue. The platform's
- *      third row there reads (255, 252, 248) and this one white: the light's law reaches white
- *      from 217 up, 7 levels of blue early, a difference this does not hide but cannot check away.
- *      Or down a side its outermost pixel is not dark (the platform's 52 of 154: here not under 80).
+ *      third row there reads (255, 252, 248), this one (255, 255, 252).
+ *      Or down a side the pixel just outside it is not dark (the platform's 52 over grey 128: here
+ *      not under 80), or the one just inside it is not its face (154 within 4).
  * What each case reads is written as the test's output (regular-clear.json).
  */
 const evidence: Record<string, unknown> = {}
@@ -205,7 +206,8 @@ test.describe('ios.clear, a pixel at a time', () => {
             left = (100 - clip.x) * 3
           return {
             rows: Array.from({ length: 12 }, (_, k) => at((200 - clip.x) * 3, top + k + 0.5)),
-            side: at(left + 0.5, (150 - clip.y) * 3),
+            side: at(left - 0.5, (150 - clip.y) * 3),
+            within: at(left + 0.5, (150 - clip.y) * 3),
           }
         },
         { src: `data:image/png;base64,${png.toString('base64')}`, clip },
@@ -224,7 +226,11 @@ test.describe('ios.clear, a pixel at a time', () => {
     expect(cream.rows[3]![0]! - cream.rows[3]![2]!, `over cream ${cream.rows[3]}`).toBeGreaterThan(
       4,
     )
-    expect(mean(grey.side), `down a side ${grey.side}`).toBeLessThan(80)
+    expect(mean(grey.side), `just outside a side ${grey.side}`).toBeLessThan(80)
+    expect(
+      Math.abs(mean(grey.within) - 154),
+      `just inside a side ${grey.within}`,
+    ).toBeLessThanOrEqual(4)
   })
 })
 
@@ -265,7 +271,7 @@ for (const id of ['ios.clear', 'macos.clear'] as const)
     expect(edge - face, `4pt in ${edge}, 28pt in ${face}`).toBeLessThanOrEqual(
       id === 'ios.clear' ? 9 : 4,
     )
-    expect(blur).toBeLessThanOrEqual(1.25)
+    expect(blur).toBeLessThanOrEqual(1.5)
   })
 
 test('8. clear glass is cut and joined as its own size says, whatever was drawn before', async ({
@@ -278,12 +284,13 @@ test('8. clear glass is cut and joined as its own size says, whatever was drawn 
     ).meniscus
     const clear = materials['ios.clear'],
       pieces = (width: number, space?: string) =>
-        lens(width, 40, 8, clear, 'light', space).pieces.length,
+        lens(width, 28, 8, clear, 'light', space).pieces.length,
       panel = { x: 0, y: 0, width: 180, height: 100, radius: 8 },
       strip = { x: 60, y: 0, width: 100, height: 44, radius: 8 },
       map = (shapes: (typeof panel)[]) => fuse(shapes, 0, clear, 'light', undefined).pieces[0]!.href
     return {
-      short: pieces(43),
+      // 31pt: its tile's own width at this height, one piece; both read the same short side.
+      short: pieces(31),
       long: pieces(160),
       fresh: pieces(160, 'other'),
       same: map([panel, strip]) === map([strip, panel]),

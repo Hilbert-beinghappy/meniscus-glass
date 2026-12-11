@@ -27,44 +27,44 @@ Tolerances: width 3, height 3, radius 3, ink.height 1.5, ink.width 6, ink.left 3
 | 15 | glass.regular.rect | ink.baseline | 11.5 | 27 | -15.5 | 10.33 | dark/picture |
 | 16 | glass.container.fusion | edge.top.outline | -75.1 | -14.5 | -60.6 | 10.1 | light/flat |
 | 17 | glass.regular.rect | radius | 76.05 | 46.71 | 29.34 | 9.78 | dark/picture |
-| 18 | press.button.glassProminent | edge.bottom.outline | -43.5 | 8.6 | -52.1 | 8.68 | dark/flat/press.button.glassProminent |
-| 19 | glass.regular.rect | edge.bottom.outline | 92.5 | 41.3 | 51.2 | 8.53 | dark/picture |
-| 20 | press.button.glassProminent | edge.top.outline | -42.5 | 8.7 | -51.2 | 8.53 | dark/flat/press.button.glassProminent |
-| 21 | press.button.glass | edge.bottom.outline | 12 | -38.2 | 50.2 | 8.37 | dark/picture/press.button.glass |
-| 22 | button.plain.regular | ink.colour | (118, 89, 46) | (33, 25, 13) | 24.81 | 8.27 | light/picture |
-| 23 | press.button.glassProminent | edge.top.rim | -47.7 | -78.5 | 30.8 | 7.7 | light/picture/press.button.glassProminent |
-| 24 | button.plain.regular | edge.top.rim | -137.5 | -166.9 | 29.4 | 7.35 | light/picture |
-| 25 | button.glassProminent.disabled.large | edge.bottom.rim | -21.6 | -51 | 29.4 | 7.35 | light/picture |
-| 26 | slider | width | 874 | 896 | -22 | 7.33 | dark/picture |
-| 27 | glass.regular.rect | width | 506 | 484 | 22 | 7.33 | dark/picture |
-| 28 | press.button.glassProminent | edge.bottom.rim | -49.3 | -78.6 | 29.3 | 7.33 | light/picture/press.button.glassProminent |
-| 29 | button.glass.disabled.regular | ink.left | 43 | 64 | -21 | 7 | dark/picture |
-| 30 | glass.regular.rect | edge.top.outline | 0 | 42 | -42 | 7 | dark/flat |
-| 31 | picker.segmented.disabled | opacity | 0.603 | 0.944 | -0.341 | 6.82 | dark/picture |
-| 32 | button.glassProminent.disabled.regular | edge.bottom.rim | -26.1 | -51.9 | 25.8 | 6.45 | light/picture |
-| 33 | glass.regular.circle | edge.top.outline | 22.5 | -14.9 | 37.4 | 6.23 | dark/flat |
-| 34 | toolbar.leading | edge.bottom.outline | 38.9 | 3 | 35.9 | 5.98 | dark/picture |
-| 35 | button.glassProminent.large | edge.top.outline | 55.6 | 20.8 | 34.8 | 5.8 | light/picture |
-| 36 | press.button.glass | edge.top.outline | 15.8 | -18.7 | 34.5 | 5.75 | dark/picture/press.button.glass |
-| 37 | glass.clear.circle | edge.top.outline | 31.9 | -1.7 | 33.6 | 5.6 | dark/picture |
-| 38 | press.button.glass | edge.bottom.rim | -41.3 | -62.8 | 21.5 | 5.38 | light/picture/press.button.glass |
-| 39 | toolbar.leading | edge.top.outline | 39.2 | 7.2 | 32 | 5.33 | dark/picture |
-| 40 | button.glassProminent.large | edge.bottom.outline | 50.8 | 19.8 | 31 | 5.17 | light/picture |
-| 41 | press.button.glass | edge.top.rim | -35.4 | -56.1 | 20.7 | 5.17 | light/picture/press.button.glass |
-| 42 | glass.regular.circle | edge.bottom.outline | 31.5 | 0.7 | 30.8 | 5.13 | dark/picture |
-| 43 | dialog | shadow.depth | -42.9 | -52.6 | 9.7 | 4.85 | light/picture/dialog |
-| 44 | button.glass.large | edge.bottom.rim | -34.4 | -53.7 | 19.3 | 4.83 | light/picture |
-| 45 | button.glassProminent.regular | edge.top.outline | 46.3 | 18.1 | 28.2 | 4.7 | light/picture |
-| 46 | button.glassProminent.disabled.large | edge.top.outline | -5 | -32.7 | 27.7 | 4.62 | light/picture |
-| 47 | button.glass.disabled.large | edge.bottom.rim | -32.8 | -51.2 | 18.4 | 4.6 | light/picture |
-| 48 | button.glassProminent.disabled.regular | edge.bottom.outline | -6.4 | -33.5 | 27.1 | 4.52 | light/picture |
-| 49 | toolbar.trailing | edge.top.rim | -32.7 | -50.7 | 18 | 4.5 | light/picture |
-| 50 | button.glassProminent.disabled.regular | edge.top.outline | -6.3 | -33.2 | 26.9 | 4.48 | light/picture |
-| 51 | button.glassProminent.disabled.large | edge.bottom.outline | -5.3 | -32.2 | 26.9 | 4.48 | light/picture |
-| 52 | button.glass.regular | edge.top.rim | -33.4 | -51.3 | 17.9 | 4.47 | light/picture |
-| 53 | button.glass.disabled.large | edge.top.rim | -33.9 | -51.8 | 17.9 | 4.47 | light/picture |
-| 54 | toolbar.leading | edge.top.rim | -24.9 | -42.8 | 17.9 | 4.47 | light/picture |
-| 55 | glass.clear.circle | edge.bottom.outline | 30.3 | 4 | 26.3 | 4.38 | dark/picture |
+| 18 | glass.clear.circle | edge.top.outline | 31.9 | -22.9 | 54.8 | 9.13 | dark/picture |
+| 19 | press.button.glassProminent | edge.bottom.outline | -43.5 | 8.6 | -52.1 | 8.68 | dark/flat/press.button.glassProminent |
+| 20 | glass.regular.rect | edge.bottom.outline | 92.5 | 41.3 | 51.2 | 8.53 | dark/picture |
+| 21 | press.button.glassProminent | edge.top.outline | -42.5 | 8.7 | -51.2 | 8.53 | dark/flat/press.button.glassProminent |
+| 22 | press.button.glass | edge.bottom.outline | 12 | -38.2 | 50.2 | 8.37 | dark/picture/press.button.glass |
+| 23 | button.plain.regular | ink.colour | (118, 89, 46) | (33, 25, 13) | 24.81 | 8.27 | light/picture |
+| 24 | press.button.glassProminent | edge.top.rim | -47.7 | -78.5 | 30.8 | 7.7 | light/picture/press.button.glassProminent |
+| 25 | button.plain.regular | edge.top.rim | -137.5 | -166.9 | 29.4 | 7.35 | light/picture |
+| 26 | button.glassProminent.disabled.large | edge.bottom.rim | -21.6 | -51 | 29.4 | 7.35 | light/picture |
+| 27 | slider | width | 874 | 896 | -22 | 7.33 | dark/picture |
+| 28 | glass.regular.rect | width | 506 | 484 | 22 | 7.33 | dark/picture |
+| 29 | press.button.glassProminent | edge.bottom.rim | -49.3 | -78.6 | 29.3 | 7.33 | light/picture/press.button.glassProminent |
+| 30 | glass.clear.circle | edge.bottom.outline | 30.3 | -13.6 | 43.9 | 7.32 | dark/picture |
+| 31 | button.glass.disabled.regular | ink.left | 43 | 64 | -21 | 7 | dark/picture |
+| 32 | glass.regular.rect | edge.top.outline | 0 | 42 | -42 | 7 | dark/flat |
+| 33 | picker.segmented.disabled | opacity | 0.603 | 0.944 | -0.341 | 6.82 | dark/picture |
+| 34 | button.glassProminent.disabled.regular | edge.bottom.rim | -26.1 | -51.9 | 25.8 | 6.45 | light/picture |
+| 35 | glass.regular.circle | edge.top.outline | 22.5 | -14.9 | 37.4 | 6.23 | dark/flat |
+| 36 | toolbar.leading | edge.bottom.outline | 38.9 | 3 | 35.9 | 5.98 | dark/picture |
+| 37 | button.glassProminent.large | edge.top.outline | 55.6 | 20.8 | 34.8 | 5.8 | light/picture |
+| 38 | press.button.glass | edge.top.outline | 15.8 | -18.7 | 34.5 | 5.75 | dark/picture/press.button.glass |
+| 39 | press.button.glass | edge.bottom.rim | -41.3 | -62.8 | 21.5 | 5.38 | light/picture/press.button.glass |
+| 40 | toolbar.leading | edge.top.outline | 39.2 | 7.2 | 32 | 5.33 | dark/picture |
+| 41 | button.glassProminent.large | edge.bottom.outline | 50.8 | 19.8 | 31 | 5.17 | light/picture |
+| 42 | press.button.glass | edge.top.rim | -35.4 | -56.1 | 20.7 | 5.17 | light/picture/press.button.glass |
+| 43 | glass.regular.circle | edge.bottom.outline | 31.5 | 0.7 | 30.8 | 5.13 | dark/picture |
+| 44 | dialog | shadow.depth | -42.9 | -52.6 | 9.7 | 4.85 | light/picture/dialog |
+| 45 | button.glass.large | edge.bottom.rim | -34.4 | -53.7 | 19.3 | 4.83 | light/picture |
+| 46 | button.glassProminent.regular | edge.top.outline | 46.3 | 18.1 | 28.2 | 4.7 | light/picture |
+| 47 | button.glassProminent.disabled.large | edge.top.outline | -5 | -32.7 | 27.7 | 4.62 | light/picture |
+| 48 | button.glass.disabled.large | edge.bottom.rim | -32.8 | -51.2 | 18.4 | 4.6 | light/picture |
+| 49 | button.glassProminent.disabled.regular | edge.bottom.outline | -6.4 | -33.5 | 27.1 | 4.52 | light/picture |
+| 50 | toolbar.trailing | edge.top.rim | -32.7 | -50.7 | 18 | 4.5 | light/picture |
+| 51 | button.glassProminent.disabled.regular | edge.top.outline | -6.3 | -33.2 | 26.9 | 4.48 | light/picture |
+| 52 | button.glassProminent.disabled.large | edge.bottom.outline | -5.3 | -32.2 | 26.9 | 4.48 | light/picture |
+| 53 | button.glass.regular | edge.top.rim | -33.4 | -51.3 | 17.9 | 4.47 | light/picture |
+| 54 | button.glass.disabled.large | edge.top.rim | -33.9 | -51.8 | 17.9 | 4.47 | light/picture |
+| 55 | toolbar.leading | edge.top.rim | -24.9 | -42.8 | 17.9 | 4.47 | light/picture |
 | 56 | button.glassProminent.regular | edge.bottom.outline | 40.7 | 15.1 | 25.6 | 4.27 | light/picture |
 | 57 | tabbar | edge.top.rim | -29 | -45.8 | 16.8 | 4.2 | light/picture |
 | 58 | toolbar.trailing | edge.bottom.rim | -37.6 | -54.2 | 16.6 | 4.15 | light/picture |
@@ -76,61 +76,61 @@ Tolerances: width 3, height 3, radius 3, ink.height 1.5, ink.width 6, ink.left 3
 | 64 | button.glass.disabled.regular | edge.top.rim | -39.4 | -55.1 | 15.7 | 3.92 | light/picture |
 | 65 | tabbar | edge.bottom.rim | -30.7 | -46.4 | 15.7 | 3.92 | light/picture |
 | 66 | sheet | shadow.depth | -49.5 | -57.1 | 7.6 | 3.8 | light/picture/sheet |
-| 67 | button.glass.disabled.large | ink.stroke | 3.611 | 1.925 | 1.686 | 3.75 | dark/picture |
-| 68 | glass.regular.circle | edge.top.rim | 28.1 | 13.1 | 15 | 3.75 | dark/flat |
-| 69 | glass.regular.capsule | edge.top.rim | -38.3 | -53.2 | 14.9 | 3.73 | light/picture |
-| 70 | toolbar.leading | edge.bottom.rim | 26.5 | 11.6 | 14.9 | 3.73 | dark/flat |
-| 71 | button.borderedProminent.large | edge.top.outline | 22.9 | 0.8 | 22.1 | 3.68 | light/picture |
-| 72 | glass.regular.circle | edge.bottom.rim | 27.2 | 12.8 | 14.4 | 3.6 | dark/flat |
-| 73 | button.glass.destructive.regular | edge.bottom.rim | -43.3 | -57.4 | 14.1 | 3.52 | light/picture |
-| 74 | button.plain.large | edge.top.rim | -153.5 | -167.5 | 14 | 3.5 | light/picture |
-| 75 | button.borderedProminent.large | edge.bottom.outline | 22.3 | 1.4 | 20.9 | 3.48 | light/picture |
-| 76 | button.glass.destructive.regular | edge.top.rim | -48 | -61.6 | 13.6 | 3.4 | light/picture |
-| 77 | button.glass.disabled.regular | ink.width | 145 | 125 | 20 | 3.33 | dark/picture |
-| 78 | glass.regular.rect | edge.top.rim | -36.7 | -49.4 | 12.7 | 3.17 | light/picture |
-| 79 | glass.regular.capsule | edge.bottom.rim | -47.1 | -59.8 | 12.7 | 3.17 | light/picture |
-| 80 | glass.regular.rect | body.deltaE | (119, 119, 119) | (133, 133, 133) | 5.4 | 2.7 | dark/flat |
-| 81 | button.glass.cjk | edge.bottom.rim | -51.8 | -62 | 10.2 | 2.55 | light/picture |
-| 82 | button.glass.disabled.large | ink.colour | (173, 164, 150) | (148, 143, 136) | 7.44 | 2.48 | light/picture |
-| 83 | button.glass.cjk | edge.top.rim | -55.7 | -65.4 | 9.7 | 2.42 | light/picture |
-| 84 | button.glass.disabled.regular | ink.stroke | 3.608 | 2.541 | 1.067 | 2.37 | dark/picture |
-| 85 | button.glass.disabled.regular | ink.colour | (173, 160, 140) | (149, 142, 131) | 7.03 | 2.34 | light/picture |
-| 86 | button.plain.regular | edge.bottom.rim | -163.6 | -172.5 | 8.9 | 2.23 | light/picture |
-| 87 | button.glass.large | edge.top.outline | 25.4 | 38.5 | -13.1 | 2.18 | dark/picture |
-| 88 | button.glass.regular | edge.top.outline | -20.5 | -33.1 | 12.6 | 2.1 | light/picture |
-| 89 | button.glass.destructive.large | edge.bottom.outline | -24.9 | -37 | 12.1 | 2.02 | light/picture |
-| 90 | button.bordered.regular | shadow.reach | 0 | 12 | -12 | 2 | light/flat |
-| 91 | button.bordered.large | shadow.reach | 0 | 12 | -12 | 2 | light/flat |
-| 92 | toggle.switch.off | width | 183 | 189 | -6 | 2 | dark/picture |
-| 93 | glass.container.fusion | width | 406 | 400 | 6 | 2 | dark/flat |
-| 94 | press.slider [drag.slider] | height | 152 | 146 | 6 | 2 | dark/picture/drag.slider |
-| 95 | button.glass.large | edge.top.rim | -90.1 | -97.8 | 7.7 | 1.93 | light/picture |
-| 96 | button.glass.destructive.large | edge.top.outline | -29.2 | -40.7 | 11.5 | 1.92 | light/picture |
-| 97 | button.glass.disabled.regular | edge.top.outline | -25.9 | -37.2 | 11.3 | 1.88 | light/picture |
-| 98 | button.glass.large | edge.bottom.outline | -24.4 | -35.5 | 11.1 | 1.85 | light/picture |
-| 99 | button.glassProminent.disabled.large | opacity | 0.401 | 0.493 | -0.092 | 1.84 | light/flat |
-| 100 | toolbar.trailing | edge.bottom.outline | -25.2 | -36.1 | 10.9 | 1.82 | light/picture |
-| 101 | toolbar.trailing | edge.top.outline | -21.3 | -32.1 | 10.8 | 1.8 | light/picture |
-| 102 | button.glass.disabled.large | edge.top.outline | 29.4 | 40.1 | -10.7 | 1.78 | dark/flat |
-| 103 | glass.clear.circle | edge.top.rim | 81.2 | 74.1 | 7.1 | 1.77 | dark/flat |
-| 104 | button.glass.disabled.regular | opacity | 0.709 | 0.797 | -0.088 | 1.76 | light/picture |
-| 105 | button.glass.disabled.regular | edge.bottom.outline | -24.1 | -34.6 | 10.5 | 1.75 | light/picture |
-| 106 | button.glassProminent.disabled.regular | opacity | 0.392 | 0.479 | -0.087 | 1.74 | light/flat |
-| 107 | button.glass.destructive.regular | edge.bottom.outline | -30.2 | -40.4 | 10.2 | 1.7 | light/picture |
-| 108 | button.glassProminent.disabled.regular | body.deltaE | (180, 180, 180) | (193, 193, 193) | 3.4 | 1.7 | light/flat |
-| 109 | glass.clear.rect | radius | 50.84 | 45.74 | 5.1 | 1.7 | dark/picture |
+| 67 | glass.clear.circle | edge.bottom.rim | 38.3 | 23.2 | 15.1 | 3.77 | dark/picture |
+| 68 | button.glass.disabled.large | ink.stroke | 3.611 | 1.925 | 1.686 | 3.75 | dark/picture |
+| 69 | glass.regular.circle | edge.top.rim | 28.1 | 13.1 | 15 | 3.75 | dark/flat |
+| 70 | glass.regular.capsule | edge.top.rim | -38.3 | -53.2 | 14.9 | 3.73 | light/picture |
+| 71 | toolbar.leading | edge.bottom.rim | 26.5 | 11.6 | 14.9 | 3.73 | dark/flat |
+| 72 | button.borderedProminent.large | edge.top.outline | 22.9 | 0.8 | 22.1 | 3.68 | light/picture |
+| 73 | glass.regular.circle | edge.bottom.rim | 27.2 | 12.8 | 14.4 | 3.6 | dark/flat |
+| 74 | button.glass.destructive.regular | edge.bottom.rim | -43.3 | -57.4 | 14.1 | 3.52 | light/picture |
+| 75 | button.plain.large | edge.top.rim | -153.5 | -167.5 | 14 | 3.5 | light/picture |
+| 76 | glass.clear.circle | edge.top.rim | 81.2 | 67.2 | 14 | 3.5 | dark/flat |
+| 77 | button.borderedProminent.large | edge.bottom.outline | 22.3 | 1.4 | 20.9 | 3.48 | light/picture |
+| 78 | button.glass.destructive.regular | edge.top.rim | -48 | -61.6 | 13.6 | 3.4 | light/picture |
+| 79 | button.glass.disabled.regular | ink.width | 145 | 125 | 20 | 3.33 | dark/picture |
+| 80 | glass.regular.rect | edge.top.rim | -36.7 | -49.4 | 12.7 | 3.17 | light/picture |
+| 81 | glass.regular.capsule | edge.bottom.rim | -47.1 | -59.8 | 12.7 | 3.17 | light/picture |
+| 82 | glass.regular.rect | body.deltaE | (119, 119, 119) | (133, 133, 133) | 5.4 | 2.7 | dark/flat |
+| 83 | button.glass.cjk | edge.bottom.rim | -51.8 | -62 | 10.2 | 2.55 | light/picture |
+| 84 | button.glass.disabled.large | ink.colour | (173, 164, 150) | (148, 143, 136) | 7.44 | 2.48 | light/picture |
+| 85 | button.glass.cjk | edge.top.rim | -55.7 | -65.4 | 9.7 | 2.42 | light/picture |
+| 86 | button.glass.disabled.regular | ink.stroke | 3.608 | 2.541 | 1.067 | 2.37 | dark/picture |
+| 87 | button.glass.disabled.regular | ink.colour | (173, 160, 140) | (149, 142, 131) | 7.03 | 2.34 | light/picture |
+| 88 | button.plain.regular | edge.bottom.rim | -163.6 | -172.5 | 8.9 | 2.23 | light/picture |
+| 89 | button.glass.large | edge.top.outline | 25.4 | 38.5 | -13.1 | 2.18 | dark/picture |
+| 90 | button.glass.regular | edge.top.outline | -20.5 | -33.1 | 12.6 | 2.1 | light/picture |
+| 91 | button.glass.destructive.large | edge.bottom.outline | -24.9 | -37 | 12.1 | 2.02 | light/picture |
+| 92 | button.bordered.regular | shadow.reach | 0 | 12 | -12 | 2 | light/flat |
+| 93 | button.bordered.large | shadow.reach | 0 | 12 | -12 | 2 | light/flat |
+| 94 | toggle.switch.off | width | 183 | 189 | -6 | 2 | dark/picture |
+| 95 | glass.container.fusion | width | 406 | 400 | 6 | 2 | dark/flat |
+| 96 | press.slider [drag.slider] | height | 152 | 146 | 6 | 2 | dark/picture/drag.slider |
+| 97 | button.glass.large | edge.top.rim | -90.1 | -97.8 | 7.7 | 1.93 | light/picture |
+| 98 | button.glass.destructive.large | edge.top.outline | -29.2 | -40.7 | 11.5 | 1.92 | light/picture |
+| 99 | button.glass.disabled.regular | edge.top.outline | -25.9 | -37.2 | 11.3 | 1.88 | light/picture |
+| 100 | button.glass.large | edge.bottom.outline | -24.4 | -35.5 | 11.1 | 1.85 | light/picture |
+| 101 | button.glassProminent.disabled.large | opacity | 0.401 | 0.493 | -0.092 | 1.84 | light/flat |
+| 102 | toolbar.trailing | edge.bottom.outline | -25.2 | -36.1 | 10.9 | 1.82 | light/picture |
+| 103 | toolbar.trailing | edge.top.outline | -21.3 | -32.1 | 10.8 | 1.8 | light/picture |
+| 104 | button.glass.disabled.large | edge.top.outline | 29.4 | 40.1 | -10.7 | 1.78 | dark/flat |
+| 105 | button.glass.disabled.regular | opacity | 0.709 | 0.797 | -0.088 | 1.76 | light/picture |
+| 106 | button.glass.disabled.regular | edge.bottom.outline | -24.1 | -34.6 | 10.5 | 1.75 | light/picture |
+| 107 | button.glassProminent.disabled.regular | opacity | 0.392 | 0.479 | -0.087 | 1.74 | light/flat |
+| 108 | button.glass.destructive.regular | edge.bottom.outline | -30.2 | -40.4 | 10.2 | 1.7 | light/picture |
+| 109 | button.glassProminent.disabled.regular | body.deltaE | (180, 180, 180) | (193, 193, 193) | 3.4 | 1.7 | light/flat |
 | 110 | glass.container.fusion | shadow.reach | 10 | 0 | 10 | 1.67 | dark/picture |
 | 111 | button.glass.disabled.large | edge.bottom.outline | -22.9 | -32.8 | 9.9 | 1.65 | light/picture |
 | 112 | button.glassProminent.disabled.large | body.deltaE | (181, 181, 181) | (193, 193, 193) | 3.26 | 1.63 | light/flat |
-| 113 | button.glass.destructive.regular | edge.top.outline | -35.8 | -45.5 | 9.7 | 1.62 | light/picture |
-| 114 | button.glassProminent.large | edge.bottom.rim | 28.9 | 35.4 | -6.5 | 1.62 | light/picture |
-| 115 | glass.clear.rect | edge.bottom.outline | 0 | 9.7 | -9.7 | 1.62 | light/picture |
+| 113 | glass.clear.rect | edge.bottom.outline | 0 | 9.8 | -9.8 | 1.63 | light/picture |
+| 114 | button.glass.destructive.regular | edge.top.outline | -35.8 | -45.5 | 9.7 | 1.62 | light/picture |
+| 115 | button.glassProminent.large | edge.bottom.rim | 28.9 | 35.4 | -6.5 | 1.62 | light/picture |
 | 116 | button.glassProminent.large | edge.top.rim | 29.2 | 35.6 | -6.4 | 1.6 | light/picture |
-| 117 | glass.clear.circle | edge.bottom.rim | 38.3 | 31.9 | 6.4 | 1.6 | dark/picture |
-| 118 | button.glassProminent.disabled.regular | ink.colour | (104, 104, 104) | (116, 116, 116) | 4.71 | 1.57 | light/flat |
-| 119 | glass.regular.rect | shadow.depth | -5 | -2 | -3 | 1.5 | dark/flat |
-| 120 | tabbar | edge.top.outline | -18.7 | -27.2 | 8.5 | 1.42 | light/picture |
-| 121 | glass.regular.capsule | edge.top.outline | -27.3 | -35.7 | 8.4 | 1.4 | light/picture |
+| 117 | button.glassProminent.disabled.regular | ink.colour | (104, 104, 104) | (116, 116, 116) | 4.71 | 1.57 | light/flat |
+| 118 | glass.regular.rect | shadow.depth | -5 | -2 | -3 | 1.5 | dark/flat |
+| 119 | tabbar | edge.top.outline | -18.7 | -27.2 | 8.5 | 1.42 | light/picture |
+| 120 | glass.regular.capsule | edge.top.outline | -27.3 | -35.7 | 8.4 | 1.4 | light/picture |
+| 121 | glass.clear.rect | radius | 50.84 | 46.71 | 4.13 | 1.38 | dark/picture |
 | 122 | button.glass.regular | edge.bottom.outline | -28.3 | -36.4 | 8.1 | 1.35 | light/picture |
 | 123 | button.glass.cjk | width | 279 | 283 | -4 | 1.33 | dark/flat |
 | 124 | glass.container.fusion | height | 196 | 192 | 4 | 1.33 | light/flat |
@@ -155,8 +155,8 @@ Tolerances: width 3, height 3, radius 3, ink.height 1.5, ink.width 6, ink.left 3
 | 143 | button.glassProminent.regular | width | 229 | 232 | -3 | 1 | dark/flat |
 | 144 | button.bordered.regular | width | 225 | 228 | -3 | 1 | dark/picture |
 | 145 | button.borderedProminent.regular | width | 225 | 228 | -3 | 1 | dark/flat |
-| 146 | button.glass.destructive.regular | width | 229 | 232 | -3 | 1 | dark/flat |
-| 147 | button.glass.destructive.regular | ink.left | 42 | 45 | -3 | 1 | dark/picture |
+| 146 | button.glass.destructive.regular | ink.left | 42 | 45 | -3 | 1 | dark/picture |
+| 147 | button.glass.destructive.regular | width | 229 | 232 | -3 | 1 | dark/flat |
 | 148 | button.glass.destructive.regular | ink.baseline | 19.5 | 18 | 1.5 | 1 | dark/picture |
 | 149 | button.glass.disabled.regular | width | 229 | 232 | -3 | 1 | dark/flat |
 | 150 | button.glassProminent.disabled.regular | width | 229 | 232 | -3 | 1 | dark/flat |
@@ -172,432 +172,432 @@ Tolerances: width 3, height 3, radius 3, ink.height 1.5, ink.width 6, ink.left 3
 | 160 | slider.disabled | height | 87 | 84 | 3 | 1 | dark/picture |
 | 161 | picker.segmented | width | 495 | 498 | -3 | 1 | dark/picture |
 | 162 | picker.segmented.disabled | width | 495 | 498 | -3 | 1 | dark/picture |
-| 163 | glass.clear.rect | width | 484 | 481 | 3 | 1 | dark/flat |
-| 164 | glass.clear.capsule | width | 484 | 481 | 3 | 1 | dark/flat |
-| 165 | glass.clear.circle | width | 196 | 193 | 3 | 1 | dark/flat |
-| 166 | form.grouped | height | 552 | 549 | 3 | 1 | dark/picture |
-| 167 | searchbar | width | 239 | 236 | 3 | 1 | dark/flat |
-| 168 | press.button.glass | width | 277 | 280 | -3 | 1 | dark/flat |
-| 169 | press.button.glass | height | 179 | 176 | 3 | 1 | dark/flat/press.button.glass |
-| 170 | press.button.glass | ink.left | 78 | 81 | -3 | 1 | dark/picture/press.button.glass |
-| 171 | press.button.glassProminent | width | 277 | 280 | -3 | 1 | dark/flat |
-| 172 | press.button.glassProminent | height | 179 | 176 | 3 | 1 | dark/flat/press.button.glassProminent |
-| 173 | press.button.glassProminent | ink.left | 77 | 80 | -3 | 1 | dark/flat/press.button.glassProminent |
-| 174 | press.segmented | width | 495 | 498 | -3 | 1 | dark/picture |
-| 175 | button.glass.cjk | edge.bottom.outline | -40.8 | -46.6 | 5.8 | 0.97 | light/picture |
-| 176 | dialog | body.deltaE | (144, 144, 144) | (138, 138, 138) | 1.95 | 0.97 | dark/flat/dialog |
-| 177 | picker.menu.disabled | edge.top.outline | -5.6 | -11.3 | 5.7 | 0.95 | light/picture |
-| 178 | button.plain.regular | edge.bottom.outline | -34.2 | -39.8 | 5.6 | 0.93 | light/picture |
-| 179 | button.borderedProminent.large | edge.top.rim | 3.6 | -0 | 3.6 | 0.9 | light/picture |
-| 180 | label.cjk | ink.colour | (122, 120, 115) | (116, 113, 108) | 2.67 | 0.89 | light/picture |
-| 181 | picker.segmented.disabled | body.deltaE | (143, 143, 146) | (138, 138, 142) | 1.76 | 0.88 | dark/flat |
-| 182 | button.plain.large | ink.colour | (116, 99, 74) | (108, 92, 68) | 2.6 | 0.87 | light/picture |
-| 183 | glass.regular.rect | shadow.reach | 12 | 7 | 5 | 0.83 | light/flat |
-| 184 | button.glassProminent.regular | edge.bottom.rim | 32.5 | 35.8 | -3.3 | 0.82 | light/picture |
-| 185 | button.borderedProminent.regular | edge.top.outline | 4.9 | 0 | 4.9 | 0.82 | light/picture |
-| 186 | button.borderedProminent.large | edge.bottom.rim | 3.2 | -0 | 3.2 | 0.8 | light/picture |
-| 187 | press.button.glass | radius | 89.88 | 87.5 | 2.38 | 0.79 | dark/picture/press.button.glass |
-| 188 | press.button.glassProminent | radius | 90.03 | 87.7 | 2.33 | 0.78 | dark/flat/press.button.glassProminent |
-| 189 | picker.menu | edge.top.outline | -43.2 | -38.6 | -4.6 | 0.77 | dark/picture |
-| 190 | picker.menu | ink.stroke | 1.59 | 1.903 | -0.313 | 0.7 | dark/flat |
-| 191 | picker.menu | edge.top.rim | -68.2 | -71 | 2.8 | 0.7 | light/picture |
-| 192 | button.glass.regular | ink.height | 36 | 37 | -1 | 0.67 | dark/picture |
-| 193 | button.glass.regular | ink.left | 42 | 44 | -2 | 0.67 | dark/flat |
-| 194 | button.glassProminent.regular | ink.left | 42 | 44 | -2 | 0.67 | dark/flat |
-| 195 | button.borderedProminent.regular | ink.left | 40 | 42 | -2 | 0.67 | dark/flat |
-| 196 | button.glass.destructive.regular | ink.height | 37 | 36 | 1 | 0.67 | dark/picture |
-| 197 | button.glassProminent.disabled.regular | ink.height | 36 | 37 | -1 | 0.67 | light/picture |
-| 198 | button.glassProminent.disabled.regular | ink.left | 43 | 45 | -2 | 0.67 | dark/flat |
-| 199 | button.glass.destructive.large | ink.height | 37 | 36 | 1 | 0.67 | dark/picture |
-| 200 | button.glassProminent.disabled.large | ink.height | 36 | 37 | -1 | 0.67 | light/picture |
-| 201 | slider | height | 104 | 102 | 2 | 0.67 | dark/picture |
-| 202 | button.glass.cjk | ink.left | 43 | 45 | -2 | 0.67 | dark/flat |
-| 203 | button.glass.cjk | ink.baseline | 24 | 23 | 1 | 0.67 | dark/flat |
-| 204 | textfield.roundedBorder | ink.baseline | 20 | 19 | 1 | 0.67 | dark/flat |
-| 205 | textfield.roundedBorder.placeholder | ink.baseline | 19 | 18 | 1 | 0.67 | dark/flat |
-| 206 | textfield.cjk | ink.baseline | 24 | 23 | 1 | 0.67 | dark/flat |
-| 207 | glass.regular.rect | ink.height | 48 | 47 | 1 | 0.67 | dark/picture |
-| 208 | glass.clear.rect | ink.left | 185 | 183 | 2 | 0.67 | dark/flat |
-| 209 | glass.clear.rect | ink.baseline | 20 | 19 | 1 | 0.67 | dark/flat |
-| 210 | glass.regular.capsule | ink.baseline | 28 | 27 | 1 | 0.67 | dark/flat |
-| 211 | glass.clear.capsule | ink.left | 152 | 150 | 2 | 0.67 | dark/flat |
-| 212 | glass.clear.capsule | ink.baseline | 28 | 27 | 1 | 0.67 | dark/flat |
-| 213 | toolbar.trailing | width | 312 | 310 | 2 | 0.67 | dark/flat |
-| 214 | press.slider | height | 104 | 102 | 2 | 0.67 | dark/picture |
-| 215 | press.segmented | height | 157 | 155 | 2 | 0.67 | dark/flat/press.segmented |
-| 216 | glass.container.fusion | shadow.depth | -1.3 | 0 | -1.3 | 0.65 | dark/picture |
-| 217 | sheet | body.deltaE | (184, 184, 184) | (188, 188, 188) | 1.15 | 0.57 | light/flat/sheet |
-| 218 | button.glassProminent.large | radius | 77.79 | 76.21 | 1.58 | 0.53 | light/picture |
-| 219 | glass.clear.capsule | radius | 65.29 | 63.71 | 1.58 | 0.53 | dark/picture |
-| 220 | button.glass.destructive.large | radius | 78.29 | 76.72 | 1.57 | 0.52 | light/picture |
-| 221 | button.glass.disabled.large | radius | 78.3 | 76.74 | 1.56 | 0.52 | light/picture |
-| 222 | button.glass.large | radius | 78.3 | 76.78 | 1.52 | 0.51 | light/picture |
-| 223 | button.glassProminent.regular | edge.top.rim | 27.8 | 25.8 | 2 | 0.5 | dark/flat |
-| 224 | button.bordered.regular | shadow.depth | -0.9 | -1.9 | 1 | 0.5 | light/flat |
-| 225 | button.bordered.regular | ink.width | 191 | 194 | -3 | 0.5 | dark/picture |
-| 226 | button.bordered.large | shadow.depth | -0.9 | -1.9 | 1 | 0.5 | light/flat |
-| 227 | button.bordered.large | ink.width | 223 | 226 | -3 | 0.5 | dark/picture |
-| 228 | toolbar.leading | shadow.reach | 7 | 4 | 3 | 0.5 | dark/flat |
-| 229 | press.button.glass | shadow.reach | 7 | 10 | -3 | 0.5 | dark/flat/press.button.glass |
-| 230 | press.button.glass | body.deltaE | (182, 182, 182) | (179, 179, 179) | 1 | 0.5 | dark/flat/press.button.glass |
-| 231 | press.button.glassProminent | shadow.reach | 7 | 10 | -3 | 0.5 | dark/flat/press.button.glassProminent |
-| 232 | stepper | radius | 50.39 | 48.92 | 1.47 | 0.49 | light/flat |
-| 233 | glass.container.fusion | body.deltaE | (132, 132, 132) | (135, 135, 135) | 0.96 | 0.48 | dark/flat |
-| 234 | button.glassProminent.disabled.large | radius | 78.46 | 77.09 | 1.37 | 0.46 | light/flat |
-| 235 | glass.clear.capsule | bend.top.reach | 10.17 | 10.83 | -0.66 | 0.44 | dark/picture |
-| 236 | glass.clear.capsule | bend.bottom.reach | 10.17 | 10.83 | -0.66 | 0.44 | dark/picture |
-| 237 | button.glass.regular | radius | 53.97 | 52.71 | 1.26 | 0.42 | light/picture |
-| 238 | button.glassProminent.regular | radius | 53.53 | 52.27 | 1.26 | 0.42 | light/picture |
-| 239 | button.glass.disabled.regular | radius | 53.96 | 52.69 | 1.27 | 0.42 | light/picture |
-| 240 | button.glass.destructive.regular | radius | 53.96 | 52.72 | 1.24 | 0.41 | light/picture |
-| 241 | tabbar | radius | 95.96 | 94.75 | 1.21 | 0.4 | light/picture |
-| 242 | menu | scrim | -5 | -3.8 | -1.2 | 0.4 | dark/picture/menu |
-| 243 | picker.segmented | radius | 48.23 | 47.1 | 1.13 | 0.38 | dark/picture |
-| 244 | press.button.glass | ink.stroke | 4.53 | 4.359 | 0.171 | 0.38 | dark/flat/press.button.glass |
-| 245 | alert | body.deltaE | (179, 179, 179) | (176, 176, 176) | 0.74 | 0.37 | light/flat/alert |
-| 246 | press.toggle.switch | radius | 85.25 | 84.13 | 1.12 | 0.37 | light/picture/press.toggle.switch |
-| 247 | button.glassProminent.disabled.regular | radius | 53.79 | 52.7 | 1.09 | 0.36 | light/picture |
-| 248 | button.bordered.large | radius | 75.57 | 74.49 | 1.08 | 0.36 | light/picture |
-| 249 | slider.disabled | opacity | 0.672 | 0.69 | -0.018 | 0.36 | dark/picture |
-| 250 | press.segmented | radius | 48.15 | 47.06 | 1.09 | 0.36 | dark/picture |
-| 251 | button.bordered.regular | edge.top.outline | 4.3 | 2.2 | 2.1 | 0.35 | dark/picture |
-| 252 | button.bordered.large | edge.bottom.outline | -40.1 | -42.2 | 2.1 | 0.35 | dark/picture |
-| 253 | button.borderedProminent.large | radius | 74.47 | 73.43 | 1.04 | 0.35 | dark/picture |
-| 254 | toolbar.leading | shadow.depth | -2.9 | -2.2 | -0.7 | 0.35 | light/picture |
-| 255 | button.bordered.regular | body.deltaE | (125, 125, 128) | (126, 126, 128) | 0.68 | 0.34 | dark/flat |
-| 256 | button.bordered.large | body.deltaE | (125, 125, 128) | (126, 126, 128) | 0.68 | 0.34 | dark/flat |
-| 257 | searchbar | body.deltaE | (126, 126, 128) | (125, 125, 128) | 0.68 | 0.34 | dark/flat |
-| 258 | button.glass.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
-| 259 | button.glass.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 260 | button.glass.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 261 | button.glassProminent.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
-| 262 | button.glassProminent.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 263 | button.glassProminent.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 264 | button.bordered.regular | height | 103 | 102 | 1 | 0.33 | dark/picture |
-| 265 | button.bordered.regular | edge.top.rim | -2.4 | -3.7 | 1.3 | 0.33 | dark/flat |
-| 266 | button.bordered.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/picture |
-| 267 | button.bordered.regular | edge.bottom.outline | -0.5 | -2.5 | 2 | 0.33 | dark/picture |
-| 268 | button.borderedProminent.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
-| 269 | button.borderedProminent.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 270 | button.plain.regular | width | 145 | 146 | -1 | 0.33 | dark/flat |
-| 271 | button.glass.destructive.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
-| 272 | button.glass.destructive.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 273 | button.glass.disabled.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
-| 274 | button.glass.disabled.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 275 | button.glass.disabled.regular | ink.baseline | 18.5 | 18 | 0.5 | 0.33 | dark/flat |
-| 276 | button.glassProminent.disabled.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
-| 277 | button.glassProminent.disabled.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 278 | button.glassProminent.disabled.regular | ink.baseline | 18.5 | 18 | 0.5 | 0.33 | dark/flat |
-| 279 | button.glass.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
-| 280 | button.glass.large | ink.left | 66 | 67 | -1 | 0.33 | dark/flat |
-| 281 | button.glass.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 282 | button.glass.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 283 | button.glassProminent.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
-| 284 | button.glassProminent.large | ink.left | 66 | 67 | -1 | 0.33 | dark/flat |
-| 285 | button.glassProminent.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 286 | button.glassProminent.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 287 | button.bordered.large | height | 151 | 150 | 1 | 0.33 | dark/picture |
-| 288 | button.bordered.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/picture |
-| 289 | button.borderedProminent.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
-| 290 | button.borderedProminent.large | ink.left | 64 | 65 | -1 | 0.33 | dark/flat |
-| 291 | button.borderedProminent.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 292 | button.glass.destructive.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
-| 293 | button.glass.destructive.large | ink.left | 66 | 67 | -1 | 0.33 | dark/flat |
-| 294 | button.glass.destructive.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 295 | button.glass.disabled.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
-| 296 | button.glass.disabled.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 297 | button.glassProminent.disabled.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
-| 298 | button.glassProminent.disabled.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 299 | button.glassProminent.disabled.large | ink.baseline | 18.5 | 18 | 0.5 | 0.33 | dark/flat |
-| 300 | slider.disabled | width | 886 | 887 | -1 | 0.33 | dark/picture |
-| 301 | picker.menu | width | 240 | 241 | -1 | 0.33 | dark/flat |
-| 302 | picker.menu.disabled | width | 240 | 241 | -1 | 0.33 | dark/flat |
-| 303 | button.glass.cjk | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 304 | textfield.cjk | ink.left | 22 | 21 | 1 | 0.33 | dark/flat |
-| 305 | glass.clear.rect | height | 301 | 300 | 1 | 0.33 | dark/picture |
-| 306 | glass.regular.capsule | ink.left | 152 | 151 | 1 | 0.33 | dark/flat |
-| 307 | glass.regular.capsule | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 308 | toolbar.trailing | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 309 | searchbar | height | 50 | 51 | -1 | 0.33 | dark/flat |
-| 310 | tabbar | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
-| 311 | dialog | height | 625 | 624 | 1 | 0.33 | dark/flat/dialog |
-| 312 | press.button.glass | ink.width | 171 | 169 | 2 | 0.33 | dark/picture/press.button.glass |
-| 313 | press.button.glass | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 314 | press.button.glassProminent | ink.stroke | 4.503 | 4.356 | 0.147 | 0.33 | dark/flat/press.button.glassProminent |
-| 315 | press.button.glassProminent | ink.width | 172 | 170 | 2 | 0.33 | dark/flat/press.button.glassProminent |
-| 316 | press.button.glassProminent | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
-| 317 | press.toggle.switch | width | 229 | 228 | 1 | 0.33 | dark/picture/press.toggle.switch |
-| 318 | picker.segmented | body.deltaE | (126, 126, 127) | (126, 126, 128) | 0.6 | 0.3 | light/flat |
-| 319 | dialog | scrim | -3 | -2.1 | -0.9 | 0.3 | dark/picture/dialog |
-| 320 | searchbar | radius | 66.53 | 65.62 | 0.91 | 0.3 | light/picture |
-| 321 | press.segmented | body.deltaE | (126, 126, 127) | (126, 126, 128) | 0.6 | 0.3 | light/flat |
-| 322 | button.bordered.regular | edge.bottom.rim | -2.7 | -3.8 | 1.1 | 0.28 | dark/flat |
-| 323 | glass.regular.capsule | radius | 68.46 | 67.66 | 0.8 | 0.27 | light/picture |
-| 324 | button.bordered.regular | radius | 51.3 | 50.52 | 0.78 | 0.26 | light/picture |
-| 325 | button.bordered.large | edge.bottom.rim | -2.7 | -3.7 | 1 | 0.25 | dark/flat |
-| 326 | button.bordered.large | edge.top.rim | -2.4 | -3.4 | 1 | 0.25 | dark/flat |
-| 327 | glass.clear.circle | radius | 94.52 | 93.77 | 0.75 | 0.25 | dark/picture |
-| 328 | tabbar | body.deltaE | (125, 125, 125) | (126, 126, 126) | 0.5 | 0.25 | dark/flat |
-| 329 | button.borderedProminent.regular | radius | 50.21 | 49.53 | 0.68 | 0.23 | dark/flat |
-| 330 | button.glass.destructive.large | body.deltaE | (133, 133, 133) | (132, 132, 132) | 0.46 | 0.23 | dark/flat |
-| 331 | picker.menu.disabled | ink.colour | (191, 140, 67) | (193, 142, 70) | 0.67 | 0.22 | light/picture |
-| 332 | glass.clear.rect | bend.top.reach | 15.17 | 15.5 | -0.33 | 0.22 | dark/picture |
-| 333 | toolbar.leading | radius | 64.01 | 64.68 | -0.67 | 0.22 | dark/picture |
-| 334 | toggle.switch.on | radius | 40.44 | 41.07 | -0.63 | 0.21 | dark/flat |
-| 335 | glass.regular.circle | radius | 94.12 | 94.76 | -0.64 | 0.21 | dark/picture |
-| 336 | button.plain.large | edge.bottom.outline | -28 | -26.8 | -1.2 | 0.2 | light/flat |
-| 337 | toggle.switch.disabled | opacity | 0.505 | 0.495 | 0.01 | 0.2 | dark/flat |
-| 338 | stepper | body.deltaE | (122, 122, 123) | (121, 121, 122) | 0.39 | 0.2 | light/flat |
-| 339 | button.glass.cjk | radius | 53.3 | 52.7 | 0.6 | 0.2 | light/picture |
-| 340 | textfield.roundedBorder | radius | 13.31 | 13.91 | -0.6 | 0.2 | light/flat |
-| 341 | textfield.roundedBorder.placeholder | radius | 13.31 | 13.91 | -0.6 | 0.2 | light/flat |
-| 342 | textfield.cjk | radius | 13.31 | 13.91 | -0.6 | 0.2 | light/flat |
-| 343 | button.plain.regular | ink.stroke | 1.303 | 1.389 | -0.086 | 0.19 | dark/picture |
-| 344 | toggle.switch.disabled | radius | 40.44 | 41.01 | -0.57 | 0.19 | light/picture |
-| 345 | glass.clear.capsule | sharp | 0.291 | 0.272 | 0.019 | 0.19 | light/picture |
-| 346 | glass.clear.circle | sharp | 0.255 | 0.273 | -0.018 | 0.18 | dark/picture |
-| 347 | button.borderedProminent.regular | edge.bottom.outline | 1 | 0 | 1 | 0.17 | light/flat |
-| 348 | button.plain.regular | ink.width | 145 | 146 | -1 | 0.17 | dark/flat |
-| 349 | button.glass.destructive.regular | ink.width | 146 | 145 | 1 | 0.17 | dark/picture |
-| 350 | button.glassProminent.disabled.regular | ink.width | 145 | 144 | 1 | 0.17 | dark/flat |
-| 351 | button.glass.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
-| 352 | button.glassProminent.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
-| 353 | button.borderedProminent.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
-| 354 | button.glass.destructive.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
-| 355 | picker.menu | ink.width | 240 | 241 | -1 | 0.17 | dark/flat |
-| 356 | textfield.roundedBorder | ink.width | 92 | 93 | -1 | 0.17 | dark/flat |
-| 357 | textfield.roundedBorder.placeholder | ink.width | 264 | 265 | -1 | 0.17 | dark/flat |
-| 358 | label.cjk | ink.width | 395 | 396 | -1 | 0.17 | dark/picture |
-| 359 | picker.menu.disabled | ink.width | 239 | 240 | -1 | 0.17 | dark/picture |
-| 360 | glass.regular.rect | ink.width | 169 | 170 | -1 | 0.17 | dark/flat |
-| 361 | glass.clear.rect | ink.width | 116 | 117 | -1 | 0.17 | light/flat |
-| 362 | glass.regular.circle | shadow.reach | 7 | 6 | 1 | 0.17 | dark/flat |
-| 363 | sheet | scrim | -87.1 | -86.6 | -0.5 | 0.17 | dark/picture/sheet |
-| 364 | toggle.switch.off | radius | 40.9 | 41.38 | -0.48 | 0.16 | dark/flat |
-| 365 | glass.clear.rect | sharp | 0.368 | 0.352 | 0.016 | 0.16 | dark/picture |
-| 366 | button.glass.destructive.regular | body.deltaE | (133, 133, 133) | (132, 132, 132) | 0.31 | 0.15 | dark/flat |
-| 367 | button.glassProminent.disabled.regular | ink.stroke | 3.581 | 3.65 | -0.069 | 0.15 | light/flat |
-| 368 | glass.regular.circle | shadow.depth | -2.2 | -1.9 | -0.3 | 0.15 | light/picture |
-| 369 | glass.regular.circle | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.31 | 0.15 | light/flat |
-| 370 | button.plain.large | ink.stroke | 1.393 | 1.454 | -0.061 | 0.14 | light/picture |
-| 371 | picker.menu.disabled | opacity | 0.158 | 0.165 | -0.007 | 0.14 | light/flat |
-| 372 | alert | scrim | -93.3 | -92.9 | -0.4 | 0.13 | dark/picture/alert |
-| 373 | button.bordered.regular | ink.colour | (12, 135, 243) | (14, 135, 241) | 0.33 | 0.11 | light/flat |
-| 374 | textfield.roundedBorder.placeholder | ink.colour | (70, 70, 73) | (71, 71, 74) | 0.34 | 0.11 | dark/flat |
-| 375 | toolbar.trailing | radius | 68.62 | 68.28 | 0.34 | 0.11 | light/flat |
-| 376 | button.bordered.regular | ink.stroke | 1.32 | 1.364 | -0.044 | 0.1 | light/flat |
-| 377 | button.glass.large | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.21 | 0.1 | light/flat |
-| 378 | button.bordered.large | ink.stroke | 1.32 | 1.367 | -0.047 | 0.1 | light/flat |
-| 379 | button.glass.disabled.large | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.21 | 0.1 | light/flat |
-| 380 | picker.menu.disabled | body.deltaE | (116, 116, 117) | (115, 115, 116) | 0.19 | 0.1 | light/flat |
-| 381 | textfield.roundedBorder.placeholder | ink.stroke | 3.516 | 3.469 | 0.047 | 0.1 | dark/flat |
-| 382 | glass.regular.capsule | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.2 | 0.1 | light/flat |
-| 383 | toolbar.trailing | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.19 | 0.1 | light/flat |
-| 384 | button.glass.destructive.regular | ink.stroke | 3.691 | 3.656 | 0.035 | 0.08 | dark/picture |
-| 385 | glass.clear.rect | ink.stroke | 3.42 | 3.454 | -0.034 | 0.08 | light/picture |
-| 386 | glass.clear.rect | edge.top.rim | 9.9 | 9.6 | 0.3 | 0.07 | light/picture |
-| 387 | form.grouped | body.deltaE | (29, 29, 31) | (28, 28, 30) | 0.13 | 0.07 | dark/flat |
-| 388 | button.bordered.large | ink.colour | (12, 143, 243) | (13, 143, 242) | 0.19 | 0.06 | dark/flat |
-| 389 | button.glass.cjk | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.12 | 0.06 | light/flat |
-| 390 | label.cjk | ink.stroke | 0.93 | 0.956 | -0.026 | 0.06 | dark/picture |
-| 391 | glass.regular.rect | ink.stroke | 3.518 | 3.543 | -0.025 | 0.06 | dark/picture |
-| 392 | button.glassProminent.disabled.regular | shadow.depth | -3 | -2.9 | -0.1 | 0.05 | dark/picture |
-| 393 | button.glass.destructive.large | ink.stroke | 3.671 | 3.694 | -0.023 | 0.05 | light/picture |
-| 394 | button.glassProminent.disabled.large | shadow.depth | -3 | -2.9 | -0.1 | 0.05 | dark/picture |
-| 395 | picker.menu | ink.colour | (35, 153, 238) | (34, 152, 238) | 0.14 | 0.05 | dark/picture |
-| 396 | button.glass.cjk | ink.stroke | 3.331 | 3.352 | -0.021 | 0.05 | dark/picture |
-| 397 | picker.menu.disabled | ink.stroke | 1.841 | 1.819 | 0.022 | 0.05 | dark/picture |
-| 398 | glass.clear.rect | edge.bottom.rim | 9.6 | 9.4 | 0.2 | 0.05 | dark/picture |
-| 399 | glass.clear.rect | edge.top.outline | 9.9 | 9.6 | 0.3 | 0.05 | light/picture |
-| 400 | tabbar | shadow.depth | -3 | -2.9 | -0.1 | 0.05 | dark/picture |
-| 401 | press.button.glassProminent | shadow.depth | -2.9 | -2.8 | -0.1 | 0.05 | dark/picture |
-| 402 | button.glass.regular | ink.stroke | 3.665 | 3.649 | 0.016 | 0.04 | light/flat |
-| 403 | button.glass.regular | body.deltaE | (193, 193, 193) | (193, 193, 193) | 0.08 | 0.04 | light/flat |
-| 404 | button.glass.disabled.regular | body.deltaE | (193, 193, 193) | (193, 193, 193) | 0.08 | 0.04 | light/flat |
-| 405 | button.glass.large | ink.stroke | 3.663 | 3.682 | -0.019 | 0.04 | light/picture |
-| 406 | button.glassProminent.disabled.large | ink.stroke | 3.645 | 3.626 | 0.019 | 0.04 | light/picture |
-| 407 | glass.clear.rect | bend.top.pull | 24.04 | 24.17 | -0.13 | 0.04 | dark/picture |
-| 408 | toolbar.leading | body.deltaE | (133, 133, 133) | (133, 133, 133) | 0.09 | 0.04 | dark/flat |
-| 409 | button.glassProminent.regular | ink.stroke | 3.661 | 3.646 | 0.015 | 0.03 | dark/flat |
-| 410 | textfield.roundedBorder | ink.stroke | 3.354 | 3.366 | -0.012 | 0.03 | dark/flat |
-| 411 | glass.clear.capsule | edge.bottom.rim | 101 | 100.9 | 0.1 | 0.03 | dark/flat |
-| 412 | glass.clear.capsule | edge.top.rim | 101 | 100.9 | 0.1 | 0.03 | dark/flat |
-| 413 | glass.clear.capsule | bend.bottom.pull | 9.67 | 9.59 | 0.08 | 0.03 | dark/picture |
-| 414 | glass.clear.capsule | bend.top.pull | 9.64 | 9.54 | 0.1 | 0.03 | dark/picture |
-| 415 | button.borderedProminent.regular | ink.stroke | 3.657 | 3.649 | 0.008 | 0.02 | dark/flat |
-| 416 | button.borderedProminent.large | ink.stroke | 3.657 | 3.666 | -0.009 | 0.02 | dark/flat |
-| 417 | glass.clear.capsule | ink.stroke | 3.386 | 3.393 | -0.007 | 0.02 | dark/flat |
-| 418 | glass.clear.capsule | edge.top.outline | 101 | 100.9 | 0.1 | 0.02 | dark/flat |
-| 419 | glass.clear.capsule | edge.bottom.outline | 101 | 100.9 | 0.1 | 0.02 | dark/flat |
-| 420 | glass.clear.circle | body.deltaE | (154, 154, 154) | (154, 154, 154) | 0.04 | 0.02 | dark/flat |
-| 421 | glass.clear.rect | bend.bottom.pull | 24.02 | 24.07 | -0.05 | 0.02 | dark/picture |
-| 422 | press.button.glassProminent | ink.colour | (255, 255, 255) | (255, 255, 255) | 0.05 | 0.02 | dark/flat/press.button.glassProminent |
-| 423 | button.glassProminent.large | ink.stroke | 3.657 | 3.662 | -0.005 | 0.01 | dark/flat |
-| 424 | textfield.cjk | ink.stroke | 3.241 | 3.236 | 0.005 | 0.01 | dark/flat |
-| 425 | glass.regular.capsule | ink.stroke | 3.42 | 3.425 | -0.005 | 0.01 | dark/picture |
-| 426 | glass.clear.capsule | body.deltaE | (154, 154, 154) | (154, 154, 154) | 0.02 | 0.01 | dark/flat |
-| 427 | button.glass.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 428 | button.glass.regular | ink.width | 146 | 146 | 0 | 0 | dark/flat |
-| 429 | button.glass.regular | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 430 | button.glassProminent.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 431 | button.glassProminent.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 432 | button.glassProminent.regular | ink.width | 146 | 146 | 0 | 0 | dark/flat |
-| 433 | button.glassProminent.regular | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 434 | button.bordered.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 435 | button.bordered.regular | ink.left | 0 | 0 | 0 | 0 | dark/flat |
-| 436 | button.borderedProminent.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 437 | button.borderedProminent.regular | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 438 | button.borderedProminent.regular | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 439 | button.borderedProminent.regular | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 440 | button.borderedProminent.regular | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 441 | button.borderedProminent.regular | ink.width | 146 | 146 | 0 | 0 | dark/flat |
-| 442 | button.borderedProminent.regular | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 443 | button.borderedProminent.regular | body.deltaE | (0, 145, 255) | (0, 145, 255) | 0 | 0 | dark/flat |
-| 444 | button.plain.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 445 | button.plain.regular | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 446 | button.plain.regular | height | 37 | 37 | 0 | 0 | dark/flat |
-| 447 | button.plain.regular | edge.top.outline | 0 | 0 | 0 | 0 | dark/flat |
-| 448 | button.plain.regular | ink.left | 0 | 0 | 0 | 0 | dark/flat |
-| 449 | button.plain.regular | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 450 | button.plain.regular | ink.baseline | 18.5 | 18.5 | 0 | 0 | dark/flat |
-| 451 | button.plain.regular | body.deltaE | (128, 128, 128) | (128, 128, 128) | 0 | 0 | dark/flat |
-| 452 | button.glass.destructive.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 453 | button.glass.disabled.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 454 | button.glass.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 455 | button.glass.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 456 | button.glass.large | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 457 | button.glassProminent.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 458 | button.glassProminent.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 459 | button.glassProminent.large | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 460 | button.bordered.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 461 | button.bordered.large | ink.left | 0 | 0 | 0 | 0 | dark/flat |
-| 462 | button.borderedProminent.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 463 | button.borderedProminent.large | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 464 | button.borderedProminent.large | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 465 | button.borderedProminent.large | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 466 | button.borderedProminent.large | body.deltaE | (0, 145, 255) | (0, 145, 255) | 0 | 0 | dark/flat |
-| 467 | button.plain.large | width | 145 | 145 | 0 | 0 | dark/flat |
-| 468 | button.plain.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 469 | button.plain.large | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 470 | button.plain.large | height | 37 | 37 | 0 | 0 | dark/flat |
-| 471 | button.plain.large | edge.top.outline | 0 | 0 | 0 | 0 | dark/flat |
-| 472 | button.plain.large | ink.left | 0 | 0 | 0 | 0 | dark/flat |
-| 473 | button.plain.large | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 474 | button.plain.large | ink.width | 145 | 145 | 0 | 0 | dark/flat |
-| 475 | button.plain.large | ink.baseline | 18.5 | 18.5 | 0 | 0 | dark/flat |
-| 476 | button.plain.large | body.deltaE | (128, 128, 128) | (128, 128, 128) | 0 | 0 | dark/flat |
-| 477 | button.glass.destructive.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 478 | button.glass.disabled.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 479 | button.glassProminent.disabled.large | ink.left | 67 | 67 | 0 | 0 | dark/flat |
-| 480 | button.glassProminent.disabled.large | ink.width | 145 | 145 | 0 | 0 | dark/flat |
-| 481 | toggle.switch.off | height | 84 | 84 | 0 | 0 | dark/flat |
-| 482 | toggle.switch.on | width | 189 | 189 | 0 | 0 | dark/flat |
-| 483 | toggle.switch.on | height | 84 | 84 | 0 | 0 | dark/flat |
-| 484 | toggle.switch.disabled | width | 189 | 189 | 0 | 0 | dark/flat |
-| 485 | toggle.switch.disabled | height | 84 | 84 | 0 | 0 | dark/flat |
-| 486 | picker.segmented | height | 84 | 84 | 0 | 0 | dark/flat |
-| 487 | picker.segmented.disabled | height | 84 | 84 | 0 | 0 | dark/flat |
-| 488 | picker.menu | ink.height | 47 | 47 | 0 | 0 | dark/flat |
-| 489 | picker.menu | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 490 | picker.menu | height | 47 | 47 | 0 | 0 | dark/flat |
-| 491 | picker.menu | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 492 | picker.menu | ink.left | 0 | 0 | 0 | 0 | dark/flat |
-| 493 | picker.menu | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 494 | picker.menu | ink.baseline | 23.5 | 23.5 | 0 | 0 | dark/flat |
-| 495 | picker.menu | edge.bottom.outline | 0 | 0 | 0 | 0 | dark/flat |
-| 496 | picker.menu | body.deltaE | (128, 128, 128) | (128, 128, 128) | 0 | 0 | dark/flat |
-| 497 | picker.menu.disabled | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 498 | picker.menu.disabled | height | 47 | 47 | 0 | 0 | dark/flat |
-| 499 | picker.menu.disabled | edge.bottom.outline | 0 | 0 | 0 | 0 | dark/flat |
-| 500 | picker.menu.disabled | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 501 | picker.menu.disabled | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 502 | stepper | width | 279 | 279 | 0 | 0 | dark/flat |
-| 503 | stepper | height | 96 | 96 | 0 | 0 | dark/flat |
-| 504 | button.glass.cjk | ink.height | 46 | 46 | 0 | 0 | dark/flat |
-| 505 | button.glass.cjk | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 506 | button.glass.cjk | height | 102 | 102 | 0 | 0 | dark/flat |
-| 507 | button.glass.cjk | ink.width | 195 | 195 | 0 | 0 | dark/flat |
-| 508 | button.glass.cjk | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 509 | textfield.roundedBorder | width | 900 | 900 | 0 | 0 | dark/flat |
-| 510 | textfield.roundedBorder | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 511 | textfield.roundedBorder | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 512 | textfield.roundedBorder | height | 102 | 102 | 0 | 0 | dark/flat |
-| 513 | textfield.roundedBorder | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 514 | textfield.roundedBorder | edge.top.outline | 51 | 51 | 0 | 0 | dark/flat |
-| 515 | textfield.roundedBorder | ink.left | 23 | 23 | 0 | 0 | dark/flat |
-| 516 | textfield.roundedBorder | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 517 | textfield.roundedBorder | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 518 | textfield.roundedBorder | edge.bottom.outline | 51 | 51 | 0 | 0 | dark/flat |
-| 519 | textfield.roundedBorder | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 520 | textfield.roundedBorder | body.deltaE | (0, 0, 0) | (0, 0, 0) | 0 | 0 | dark/flat |
-| 521 | textfield.roundedBorder.placeholder | width | 900 | 900 | 0 | 0 | dark/flat |
-| 522 | textfield.roundedBorder.placeholder | ink.height | 37 | 37 | 0 | 0 | dark/flat |
-| 523 | textfield.roundedBorder.placeholder | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 524 | textfield.roundedBorder.placeholder | height | 102 | 102 | 0 | 0 | dark/flat |
-| 525 | textfield.roundedBorder.placeholder | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 526 | textfield.roundedBorder.placeholder | edge.top.outline | 51 | 51 | 0 | 0 | dark/flat |
-| 527 | textfield.roundedBorder.placeholder | ink.left | 26 | 26 | 0 | 0 | dark/flat |
-| 528 | textfield.roundedBorder.placeholder | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 529 | textfield.roundedBorder.placeholder | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 530 | textfield.roundedBorder.placeholder | edge.bottom.outline | 51 | 51 | 0 | 0 | dark/flat |
-| 531 | textfield.roundedBorder.placeholder | body.deltaE | (0, 0, 0) | (0, 0, 0) | 0 | 0 | dark/flat |
-| 532 | textfield.cjk | width | 510 | 510 | 0 | 0 | dark/flat |
-| 533 | textfield.cjk | ink.height | 46 | 46 | 0 | 0 | dark/flat |
-| 534 | textfield.cjk | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 535 | textfield.cjk | height | 102 | 102 | 0 | 0 | dark/flat |
-| 536 | textfield.cjk | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 537 | textfield.cjk | edge.top.outline | 51 | 51 | 0 | 0 | dark/flat |
-| 538 | textfield.cjk | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 539 | textfield.cjk | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
-| 540 | textfield.cjk | ink.width | 249 | 249 | 0 | 0 | dark/flat |
-| 541 | textfield.cjk | edge.bottom.outline | 51 | 51 | 0 | 0 | dark/flat |
-| 542 | textfield.cjk | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 543 | textfield.cjk | body.deltaE | (0, 0, 0) | (0, 0, 0) | 0 | 0 | dark/flat |
-| 544 | label.cjk | ink.height | 51 | 51 | 0 | 0 | dark/flat |
-| 545 | label.cjk | ink.left | 0 | 0 | 0 | 0 | dark/flat |
-| 546 | label.cjk | ink.baseline | 25.5 | 25.5 | 0 | 0 | dark/flat |
-| 547 | picker.menu.disabled | ink.height | 47 | 47 | 0 | 0 | dark/picture |
-| 548 | picker.menu.disabled | ink.left | 1 | 1 | 0 | 0 | dark/picture |
-| 549 | picker.menu.disabled | ink.baseline | 23.5 | 23.5 | 0 | 0 | dark/picture |
-| 550 | glass.regular.rect | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 551 | glass.clear.rect | ink.height | 39 | 39 | 0 | 0 | dark/flat |
-| 552 | glass.clear.rect | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 553 | glass.clear.rect | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 554 | glass.clear.rect | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 555 | glass.clear.rect | body.deltaE | (154, 154, 154) | (154, 154, 154) | 0 | 0 | dark/flat |
-| 556 | glass.regular.capsule | width | 484 | 484 | 0 | 0 | dark/flat |
-| 557 | glass.regular.capsule | ink.height | 47 | 47 | 0 | 0 | dark/flat |
-| 558 | glass.regular.capsule | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
-| 559 | glass.regular.capsule | height | 132 | 132 | 0 | 0 | dark/flat |
-| 560 | glass.regular.capsule | ink.width | 181 | 181 | 0 | 0 | dark/flat |
-| 561 | glass.regular.capsule | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 562 | glass.clear.capsule | ink.height | 47 | 47 | 0 | 0 | dark/flat |
-| 563 | glass.clear.capsule | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 564 | glass.clear.capsule | height | 132 | 132 | 0 | 0 | dark/flat |
-| 565 | glass.clear.capsule | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 566 | glass.clear.capsule | ink.width | 181 | 181 | 0 | 0 | dark/flat |
-| 567 | glass.clear.capsule | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
-| 568 | glass.regular.circle | width | 196 | 196 | 0 | 0 | dark/flat |
-| 569 | glass.regular.circle | height | 192 | 192 | 0 | 0 | dark/flat |
-| 570 | glass.clear.circle | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
-| 571 | glass.clear.circle | height | 192 | 192 | 0 | 0 | dark/flat |
-| 572 | glass.clear.circle | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
-| 573 | form.grouped | width | 1110 | 1110 | 0 | 0 | dark/flat |
-| 574 | glass.clear.rect | bend.bottom.reach | 15.17 | 15.17 | 0 | 0 | dark/picture |
+| 163 | form.grouped | height | 552 | 549 | 3 | 1 | dark/picture |
+| 164 | searchbar | width | 239 | 236 | 3 | 1 | dark/flat |
+| 165 | press.button.glass | ink.left | 78 | 81 | -3 | 1 | dark/picture/press.button.glass |
+| 166 | press.button.glass | width | 277 | 280 | -3 | 1 | dark/flat |
+| 167 | press.button.glass | height | 179 | 176 | 3 | 1 | dark/flat/press.button.glass |
+| 168 | press.button.glassProminent | ink.left | 77 | 80 | -3 | 1 | dark/flat/press.button.glassProminent |
+| 169 | press.button.glassProminent | width | 277 | 280 | -3 | 1 | dark/flat |
+| 170 | press.button.glassProminent | height | 179 | 176 | 3 | 1 | dark/flat/press.button.glassProminent |
+| 171 | press.segmented | width | 495 | 498 | -3 | 1 | dark/picture |
+| 172 | button.glass.cjk | edge.bottom.outline | -40.8 | -46.6 | 5.8 | 0.97 | light/picture |
+| 173 | dialog | body.deltaE | (144, 144, 144) | (138, 138, 138) | 1.95 | 0.97 | dark/flat/dialog |
+| 174 | picker.menu.disabled | edge.top.outline | -5.6 | -11.3 | 5.7 | 0.95 | light/picture |
+| 175 | button.plain.regular | edge.bottom.outline | -34.2 | -39.8 | 5.6 | 0.93 | light/picture |
+| 176 | button.borderedProminent.large | edge.top.rim | 3.6 | -0 | 3.6 | 0.9 | light/picture |
+| 177 | label.cjk | ink.colour | (122, 120, 115) | (116, 113, 108) | 2.67 | 0.89 | light/picture |
+| 178 | picker.segmented.disabled | body.deltaE | (143, 143, 146) | (138, 138, 142) | 1.76 | 0.88 | dark/flat |
+| 179 | button.plain.large | ink.colour | (116, 99, 74) | (108, 92, 68) | 2.6 | 0.87 | light/picture |
+| 180 | glass.regular.rect | shadow.reach | 12 | 7 | 5 | 0.83 | light/flat |
+| 181 | button.glassProminent.regular | edge.bottom.rim | 32.5 | 35.8 | -3.3 | 0.82 | light/picture |
+| 182 | button.borderedProminent.regular | edge.top.outline | 4.9 | 0 | 4.9 | 0.82 | light/picture |
+| 183 | button.borderedProminent.large | edge.bottom.rim | 3.2 | -0 | 3.2 | 0.8 | light/picture |
+| 184 | press.button.glass | radius | 89.88 | 87.5 | 2.38 | 0.79 | dark/picture/press.button.glass |
+| 185 | press.button.glassProminent | radius | 90.03 | 87.7 | 2.33 | 0.78 | dark/flat/press.button.glassProminent |
+| 186 | picker.menu | edge.top.outline | -43.2 | -38.6 | -4.6 | 0.77 | dark/picture |
+| 187 | picker.menu | ink.stroke | 1.59 | 1.903 | -0.313 | 0.7 | dark/flat |
+| 188 | picker.menu | edge.top.rim | -68.2 | -71 | 2.8 | 0.7 | light/picture |
+| 189 | button.glass.regular | ink.left | 42 | 44 | -2 | 0.67 | dark/flat |
+| 190 | button.glass.regular | ink.height | 36 | 37 | -1 | 0.67 | dark/picture |
+| 191 | button.glassProminent.regular | ink.left | 42 | 44 | -2 | 0.67 | dark/flat |
+| 192 | button.borderedProminent.regular | ink.left | 40 | 42 | -2 | 0.67 | dark/flat |
+| 193 | button.glass.destructive.regular | ink.height | 37 | 36 | 1 | 0.67 | dark/picture |
+| 194 | button.glassProminent.disabled.regular | ink.left | 43 | 45 | -2 | 0.67 | dark/flat |
+| 195 | button.glassProminent.disabled.regular | ink.height | 36 | 37 | -1 | 0.67 | light/picture |
+| 196 | button.glass.destructive.large | ink.height | 37 | 36 | 1 | 0.67 | dark/picture |
+| 197 | button.glassProminent.disabled.large | ink.height | 36 | 37 | -1 | 0.67 | light/picture |
+| 198 | slider | height | 104 | 102 | 2 | 0.67 | dark/picture |
+| 199 | button.glass.cjk | ink.left | 43 | 45 | -2 | 0.67 | dark/flat |
+| 200 | button.glass.cjk | ink.baseline | 24 | 23 | 1 | 0.67 | dark/flat |
+| 201 | textfield.roundedBorder | ink.baseline | 20 | 19 | 1 | 0.67 | dark/flat |
+| 202 | textfield.roundedBorder.placeholder | ink.baseline | 19 | 18 | 1 | 0.67 | dark/flat |
+| 203 | textfield.cjk | ink.baseline | 24 | 23 | 1 | 0.67 | dark/flat |
+| 204 | glass.regular.rect | ink.height | 48 | 47 | 1 | 0.67 | dark/picture |
+| 205 | glass.clear.rect | ink.baseline | 20 | 19 | 1 | 0.67 | dark/flat |
+| 206 | glass.regular.capsule | ink.baseline | 28 | 27 | 1 | 0.67 | dark/flat |
+| 207 | glass.clear.capsule | ink.baseline | 28 | 27 | 1 | 0.67 | dark/flat |
+| 208 | toolbar.trailing | width | 312 | 310 | 2 | 0.67 | dark/flat |
+| 209 | press.slider | height | 104 | 102 | 2 | 0.67 | dark/picture |
+| 210 | press.segmented | height | 157 | 155 | 2 | 0.67 | dark/flat/press.segmented |
+| 211 | glass.container.fusion | shadow.depth | -1.3 | 0 | -1.3 | 0.65 | dark/picture |
+| 212 | sheet | body.deltaE | (184, 184, 184) | (188, 188, 188) | 1.15 | 0.57 | light/flat/sheet |
+| 213 | button.glassProminent.large | radius | 77.79 | 76.21 | 1.58 | 0.53 | light/picture |
+| 214 | button.glass.destructive.large | radius | 78.29 | 76.72 | 1.57 | 0.52 | light/picture |
+| 215 | button.glass.disabled.large | radius | 78.3 | 76.74 | 1.56 | 0.52 | light/picture |
+| 216 | button.glass.large | radius | 78.3 | 76.78 | 1.52 | 0.51 | light/picture |
+| 217 | button.glassProminent.regular | edge.top.rim | 27.8 | 25.8 | 2 | 0.5 | dark/flat |
+| 218 | button.bordered.regular | ink.width | 191 | 194 | -3 | 0.5 | dark/picture |
+| 219 | button.bordered.regular | shadow.depth | -0.9 | -1.9 | 1 | 0.5 | light/flat |
+| 220 | button.bordered.large | ink.width | 223 | 226 | -3 | 0.5 | dark/picture |
+| 221 | button.bordered.large | shadow.depth | -0.9 | -1.9 | 1 | 0.5 | light/flat |
+| 222 | toolbar.leading | shadow.reach | 7 | 4 | 3 | 0.5 | dark/flat |
+| 223 | press.button.glass | shadow.reach | 7 | 10 | -3 | 0.5 | dark/flat/press.button.glass |
+| 224 | press.button.glass | body.deltaE | (182, 182, 182) | (179, 179, 179) | 1 | 0.5 | dark/flat/press.button.glass |
+| 225 | press.button.glassProminent | shadow.reach | 7 | 10 | -3 | 0.5 | dark/flat/press.button.glassProminent |
+| 226 | stepper | radius | 50.39 | 48.92 | 1.47 | 0.49 | light/flat |
+| 227 | glass.container.fusion | body.deltaE | (132, 132, 132) | (135, 135, 135) | 0.96 | 0.48 | dark/flat |
+| 228 | button.glassProminent.disabled.large | radius | 78.46 | 77.09 | 1.37 | 0.46 | light/flat |
+| 229 | button.glass.regular | radius | 53.97 | 52.71 | 1.26 | 0.42 | light/picture |
+| 230 | button.glassProminent.regular | radius | 53.53 | 52.27 | 1.26 | 0.42 | light/picture |
+| 231 | button.glass.disabled.regular | radius | 53.96 | 52.69 | 1.27 | 0.42 | light/picture |
+| 232 | button.glass.destructive.regular | radius | 53.96 | 52.72 | 1.24 | 0.41 | light/picture |
+| 233 | tabbar | radius | 95.96 | 94.75 | 1.21 | 0.4 | light/picture |
+| 234 | menu | scrim | -5 | -3.8 | -1.2 | 0.4 | dark/picture/menu |
+| 235 | picker.segmented | radius | 48.23 | 47.1 | 1.13 | 0.38 | dark/picture |
+| 236 | press.button.glass | ink.stroke | 4.53 | 4.359 | 0.171 | 0.38 | dark/flat/press.button.glass |
+| 237 | alert | body.deltaE | (179, 179, 179) | (176, 176, 176) | 0.74 | 0.37 | light/flat/alert |
+| 238 | press.toggle.switch | radius | 85.25 | 84.13 | 1.12 | 0.37 | light/picture/press.toggle.switch |
+| 239 | button.glassProminent.disabled.regular | radius | 53.79 | 52.7 | 1.09 | 0.36 | light/picture |
+| 240 | button.bordered.large | radius | 75.57 | 74.49 | 1.08 | 0.36 | light/picture |
+| 241 | slider.disabled | opacity | 0.672 | 0.69 | -0.018 | 0.36 | dark/picture |
+| 242 | press.segmented | radius | 48.15 | 47.06 | 1.09 | 0.36 | dark/picture |
+| 243 | button.bordered.regular | edge.top.outline | 4.3 | 2.2 | 2.1 | 0.35 | dark/picture |
+| 244 | button.bordered.large | edge.bottom.outline | -40.1 | -42.2 | 2.1 | 0.35 | dark/picture |
+| 245 | button.borderedProminent.large | radius | 74.47 | 73.43 | 1.04 | 0.35 | dark/picture |
+| 246 | toolbar.leading | shadow.depth | -2.9 | -2.2 | -0.7 | 0.35 | light/picture |
+| 247 | button.bordered.regular | body.deltaE | (125, 125, 128) | (126, 126, 128) | 0.68 | 0.34 | dark/flat |
+| 248 | button.bordered.large | body.deltaE | (125, 125, 128) | (126, 126, 128) | 0.68 | 0.34 | dark/flat |
+| 249 | searchbar | body.deltaE | (126, 126, 128) | (125, 125, 128) | 0.68 | 0.34 | dark/flat |
+| 250 | button.glass.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 251 | button.glass.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
+| 252 | button.glass.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 253 | button.glassProminent.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 254 | button.glassProminent.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
+| 255 | button.glassProminent.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 256 | button.bordered.regular | edge.bottom.outline | -0.5 | -2.5 | 2 | 0.33 | dark/picture |
+| 257 | button.bordered.regular | edge.top.rim | -2.4 | -3.7 | 1.3 | 0.33 | dark/flat |
+| 258 | button.bordered.regular | height | 103 | 102 | 1 | 0.33 | dark/picture |
+| 259 | button.bordered.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/picture |
+| 260 | button.borderedProminent.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
+| 261 | button.borderedProminent.regular | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 262 | button.plain.regular | width | 145 | 146 | -1 | 0.33 | dark/flat |
+| 263 | button.glass.destructive.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 264 | button.glass.destructive.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
+| 265 | button.glass.disabled.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 266 | button.glass.disabled.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
+| 267 | button.glass.disabled.regular | ink.baseline | 18.5 | 18 | 0.5 | 0.33 | dark/flat |
+| 268 | button.glassProminent.disabled.regular | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 269 | button.glassProminent.disabled.regular | height | 103 | 102 | 1 | 0.33 | dark/flat |
+| 270 | button.glassProminent.disabled.regular | ink.baseline | 18.5 | 18 | 0.5 | 0.33 | dark/flat |
+| 271 | button.glass.large | ink.left | 66 | 67 | -1 | 0.33 | dark/flat |
+| 272 | button.glass.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 273 | button.glass.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
+| 274 | button.glass.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 275 | button.glassProminent.large | ink.left | 66 | 67 | -1 | 0.33 | dark/flat |
+| 276 | button.glassProminent.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 277 | button.glassProminent.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
+| 278 | button.glassProminent.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 279 | button.bordered.large | height | 151 | 150 | 1 | 0.33 | dark/picture |
+| 280 | button.bordered.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/picture |
+| 281 | button.borderedProminent.large | ink.left | 64 | 65 | -1 | 0.33 | dark/flat |
+| 282 | button.borderedProminent.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
+| 283 | button.borderedProminent.large | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 284 | button.glass.destructive.large | ink.left | 66 | 67 | -1 | 0.33 | dark/flat |
+| 285 | button.glass.destructive.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 286 | button.glass.destructive.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
+| 287 | button.glass.disabled.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 288 | button.glass.disabled.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
+| 289 | button.glassProminent.disabled.large | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 290 | button.glassProminent.disabled.large | height | 151 | 150 | 1 | 0.33 | dark/flat |
+| 291 | button.glassProminent.disabled.large | ink.baseline | 18.5 | 18 | 0.5 | 0.33 | dark/flat |
+| 292 | slider.disabled | width | 886 | 887 | -1 | 0.33 | dark/picture |
+| 293 | picker.menu | width | 240 | 241 | -1 | 0.33 | dark/flat |
+| 294 | picker.menu.disabled | width | 240 | 241 | -1 | 0.33 | dark/flat |
+| 295 | button.glass.cjk | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 296 | textfield.cjk | ink.left | 22 | 21 | 1 | 0.33 | dark/flat |
+| 297 | glass.clear.rect | ink.left | 185 | 184 | 1 | 0.33 | dark/flat |
+| 298 | glass.clear.rect | height | 301 | 300 | 1 | 0.33 | dark/picture |
+| 299 | glass.regular.capsule | ink.left | 152 | 151 | 1 | 0.33 | dark/flat |
+| 300 | glass.regular.capsule | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 301 | glass.clear.capsule | ink.left | 152 | 151 | 1 | 0.33 | dark/flat |
+| 302 | toolbar.trailing | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 303 | searchbar | height | 50 | 51 | -1 | 0.33 | dark/flat |
+| 304 | tabbar | shadow.reach | 7 | 9 | -2 | 0.33 | dark/flat |
+| 305 | dialog | height | 625 | 624 | 1 | 0.33 | dark/flat/dialog |
+| 306 | press.button.glass | ink.width | 171 | 169 | 2 | 0.33 | dark/picture/press.button.glass |
+| 307 | press.button.glass | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 308 | press.button.glassProminent | ink.stroke | 4.503 | 4.356 | 0.147 | 0.33 | dark/flat/press.button.glassProminent |
+| 309 | press.button.glassProminent | ink.width | 172 | 170 | 2 | 0.33 | dark/flat/press.button.glassProminent |
+| 310 | press.button.glassProminent | ink.baseline | 19.5 | 19 | 0.5 | 0.33 | dark/flat |
+| 311 | press.toggle.switch | width | 229 | 228 | 1 | 0.33 | dark/picture/press.toggle.switch |
+| 312 | picker.segmented | body.deltaE | (126, 126, 127) | (126, 126, 128) | 0.6 | 0.3 | light/flat |
+| 313 | dialog | scrim | -3 | -2.1 | -0.9 | 0.3 | dark/picture/dialog |
+| 314 | searchbar | radius | 66.53 | 65.62 | 0.91 | 0.3 | light/picture |
+| 315 | press.segmented | body.deltaE | (126, 126, 127) | (126, 126, 128) | 0.6 | 0.3 | light/flat |
+| 316 | button.bordered.regular | edge.bottom.rim | -2.7 | -3.8 | 1.1 | 0.28 | dark/flat |
+| 317 | glass.regular.capsule | radius | 68.46 | 67.66 | 0.8 | 0.27 | light/picture |
+| 318 | button.bordered.regular | radius | 51.3 | 50.52 | 0.78 | 0.26 | light/picture |
+| 319 | button.bordered.large | edge.bottom.rim | -2.7 | -3.7 | 1 | 0.25 | dark/flat |
+| 320 | button.bordered.large | edge.top.rim | -2.4 | -3.4 | 1 | 0.25 | dark/flat |
+| 321 | tabbar | body.deltaE | (125, 125, 125) | (126, 126, 126) | 0.5 | 0.25 | dark/flat |
+| 322 | button.borderedProminent.regular | radius | 50.21 | 49.53 | 0.68 | 0.23 | dark/flat |
+| 323 | button.glass.destructive.large | body.deltaE | (133, 133, 133) | (132, 132, 132) | 0.46 | 0.23 | dark/flat |
+| 324 | glass.clear.rect | bend.top.reach | 15.17 | 14.83 | 0.34 | 0.23 | dark/picture |
+| 325 | picker.menu.disabled | ink.colour | (191, 140, 67) | (193, 142, 70) | 0.67 | 0.22 | light/picture |
+| 326 | toolbar.leading | radius | 64.01 | 64.68 | -0.67 | 0.22 | dark/picture |
+| 327 | toggle.switch.on | radius | 40.44 | 41.07 | -0.63 | 0.21 | dark/flat |
+| 328 | glass.regular.circle | radius | 94.12 | 94.76 | -0.64 | 0.21 | dark/picture |
+| 329 | button.plain.large | edge.bottom.outline | -28 | -26.8 | -1.2 | 0.2 | light/flat |
+| 330 | toggle.switch.disabled | opacity | 0.505 | 0.495 | 0.01 | 0.2 | dark/flat |
+| 331 | stepper | body.deltaE | (122, 122, 123) | (121, 121, 122) | 0.39 | 0.2 | light/flat |
+| 332 | button.glass.cjk | radius | 53.3 | 52.7 | 0.6 | 0.2 | light/picture |
+| 333 | textfield.roundedBorder | radius | 13.31 | 13.91 | -0.6 | 0.2 | light/flat |
+| 334 | textfield.roundedBorder.placeholder | radius | 13.31 | 13.91 | -0.6 | 0.2 | light/flat |
+| 335 | textfield.cjk | radius | 13.31 | 13.91 | -0.6 | 0.2 | light/flat |
+| 336 | button.plain.regular | ink.stroke | 1.303 | 1.389 | -0.086 | 0.19 | dark/picture |
+| 337 | toggle.switch.disabled | radius | 40.44 | 41.01 | -0.57 | 0.19 | light/picture |
+| 338 | glass.clear.capsule | radius | 65.29 | 64.71 | 0.58 | 0.19 | dark/picture |
+| 339 | glass.clear.circle | radius | 94.54 | 95.12 | -0.58 | 0.19 | dark/flat |
+| 340 | glass.clear.circle | sharp | 0.255 | 0.274 | -0.019 | 0.19 | dark/picture |
+| 341 | button.borderedProminent.regular | edge.bottom.outline | 1 | 0 | 1 | 0.17 | light/flat |
+| 342 | button.plain.regular | ink.width | 145 | 146 | -1 | 0.17 | dark/flat |
+| 343 | button.glass.destructive.regular | ink.width | 146 | 145 | 1 | 0.17 | dark/picture |
+| 344 | button.glassProminent.disabled.regular | ink.width | 145 | 144 | 1 | 0.17 | dark/flat |
+| 345 | button.glass.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
+| 346 | button.glassProminent.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
+| 347 | button.borderedProminent.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
+| 348 | button.glass.destructive.large | ink.width | 146 | 145 | 1 | 0.17 | dark/flat |
+| 349 | picker.menu | ink.width | 240 | 241 | -1 | 0.17 | dark/flat |
+| 350 | textfield.roundedBorder | ink.width | 92 | 93 | -1 | 0.17 | dark/flat |
+| 351 | textfield.roundedBorder.placeholder | ink.width | 264 | 265 | -1 | 0.17 | dark/flat |
+| 352 | label.cjk | ink.width | 395 | 396 | -1 | 0.17 | dark/picture |
+| 353 | picker.menu.disabled | ink.width | 239 | 240 | -1 | 0.17 | dark/picture |
+| 354 | glass.regular.rect | ink.width | 169 | 170 | -1 | 0.17 | dark/flat |
+| 355 | glass.clear.rect | ink.width | 116 | 117 | -1 | 0.17 | light/flat |
+| 356 | glass.regular.circle | shadow.reach | 7 | 6 | 1 | 0.17 | dark/flat |
+| 357 | sheet | scrim | -87.1 | -86.6 | -0.5 | 0.17 | dark/picture/sheet |
+| 358 | toggle.switch.off | radius | 40.9 | 41.38 | -0.48 | 0.16 | dark/flat |
+| 359 | button.glass.destructive.regular | body.deltaE | (133, 133, 133) | (132, 132, 132) | 0.31 | 0.15 | dark/flat |
+| 360 | button.glassProminent.disabled.regular | ink.stroke | 3.581 | 3.65 | -0.069 | 0.15 | light/flat |
+| 361 | glass.regular.circle | shadow.depth | -2.2 | -1.9 | -0.3 | 0.15 | light/picture |
+| 362 | glass.regular.circle | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.31 | 0.15 | light/flat |
+| 363 | button.plain.large | ink.stroke | 1.393 | 1.454 | -0.061 | 0.14 | light/picture |
+| 364 | picker.menu.disabled | opacity | 0.158 | 0.165 | -0.007 | 0.14 | light/flat |
+| 365 | alert | scrim | -93.3 | -92.9 | -0.4 | 0.13 | dark/picture/alert |
+| 366 | button.bordered.regular | ink.colour | (12, 135, 243) | (14, 135, 241) | 0.33 | 0.11 | light/flat |
+| 367 | textfield.roundedBorder.placeholder | ink.colour | (70, 70, 73) | (71, 71, 74) | 0.34 | 0.11 | dark/flat |
+| 368 | toolbar.trailing | radius | 68.62 | 68.28 | 0.34 | 0.11 | light/flat |
+| 369 | button.bordered.regular | ink.stroke | 1.32 | 1.364 | -0.044 | 0.1 | light/flat |
+| 370 | button.glass.large | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.21 | 0.1 | light/flat |
+| 371 | button.bordered.large | ink.stroke | 1.32 | 1.367 | -0.047 | 0.1 | light/flat |
+| 372 | button.glass.disabled.large | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.21 | 0.1 | light/flat |
+| 373 | picker.menu.disabled | body.deltaE | (116, 116, 117) | (115, 115, 116) | 0.19 | 0.1 | light/flat |
+| 374 | textfield.roundedBorder.placeholder | ink.stroke | 3.516 | 3.469 | 0.047 | 0.1 | dark/flat |
+| 375 | glass.regular.capsule | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.2 | 0.1 | light/flat |
+| 376 | toolbar.trailing | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.19 | 0.1 | light/flat |
+| 377 | button.glass.destructive.regular | ink.stroke | 3.691 | 3.656 | 0.035 | 0.08 | dark/picture |
+| 378 | glass.clear.rect | ink.stroke | 3.42 | 3.454 | -0.034 | 0.08 | light/picture |
+| 379 | glass.clear.rect | sharp | 0.367 | 0.359 | 0.008 | 0.08 | light/picture |
+| 380 | form.grouped | body.deltaE | (29, 29, 31) | (28, 28, 30) | 0.13 | 0.07 | dark/flat |
+| 381 | button.bordered.large | ink.colour | (12, 143, 243) | (13, 143, 242) | 0.19 | 0.06 | dark/flat |
+| 382 | button.glass.cjk | body.deltaE | (194, 194, 194) | (193, 193, 193) | 0.12 | 0.06 | light/flat |
+| 383 | label.cjk | ink.stroke | 0.93 | 0.956 | -0.026 | 0.06 | dark/picture |
+| 384 | glass.regular.rect | ink.stroke | 3.518 | 3.543 | -0.025 | 0.06 | dark/picture |
+| 385 | glass.clear.rect | bend.top.pull | 24.04 | 24.22 | -0.18 | 0.06 | dark/picture |
+| 386 | glass.clear.rect | bend.bottom.pull | 24.02 | 24.19 | -0.17 | 0.06 | dark/picture |
+| 387 | button.glassProminent.disabled.regular | shadow.depth | -3 | -2.9 | -0.1 | 0.05 | dark/picture |
+| 388 | button.glass.destructive.large | ink.stroke | 3.671 | 3.694 | -0.023 | 0.05 | light/picture |
+| 389 | button.glassProminent.disabled.large | shadow.depth | -3 | -2.9 | -0.1 | 0.05 | dark/picture |
+| 390 | picker.menu | ink.colour | (35, 153, 238) | (34, 152, 238) | 0.14 | 0.05 | dark/picture |
+| 391 | button.glass.cjk | ink.stroke | 3.331 | 3.352 | -0.021 | 0.05 | dark/picture |
+| 392 | picker.menu.disabled | ink.stroke | 1.841 | 1.819 | 0.022 | 0.05 | dark/picture |
+| 393 | glass.clear.capsule | edge.bottom.rim | 31.1 | 30.9 | 0.2 | 0.05 | dark/picture |
+| 394 | glass.clear.capsule | edge.top.rim | 31.1 | 30.9 | 0.2 | 0.05 | dark/picture |
+| 395 | glass.clear.capsule | sharp | 0.29 | 0.295 | -0.005 | 0.05 | dark/picture |
+| 396 | tabbar | shadow.depth | -3 | -2.9 | -0.1 | 0.05 | dark/picture |
+| 397 | press.button.glassProminent | shadow.depth | -2.9 | -2.8 | -0.1 | 0.05 | dark/picture |
+| 398 | button.glass.regular | ink.stroke | 3.665 | 3.649 | 0.016 | 0.04 | light/flat |
+| 399 | button.glass.regular | body.deltaE | (193, 193, 193) | (193, 193, 193) | 0.08 | 0.04 | light/flat |
+| 400 | button.glass.disabled.regular | body.deltaE | (193, 193, 193) | (193, 193, 193) | 0.08 | 0.04 | light/flat |
+| 401 | button.glass.large | ink.stroke | 3.663 | 3.682 | -0.019 | 0.04 | light/picture |
+| 402 | button.glassProminent.disabled.large | ink.stroke | 3.645 | 3.626 | 0.019 | 0.04 | light/picture |
+| 403 | toolbar.leading | body.deltaE | (133, 133, 133) | (133, 133, 133) | 0.09 | 0.04 | dark/flat |
+| 404 | button.glassProminent.regular | ink.stroke | 3.661 | 3.646 | 0.015 | 0.03 | dark/flat |
+| 405 | textfield.roundedBorder | ink.stroke | 3.354 | 3.366 | -0.012 | 0.03 | dark/flat |
+| 406 | glass.clear.rect | edge.bottom.rim | 9.9 | 9.8 | 0.1 | 0.03 | light/picture |
+| 407 | glass.clear.rect | edge.top.rim | 9.9 | 9.8 | 0.1 | 0.03 | light/picture |
+| 408 | glass.clear.capsule | edge.bottom.outline | 31.1 | 30.9 | 0.2 | 0.03 | dark/picture |
+| 409 | glass.clear.capsule | edge.top.outline | 31.1 | 30.9 | 0.2 | 0.03 | dark/picture |
+| 410 | button.borderedProminent.regular | ink.stroke | 3.657 | 3.649 | 0.008 | 0.02 | dark/flat |
+| 411 | button.borderedProminent.large | ink.stroke | 3.657 | 3.666 | -0.009 | 0.02 | dark/flat |
+| 412 | glass.clear.rect | edge.top.outline | 9.9 | 9.8 | 0.1 | 0.02 | light/picture |
+| 413 | glass.clear.capsule | ink.stroke | 3.386 | 3.393 | -0.007 | 0.02 | dark/flat |
+| 414 | press.button.glassProminent | ink.colour | (255, 255, 255) | (255, 255, 255) | 0.05 | 0.02 | dark/flat/press.button.glassProminent |
+| 415 | button.glassProminent.large | ink.stroke | 3.657 | 3.662 | -0.005 | 0.01 | dark/flat |
+| 416 | textfield.cjk | ink.stroke | 3.241 | 3.236 | 0.005 | 0.01 | dark/flat |
+| 417 | glass.regular.capsule | ink.stroke | 3.42 | 3.425 | -0.005 | 0.01 | dark/picture |
+| 418 | glass.clear.circle | body.deltaE | (154, 154, 154) | (154, 154, 154) | 0.01 | 0.01 | dark/flat |
+| 419 | glass.clear.capsule | bend.top.pull | 9.64 | 9.62 | 0.02 | 0.01 | dark/picture |
+| 420 | glass.clear.capsule | bend.bottom.pull | 9.67 | 9.69 | -0.02 | 0.01 | dark/picture |
+| 421 | button.glass.regular | ink.width | 146 | 146 | 0 | 0 | dark/flat |
+| 422 | button.glass.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 423 | button.glass.regular | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 424 | button.glassProminent.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 425 | button.glassProminent.regular | ink.width | 146 | 146 | 0 | 0 | dark/flat |
+| 426 | button.glassProminent.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 427 | button.glassProminent.regular | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 428 | button.bordered.regular | ink.left | 0 | 0 | 0 | 0 | dark/flat |
+| 429 | button.bordered.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 430 | button.borderedProminent.regular | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 431 | button.borderedProminent.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 432 | button.borderedProminent.regular | ink.width | 146 | 146 | 0 | 0 | dark/flat |
+| 433 | button.borderedProminent.regular | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 434 | button.borderedProminent.regular | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 435 | button.borderedProminent.regular | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 436 | button.borderedProminent.regular | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 437 | button.borderedProminent.regular | body.deltaE | (0, 145, 255) | (0, 145, 255) | 0 | 0 | dark/flat |
+| 438 | button.plain.regular | ink.left | 0 | 0 | 0 | 0 | dark/flat |
+| 439 | button.plain.regular | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 440 | button.plain.regular | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 441 | button.plain.regular | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 442 | button.plain.regular | height | 37 | 37 | 0 | 0 | dark/flat |
+| 443 | button.plain.regular | edge.top.outline | 0 | 0 | 0 | 0 | dark/flat |
+| 444 | button.plain.regular | ink.baseline | 18.5 | 18.5 | 0 | 0 | dark/flat |
+| 445 | button.plain.regular | body.deltaE | (128, 128, 128) | (128, 128, 128) | 0 | 0 | dark/flat |
+| 446 | button.glass.destructive.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 447 | button.glass.disabled.regular | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 448 | button.glass.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 449 | button.glass.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 450 | button.glass.large | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 451 | button.glassProminent.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 452 | button.glassProminent.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 453 | button.glassProminent.large | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 454 | button.bordered.large | ink.left | 0 | 0 | 0 | 0 | dark/flat |
+| 455 | button.bordered.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 456 | button.borderedProminent.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 457 | button.borderedProminent.large | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 458 | button.borderedProminent.large | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 459 | button.borderedProminent.large | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 460 | button.borderedProminent.large | body.deltaE | (0, 145, 255) | (0, 145, 255) | 0 | 0 | dark/flat |
+| 461 | button.plain.large | ink.left | 0 | 0 | 0 | 0 | dark/flat |
+| 462 | button.plain.large | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 463 | button.plain.large | ink.width | 145 | 145 | 0 | 0 | dark/flat |
+| 464 | button.plain.large | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 465 | button.plain.large | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 466 | button.plain.large | width | 145 | 145 | 0 | 0 | dark/flat |
+| 467 | button.plain.large | height | 37 | 37 | 0 | 0 | dark/flat |
+| 468 | button.plain.large | edge.top.outline | 0 | 0 | 0 | 0 | dark/flat |
+| 469 | button.plain.large | ink.baseline | 18.5 | 18.5 | 0 | 0 | dark/flat |
+| 470 | button.plain.large | body.deltaE | (128, 128, 128) | (128, 128, 128) | 0 | 0 | dark/flat |
+| 471 | button.glass.destructive.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 472 | button.glass.disabled.large | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 473 | button.glassProminent.disabled.large | ink.left | 67 | 67 | 0 | 0 | dark/flat |
+| 474 | button.glassProminent.disabled.large | ink.width | 145 | 145 | 0 | 0 | dark/flat |
+| 475 | toggle.switch.off | height | 84 | 84 | 0 | 0 | dark/flat |
+| 476 | toggle.switch.on | width | 189 | 189 | 0 | 0 | dark/flat |
+| 477 | toggle.switch.on | height | 84 | 84 | 0 | 0 | dark/flat |
+| 478 | toggle.switch.disabled | width | 189 | 189 | 0 | 0 | dark/flat |
+| 479 | toggle.switch.disabled | height | 84 | 84 | 0 | 0 | dark/flat |
+| 480 | picker.segmented | height | 84 | 84 | 0 | 0 | dark/flat |
+| 481 | picker.segmented.disabled | height | 84 | 84 | 0 | 0 | dark/flat |
+| 482 | picker.menu | ink.left | 0 | 0 | 0 | 0 | dark/flat |
+| 483 | picker.menu | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 484 | picker.menu | ink.height | 47 | 47 | 0 | 0 | dark/flat |
+| 485 | picker.menu | edge.bottom.outline | 0 | 0 | 0 | 0 | dark/flat |
+| 486 | picker.menu | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 487 | picker.menu | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 488 | picker.menu | height | 47 | 47 | 0 | 0 | dark/flat |
+| 489 | picker.menu | ink.baseline | 23.5 | 23.5 | 0 | 0 | dark/flat |
+| 490 | picker.menu | body.deltaE | (128, 128, 128) | (128, 128, 128) | 0 | 0 | dark/flat |
+| 491 | picker.menu.disabled | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 492 | picker.menu.disabled | edge.bottom.outline | 0 | 0 | 0 | 0 | dark/flat |
+| 493 | picker.menu.disabled | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 494 | picker.menu.disabled | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 495 | picker.menu.disabled | height | 47 | 47 | 0 | 0 | dark/flat |
+| 496 | stepper | width | 279 | 279 | 0 | 0 | dark/flat |
+| 497 | stepper | height | 96 | 96 | 0 | 0 | dark/flat |
+| 498 | button.glass.cjk | ink.height | 46 | 46 | 0 | 0 | dark/flat |
+| 499 | button.glass.cjk | ink.width | 195 | 195 | 0 | 0 | dark/flat |
+| 500 | button.glass.cjk | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 501 | button.glass.cjk | height | 102 | 102 | 0 | 0 | dark/flat |
+| 502 | button.glass.cjk | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 503 | textfield.roundedBorder | ink.left | 23 | 23 | 0 | 0 | dark/flat |
+| 504 | textfield.roundedBorder | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 505 | textfield.roundedBorder | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 506 | textfield.roundedBorder | edge.bottom.outline | 51 | 51 | 0 | 0 | dark/flat |
+| 507 | textfield.roundedBorder | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 508 | textfield.roundedBorder | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 509 | textfield.roundedBorder | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 510 | textfield.roundedBorder | width | 900 | 900 | 0 | 0 | dark/flat |
+| 511 | textfield.roundedBorder | height | 102 | 102 | 0 | 0 | dark/flat |
+| 512 | textfield.roundedBorder | edge.top.outline | 51 | 51 | 0 | 0 | dark/flat |
+| 513 | textfield.roundedBorder | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 514 | textfield.roundedBorder | body.deltaE | (0, 0, 0) | (0, 0, 0) | 0 | 0 | dark/flat |
+| 515 | textfield.roundedBorder.placeholder | ink.left | 26 | 26 | 0 | 0 | dark/flat |
+| 516 | textfield.roundedBorder.placeholder | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 517 | textfield.roundedBorder.placeholder | ink.height | 37 | 37 | 0 | 0 | dark/flat |
+| 518 | textfield.roundedBorder.placeholder | edge.bottom.outline | 51 | 51 | 0 | 0 | dark/flat |
+| 519 | textfield.roundedBorder.placeholder | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 520 | textfield.roundedBorder.placeholder | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 521 | textfield.roundedBorder.placeholder | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 522 | textfield.roundedBorder.placeholder | width | 900 | 900 | 0 | 0 | dark/flat |
+| 523 | textfield.roundedBorder.placeholder | height | 102 | 102 | 0 | 0 | dark/flat |
+| 524 | textfield.roundedBorder.placeholder | edge.top.outline | 51 | 51 | 0 | 0 | dark/flat |
+| 525 | textfield.roundedBorder.placeholder | body.deltaE | (0, 0, 0) | (0, 0, 0) | 0 | 0 | dark/flat |
+| 526 | textfield.cjk | edge.bottom.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 527 | textfield.cjk | ink.height | 46 | 46 | 0 | 0 | dark/flat |
+| 528 | textfield.cjk | ink.width | 249 | 249 | 0 | 0 | dark/flat |
+| 529 | textfield.cjk | edge.bottom.outline | 51 | 51 | 0 | 0 | dark/flat |
+| 530 | textfield.cjk | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 531 | textfield.cjk | edge.top.rim | 0 | 0 | 0 | 0 | dark/flat |
+| 532 | textfield.cjk | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 533 | textfield.cjk | width | 510 | 510 | 0 | 0 | dark/flat |
+| 534 | textfield.cjk | height | 102 | 102 | 0 | 0 | dark/flat |
+| 535 | textfield.cjk | edge.top.outline | 51 | 51 | 0 | 0 | dark/flat |
+| 536 | textfield.cjk | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 537 | textfield.cjk | body.deltaE | (0, 0, 0) | (0, 0, 0) | 0 | 0 | dark/flat |
+| 538 | label.cjk | ink.left | 0 | 0 | 0 | 0 | dark/flat |
+| 539 | label.cjk | ink.height | 51 | 51 | 0 | 0 | dark/flat |
+| 540 | label.cjk | ink.baseline | 25.5 | 25.5 | 0 | 0 | dark/flat |
+| 541 | picker.menu.disabled | ink.left | 1 | 1 | 0 | 0 | dark/picture |
+| 542 | picker.menu.disabled | ink.height | 47 | 47 | 0 | 0 | dark/picture |
+| 543 | picker.menu.disabled | ink.baseline | 23.5 | 23.5 | 0 | 0 | dark/picture |
+| 544 | glass.regular.rect | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 545 | glass.clear.rect | ink.height | 39 | 39 | 0 | 0 | dark/flat |
+| 546 | glass.clear.rect | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 547 | glass.clear.rect | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 548 | glass.clear.rect | width | 484 | 484 | 0 | 0 | dark/flat |
+| 549 | glass.clear.rect | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 550 | glass.clear.rect | body.deltaE | (154, 154, 154) | (154, 154, 154) | 0 | 0 | dark/flat |
+| 551 | glass.regular.capsule | ink.height | 47 | 47 | 0 | 0 | dark/flat |
+| 552 | glass.regular.capsule | ink.width | 181 | 181 | 0 | 0 | dark/flat |
+| 553 | glass.regular.capsule | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
+| 554 | glass.regular.capsule | width | 484 | 484 | 0 | 0 | dark/flat |
+| 555 | glass.regular.capsule | height | 132 | 132 | 0 | 0 | dark/flat |
+| 556 | glass.regular.capsule | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 557 | glass.clear.capsule | ink.height | 47 | 47 | 0 | 0 | dark/flat |
+| 558 | glass.clear.capsule | ink.width | 181 | 181 | 0 | 0 | dark/flat |
+| 559 | glass.clear.capsule | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 560 | glass.clear.capsule | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 561 | glass.clear.capsule | width | 484 | 484 | 0 | 0 | dark/flat |
+| 562 | glass.clear.capsule | height | 132 | 132 | 0 | 0 | dark/flat |
+| 563 | glass.clear.capsule | ink.colour | (255, 255, 255) | (255, 255, 255) | 0 | 0 | dark/flat |
+| 564 | glass.clear.capsule | body.deltaE | (154, 154, 154) | (154, 154, 154) | 0 | 0 | dark/flat |
+| 565 | glass.regular.circle | width | 196 | 196 | 0 | 0 | dark/flat |
+| 566 | glass.regular.circle | height | 192 | 192 | 0 | 0 | dark/flat |
+| 567 | glass.clear.circle | shadow.reach | 0 | 0 | 0 | 0 | dark/flat |
+| 568 | glass.clear.circle | shadow.depth | 0 | 0 | 0 | 0 | dark/flat |
+| 569 | glass.clear.circle | width | 196 | 196 | 0 | 0 | dark/flat |
+| 570 | glass.clear.circle | height | 192 | 192 | 0 | 0 | dark/flat |
+| 571 | form.grouped | width | 1110 | 1110 | 0 | 0 | dark/flat |
+| 572 | glass.clear.rect | bend.bottom.reach | 15.17 | 15.17 | 0 | 0 | dark/picture |
+| 573 | glass.clear.capsule | bend.bottom.reach | 10.17 | 10.17 | 0 | 0 | dark/picture |
+| 574 | glass.clear.capsule | bend.top.reach | 10.17 | 10.17 | 0 | 0 | dark/picture |
 | 575 | toolbar.leading | width | 136 | 136 | 0 | 0 | dark/flat |
 | 576 | toolbar.leading | height | 132 | 132 | 0 | 0 | dark/flat |
 | 577 | toolbar.trailing | shadow.depth | -2 | -2 | 0 | 0 | dark/flat |
 | 578 | toolbar.trailing | height | 132 | 132 | 0 | 0 | dark/flat |
 | 579 | tabbar | width | 1084 | 1084 | 0 | 0 | dark/flat |
 | 580 | tabbar | height | 186 | 186 | 0 | 0 | dark/flat |
-| 581 | sheet | width | 1158 | 1158 | 0 | 0 | dark/flat/sheet |
-| 582 | sheet | height | 1353 | 1353 | 0 | 0 | dark/flat/sheet |
-| 583 | sheet | shadow.reach | 12 | 12 | 0 | 0 | dark/flat/sheet |
-| 584 | alert | width | 960 | 960 | 0 | 0 | dark/flat/alert |
-| 585 | alert | height | 456 | 456 | 0 | 0 | dark/flat/alert |
-| 586 | alert | shadow.reach | 12 | 12 | 0 | 0 | dark/flat/alert |
-| 587 | dialog | width | 720 | 720 | 0 | 0 | dark/flat/dialog |
-| 588 | dialog | shadow.reach | 12 | 12 | 0 | 0 | dark/flat/dialog |
+| 581 | sheet | shadow.reach | 12 | 12 | 0 | 0 | dark/flat/sheet |
+| 582 | sheet | width | 1158 | 1158 | 0 | 0 | dark/flat/sheet |
+| 583 | sheet | height | 1353 | 1353 | 0 | 0 | dark/flat/sheet |
+| 584 | alert | shadow.reach | 12 | 12 | 0 | 0 | dark/flat/alert |
+| 585 | alert | width | 960 | 960 | 0 | 0 | dark/flat/alert |
+| 586 | alert | height | 456 | 456 | 0 | 0 | dark/flat/alert |
+| 587 | dialog | shadow.reach | 12 | 12 | 0 | 0 | dark/flat/dialog |
+| 588 | dialog | width | 720 | 720 | 0 | 0 | dark/flat/dialog |
 | 589 | menu | width | 750 | 750 | 0 | 0 | dark/flat/menu |
 | 590 | menu | height | 753 | 753 | 0 | 0 | dark/flat/menu |
 | 591 | press.button.glass | ink.height | 37 | 37 | 0 | 0 | dark/flat |
@@ -667,11 +667,11 @@ Tolerances: width 3, height 3, radius 3, ink.height 1.5, ink.width 6, ink.left 3
 | textfield.cjk | dark | 510×102 / 510×102 | 13.31 / 13.82 | 46 / 46 | 3.241 / 3.236 | (0, 0, 0) / (0, 0, 0) (0) | (51, 0, 0, 0) / (51, 0, 0, 0) | 0 / 0 | – / – |
 | label.cjk | dark | 412×51 / 412×51 | – / – | 51 / 51 | 1.241 / 1.26 | (128, 128, 128) / (128, 128, 128) (0) | (0, 0, 0, 75) / (0, 0, 0, 92) | 0 / 0 | – / – |
 | glass.regular.rect | dark | 484×320 / 484×300 | 55.86 / 46.94 | 48 / 48 | 3.512 / 3.518 | (119, 119, 119) / (133, 133, 133) (5.4) | (0, 40, 28, 19) / (42, 30, 21, 9) | -5 / -2 | – / – |
-| glass.clear.rect | dark | 484×300 / 481×300 | 47.39 / 46.05 | 39 / 39 | 3.395 / 3.423 | (154, 154, 154) / (154, 154, 154) (0) | (101, 101, 72, 30) / (101, 101, 72, 30) | 0 / 0 | – / – |
+| glass.clear.rect | dark | 484×300 / 484×300 | 47.39 / 46.97 | 39 / 39 | 3.395 / 3.423 | (154, 154, 154) / (154, 154, 154) (0) | (101, 101, 72, 30) / (101, 101, 72, 29) | 0 / 0 | – / – |
 | glass.regular.capsule | dark | 484×132 / 484×132 | 65.35 / 65.03 | 47 / 47 | 3.392 / 3.392 | (133, 133, 133) / (133, 133, 133) (0.08) | (44, 31, 21, 9) / (42, 30, 21, 9) | -2 / -2 | – / – |
-| glass.clear.capsule | dark | 484×132 / 481×132 | 65.37 / 64.81 | 47 / 47 | 3.386 / 3.393 | (154, 154, 154) / (154, 154, 154) (0.02) | (101, 101, 72, 30) / (101, 101, 72, 30) | 0 / 0 | – / – |
+| glass.clear.capsule | dark | 484×132 / 484×132 | 65.37 / 65.05 | 47 / 47 | 3.386 / 3.393 | (154, 154, 154) / (154, 154, 154) (0) | (101, 101, 72, 30) / (101, 101, 72, 29) | 0 / 0 | – / – |
 | glass.regular.circle | dark | 196×192 / 196×192 | 94.6 / 95.05 | – / – | – / – | (134, 134, 134) / (133, 133, 133) (0.19) | (22, 28, 24, 16) / (-15, 11, 13, 8) | -1.7 / -1.6 | – / – |
-| glass.clear.circle | dark | 196×192 / 193×192 | 94.54 / 94.37 | – / – | – / – | (154, 154, 154) / (154, 154, 154) (0.04) | (61, 81, 78, 54) / (36, 74, 69, 51) | 0 / 0 | – / – |
+| glass.clear.circle | dark | 196×192 / 196×192 | 94.54 / 95.12 | – / – | – / – | (154, 154, 154) / (154, 154, 154) (0.01) | (61, 81, 78, 54) / (7, 63, 67, 48) | 0 / 0 | – / – |
 | glass.container.fusion | dark | 406×192 / 400×192 | 94.62 / – | – / 192 | – / 1.929 | (132, 132, 132) / (135, 135, 135) (0.96) | (18, 28, 25, 18) / (11, 22, 19, 13) | -0.9 / 0 | – / – |
 | form.grouped | dark | 1110×552 / 1110×550 | 198.73 / 199.24 | 342 / 341 | 8.228 / 8.255 | (29, 29, 31) / (28, 28, 30) (0.13) | (0, 0, 0, 0) / (0, 0, 0, 0) | 0 / 0 | – / – |
 | toolbar.leading | dark | 136×132 / 136×132 | 64.42 / 65.04 | 60 / 44 | 5.064 / 6.09 | (133, 133, 133) / (133, 133, 133) (0.09) | (22, 28, 24, 14) / (-9, 12, 10, 7) | -1.7 / -1.5 | – / – |
@@ -749,11 +749,11 @@ Tolerances: width 3, height 3, radius 3, ink.height 1.5, ink.width 6, ink.left 3
 | textfield.cjk | light | 510×102 / 510×102 | 13.31 / 13.91 | 46 / 46 | 3.241 / 3.236 | (255, 255, 255) / (255, 255, 255) (0) | (-51, 0, 0, 0) / (-51, 0, 0, 0) | 0 / 0 | – / – |
 | label.cjk | light | 412×51 / 412×51 | – / – | 51 / 51 | 1.243 / 1.264 | (128, 128, 128) / (128, 128, 128) (0) | (0, 0, 0, -75) / (0, 0, 0, -75) | 0 / 0 | – / – |
 | glass.regular.rect | light | 484×304 / 484×304 | 51.17 / 50.09 | 48 / 48 | 3.512 / 3.524 | (198, 198, 198) / (193, 193, 193) (1.25) | (-85, -95, 30, 22) / (-79, -89, 35, 25) | -5 / -2 | – / – |
-| glass.clear.rect | light | 484×300 / 481×300 | 47.39 / 46.05 | 39 / 39 | 3.396 / 3.423 | (154, 154, 154) / (154, 154, 154) (0) | (101, 101, 72, 30) / (101, 101, 72, 30) | 0 / 0 | – / – |
+| glass.clear.rect | light | 484×300 / 484×300 | 47.39 / 46.97 | 39 / 39 | 3.396 / 3.423 | (154, 154, 154) / (154, 154, 154) (0) | (101, 101, 72, 30) / (101, 101, 72, 29) | 0 / 0 | – / – |
 | glass.regular.capsule | light | 484×136 / 484×136 | 68.62 / 68.02 | 47 / 47 | 3.388 / 3.392 | (194, 194, 194) / (193, 193, 193) (0.2) | (-80, -90, 35, 25) / (-79, -89, 35, 25) | -2 / -2 | – / – |
-| glass.clear.capsule | light | 484×132 / 481×132 | 65.37 / 64.81 | 47 / 47 | 3.387 / 3.392 | (154, 154, 154) / (154, 154, 154) (0.02) | (101, 101, 72, 30) / (101, 101, 72, 30) | 0 / 0 | – / – |
+| glass.clear.capsule | light | 484×132 / 484×132 | 65.37 / 65.05 | 47 / 47 | 3.387 / 3.392 | (154, 154, 154) / (154, 154, 154) (0) | (101, 101, 72, 30) / (101, 101, 72, 29) | 0 / 0 | – / – |
 | glass.regular.circle | light | 196×196 / 196×196 | 97.8 / 98.03 | – / – | – / – | (194, 194, 194) / (193, 193, 193) (0.31) | (-77, -87, -38, -13) / (-75, -82, -66, -24) | -1.6 / -1.5 | – / – |
-| glass.clear.circle | light | 196×192 / 193×192 | 94.54 / 94.37 | – / – | – / – | (154, 154, 154) / (154, 154, 154) (0.04) | (61, 81, 78, 54) / (36, 74, 69, 51) | 0 / 0 | – / – |
+| glass.clear.circle | light | 196×192 / 196×192 | 94.54 / 95.12 | – / – | – / – | (154, 154, 154) / (154, 154, 154) (0.01) | (61, 81, 78, 54) / (7, 63, 67, 48) | 0 / 0 | – / – |
 | glass.container.fusion | light | 406×196 / 402×192 | 97.81 / 94.64 | 132 / – | 2.068 / – | (194, 194, 194) / (193, 193, 193) (0.23) | (-75, -86, -49, -18) / (-14, 11, 13, 9) | -0.9 / 0 | – / – |
 | form.grouped | light | 1110×552 / 1110×549 | 198.74 / 197.97 | 342 / 341 | 6.687 / 6.678 | (254, 254, 254) / (255, 255, 255) (0.06) | (0, 0, 0, 0) / (0, 0, 0, 0) | 0 / 0 | – / – |
 | toolbar.leading | light | 136×136 / 136×136 | 67.65 / 68.03 | 60 / 46 | 4.889 / 6.083 | (193, 193, 193) / (193, 193, 193) (0.04) | (-77, -86, -37, -12) / (-76, -84, -60, -22) | -1.6 / -1.4 | – / – |
@@ -903,26 +903,26 @@ Per side, native / web: `hi` the outer 2pt's brightest lift over the face, `line
 | glass.regular.rect | dark | bottom | 40.6 / 41 | 10.5 / 26 | 0.2 / 0 | 0.2 / 0 | -0 / 0 | -8@1.67 r12 / -2@3 r3 | -9 / 5 |
 | glass.regular.rect | dark | left | 0 / 0 | -85 / -77 | 0 / 0 | 0 / 0 | – / – | -4@2 r7.33 / 0@12 r0 | -10 / 5 |
 | glass.regular.rect | dark | right | 0 / 0 | -85 / -77 | 0 / 0 | 0 / 0 | – / – | -4@2 r7.33 / 0@12 r0 | -10 / 5 |
-| glass.clear.rect | dark | top | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.rect | dark | bottom | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.rect | dark | left | 0 / 0 | -76 / -73 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.rect | dark | right | 0 / 0 | -76 / -73 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | dark | top | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | dark | bottom | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | dark | left | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | dark | right | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
 | glass.regular.capsule | dark | top | 42 / 40.7 | 26 / 26 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 4 / 5 |
 | glass.regular.capsule | dark | bottom | 40 / 41 | 25 / 26 | 0 / 0 | 0 / 0 | 0 / 0 | -2@2.33 r2.33 / -2@3 r3 | 6 / 5 |
 | glass.regular.capsule | dark | left | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 4.6 / 5 |
 | glass.regular.capsule | dark | right | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 4.6 / 5 |
-| glass.clear.capsule | dark | top | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.capsule | dark | bottom | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.capsule | dark | left | 0 / 0 | -76 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.capsule | dark | right | 0 / 0 | -76 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | dark | top | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | dark | bottom | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | dark | left | 0 / 0 | -76 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | dark | right | 0 / 0 | -76 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
 | glass.regular.circle | dark | top | 41 / 40.7 | 26 / 26 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 4 / 5 |
 | glass.regular.circle | dark | bottom | 39 / 41 | 25 / 26 | 0 / 0 | 0 / 0 | 0 / 0 | -2@2.33 r2.33 / -2@2 r2 | 6 / 5 |
 | glass.regular.circle | dark | left | 0 / 0 | -77 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 4.9 / 5 |
 | glass.regular.circle | dark | right | 0 / 0 | -77 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 4.9 / 5 |
-| glass.clear.circle | dark | top | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.circle | dark | bottom | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.circle | dark | left | 0 / 0 | -77 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.circle | dark | right | 0 / 0 | -77 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | dark | top | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | dark | bottom | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | dark | left | 0 / 0 | -77 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | dark | right | 0 / 0 | -77 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
 | form.grouped | dark | top | 0 / 0 | -99.9 / -99.9 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | -99.9 / -99.9 |
 | form.grouped | dark | bottom | 0 / 0 | -99.9 / -99.9 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | -99.9 / -99.9 |
 | form.grouped | dark | left | 0 / 0 | -99.9 / -99.9 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | -99.9 / -99.9 |
@@ -1122,26 +1122,26 @@ Per side, native / web: `hi` the outer 2pt's brightest lift over the face, `line
 | glass.regular.rect | light | bottom | 28.4 / 32.3 | -29 / -25 | 0 / 0 | 0 / 0 | 0 / 0 | -5@3.67 r12 / -2@2.33 r2.33 | 70 / 65 |
 | glass.regular.rect | light | left | 0 / 0 | -79 / -77 | 0 / 0 | 0 / 0 | – / – | -3@2 r5.67 / 0@12 r0 | 68.7 / 65 |
 | glass.regular.rect | light | right | 0 / 0 | -79 / -77 | 0 / 0 | 0 / 0 | – / – | -3@2 r5.67 / 0@12 r0 | 68.7 / 65 |
-| glass.clear.rect | light | top | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.rect | light | bottom | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.rect | light | left | 0 / 0 | -76 / -73 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.rect | light | right | 0 / 0 | -76 / -73 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | light | top | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | light | bottom | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | light | left | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.rect | light | right | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
 | glass.regular.capsule | light | top | 33.2 / 32.3 | -24 / -24 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 64 / 65 |
 | glass.regular.capsule | light | bottom | 30.3 / 32.3 | -25 / -25 | 0 / 0 | 0 / 0 | 0 / 0 | -2@1.67 r1.67 / -2@2.33 r2.33 | 67 / 65 |
 | glass.regular.capsule | light | left | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 64.8 / 65 |
 | glass.regular.capsule | light | right | 0 / 0 | -76 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 64.8 / 65 |
-| glass.clear.capsule | light | top | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.capsule | light | bottom | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.capsule | light | left | 0 / 0 | -76 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.capsule | light | right | 0 / 0 | -76 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | light | top | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | light | bottom | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | light | left | 0 / 0 | -76 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.capsule | light | right | 0 / 0 | -76 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
 | glass.regular.circle | light | top | 31.2 / 32.3 | -23 / -24 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 64 / 65 |
 | glass.regular.circle | light | bottom | 29.3 / 32.3 | -25 / -25 | 0 / 0 | 0 / 0 | 0 / 0 | -2@1.67 r1.67 / -2@1.33 r1.33 | 67 / 65 |
 | glass.regular.circle | light | left | 0 / 0 | -77 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 65.4 / 65 |
 | glass.regular.circle | light | right | 0 / 0 | -77 / -76 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 65.4 / 65 |
-| glass.clear.circle | light | top | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.circle | light | bottom | 94 / 93.7 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.circle | light | left | 0 / 0 | -77 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
-| glass.clear.circle | light | right | 0 / 0 | -77 / -71 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | light | top | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | light | bottom | 94 / 93.3 | 98 / 98 | 0 / 0 | 0 / 0 | 0 / 0 | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | light | left | 0 / 0 | -77 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
+| glass.clear.circle | light | right | 0 / 0 | -77 / -75 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 26 / 26 |
 | glass.container.fusion | light | left | 0 / 0 | -76 / 65 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 65.4 / 65 |
 | glass.container.fusion | light | right | 0 / 0 | -76 / 65 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 65.4 / 65 |
 | form.grouped | light | top | 0 / 0 | 127 / 127 | 0 / 0 | 0 / 0 | – / – | 0@12 r0 / 0@12 r0 | 127 / 127 |
@@ -1226,9 +1226,9 @@ Per glass shape, native / web: `sharp` the face's detail over the backdrop's (1 
 
 | slot | theme | sharp N / W | top pull N / W | top reach N / W | bottom pull N / W | bottom reach N / W |
 |---|---|---|---|---|---|---|
-| glass.clear.rect | dark | 0.368 / 0.352 | 24.04 / 24.17 | 15.17 / 15.5 | 24.02 / 24.07 | 15.17 / 15.17 |
-| glass.clear.capsule | dark | 0.29 / 0.273 | 9.64 / 9.54 | 10.17 / 10.83 | 9.67 / 9.59 | 10.17 / 10.83 |
-| glass.clear.circle | dark | 0.255 / 0.273 | – / – | – / – | – / – | – / – |
-| glass.clear.rect | light | 0.367 / 0.351 | 24.04 / 24.17 | 15.17 / 15.5 | 24.02 / 24.07 | 15.17 / 15.17 |
-| glass.clear.capsule | light | 0.291 / 0.272 | 9.64 / 9.54 | 10.17 / 10.83 | 9.67 / 9.59 | 10.17 / 10.83 |
-| glass.clear.circle | light | 0.255 / 0.273 | – / – | – / – | – / – | – / – |
+| glass.clear.rect | dark | 0.368 / 0.361 | 24.04 / 24.22 | 15.17 / 14.83 | 24.02 / 24.19 | 15.17 / 15.17 |
+| glass.clear.capsule | dark | 0.29 / 0.295 | 9.64 / 9.62 | 10.17 / 10.17 | 9.67 / 9.69 | 10.17 / 10.17 |
+| glass.clear.circle | dark | 0.255 / 0.274 | – / – | – / – | – / – | – / – |
+| glass.clear.rect | light | 0.367 / 0.359 | 24.04 / 24.22 | 15.17 / 14.83 | 24.02 / 24.19 | 15.17 / 15.17 |
+| glass.clear.capsule | light | 0.291 / 0.295 | 9.64 / 9.62 | 10.17 / 10.17 | 9.67 / 9.69 | 10.17 / 10.17 |
+| glass.clear.circle | light | 0.255 / 0.274 | – / – | – / – | – / – | – / – |

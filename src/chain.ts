@@ -12,6 +12,24 @@ const lawTable = (rim: LawRim, light: number) =>
     .map((value) => value.toFixed(4))
     .join(' ')
 
+// A rim of light's gain by what the tone gives a channel (Rim.glow), at every level: as a share
+// of the most a channel gains, which `glowMost` is (`glowLevels` times it, in levels). A plain
+// number is the earlier law, glow·g·C·(255 − C)/255, most at the middle.
+type Glow = NonNullable<Extract<NonNullable<Material['rim']>, { mode: 'table' }>['glow']>
+const glowGain = (glow: Glow, level: number) =>
+  typeof glow === 'number'
+    ? (level * (255 - level)) / 255
+    : Math.max(0, Math.min(1 + level / glow.rise, (255 - level) / glow.room))
+const glowLevels = (glow: Glow) => (typeof glow === 'number' ? glow : glow.levels)
+const glowMost = (glow: Glow) =>
+  Math.max(...Array.from({ length: 256 }, (_, level) => glowGain(glow, level)))
+const glowTable = (glow: Glow) => {
+  const most = glowMost(glow)
+  return Array.from({ length: 256 }, (_, level) =>
+    most > 0 ? +(glowGain(glow, level) / most).toFixed(4) : 0,
+  )
+}
+
 let sequence = 0
 
 /**
@@ -68,12 +86,37 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
    * picture (the face reaches a point into the band, where nothing bends yet), so that no rounding
    * of their edges leaves a gap, and a backdrop that is partly clear is not laid over itself bent.
    */
-  const face = primitive('feOffset', { in: 'SourceGraphic', result: 'face' }),
+  /*
+   * A backdrop kept partly sharp (Material.sharp): blurred here and laid with its share of the
+   * backdrop as it is, both as covered as they are (a backdrop partly clear keeps the shares it
+   * is given; where the blur thins past the glass's edge `whole` below makes the colour whole).
+   * The bend and the tone then read that.
+   */
+  const mixed = material.sharp !== undefined && typeof material.blur === 'number',
+    source = mixed ? 'backdrop' : 'SourceGraphic'
+  const soften = mixed
+    ? [
+        primitive('feGaussianBlur', {
+          in: 'SourceGraphic',
+          stdDeviation: String(material.blur),
+          result: 'blurred',
+        }),
+        primitive('feComposite', {
+          in: 'blurred',
+          in2: 'SourceGraphic',
+          operator: 'arithmetic',
+          k2: String(1 - material.sharp!),
+          k3: String(material.sharp),
+          result: 'backdrop',
+        }),
+      ]
+    : []
+  const face = primitive('feOffset', { in: source, result: 'face' }),
     strips: SVGElement[][] = []
   const displace = (map: string, result: string, span: (lens: Lens) => number) => {
     const sides = [0, 1, 2, 3].map((side) =>
       primitive('feDisplacementMap', {
-        in: 'SourceGraphic',
+        in: source,
         in2: map,
         xChannelSelector: 'R',
         yChannelSelector: 'G',
@@ -132,10 +175,10 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     stdDeviation: smoothing(),
     result: 'soft',
   })
-  const cover = primitive('feComponentTransfer', { in: 'SourceGraphic', result: 'cover' })
+  const cover = primitive('feComponentTransfer', { in: source, result: 'cover' })
   cover.append(primitive('feFuncA', { type: 'discrete', tableValues: '0 1 1 1 1 1 1 1' }))
   const whole = primitive('feColorMatrix', {
-    in: bending ? 'soft' : 'SourceGraphic',
+    in: bending ? 'soft' : source,
     type: 'matrix',
     values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1',
     result: 'bent',
@@ -198,8 +241,8 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
           ...(rim.glow !== undefined
             ? [
                 // A rim of light: the map's blue its strength g above its rest, and the light
-                // g·toned·(1 − toned), each step whole (alpha 1), weighed by `glow` and added
-                // with the levels below in one step.
+                // g·gain(toned), each step whole (alpha 1), weighed by the most a channel gains
+                // and added with the levels below in one step.
                 primitive('feColorMatrix', {
                   in: 'bevel',
                   type: 'matrix',
@@ -217,21 +260,18 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
                   operator: 'over',
                   result: 'solid',
                 }),
+                // What a channel at C gains at full strength, as a share of the most it can.
                 (() => {
-                  const rest = primitive('feComponentTransfer', { in: 'solid', result: 'rest' })
+                  const room = primitive('feComponentTransfer', { in: 'solid', result: 'room' })
                   for (const channel of ['R', 'G', 'B'])
-                    rest.append(
-                      primitive(`feFunc${channel}`, { type: 'table', tableValues: '1 0' }),
+                    room.append(
+                      primitive(`feFunc${channel}`, {
+                        type: 'table',
+                        tableValues: glowTable(rim.glow).join(' '),
+                      }),
                     )
-                  return rest
+                  return room
                 })(),
-                primitive('feComposite', {
-                  in: 'solid',
-                  in2: 'rest',
-                  operator: 'arithmetic',
-                  k1: '1',
-                  result: 'room',
-                }),
                 primitive('feComposite', {
                   in: 'kept',
                   in2: 'room',
@@ -297,7 +337,7 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
                   in2: 'glow',
                   operator: 'arithmetic',
                   k2: '2',
-                  k3: String(rim.glow),
+                  k3: String((glowLevels(rim.glow) / 255) * glowMost(rim.glow)),
                   k4: String(-128 / 255),
                   result: 'added',
                 }),
@@ -343,6 +383,7 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
     result: 'lit',
   })
   filter.append(
+    ...soften,
     ...(mapped ? merges.map((merge) => merge.node) : []),
     ...(bending ? [...passes, smooth] : []),
     whole,

@@ -266,46 +266,76 @@ const platterTone = {
 }
 
 /*
- * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B's own 3x pixels (iOS
- * 27.2, scripts/native-ab) over grey 128 and the picture, the same in either theme. Its face:
- * 31.9 + 0.955·Y with the colour 1.05 of the backdrop's (154 over grey 128; within a level over
- * the picture). Along its top and bottom a rim of light a device pixel at a time: over grey 128
- * +101, +101, +72, +30, +24, +20 and on down to nothing 22 pixels in; over the picture's cream it
- * reaches white, each channel gaining 1.68·g·C·(255 − C)/255
- * (a table's `glow`: a lift by the room above the luminance leaves blue short there, and white
- * laid over it washes the colour out). It fades round a corner as an app's button's does. Down a
- * side no light: a dark line 1.5 pixels wide across the edge, the glass's outermost pixel 102
- * levels under its face (52 of 154) and the half pixel outside it at 0.3 (90 of 128). No shadow.
+ * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off iOS 27.2's own 3x pixels (the native
+ * A/B's harness, scripts/native-ab) over flat greys and colours, fringes and the picture, the same
+ * in either theme. Its face: 31.9 + 0.955·Y with the colour 1.05 of the backdrop's (154 over grey
+ * 128; within a level over the picture).
  *
- * What lies behind it, it bends as a lens and all but leaves sharp (clear.ts, `clearBend`), blurred
- * 1.05pt: the face's detail over the picture, least squares against the backdrop blurred, lies
- * between 1 and 1.25pt (3.0 and 3.75 device pixels), and the half point's smoothing after the bend
- * (chain.ts) adds to this one's.
+ * Its rim of light, a device pixel at a time: each channel gains
+ * 84.4·g·min(1 + C/185, (255 − C)/50) levels (a table's `glow`; C the face's own), g by depth and
+ * by the angle round the edge (`clearGlow`: 1 on the outermost pixel of the top and bottom, 0.7,
+ * 0.47, 0.19 and on down to nothing 22 pixels in; nothing down a side). Over grey 128 the top
+ * reads 255, 255, 226, 184, 178 as native's does; over a cream (250, 200, 120) and a blue
+ * (50, 90, 220) each channel lies within 6 levels of native's.
+ *
+ * Down a side, a dark line outside the glass and none within: two device pixels at 0.70 and 0.41
+ * of what lies behind them. No shadow.
+ *
+ * What lies behind it, it bends as a lens (clear.ts, `clearBend`) and shows soft with the fine
+ * detail kept: at the middle of a pane 200pt across native keeps 0.89, 0.74, 0.55, 0.37, 0.15 and
+ * 0.07 of a fringe 72, 36, 24, 18, 12 and 6 device pixels long, more of the short ones than any
+ * one blur that keeps as much of the long. It is softer the deeper in: of the 36-pixel fringe it
+ * keeps 0.80 from 4pt in, falling evenly to 0.735 half the short side in. This glass is one blur
+ * throughout, the edge's (most clear glass is a control, all edge): 1.29pt under 0.12 of the
+ * backdrop left sharp (`sharp`) keeps 0.91, 0.79, 0.65, 0.46, 0.19 and 0.06, and 0.79 by the edge.
+ * (A browser's blur comes in steps: the next, 1.33pt and up, keeps 0.75 of the 36-pixel fringe
+ * and fits the middle instead.)
  */
-const clearCrest = [1, 0.85, 0.6, 0.38, 0.22, 0.06, 0]
+// g a device pixel at a time (1/3 pt, the outermost first), every 10° from the vertical to a side.
 const clearGlow = [
-  1, 1, 0.7, 0.293, 0.234, 0.195, 0.166, 0.137, 0.117, 0.098, 0.088, 0.068, 0.059, 0.049, 0.049,
-  0.039, 0.029, 0.029, 0.02, 0.02, 0.01, 0.01,
+  [
+    1, 0.704, 0.471, 0.192, 0.155, 0.128, 0.11, 0.091, 0.078, 0.069, 0.059, 0.05, 0.041, 0.037,
+    0.032, 0.028, 0.023, 0.018, 0.013, 0.009, 0.009, 0.009,
+  ],
+  [
+    0.898, 0.632, 0.41, 0.167, 0.139, 0.117, 0.099, 0.081, 0.07, 0.059, 0.05, 0.046, 0.041, 0.032,
+    0.028, 0.023, 0.019, 0.018, 0.014, 0.01, 0.009, 0.006,
+  ],
+  [
+    0.713, 0.501, 0.291, 0.119, 0.095, 0.081, 0.071, 0.062, 0.056, 0.049, 0.041, 0.039, 0.032,
+    0.028, 0.024, 0.02, 0.018, 0.015, 0.011, 0.009, 0.009, 0.006,
+  ],
+  [
+    0.555, 0.391, 0.227, 0.086, 0.055, 0.05, 0.046, 0.04, 0.037, 0.032, 0.029, 0.025, 0.023, 0.021,
+    0.018, 0.017, 0.013, 0.01, 0.009, 0.009, 0.008, 0.002,
+  ],
+  [
+    0.43, 0.303, 0.169, 0.045, 0.027, 0.023, 0.023, 0.021, 0.018, 0.018, 0.018, 0.014, 0.013, 0.009,
+    0.009, 0.009, 0.009, 0.009, 0.008, 0.002, 0, 0,
+  ],
+  [
+    0.327, 0.23, 0.122, 0.021, 0.009, 0.009, 0.009, 0.009, 0.009, 0.006, 0.004, 0.004, 0.002, 0, 0,
+    0, 0, 0, 0, 0, 0, 0,
+  ],
+  [0.236, 0.166, 0.083, 0.013, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0.147, 0.104, 0.047, 0.002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0.047, 0.033, 0.018, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 ]
-const clearTable: RimTable = (() => {
-  const top = ring(
-    clearGlow.map((share) => [share, 0] as const),
+const clearTable: RimTable = {
+  depths: [
     1 / 3,
-  )
-  return {
-    ...top,
-    rows: top.rows.map((row, k) =>
-      row.map(
-        ([glow], n) =>
-          [
-            glow * clearCrest[k]!,
-            n ? 0 : -102 * Math.sin((15 * k * Math.PI) / 180) ** 1.5,
-          ] as const,
-      ),
-    ),
-  }
-})()
-const clearRim: Rim = { mode: 'table', table: clearTable, width: 'pixel', glow: 1.68 }
+    ...clearGlow[0]!.slice(1).flatMap((_, k) => [...(k ? [] : [1 / 3]), (k + 1.5) / 3]),
+  ],
+  fade: clearGlow[0]!.length / 3,
+  rows: clearGlow.map((row) => [row[0]!, row[1]!, ...row.slice(1)].map((g) => [g, 0] as const)),
+}
+const clearRim: Rim = {
+  mode: 'table',
+  table: clearTable,
+  width: 'pixel',
+  glow: { levels: 84.4, rise: 185, room: 50 },
+}
 
 /** The iOS materials (`ios.*`), and the scrims laid under a modal. */
 export const ios = {
@@ -318,11 +348,12 @@ export const ios = {
     rim: lift(0.48 * 0.4, 45, diagonal, platter),
   },
   'ios.clear': {
-    blur: 1.05,
+    blur: 1.29,
+    sharp: 0.12,
     bend: clearBend,
     tone: tone(31.9, 0.955, 1.05),
     rim: clearRim,
-    outside: { lines: lines(1 / 3, 0, 0.3) },
+    outside: { lines: [...lines(2 / 3, 0, 0.3), ...lines(1 / 3, 0, 0.414)] },
   },
   'ios.pill': {
     blur: 2.67,

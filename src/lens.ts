@@ -239,7 +239,11 @@ export function lens(
       : (rim as { radial: readonly (readonly [number, number])[] }).radial.at(-1)![0]
   const depth = Math.max(reach + 2, rimReach + 1 / scale)
   // The rounder shape whose normal the bend follows near a corner.
-  const turned = Math.min(radius * (bend?.turn ?? 1), width / 2, height / 2),
+  const turned = Math.min(
+      radius * (bend?.corner?.extent ?? bend?.turn ?? 1),
+      width / 2,
+      height / 2,
+    ),
     border = Math.ceil(Math.max(turned + 2, depth)),
     tile = 2 * border + 1
   const whole = magnification !== undefined,
@@ -250,7 +254,7 @@ export function lens(
   // A tile serves glass of any length along it, cut the same way (a glass as long as its tile is
   // one piece); a bend toward the middle, the colours' too, also needs its short side.
   const laws = [bend?.profile, material.dispersion?.red, material.dispersion?.blue],
-    sized = laws.some((law) => law?.law === 'middle') ? `/${half}` : ''
+    sized = laws.some((law) => law?.law === 'middle' || law?.law === 'sized') ? `/${half}` : ''
   const key = `${w}/${h}/${across}/${down}/${radius}/${scale}/${space}/${look}/${!!rim}/${widths?.band}/${widths?.tail}${sized}/${materialKey(material)}`
   const cached = lenses.get(key)
   if (cached) {
@@ -273,6 +277,34 @@ export function lens(
     }
     return qx > qy ? ([Math.sign(x), 0] as const) : ([0, Math.sign(y)] as const)
   }
+  /*
+   * Where the bend reads its depth and its direction: the shape's own depth along the rounder
+   * shape's normal (`turn`), or a squarer corner's depth (`corner`), R′ − ‖q‖ in the n-norm, along
+   * the normal of the round corner as large.
+   */
+  const squarer = bend?.corner,
+    norm =
+      squarer && radius > 0 && squarer.extent > 1
+        ? 2 +
+          (squarer.power - 2) *
+            Math.max(0, Math.min(1, (turned / radius - 1) / (squarer.extent - 1)))
+        : 2
+  const inward = (x: number, y: number, distance: number) => {
+    const [nx, ny] = normal(x, y, turned)
+    if (!squarer) return [-distance, nx, ny] as const
+    const qx = Math.abs(x) - hx + turned,
+      qy = Math.abs(y) - hy + turned
+    // The larger of the two taken out before the power, which may be past what a number holds.
+    const most = Math.max(qx, qy)
+    return [
+      turned -
+        (qx > 0 && qy > 0
+          ? most * ((qx / most) ** norm + (qy / most) ** norm) ** (1 / norm)
+          : most),
+      nx,
+      ny,
+    ] as const
+  }
   // How far past the shape a scaled face reaches (red's and blue's bends with it), and a point
   // more for the half pixel of smoothing after the bend: the margin its maps are painted with.
   // A bend given as points may peak between two of the grid's own, so its margin is the most its
@@ -281,17 +313,17 @@ export function lens(
     material.bend?.profile,
     material.dispersion?.red,
     material.dispersion?.blue,
-  ].some((law) => law?.law === 'points')
+  ].some((law) => law?.law === 'points' || law?.law === 'sized')
   let beyond = -Infinity
   if (whole)
     for (let y = 0; y <= hy; y += 1 / scale)
       for (let x = 0; x <= hx; x += 1 / scale) {
         const distance = roundedDistance(x, y, hx, hy, radius)
         if (distance > 0) continue
-        const bent = shape ? shape.bend(-distance, radius, half) : 0,
-          [nx, ny] = normal(x, y, turned)
+        const [deep, nx, ny] = inward(x, y, distance),
+          bent = shape ? shape.bend(deep, radius, half) : 0
         for (const extra of [undefined, ...(parted ? [parted.red, parted.blue] : [])]) {
-          const along = extra ? bent + extra.bend(-distance, radius, half) : bent
+          const along = extra ? bent + extra.bend(deep, radius, half) : bent
           beyond = Math.max(
             beyond,
             Math.abs(x / magnification - along * nx) - hx,
@@ -354,9 +386,11 @@ export function lens(
       const x = (i + 0.5) / scale - pad - hx,
         y = (j + 0.5) / scale - pad - hy,
         distance = roundedDistance(x, y, hx, hy, radius)
-      if (whole ? distance > 2 : distance > 1 / scale || -distance > depth) continue
-      const bent = shape ? shape.bend(-distance, radius, half) : 0,
-        [nx, ny] = normal(x, y, turned)
+      if (whole ? distance > 2 : distance > 1 / scale) continue
+      const [deep, nx, ny] = inward(x, y, distance)
+      // Past the band by the shape's own depth and by the bend's: the face.
+      if (!whole && -distance > depth && deep > depth) continue
+      const bent = shape ? shape.bend(deep, radius, half) : 0
       const [rx, ry] = normal(x, y, radius),
         coverage = Math.max(0, Math.min(1, 0.5 - distance * scale))
       const right = image.width - i - 1,
@@ -365,7 +399,7 @@ export function lens(
       // Each map's bend. Mirror its direction into the other quadrants, retaining each pixel's
       // own dither so the maps remain the same down to their individual bytes.
       for (const { image: target, span, extra } of maps) {
-        const along = extra ? bent + extra.bend(-distance, radius, half) : bent
+        const along = extra ? bent + extra.bend(deep, radius, half) : bent
         let dx: number, dy: number
         if (whole) {
           dx = (x - (x / magnification - along * nx)) / span
@@ -414,7 +448,15 @@ export function lens(
     ...(red && blue && { red, blue }),
     // Only pixels no deeper than `depth` are painted: along a side that deep, and within a corner's
     // square, which reaches the corner's radius in.
-    band: whole ? Infinity : Math.max(depth, radius),
+    // A squarer corner's depth runs short of the sides' along its diagonal, where what is no
+    // deeper than `depth` lies this far from them.
+    band: whole
+      ? Infinity
+      : Math.max(
+          depth,
+          radius,
+          squarer ? turned - Math.max(0, turned - depth) / 2 ** (1 / norm) : 0,
+        ),
     pad,
     decoded: decodedAll(
       [main!, red, blue].flatMap((map) => (map?.pieces ?? []).map((piece) => piece.href)),
