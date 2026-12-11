@@ -122,8 +122,7 @@ export interface Bend {
    * large, R′ − (qx^n + qy^n)^(1/n) in the `power` norm: deeper into a corner the depth grows
    * slower than off the round one. Where the short side leaves the corner less room than
    * `extent`, n falls toward 2 with it (a capsule's end and a circle are round). In place of
-   * `turn` on a glass alone; glass fused with others (fuse.ts) follows `turn`, so a group's
-   * member differs from the same glass alone in its corners.
+   * `turn`, on a glass alone and on each member of fused glass (fuse.ts), blended where they join.
    */
   corner?: { extent: number; power: number }
   /**
@@ -353,6 +352,14 @@ export interface Material {
    * and must be a number: with a blur by the glass's size, `sharp` does nothing.
    */
   sharp?: number
+  /**
+   * With `sharp`: softer the deeper in (Clear glass's, as iOS draws it). `blur` is then the edge's
+   * and this the blur σ (pt) mixed into it by depth, evenly from none at the edge to `share` of the
+   * whole (1 unless given) half the glass's short side in and beyond. A browser's blur comes in
+   * steps, and a share of the next step stands for a blur between two. A group's glass and one with
+   * a scaled face (`magnification`) keep the edge's blur throughout.
+   */
+  deep?: { blur: number; share?: number }
   bend?: Bend
   tone?: Themed<Tone>
   rim?: Rim

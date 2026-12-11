@@ -268,8 +268,9 @@ const platterTone = {
 /*
  * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off iOS 27.2's own 3x pixels (the native
  * A/B's harness, scripts/native-ab) over flat greys and colours, fringes and the picture, the same
- * in either theme. Its face: 31.9 + 0.955·Y with the colour 1.05 of the backdrop's (154 over grey
- * 128; within a level over the picture).
+ * in either theme. Its face: 32.1 + 0.956·Y with the colour 1.05 of the backdrop's: over greys 0,
+ * 48, 128 and 208 it reads 32, 78, 154 and 231, as native's does (within a level over the
+ * picture).
  *
  * Its rim of light, a device pixel at a time: each channel gains
  * 84.4·g·min(1 + C/185, (255 − C)/50) levels (a table's `glow`; C the face's own), g by depth and
@@ -284,12 +285,15 @@ const platterTone = {
  * What lies behind it, it bends as a lens (clear.ts, `clearBend`) and shows soft with the fine
  * detail kept: at the middle of a pane 200pt across native keeps 0.89, 0.74, 0.55, 0.37, 0.15 and
  * 0.07 of a fringe 72, 36, 24, 18, 12 and 6 device pixels long, more of the short ones than any
- * one blur that keeps as much of the long. It is softer the deeper in: of the 36-pixel fringe it
- * keeps 0.80 from 4pt in, falling evenly to 0.735 half the short side in. This glass is one blur
- * throughout, the edge's (most clear glass is a control, all edge): 1.29pt under 0.12 of the
- * backdrop left sharp (`sharp`) keeps 0.91, 0.79, 0.65, 0.46, 0.19 and 0.06, and 0.79 by the edge.
- * (A browser's blur comes in steps: the next, 1.33pt and up, keeps 0.75 of the 36-pixel fringe
- * and fits the middle instead.)
+ * one blur that keeps as much of the long (`sharp`: 0.13 of the backdrop left as it is). And it is
+ * softer the deeper in: of the 36-pixel fringe it keeps 0.80 by the edge, falling evenly to 0.735
+ * half the short side in, whatever the glass's size (`deep`). A browser's blur comes in steps of
+ * a device pixel of its box, so the two ends are a step each side of what is wanted, 1.1pt and
+ * 1.6pt, and 0.78 of the deeper one stands for the middle's: this keeps 0.80 falling to 0.74, and
+ * in the middle 0.90, 0.75, 0.55, 0.37, 0.16 and 0.05. Over six shapes the kept share lies within
+ * 0.007 of native's on average (0.017 for 19 pixels in 20; one blur throughout, 0.028 and 0.056).
+ * The two are mixed before the bend, as native's are: its band shows what it shows as soft as
+ * where that lies.
  */
 // g a device pixel at a time (1/3 pt, the outermost first), every 10° from the vertical to a side.
 const clearGlow = [
@@ -348,10 +352,11 @@ export const ios = {
     rim: lift(0.48 * 0.4, 45, diagonal, platter),
   },
   'ios.clear': {
-    blur: 1.29,
-    sharp: 0.12,
+    blur: 1.1,
+    deep: { blur: 1.6, share: 0.78 },
+    sharp: 0.13,
     bend: clearBend,
-    tone: tone(31.9, 0.955, 1.05),
+    tone: tone(32.1, 0.956, 1.05),
     rim: clearRim,
     outside: { lines: [...lines(2 / 3, 0, 0.3), ...lines(1 / 3, 0, 0.414)] },
   },

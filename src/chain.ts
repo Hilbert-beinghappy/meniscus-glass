@@ -30,6 +30,32 @@ const glowTable = (glow: Glow) => {
   )
 }
 
+// How far in a pixel lies, as a share of half the glass's short side (0 at the edge, 1 in the
+// middle), by what the glass's shape reads there blurred two fifths of that half: across a strip,
+// ½·(erf(2.5t/√2) + erf(2.5(2 − t)/√2)) at t, read back here at each of 256 levels.
+const erf = (x: number) => {
+  const t = 1 / (1 + 0.3275911 * Math.abs(x)),
+    y =
+      1 -
+      ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
+        t *
+        Math.exp(-x * x)
+  return x < 0 ? -y : y
+}
+const depthShare = (() => {
+  const read = (t: number) => (erf((2.5 * t) / Math.SQRT2) + erf((2.5 * (2 - t)) / Math.SQRT2)) / 2
+  return Array.from({ length: 256 }, (_, level) => {
+    let low = 0,
+      high = 1
+    for (let step = 0; step < 24; step++) {
+      const middle = (low + high) / 2
+      if (read(middle) < level / 255) low = middle
+      else high = middle
+    }
+    return +((low + high) / 2).toFixed(4)
+  })
+})()
+
 let sequence = 0
 
 /**
@@ -94,13 +120,66 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
    */
   const mixed = material.sharp !== undefined && typeof material.blur === 'number',
     source = mixed ? 'backdrop' : 'SourceGraphic'
+  // Softer the deeper in (Material.deep): the glass's box, flooded half a point within the filter's
+  // own (a backdrop's edge is held past it, and would blur to nothing less) and blurred two fifths of
+  // half its short side (both laid with the glass: `layout`), rises from a half at its edge to
+  // whole in its middle, and `depthShare` reads how far in that is, as a share of half the short
+  // side; the deeper blur is kept in that share (of `share`) and the edge's in the rest.
+  // Not a group's glass (its box is not its members' shapes) nor a scaled face's (its filter's
+  // box reaches past the glass): theirs keep the edge's blur throughout.
+  const deep =
+      mixed && !shaped && material.bend?.magnification === undefined ? material.deep : undefined,
+    box = primitive('feFlood', { 'flood-color': '#000', result: 'box' }),
+    field =
+      deep === undefined
+        ? undefined
+        : primitive('feGaussianBlur', { in: 'box', stdDeviation: '0', result: 'field' })
+  const share = primitive('feComponentTransfer', { in: 'field', result: 'share' })
+  share.append(
+    primitive('feFuncA', {
+      type: 'table',
+      tableValues: depthShare.map((value) => +(value * (deep?.share ?? 1)).toFixed(4)).join(' '),
+    }),
+  )
   const soften = mixed
     ? [
         primitive('feGaussianBlur', {
           in: 'SourceGraphic',
           stdDeviation: String(material.blur),
-          result: 'blurred',
+          result: field ? 'blurred-edge' : 'blurred',
         }),
+        ...(field
+          ? [
+              primitive('feGaussianBlur', {
+                in: 'SourceGraphic',
+                stdDeviation: String(deep!.blur),
+                result: 'blurred-deep',
+              }),
+              box,
+              field,
+              share,
+              primitive('feComposite', {
+                in: 'blurred-deep',
+                in2: 'share',
+                operator: 'in',
+                result: 'deeper',
+              }),
+              primitive('feComposite', {
+                in: 'blurred-edge',
+                in2: 'share',
+                operator: 'out',
+                result: 'nearer',
+              }),
+              primitive('feComposite', {
+                in: 'deeper',
+                in2: 'nearer',
+                operator: 'arithmetic',
+                k2: '1',
+                k3: '1',
+                result: 'blurred',
+              }),
+            ]
+          : []),
         primitive('feComposite', {
           in: 'blurred',
           in2: 'SourceGraphic',
@@ -322,25 +401,58 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
                 }),
               ]
             : [
-                // Half of the tone's and of the levels to add, which nothing cuts off; then twice
-                // that, the light and the 128 taken away at once: cut off at black and white once.
+                // The levels to add first, then the light: each step whole levels (halving the
+                // two to add them at once cost the face a level in two). A table that takes levels
+                // away where it also lights is cut off at black before the light, not after.
                 primitive('feComposite', {
                   in: 'rimGrey',
                   in2: 'solid',
                   operator: 'arithmetic',
-                  k2: '0.5',
-                  k3: '0.5',
+                  k2: '1',
+                  k3: '1',
+                  k4: String(-128 / 255),
                   result: 'shaded',
                 }),
-                primitive('feComposite', {
-                  in: 'shaded',
-                  in2: 'glow',
-                  operator: 'arithmetic',
-                  k2: '2',
-                  k3: String((glowLevels(rim.glow) / 255) * glowMost(rim.glow)),
-                  k4: String(-128 / 255),
-                  result: 'added',
-                }),
+                // A light that takes away (a number under nothing) would take from the cover
+                // too: its strength turned over instead, a·(1 − G) − a, which leaves the cover whole.
+                ...((strength) =>
+                  strength < 0
+                    ? [
+                        (() => {
+                          const turned = primitive('feComponentTransfer', {
+                            in: 'glow',
+                            result: 'unlit',
+                          })
+                          for (const channel of ['R', 'G', 'B'])
+                            turned.append(
+                              primitive(`feFunc${channel}`, {
+                                type: 'linear',
+                                slope: '-1',
+                                intercept: '1',
+                              }),
+                            )
+                          return turned
+                        })(),
+                        primitive('feComposite', {
+                          in: 'shaded',
+                          in2: 'unlit',
+                          operator: 'arithmetic',
+                          k2: '1',
+                          k3: String(-strength),
+                          k4: String(strength),
+                          result: 'added',
+                        }),
+                      ]
+                    : [
+                        primitive('feComposite', {
+                          in: 'shaded',
+                          in2: 'glow',
+                          operator: 'arithmetic',
+                          k2: '1',
+                          k3: String(strength),
+                          result: 'added',
+                        }),
+                      ])((glowLevels(rim.glow) / 255) * glowMost(rim.glow)),
               ]),
         ]
       : rim.mode === 'add'
@@ -460,6 +572,18 @@ export function glassFilter(material: Material, bending: boolean, shaped = false
       set(filter, 'height', String(h))
       // The screen's own pixel, as it is now: a window moved to another screen is laid again.
       set(smooth, 'stdDeviation', smoothing())
+      if (field) {
+        set(field, 'stdDeviation', String(Math.min(w, h) / 5))
+        // Half a point in, or a quarter of the short side on glass too thin for that.
+        const inset = Math.min(0.5, Math.min(w, h) / 4)
+        for (const [key, value] of Object.entries({
+          x: inset,
+          y: inset,
+          width: w - 2 * inset,
+          height: h - 2 * inset,
+        }))
+          set(box, key, String(value))
+      }
       // Each bend's strips, the top's and the bottom's the band deep and the sides' the band wide,
       // and the face within, from a point inside the band; or, where the band reaches halfway
       // across the glass, one strip over all of it, unsized as a bend was before it had strips (so

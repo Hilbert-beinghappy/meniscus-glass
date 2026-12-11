@@ -20,8 +20,8 @@ import type { Bend, Points } from './material.js'
  * Round a corner the pull points as the normal of a round corner 1.542 times as large would
  * (`extent`), and its depth is measured off a squarer one, the 3.678-norm of the same extent
  * (`power`): fitted to an 8pt corner to 0.05 pixels. Where the short side leaves no room for the
- * larger corner (a capsule's end, a circle) both are round. Fused glass (fuse.ts) keeps `turn`
- * and its shape's own depth: a member of a group bends up to a few points otherwise in its corners.
+ * larger corner (a capsule's end, a circle) both are round. Fused glass (fuse.ts) reads
+ * each member's so, blended where they join.
  * Against native's own pixels the field over all eleven shapes lies within 0.33 device pixels
  * (median) and 1.14 (nine in ten); what is left is native's corner outline, a continuous curve
  * where this one is an arc.

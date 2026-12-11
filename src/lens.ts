@@ -46,6 +46,43 @@ interface Span {
   length: number | null
   end: boolean
 }
+/**
+ * A squarer corner (Bend.corner) at (x, y) from the middle of a rounded rectangle `hx` by `hy`
+ * half across, its corners `turned` (the larger round corner's radius): how far outside it the
+ * point lies in the `norm` norm (negative within), and the round corner's outward normal there.
+ * Off a side both are the side's own. A point as far from two sides takes the normal between
+ * them: which side is nearer by a rounding error must not turn its bend a quarter round (a lone
+ * glass and a group's member read their points from different origins).
+ */
+export function squarerCorner(
+  x: number,
+  y: number,
+  hx: number,
+  hy: number,
+  turned: number,
+  norm: number,
+) {
+  const qx = Math.abs(x) - hx + turned,
+    qy = Math.abs(y) - hy + turned,
+    most = Math.max(qx, qy)
+  // Within a corner's square by more than a rounding error: nearer its centre than that, the
+  // sides' own (what is left of q there is no direction).
+  if (qx > 1e-9 && qy > 1e-9) {
+    const length = Math.sqrt(qx * qx + qy * qy)
+    return [
+      // The larger of the two taken out before the power, which may be past what a number holds.
+      most * ((qx / most) ** norm + (qy / most) ** norm) ** (1 / norm) - turned,
+      (Math.sign(x) * qx) / length,
+      (Math.sign(y) * qy) / length,
+    ] as const
+  }
+  const even = Math.abs(qx - qy) < 1e-9,
+    nx = even || qx > qy ? Math.sign(x) : 0,
+    ny = even || qy > qx ? Math.sign(y) : 0,
+    length = Math.hypot(nx, ny) || 1
+  return [most - turned, nx / length, ny / length] as const
+}
+
 export const place = (span: Span, size: number) =>
   [
     span.end ? size - span.offset : span.offset,
@@ -290,20 +327,9 @@ export function lens(
             Math.max(0, Math.min(1, (turned / radius - 1) / (squarer.extent - 1)))
         : 2
   const inward = (x: number, y: number, distance: number) => {
-    const [nx, ny] = normal(x, y, turned)
-    if (!squarer) return [-distance, nx, ny] as const
-    const qx = Math.abs(x) - hx + turned,
-      qy = Math.abs(y) - hy + turned
-    // The larger of the two taken out before the power, which may be past what a number holds.
-    const most = Math.max(qx, qy)
-    return [
-      turned -
-        (qx > 0 && qy > 0
-          ? most * ((qx / most) ** norm + (qy / most) ** norm) ** (1 / norm)
-          : most),
-      nx,
-      ny,
-    ] as const
+    if (!squarer) return [-distance, ...normal(x, y, turned)] as const
+    const [far, nx, ny] = squarerCorner(x, y, hx, hy, turned, norm)
+    return [-far, nx, ny] as const
   }
   // How far past the shape a scaled face reaches (red's and blue's bends with it), and a point
   // more for the half pixel of smoothing after the bend: the margin its maps are painted with.

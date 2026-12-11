@@ -4,6 +4,7 @@ import {
   mapCanvas,
   materialKey,
   mixRest,
+  squarerCorner,
   neutralOf,
   rimShade,
   rimWidth,
@@ -45,6 +46,13 @@ function rounded(x: number, y: number, shape: Shape, corner: number) {
   return qx > qy
     ? ([qx - corner, Math.sign(px), 0] as const)
     : ([qy - corner, 0, Math.sign(py)] as const)
+}
+
+// Whether `a` is the larger of two members' numbers, the first of them that differs by more than
+// a rounding error deciding.
+const larger = (a: readonly number[], b: readonly number[]) => {
+  const k = a.findIndex((value, index) => Math.abs(value - b[index]!) > 1e-9)
+  return k >= 0 && a[k]! > b[k]!
 }
 
 /*
@@ -179,9 +187,68 @@ function paintFused(
     }),
   )
   const corners = shapes.map((member) => member.radius),
+    squarer = bend?.corner,
     turned = shapes.map((member) =>
-      Math.min(member.radius * (bend?.turn ?? 1), member.width / 2, member.height / 2),
+      Math.min(
+        member.radius * (squarer?.extent ?? bend?.turn ?? 1),
+        member.width / 2,
+        member.height / 2,
+      ),
+    ),
+    // A squarer corner's norm for each member, as a lone glass's is (lens.ts).
+    norms = shapes.map((member, index) =>
+      squarer && member.radius > 0 && squarer.extent > 1
+        ? 2 +
+          (squarer.power - 2) *
+            Math.max(0, Math.min(1, (turned[index]! / member.radius - 1) / (squarer.extent - 1)))
+        : 2,
     )
+  /*
+   * With a squarer corner (Bend.corner), what the bend reads at (x, y) besides the joined field:
+   * how much deeper the members' squarer corners read there than their shapes (`deeper`), the
+   * larger round corners' normal, and whether one member alone has the point (`lone`). Each
+   * member's own (lens.ts, squarerCorner), weighed by how near it is: all of the nearest's where
+   * no other is within the spacing of it, so a member no other reaches bends as it would alone,
+   * and shared evenly between members as near. Weighed over all at once, so the order they come
+   * in tells nothing; with no spacing the nearest's, and of several as near (to a rounding error
+   * of the nearest) the larger's, or the one whose numbers are larger.
+   */
+  const optics = (x: number, y: number) => {
+    const each = shapes.map((member, index) => {
+      const [far, nx, ny] = squarerCorner(
+          x - member.x - member.width / 2,
+          y - member.y - member.height / 2,
+          member.width / 2,
+          member.height / 2,
+          turned[index]!,
+          norms[index]!,
+        ),
+        away = rounded(x, y, member, corners[index]!)[0]
+      return { away, own: [away - far, nx, ny, Math.min(member.width, member.height)] as const }
+    })
+    const nearest = Math.min(...each.map(({ away }) => away))
+    if (!(spacing > 0)) {
+      const [first, ...rest] = each.filter(({ away }) => away - nearest < 1e-9)
+      const chosen = rest.reduce(
+        (best, next) =>
+          next.own[3] > best.own[3] || (next.own[3] === best.own[3] && larger(next.own, best.own))
+            ? next
+            : best,
+        first!,
+      )
+      return { deeper: chosen.own[0], nx: chosen.own[1], ny: chosen.own[2], lone: true }
+    }
+    const weights = each.map(({ away }) => Math.max(0, 1 - (away - nearest) / spacing) ** 2),
+      whole = weights.reduce((sum, weight) => sum + weight, 0),
+      blend = (k: 0 | 1 | 2) =>
+        each.reduce((sum, { own }, index) => sum + weights[index]! * own[k], 0) / whole
+    return {
+      deeper: blend(0),
+      nx: blend(1),
+      ny: blend(2),
+      lone: Math.max(...weights) / whole > 1 - 1e-9,
+    }
+  }
   const values = mapValues(space),
     neutral = (blue: number, alpha: number) => neutralOf(values, blue, alpha),
     write = writer(values),
@@ -221,12 +288,22 @@ function paintFused(
         distance = field.d / Math.hypot(field.gx, field.gy),
         coverage = Math.max(0, Math.min(1, 0.5 - distance * scale))
       covered.image.data[(j * image.width + i) * 4 + 3] = Math.round(255 * coverage)
-      if (distance > 1 / scale || -distance > depth) continue
-      const bent = shape ? shape.bend(-distance, field.radius, field.middle / 2) : 0,
-        normal = join(x, y, shapes, turned, spacing),
+      if (distance > 1 / scale) continue
+      // The bend's depth and direction: the joined shape's own along the rounder shape's normal;
+      // or with a squarer corner the members' own (`optics`). There a point on one member's own
+      // middle line, where its field has no slope to tell a distance by, reads the field itself,
+      // and bends as that glass does alone.
+      const own = squarer && optics(x, y),
+        inside = own && own.lone && !Number.isFinite(distance) ? -field.d : -distance,
+        deep = own ? inside + own.deeper : inside
+      if (inside > depth && deep > depth) continue
+      const normal = own ? { gx: own.nx, gy: own.ny } : join(x, y, shapes, turned, spacing),
         length = Math.hypot(normal.gx, normal.gy),
-        nx = normal.gx / length,
-        ny = normal.gy / length
+        // Nowhere to bend toward where members' normals cancel.
+        flat = !!own && !(length > 1e-6),
+        bent = shape ? shape.bend(deep, field.radius, field.middle / 2) : 0,
+        nx = flat ? 0 : normal.gx / length,
+        ny = flat ? 0 : normal.gy / length
       const drawn = rimDrawn(material, field.short, field.short) ? rim : undefined,
         widths =
           drawn?.mode === 'table' ? rimWidth(drawn.width, field.short, field.short) : undefined
@@ -234,14 +311,14 @@ function paintFused(
         drawn,
         drawn && table,
         widths,
-        -distance,
+        inside,
         field.gx,
         field.gy,
         coverage,
       )
       for (const { image: target, span, extra } of maps) {
         const along =
-            (extra ? bent + extra.bend(-distance, field.radius, field.middle / 2) : bent) / span,
+            (extra ? bent + extra.bend(deep, field.radius, field.middle / 2) : bent) / span,
           own = target === image
         write(target, i, j, along * nx, along * ny, own ? blue[0]! : 0.5, own ? alpha : 255)
       }
