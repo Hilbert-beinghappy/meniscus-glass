@@ -93,23 +93,53 @@ const add = (amount: number, light: number, angular: Points, radial: Points): Ri
   radial,
 })
 /**
- * How a segmented control's lens (ios.lens) bends, by depth along the normal: fitted with its
- * scale to the native A/B's own 3x pixels of a held lens over the picture (every pixel 2 or more
- * inside it but its label). It pushes outward (negative): what a pixel shows lies further from the
- * lens's middle line than the pixel does, most 5pt in (3.45pt), half as fast as depth to there
- * (the band: it shows the backdrop at half the size, from 1pt outside the edge) and falling away to
- * nothing on the middle line.
+ * How a segmented control's lens (ios.lens) bends, by depth along the normal, a device pixel at a
+ * time: read with its scale (0.963; the fringes fit 0.960) off where each pixel of iOS 27.2's held lens takes its light
+ * from, over phase-shifted fringes (the native A/B's harness, scripts/native-ab). It pushes outward
+ * (negative): what a pixel shows lies further from the lens's middle line than the pixel does,
+ * most 4.8pt in (3.39pt), and with the scale the band shows the edge's own row held still from
+ * the edge to there. It falls away toward the middle line and to nothing on it over its last 0.8pt
+ * (native's holds 0.6pt to the last pixel, a seam a pixel high along the middle: left out, for a
+ * taller lens would lose a line of the backdrop there).
  */
 const segmentBend: Profile = {
   law: 'points',
   middle: 5,
   points: [
-    [0, -0.46],
-    [4, -3.83],
-    [5, -3.51],
-    [8, -2.5],
-    [11, -2],
-    [15, -1.33],
+    [0, 0],
+    [0.5, -0.3],
+    [0.833, -0.99],
+    [1.167, -1.11],
+    [1.5, -1.5],
+    [1.833, -1.61],
+    [2.167, -1.94],
+    [2.5, -2.26],
+    [2.833, -2.46],
+    [3.167, -2.77],
+    [3.5, -2.95],
+    [3.833, -3.14],
+    [4.167, -3.26],
+    [4.5, -3.35],
+    [4.833, -3.39],
+    [5.167, -3.35],
+    [5.5, -3.25],
+    [5.833, -3.14],
+    [6.5, -2.93],
+    [7.167, -2.74],
+    [8.167, -2.49],
+    [9.167, -2.25],
+    [10.167, -2.03],
+    [11.167, -1.84],
+    [12.167, -1.66],
+    [13.167, -1.52],
+    [14.167, -1.36],
+    [15.167, -1.22],
+    [16.167, -1.11],
+    [17.167, -1.01],
+    [18.167, -0.9],
+    [19.167, -0.79],
+    [20.167, -0.72],
+    [21.167, -0.64],
     [22, 0],
   ],
 }
@@ -219,7 +249,8 @@ const frosted = (outermost: readonly [number, number]): Material => ({
  * scripts/native-ab). Its face: 28.4 + 0.885·Y, the colour kept whole, fitted over grey 128 and the
  * picture together on the lower half of the slider's lens, which no shadow reaches (within 2
  * levels); the switch's green track (52, 199, 89) reads (61, 209, 99) through its lens, as this
- * gives. Its bend toward the middle: the slider's D = 16.5·e^(−d/1.5) pt from 1.5pt in, fitted on
+ * gives. Its bend toward the middle (heldBend below, since read a pixel at a time off fringes; first
+ * the slider's D = 16.5·e^(−d/1.5) pt from 1.5pt in, fitted on
  * the rows of the picture its top and bottom show and on how tall the track stands in the lens's
  * end; nearer its edge the bend falls away to nothing (the track, where it meets the lens's end,
  * flares a pixel at a time: 10, 15, 18 and 20 device pixels either side of its middle over the
@@ -282,27 +313,47 @@ const segmentTable: RimTable = (() => {
   }
 })()
 const heldTone = tone(28.4, 0.885)
+/*
+ * How a slider's lens bends, by depth along the normal, a device pixel at a time (iOS 27.2's held
+ * thumb over fringes, as segmentBend is; no scale): nothing under its dark line (the outermost
+ * two device pixels show what lies beneath them), then inward, 9.3pt on the next pixel (the mean
+ * of 8.2 along its top and bottom and 10.5 round its ends, a pixel's worth of the same steep
+ * fall) and falling to nothing 7pt in.
+ */
 const heldBend: Profile = {
   law: 'points',
   points: [
-    [1 / 6, 0],
-    [0.25, 3.3],
-    [0.6, 8],
-    [0.9, 9.6],
-    [1.2, 10.1],
-    ...[1.5, 1.83, 2.17, 2.5, 3, 3.5, 4, 5, 6, 7.5].map(
-      (d) => [d, 16.5 * Math.exp(-d / 1.5)] as const,
-    ),
-    [9, 0],
+    [0, 0],
+    [0.6, 0],
+    [0.68, 10.4],
+    [0.833, 9.3],
+    [1.167, 7.1],
+    [1.5, 5.88],
+    [1.833, 4.97],
+    [2.167, 4.23],
+    [2.5, 3.55],
+    [2.833, 3.02],
+    [3.167, 2.52],
+    [3.5, 2.08],
+    [3.833, 1.72],
+    [4.167, 1.4],
+    [4.5, 1.1],
+    [4.833, 0.85],
+    [5.167, 0.65],
+    [5.5, 0.47],
+    [5.833, 0.3],
+    [6.167, 0.17],
+    [6.5, 0.07],
+    [6.833, 0],
   ],
 }
 /**
- * How a switch's lens bends, by depth along the normal: fitted with its scale (0.939) to the
- * native A/B's own 3x pixels of a held lens over the picture, as segmentBend is. Inward at its
- * edge (the band shows what lies within, turned over; its outermost half point a little further,
- * 6.8pt, set by the colour the A/B reads at the edge over the track: the fit leaves out the
- * outermost point), nothing 3pt in, then outward (most
- * 2.8pt, 8pt in), falling away to nothing on the middle line.
+ * How a switch's lens bends, by depth along the normal, a device pixel at a time: read with its
+ * scale (0.939; the fringes fit 0.940) off iOS 27.2's held lens over fringes, as segmentBend is. Inward at its edge (the
+ * band shows what lies within, turned over; its outermost half point a little further, 6.8pt, set
+ * by the colour the A/B reads at the edge over the track, as is the point within it: the
+ * fringes read 5.7 and 5.0 there, which lights its top edge 22 levels over native's), nothing 2.5pt in, then outward (most
+ * 2.83pt, 6.3pt in), falling away to nothing on the middle line.
  */
 const switchBend: Profile = {
   law: 'points',
@@ -310,16 +361,34 @@ const switchBend: Profile = {
   points: [
     [0, 6.8],
     [0.5, 4.9],
-    [1, 4.18],
-    [2, 2.1],
-    [3, 0.02],
-    [4, -1.7],
-    [5, -2.33],
-    [6.5, -2.67],
-    [8, -2.79],
-    [11, -1.86],
-    [15, -0.92],
-    [19.67, 0],
+    [0.833, 4.42],
+    [1.167, 3.65],
+    [1.5, 2.48],
+    [1.833, 1.54],
+    [2.167, 0.76],
+    [2.5, 0.08],
+    [2.833, -0.49],
+    [3.167, -0.98],
+    [3.5, -1.39],
+    [3.833, -1.74],
+    [4.167, -2.03],
+    [4.5, -2.26],
+    [4.833, -2.45],
+    [5.167, -2.6],
+    [5.5, -2.71],
+    [5.833, -2.79],
+    [6.167, -2.83],
+    [6.5, -2.83],
+    [6.833, -2.81],
+    [7.167, -2.74],
+    [7.5, -2.68],
+    [7.833, -2.58],
+    [8.167, -2.51],
+    [9.167, -2.09],
+    [10.167, -1.77],
+    [11.167, -1.5],
+    [15, -0.74],
+    [19.39, 0],
   ],
 }
 /*

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
+import { materials } from '../src/materials.js'
 import { traced } from './helpers.js'
 
 /*
@@ -51,19 +52,12 @@ const x0 = 100,
   m = 0.963
 // ios.lens: no blur, no tone of its own, bending outward by depth (ios.ts, segmentBend).
 const tone = (level: number) => level
-const points = [
-  [0, -0.46],
-  [4, -3.83],
-  [5, -3.51],
-  [8, -2.5],
-  [11, -2],
-  [15, -1.33],
-  [22, 0],
-] as const
+const profile = materials['ios.lens'].bend.profile
+const points = profile.law === 'points' ? profile.points : []
 const bend = (d: number) => {
   const k = points.findIndex(([depth]) => depth >= d)
   if (k < 0) return 0
-  if (k === 0) return points[0][1]
+  if (k === 0) return points[0]![1]
   const [d0, v0] = points[k - 1]!,
     [d1, v1] = points[k]!
   return v0 + ((v1 - v0) * (d - d0)) / (d1 - d0)
@@ -126,6 +120,19 @@ async function across(page: Page, w: number, h: number, base: number, slope: num
   }
   return read
 }
+
+// The bend as iOS 27.2's held lens was read (scripts/native-ab, over fringes): the table itself,
+// which the cases below read their expectations from.
+test('0. the bend is the one measured', () => {
+  for (const [depth, pushed] of [
+    [2.5, -2.26],
+    [4.833, -3.39],
+    [8.167, -2.49],
+    [15.167, -1.22],
+    [22, 0],
+  ] as const)
+    expect(bend(depth), `${depth}pt in`).toBeCloseTo(pushed, 2)
+})
 
 test('1. the face shows what lies beyond the box, minified, up to the band', async ({ page }) => {
   const base = 20,
