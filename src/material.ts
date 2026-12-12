@@ -32,6 +32,7 @@ export type Profile =
    * point on glass that deep), so that nothing jumps where the normal turns over.
    */
   | { law: 'points'; points: Points; middle?: number }
+  | { law: 'sized'; points: Points; full: number; narrow: number }
 
 /**
  * The exponential lens every iOS glass measured shares in shape, its scale `decay` alone telling
@@ -74,6 +75,26 @@ export function profile(law: Profile): {
       reach: () => law.points.at(-1)?.[0] ?? 0,
       most: () => law.points.reduce((most, [, bend]) => Math.max(most, Math.abs(bend)), 0),
     }
+  if (law.law === 'sized') {
+    // The points' depths pressed together under `narrow`, their bends scaled by the short side.
+    const squeeze = (half: number) => Math.max(1, law.narrow / half),
+      bend = (d: number, _radius: number, half: number) =>
+        half > 0 && law.points.length
+          ? (Math.min(half, law.full) / law.full) *
+            radial(law.points, Math.max(0, d) * squeeze(half))
+          : 0
+    return {
+      bend,
+      reach: (_radius: number, half: number) =>
+        half > 0 ? (law.points.at(-1)?.[0] ?? 0) / squeeze(half) : 0,
+      // The most its points say, wherever among them: they may peak within.
+      most: (_radius: number, half: number) =>
+        half > 0
+          ? (Math.min(half, law.full) / law.full) *
+            law.points.reduce((most, [, bent]) => Math.max(most, Math.abs(bent)), 0)
+          : 0,
+    }
+  }
   if (law.law === 'exp') {
     const bend = (d: number) =>
       d >= law.width
@@ -111,6 +132,15 @@ export interface Bend {
   profile: Profile
   /** Near a corner the bend follows the normal of a rounder shape, its corner this many times as large. */
   turn: number
+  /**
+   * Near a corner the bend follows the normal of a round corner `extent` times as large (no
+   * larger than half the short side), as `turn` does, and reads its depth off a squarer one as
+   * large, R′ − (qx^n + qy^n)^(1/n) in the `power` norm: deeper into a corner the depth grows
+   * slower than off the round one. Where the short side leaves the corner less room than
+   * `extent`, n falls toward 2 with it (a capsule's end and a circle are round). In place of
+   * `turn`, on a glass alone and on each member of fused glass (fuse.ts), blended where they join.
+   */
+  corner?: { extent: number; power: number }
   /**
    * The face shows the backdrop scaled by this about its middle: below 1 smaller (a held lens,
    * 0.81), above 1 larger. Smaller, it shows what lies beyond the element's own box, which the
@@ -288,6 +318,15 @@ export type Rim =
       width: 'dock' | 'pixel' | 'thin'
       upTo?: number
       /**
+       * A rim of light: the table's first number is then no mix toward black but g (0 to 1), and
+       * each of red, green and blue gains levels·g·min(1 + C/rise, (255 − C)/room), C what the
+       * tone gives it: a little more over a lighter colour, then less as its room runs out, white
+       * where it is strongest over a grey or a light colour, a colour kept a colour (Clear
+       * glass's, as iOS draws it). A plain number is the earlier law, glow·g·C·(255 − C)/255. The
+       * second number is added after it as ever.
+       */
+      glow?: number | { levels: number; rise: number; room: number }
+      /**
        * The added levels weighed on red, green and blue (each 1 if not given): a line lit in a
        * colour, its parts mixed toward black alike.
        */
@@ -322,6 +361,21 @@ export interface Material {
    * none here, leaving the stylesheet's (`--glass-blur`, the Dock's 2pt).
    */
   blur?: number | { share: number; most: number }
+  /**
+   * The share of the backdrop shown sharp through the blur (0 to 1): what the glass shows is
+   * `sharp` of the backdrop as it is and the rest of it blurred, a fine line kept fine over its
+   * own soft copy (Clear glass's, as iOS draws it). The blur is then the filter's own (chain.ts)
+   * and must be a number: with a blur by the glass's size, `sharp` does nothing.
+   */
+  sharp?: number
+  /**
+   * With `sharp`: softer the deeper in (Clear glass's, as iOS draws it). `blur` is then the edge's
+   * and this the blur σ (pt) mixed into it by depth, evenly from none at the edge to `share` of the
+   * whole (1 unless given) half the glass's short side in and beyond. A browser's blur comes in
+   * steps, and a share of the next step stands for a blur between two. A group's glass and one with
+   * a scaled face (`magnification`) keep the edge's blur throughout.
+   */
+  deep?: { blur: number; share?: number }
   bend?: Bend
   tone?: Themed<Tone>
   rim?: Rim
@@ -348,9 +402,11 @@ export function colourless(material: Material): Material {
   }
 }
 
-/** The blur σ (pt) for glass of this short side, or none to leave the stylesheet's. */
+/** The stylesheet's blur σ (pt) for glass of this short side, or none to leave its own. */
 export function blurOf(material: Material, short: number) {
   const blur = material.blur
+  // A backdrop kept partly sharp is blurred by the filter, which needs it as it is.
+  if (material.sharp !== undefined && typeof blur === 'number') return 0
   if (blur === undefined || typeof blur === 'number') return blur
   return Math.round(2 * Math.min(blur.most, blur.share * short)) / 2
 }

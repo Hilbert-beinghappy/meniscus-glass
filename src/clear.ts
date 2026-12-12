@@ -1,28 +1,67 @@
-import type { Bend } from './material.js'
+import type { Bend, Points } from './material.js'
 
 /*
- * Clear glass's bend (SwiftUI's `.glassEffect(.clear)`), iOS's and the Mac's alike.
+ * Clear glass's bend (SwiftUI's `.glassEffect(.clear)`), iOS's measured and the Mac's taken to be
+ * the same (no Mac capture was at hand for this).
  *
- * What lies behind it, it bends as a lens and all but leaves sharp. Read off the README's
- * composites (docs/media/native-ios.webp and native-macos.webp, the captures shown at 2x and
- * encoded lossy; no raw capture was at hand), tracing which row of the picture each row of a panel
- * and a capsule shows down their straight top and bottom (measure.py `bend`): nothing is magnified
- * (22 to 36pt in, a row shows itself to within 0.6%), but a pixel d in from the edge shows what
- * lies φ(d) of the way from it to the middle (m, half the short side), φ = 0.931·(e^(−d/8.14) −
- * e^(−18.44/8.14)) / (1 − e^(−18.44/8.14)) to 18.44pt in: 46.6pt further in at the edge of a 100pt
- * panel (m 50), 24pt 4pt in, 2pt or more for 15pt; 20.5pt, 9.6pt and 10pt in a 44pt capsule (m 22).
- * Fitted to the panel (iOS and Mac alike, to 0.14 and 0.27pt) and the capsule (0.34pt) at once
- * (glass more than 100pt across its short side bends as one 100pt across: `most` 50, the largest
- * measured). Out to where it
- * turns back (13.4pt in on the panel) it shows the band from 16.8 to 46.6pt in, mirrored and
- * squeezed; from there to 18.44pt in, the backdrop stretched, 1.7 times at the end and more toward
- * the turn: the look of a magnifying edge. Round a corner its normal turns as a 1.4-times radius's
- * would (the panels fit best at 1.4 of 1 to 2). Blurred 1pt: under this bend the composite's
- * circle, capsule and panel fit σ 1.05, and drawn and shown as the composite shows it the panel
- * keeps 0.41 and 0.34 of the picture's detail (light, dark), the native 0.43 and 0.37 (0.75pt kept
- * 0.49 and 0.44; 1.75pt, 0.31 and 0.22).
+ * Read off iOS 27.2 at 3x with the native A/B's harness (scripts/native-ab) drawing clear glass of
+ * eleven sizes over phase-shifted fringes (periods of 36 and 40 device pixels, across and down):
+ * each pixel's phase says where on the backdrop its light comes from, to a few hundredths of a
+ * pixel. Nothing is magnified. A pixel d in from the edge shows what lies further in along the
+ * normal by
+ *
+ *     min(m, 46.19) / 46.19 · F(d · max(1, 27.74 / m)),    m half the glass's short side,
+ *
+ * F (`clearPull`, pt) falling from 54pt at the edge to nothing 20.17pt in: glass under 92pt across
+ * pulls in proportion to its size, and glass under 55pt squeezes the band to fit as well. Down the
+ * straight sides of seven shapes this fits to 0.03 device pixels (rms); circles, to their own
+ * reading.
+ *
+ * Round a corner the pull points as the normal of a round corner 1.542 times as large would
+ * (`extent`), and its depth is measured off a squarer one, the 3.678-norm of the same extent
+ * (`power`): fitted to an 8pt corner to 0.05 pixels. Where the short side leaves no room for the
+ * larger corner (a capsule's end, a circle) both are round. Fused glass (fuse.ts) reads
+ * each member's so, blended where they join.
+ * Against native's own pixels the field over all eleven shapes lies within 0.33 device pixels
+ * (median) and 1.14 (nine in ten); what is left is native's corner outline, a continuous curve
+ * where this one is an arc.
  */
+const clearPull: Points = [
+  [0, 54.12],
+  [0.167, 51.33],
+  [0.5, 46.67],
+  [0.833, 42.95],
+  [1.167, 39.89],
+  [1.5, 37.27],
+  [1.833, 34.96],
+  [2.167, 32.89],
+  [2.5, 30.99],
+  [2.833, 29.25],
+  [3.167, 27.64],
+  [3.5, 26.12],
+  [3.833, 24.72],
+  [4.5, 22.11],
+  [5.5, 18.7],
+  [6.5, 15.76],
+  [7.5, 13.18],
+  [8.5, 10.93],
+  [9.5, 8.95],
+  [10.5, 7.22],
+  [11.5, 5.7],
+  [12.5, 4.4],
+  [13.5, 3.27],
+  [14.5, 2.33],
+  [15.5, 1.55],
+  [16.5, 0.93],
+  [17.5, 0.48],
+  [18.5, 0.18],
+  [19.167, 0.06],
+  [19.5, 0.03],
+  [19.833, 0.01],
+  [20.167, 0],
+]
 export const clearBend = {
-  profile: { law: 'middle', share: 0.931, decay: 8.14, width: 18.44, most: 50 },
+  profile: { law: 'sized', points: clearPull, full: 46.19, narrow: 27.74 },
   turn: 1.4,
+  corner: { extent: 1.542, power: 3.678 },
 } as const satisfies Bend
