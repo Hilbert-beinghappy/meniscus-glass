@@ -266,33 +266,80 @@ const platterTone = {
 }
 
 /*
- * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off the native A/B at 3x over grey 128 and
- * the picture (fit.py): the same in either theme, 34.7 + 0.933·Y with the colour 0.885 of the
- * backdrop's (154 over grey 128); along its top and bottom its two outermost pixels go to white,
- * the next 0.71 and 0.3 of the way (+101, +101, +72, +30 over grey 128), fading round a corner as
- * an app's button's does and nothing on a side (a lift: white is past what a table's mix can
- * hold); no shadow.
+ * Clear glass (SwiftUI's `.glassEffect(.clear)`), read off iOS 27.2's own 3x pixels (the native
+ * A/B's harness, scripts/native-ab) over flat greys and colours, fringes and the picture, the same
+ * in either theme. Its face: 32.1 + 0.956·Y with the colour 1.05 of the backdrop's: over greys 0,
+ * 48, 128 and 208 it reads 32, 78, 154 and 231, as native's does (within a level over the
+ * picture).
  *
- * What lies behind it, it bends as a lens and all but leaves sharp (clear.ts, `clearBend`), blurred
- * 1pt.
+ * Its rim of light, a device pixel at a time: each channel gains
+ * 84.4·g·min(1 + C/185, (255 − C)/50) levels (a table's `glow`; C the face's own), g by depth and
+ * by the angle round the edge (`clearGlow`: 1 on the outermost pixel of the top and bottom, 0.7,
+ * 0.47, 0.19 and on down to nothing 22 pixels in; nothing down a side). Over grey 128 the top
+ * reads 255, 255, 226, 184, 178 as native's does; over a cream (250, 200, 120) and a blue
+ * (50, 90, 220) each channel lies within 6 levels of native's.
+ *
+ * Down a side, a dark line outside the glass and none within: two device pixels at 0.70 and 0.41
+ * of what lies behind them. No shadow.
+ *
+ * What lies behind it, it bends as a lens (clear.ts, `clearBend`) and shows soft with the fine
+ * detail kept: at the middle of a pane 200pt across native keeps 0.89, 0.74, 0.55, 0.37, 0.15 and
+ * 0.07 of a fringe 72, 36, 24, 18, 12 and 6 device pixels long, more of the short ones than any
+ * one blur that keeps as much of the long (`sharp`: 0.13 of the backdrop left as it is). And it is
+ * softer the deeper in: of the 36-pixel fringe it keeps 0.80 by the edge, falling evenly to 0.735
+ * half the short side in, whatever the glass's size (`deep`). A browser's blur comes in steps of
+ * a device pixel of its box, so the two ends are a step each side of what is wanted, 1.1pt and
+ * 1.6pt, and 0.78 of the deeper one stands for the middle's: this keeps 0.80 falling to 0.74, and
+ * in the middle 0.90, 0.75, 0.55, 0.37, 0.16 and 0.05. Over six shapes the kept share lies within
+ * 0.007 of native's on average (0.017 for 19 pixels in 20; one blur throughout, 0.028 and 0.056).
+ * The two are mixed before the bend, as native's are: its band shows what it shows as soft as
+ * where that lies.
  */
-const clearCrest = [1, 0.65, 0.43, 0.25, 0.15, 0.03, 0]
-const clearRim = lift(
-  1,
-  90,
-  sampled((t) => {
-    const k = Math.min(Math.abs(t - 90), Math.abs(t - 270)) / 15,
-      i = Math.min(5, Math.floor(k))
-    return clearCrest[i]! + (clearCrest[i + 1]! - clearCrest[i]!) * Math.min(1, k - i)
-  }),
+// g a device pixel at a time (1/3 pt, the outermost first), every 10° from the vertical to a side.
+const clearGlow = [
   [
-    [1 / 6, 1],
-    [1 / 2, 1],
-    [5 / 6, 0.71],
-    [7 / 6, 0.3],
-    [3 / 2, 0],
+    1, 0.704, 0.471, 0.192, 0.155, 0.128, 0.11, 0.091, 0.078, 0.069, 0.059, 0.05, 0.041, 0.037,
+    0.032, 0.028, 0.023, 0.018, 0.013, 0.009, 0.009, 0.009,
   ],
-)
+  [
+    0.898, 0.632, 0.41, 0.167, 0.139, 0.117, 0.099, 0.081, 0.07, 0.059, 0.05, 0.046, 0.041, 0.032,
+    0.028, 0.023, 0.019, 0.018, 0.014, 0.01, 0.009, 0.006,
+  ],
+  [
+    0.713, 0.501, 0.291, 0.119, 0.095, 0.081, 0.071, 0.062, 0.056, 0.049, 0.041, 0.039, 0.032,
+    0.028, 0.024, 0.02, 0.018, 0.015, 0.011, 0.009, 0.009, 0.006,
+  ],
+  [
+    0.555, 0.391, 0.227, 0.086, 0.055, 0.05, 0.046, 0.04, 0.037, 0.032, 0.029, 0.025, 0.023, 0.021,
+    0.018, 0.017, 0.013, 0.01, 0.009, 0.009, 0.008, 0.002,
+  ],
+  [
+    0.43, 0.303, 0.169, 0.045, 0.027, 0.023, 0.023, 0.021, 0.018, 0.018, 0.018, 0.014, 0.013, 0.009,
+    0.009, 0.009, 0.009, 0.009, 0.008, 0.002, 0, 0,
+  ],
+  [
+    0.327, 0.23, 0.122, 0.021, 0.009, 0.009, 0.009, 0.009, 0.009, 0.006, 0.004, 0.004, 0.002, 0, 0,
+    0, 0, 0, 0, 0, 0, 0,
+  ],
+  [0.236, 0.166, 0.083, 0.013, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0.147, 0.104, 0.047, 0.002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0.047, 0.033, 0.018, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+]
+const clearTable: RimTable = {
+  depths: [
+    1 / 3,
+    ...clearGlow[0]!.slice(1).flatMap((_, k) => [...(k ? [] : [1 / 3]), (k + 1.5) / 3]),
+  ],
+  fade: clearGlow[0]!.length / 3,
+  rows: clearGlow.map((row) => [row[0]!, row[1]!, ...row.slice(1)].map((g) => [g, 0] as const)),
+}
+const clearRim: Rim = {
+  mode: 'table',
+  table: clearTable,
+  width: 'pixel',
+  glow: { levels: 84.4, rise: 185, room: 50 },
+}
 
 /** The iOS materials (`ios.*`), and the scrims laid under a modal. */
 export const ios = {
@@ -305,10 +352,13 @@ export const ios = {
     rim: lift(0.48 * 0.4, 45, diagonal, platter),
   },
   'ios.clear': {
-    blur: 1,
+    blur: 1.1,
+    deep: { blur: 1.6, share: 0.78 },
+    sharp: 0.13,
     bend: clearBend,
-    tone: tone(34.7, 0.933, 0.885),
+    tone: tone(32.1, 0.956, 1.05),
     rim: clearRim,
+    outside: { lines: [...lines(2 / 3, 0, 0.3), ...lines(1 / 3, 0, 0.414)] },
   },
   'ios.pill': {
     blur: 2.67,
